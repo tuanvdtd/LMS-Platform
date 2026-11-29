@@ -1,3 +1,4 @@
+import type { AuthorRecord } from '@/types/report';
 // Khớp API /admin/overview và /admin/users (back-end/src/admin). Ngày là chuỗi ISO.
 export type OverviewRange = '7d' | '30d' | '90d';
 export type KpiKey = 'gmv' | 'platformFee' | 'paidOrders' | 'newUsers' | 'newEnrollments' | 'newCourses';
@@ -9,7 +10,7 @@ export type AdminOverview = {
   kpis: Record<KpiKey, { value: number; prev: number }>;
   daily: { date: string; gmv: number; platformFee: number }[];
   payouts: { pendingCount: number; pendingAmount: number; unsettledAmount: number };
-  queues: { courseApprovals: number; instructorApplications: number; payouts: number };
+  queues: { courseApprovals: number; instructorApplications: number; payouts: number; reports: number };
   topCourses: { id: string; title: string; instructorName: string; orders: number; revenue: number }[];
   totals: { users: number; verifiedInstructors: number; publishedCourses: number };
 };
@@ -67,5 +68,6 @@ export type AdminUserDetail = {
     recent: { id: string; title: string; status: 'draft' | 'in_review' | 'published' | 'unpublished'; enrollmentCount: number }[];
   };
   sessions: { id: string; ipAddress: string | null; userAgent: string | null; createdAt: string; updatedAt: string }[];
-  audit: { id: string; action: AuditAction; actorName: string | null; data: { reason?: string | null; expiresAt?: string | null }; createdAt: string }[];
+  moderation: AuthorRecord;
+  audit: { id: string; action: AuditAction; actorName: string | null; data: { reason?: string | null; expiresAt?: string | null; evidence?: { targetType: 'course' | 'post'; targetId: string; title: string }[] }; createdAt: string }[];
 };

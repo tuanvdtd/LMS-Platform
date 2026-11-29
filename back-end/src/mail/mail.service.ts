@@ -6,6 +6,7 @@ import { requireEnv } from '../env.js';
 import type { DeliverStatus, MailJob } from './mail-outcome.js';
 import {
   accountLockedMail,
+  contentRemovedMail,
   courseNudgeMail,
   courseReviewedMail,
   instructorApplicationReviewedMail,
@@ -64,6 +65,11 @@ export class MailService {
   // Admin khoá tài khoản (trang Người dùng).
   sendAccountLocked(to: string, reason: string, until: Date | null) {
     return this.send(to, accountLockedMail(this.feUrl, reason, until));
+  }
+
+  // Admin gỡ khoá đang bán / bài blog.
+  sendContentRemoved(to: string, a: { kind: 'course' | 'post'; title: string; reason: string; courseId?: string }) {
+    return this.send(to, contentRemovedMail(this.feUrl, a));
   }
 
   // Giảng viên nhắc học viên (dashboard Học viên).

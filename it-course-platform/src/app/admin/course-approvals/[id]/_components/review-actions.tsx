@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import axios from 'axios';
-import { CircleCheck, CircleX, Copyright, Lock } from 'lucide-react';
+import { CircleCheck, CircleX, Copyright, Lock, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -111,6 +111,13 @@ export function ReviewActions({ detail, onChange }: { detail: AdminApprovalDetai
             {approval.copyrightNote ?? 'Không có ghi chú.'}
           </p>
         </div>
+
+        {course.removedReason && (
+          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <ShieldAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span className="whitespace-pre-line">Khoá từng bị gỡ: {course.removedReason}</span>
+          </p>
+        )}
 
         {pending && <CheckList checks={checks} />}
 

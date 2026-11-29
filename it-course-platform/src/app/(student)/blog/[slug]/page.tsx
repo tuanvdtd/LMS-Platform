@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { PostArticle } from '@/components/post/post-article';
 import { PostSkeleton } from '@/components/skeletons/post-skeleton';
+import { ReportButton } from '@/components/shared/report-button';
 import { getPost } from '@/lib/api/posts';
 import { AdminPostActions } from './_components/admin-post-actions';
 
@@ -51,7 +52,11 @@ async function Body({ params }: PageProps<'/blog/[slug]'>) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <PostArticle post={post} actions={<AdminPostActions postId={post.id} />} />
+      <PostArticle
+        post={post}
+        actions={<AdminPostActions postId={post.id} />}
+        footer={<ReportButton targetType="post" targetId={post.id} ownerId={post.author.id} />}
+      />
     </>
   );
 }

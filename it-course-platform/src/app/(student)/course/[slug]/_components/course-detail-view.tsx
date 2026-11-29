@@ -26,6 +26,8 @@ import { BuyBox } from './buy-box';
 import { MessageButton } from '@/components/messages/message-button';
 import { CourseReviews } from './course-reviews';
 import { CurriculumAccordion } from './curriculum-accordion';
+import { AdminCourseActions } from './admin-course-actions';
+import { ReportButton } from '@/components/shared/report-button';
 import { PausingVideo } from '@/components/shared/pausing-video';
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
@@ -125,6 +127,8 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
               <RefreshCw className="size-4" aria-hidden /> Cập nhật {dateFmt.format(new Date(course.updatedAt))}
             </span>
           </div>
+
+          <AdminCourseActions courseId={course.id} />
 
           <ul aria-label="Thực hành & đánh giá" className="mt-2 flex flex-wrap gap-2 text-sm">
             {practice.map(([Icon, label]) => (
@@ -260,6 +264,7 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
         </section>
 
         <CourseReviews slug={course.slug} instructorId={course.instructor.id} />
+        <ReportButton targetType="course" targetId={course.id} ownerId={course.instructor.id} className="self-start" />
       </div>
     </div>
   );

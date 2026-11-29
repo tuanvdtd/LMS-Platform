@@ -188,6 +188,10 @@ export class PostsService {
       const keys = (await tx.postImageUse.findMany({ where: { postId: id }, select: { key: true } })).map((u) => u.key);
       const { count } = await tx.post.deleteMany({ where: { id, authorId: user.id } });
       if (count === 0) throw postNotFound();
+      await tx.contentReport.updateMany({
+        where: { targetType: 'post', targetId: id, status: 'open' },
+        data: { status: 'dismissed', handledAt: new Date(), actionTaken: 'dismissed' },
+      });
       await markOrphans(tx, keys);
     }, TX_OPTIONS);
   }
@@ -200,23 +204,5 @@ export class PostsService {
     // Ảnh vừa ký chưa thuộc bài nào: mồ côi ngay từ đầu, upload bỏ ngang thì job dọn xoá sau 24 giờ.
     await this.prisma.postImage.create({ data: { key, orphanedAt: new Date() } });
     return { key, uploadUrl, headers: { 'Content-Type': body.mimeType }, publicUrl: this.storage.publicUrl(key) };
-  }
-
-  adminRemove(id: string, reason: string) {
-    return this.adminMove(id, 'published', { status: 'removed', removedReason: reason }, 'Chỉ gỡ được bài đang xuất bản');
-  }
-
-  adminRestore(id: string) {
-    return this.adminMove(id, 'removed', { status: 'draft', removedReason: null }, 'Bài không ở trạng thái bị gỡ');
-  }
-
-  private async adminMove(id: string, from: PostStatus, data: Prisma.PostUpdateManyMutationInput, message: string) {
-    if (!isGuid(id)) throw postNotFound();
-    const { count } = await this.prisma.post.updateMany({ where: { id, status: from }, data });
-    if (count === 0) {
-      if (!(await this.prisma.post.findUnique({ where: { id }, select: { id: true } }))) throw postNotFound();
-      throw wrongState(message);
-    }
-    return this.prisma.post.findUniqueOrThrow({ where: { id }, select: { id: true, status: true } });
   }
 }

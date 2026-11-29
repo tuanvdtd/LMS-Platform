@@ -55,6 +55,7 @@ export function OverviewView() {
         { href: '/admin/course-approvals', text: 'Khoá chờ duyệt', n: data.queues.courseApprovals },
         { href: '/admin/instructor-applications', text: 'Đơn giảng viên cao cấp chờ duyệt', n: data.queues.instructorApplications },
         { href: '/admin/payouts', text: 'Khoản chi trả chờ chuyển', n: data.queues.payouts },
+        { href: '/admin/reports', text: 'Báo cáo vi phạm chờ xử lý', n: data.queues.reports },
       ]
     : [];
   const noRevenue = data ? data.daily.every((d) => d.gmv === 0) : true;

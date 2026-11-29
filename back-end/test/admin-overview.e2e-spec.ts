@@ -84,6 +84,7 @@ describe('Admin tổng quan (e2e)', () => {
         expect(o.kpis[k]).toEqual({ value: expect.any(Number), prev: expect.any(Number) });
       }
       expect(o.topCourses.length).toBeLessThanOrEqual(5);
+      expect(o.queues.reports).toEqual(expect.any(Number));
     }
   });
 

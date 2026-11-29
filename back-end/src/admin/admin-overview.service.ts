@@ -13,7 +13,7 @@ export class AdminOverviewService {
 
   async overview(range: OverviewRange, now = new Date()) {
     const { days, from, prevFrom } = rangeBounds(range, now);
-    const [cur, prev, orders, pending, unsettled, approvals, applications, top, users, verifiedInstructors, publishedCourses] =
+    const [cur, prev, orders, pending, unsettled, approvals, applications, top, users, verifiedInstructors, publishedCourses, reportRows] =
       await Promise.all([
         this.kpis(from, now),
         // cùng độ dài, tới cùng giờ trong ngày: ngày hiện tại còn dở thì so với đúng phần dở của kỳ trước
@@ -31,6 +31,8 @@ export class AdminOverviewService {
         this.prisma.user.count({ where: NON_STAFF }),
         this.prisma.instructorProfile.count(),
         this.prisma.course.count({ where: { status: 'published' } }),
+        // đếm thẳng để AdminModule không phải phụ thuộc ModerationModule
+        this.prisma.$queryRaw<{ n: number }[]>`SELECT COUNT(*)::int AS n FROM (SELECT 1 FROM content_reports WHERE status = 'open' AND "targetType" IN ('course','post') GROUP BY "targetType", "targetId") t`,
       ]);
     const kpis = Object.fromEntries(
       (Object.keys(cur) as (keyof typeof cur)[]).map((k) => [k, { value: cur[k], prev: prev[k] }]),
@@ -54,7 +56,7 @@ export class AdminOverviewService {
         pendingAmount: pending._sum.amount ?? 0,
         unsettledAmount: unsettled._sum.instructorEarnAmount ?? 0,
       },
-      queues: { courseApprovals: approvals, instructorApplications: applications, payouts: pending._count._all },
+      queues: { courseApprovals: approvals, instructorApplications: applications, payouts: pending._count._all, reports: reportRows[0]?.n ?? 0 },
       topCourses: top,
       totals: { users, verifiedInstructors, publishedCourses },
     };

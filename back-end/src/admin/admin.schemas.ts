@@ -16,6 +16,7 @@ export const lockUserSchema = z
   .object({
     reason: z.string().trim().min(5, 'Lý do tối thiểu 5 ký tự').max(500, 'Lý do tối đa 500 ký tự'),
     duration: z.enum(['7d', '30d', 'permanent']),
+    evidence: z.array(z.object({ targetType: z.enum(['course', 'post']), targetId: z.guid() }).strict()).max(20).default([]),
   })
   .strict();
 export type LockUserInput = z.output<typeof lockUserSchema>;

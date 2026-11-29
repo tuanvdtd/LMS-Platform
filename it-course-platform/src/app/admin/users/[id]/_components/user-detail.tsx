@@ -28,6 +28,7 @@ import { getUser, revokeUserSessions, unlockUser } from '@/lib/api/admin';
 import { apiMessage } from '@/lib/api/checkout';
 import type { AdminUserDetail } from '@/types/admin';
 import { formatVnd } from '@/types/revenue';
+import { AuthorRecord } from '../../../_components/author-record';
 import { BackLink } from '../../../_components/review-ui';
 import { LockDialog } from './lock-dialog';
 
@@ -289,6 +290,10 @@ export function UserDetail() {
           )}
         </Card>
 
+        <Card title="Hồ sơ vi phạm">
+          <AuthorRecord userId={user.id} record={user.moderation} showTitle={false} />
+        </Card>
+
         <Card title="Nhật ký quản trị">
           {user.audit.length === 0 ? (
             <Muted>Chưa có thao tác nào.</Muted>
@@ -306,6 +311,11 @@ export function UserDetail() {
                       Hạn: {a.data.expiresAt ? formatDateTime(a.data.expiresAt) : 'Vĩnh viễn'}
                     </p>
                   )}
+                  {a.action === 'user_lock' && !!a.data.evidence?.length && (
+                    <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                      Căn cứ: {a.data.evidence.map((e) => `${e.targetType === 'course' ? 'Khoá' : 'Bài'} “${e.title}”`).join(', ')}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -315,6 +325,7 @@ export function UserDetail() {
 
       <LockDialog
         user={lockOpen ? { id: user.id, name: user.name } : null}
+        evidence={user.moderation.removed.course + user.moderation.removed.post > 0 ? { required: false } : undefined}
         onClose={() => setLockOpen(false)}
         onLocked={(u) => {
           setUser(u);

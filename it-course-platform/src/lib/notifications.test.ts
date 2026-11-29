@@ -29,5 +29,11 @@ test('metaOf: loại đã khai lấy đúng, loại lạ / key prototype trả m
 
 test('typesFor: học viên chỉ thấy loại của học viên, giảng viên thấy hết', () => {
   assert.deepEqual(typesFor(false), ['verdict', 'qa_answer', 'post_comment', 'course_nudge']);
-  assert.deepEqual(typesFor(true), ['verdict', 'qa_answer', 'qa_question', 'course_review', 'instructor_application', 'post_comment', 'course_nudge', 'payout_account']);
+  assert.deepEqual(typesFor(true), ['verdict', 'qa_answer', 'qa_question', 'course_review', 'instructor_application', 'post_comment', 'course_nudge', 'payout_account', 'content_moderation']);
+});
+
+test('content_moderation: gỡ → error, đăng lại → success; nằm ở tab giảng viên', () => {
+  assert.equal(toastKind({ type: 'content_moderation', data: { action: 'removed' } }), 'error');
+  assert.equal(toastKind({ type: 'content_moderation', data: { action: 'restored' } }), 'success');
+  assert.deepEqual(metaOf('content_moderation'), { label: 'Kiểm duyệt nội dung', audience: 'instructor' });
 });

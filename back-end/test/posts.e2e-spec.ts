@@ -63,7 +63,7 @@ describe('Blog (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailService)
-      .useValue({ sendVerification: vi.fn(), sendResetPassword: vi.fn() })
+      .useValue({ sendVerification: vi.fn(), sendResetPassword: vi.fn(), sendContentRemoved: vi.fn() })
       .overrideProvider(StorageService)
       .useValue(storage)
       .compile();
@@ -89,6 +89,8 @@ describe('Blog (e2e)', () => {
   // posts cascade theo user và topic; course không cascade theo instructor → xoá trước user.
   afterAll(async () => {
     const ids = [author, other, plain, admin].filter(Boolean).map((u) => u.id);
+    const postIds = (await prisma?.post.findMany({ where: { authorId: { in: ids } }, select: { id: true } }))?.map((x) => x.id) ?? [];
+    await prisma?.auditLog.deleteMany({ where: { targetId: { in: postIds } } });
     await prisma?.post.deleteMany({ where: { authorId: { in: ids } } });
     // post_images không cascade theo user: xoá theo thư mục của từng user test.
     await prisma?.postImage.deleteMany({ where: { OR: ids.map((id) => ({ key: { startsWith: `posts/${id}/` } })) } });

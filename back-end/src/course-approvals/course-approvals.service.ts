@@ -184,7 +184,7 @@ export class CourseApprovalsService {
         // publishedAt chỉ ghi lần duyệt đầu → từ đó giá bị khoá.
         data:
           status === 'approved'
-            ? { status: 'published', publishedAt: found.course.publishedAt ?? new Date(), updatedAt: new Date() }
+            ? { status: 'published', publishedAt: found.course.publishedAt ?? new Date(), removedReason: null, removedAt: null, updatedAt: new Date() }
             : { status: 'draft', updatedAt: new Date() },
       });
       const approved = status === 'approved';

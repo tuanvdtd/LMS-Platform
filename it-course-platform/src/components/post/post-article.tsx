@@ -166,7 +166,7 @@ function Ending({ post, preview }: { post: PostDetail; preview: boolean }) {
   );
 }
 
-export function PostArticle({ post, actions, preview = false }: { post: PostDetail; actions?: React.ReactNode; preview?: boolean }) {
+export function PostArticle({ post, actions, footer, preview = false }: { post: PostDetail; actions?: React.ReactNode; footer?: React.ReactNode; preview?: boolean }) {
   const { tree, headings } = renderPostHtml(post.bodyHtml);
   return (
     <article className="mx-auto max-w-5xl px-4 pb-24">
@@ -190,6 +190,7 @@ export function PostArticle({ post, actions, preview = false }: { post: PostDeta
         <div className="min-w-0">
           <PostTree tree={tree} />
           <Ending post={post} preview={preview} />
+          {footer && <div className="mt-10">{footer}</div>}
         </div>
         <PostToc headings={headings.filter((h) => h.level === 2)} className="sticky top-24 hidden self-start lg:block" />
       </div>

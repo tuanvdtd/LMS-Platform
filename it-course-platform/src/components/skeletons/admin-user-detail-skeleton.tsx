@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Khớp UserDetail: link quay lại, đầu trang (avatar 64 + 3 dòng + 2 nút), 4 ô số, lưới card 2 cột.
+// Khớp UserDetail: link quay lại, đầu trang (avatar 64 + 3 dòng + 2 nút), 4 ô số, lưới card 2 cột (có thêm card hồ sơ vi phạm).
 export function AdminUserDetailSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Đang tải thông tin người dùng" className="flex flex-col gap-6">
@@ -27,7 +27,7 @@ export function AdminUserDetailSkeleton() {
         ))}
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
-        {Array.from({ length: 4 }, (_, i) => (
+        {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="rounded-2xl border bg-card p-5">
             <Skeleton className="h-5 w-40" />
             <div className="mt-4 flex flex-col gap-3">
