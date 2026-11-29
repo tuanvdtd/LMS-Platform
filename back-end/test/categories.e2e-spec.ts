@@ -130,6 +130,24 @@ describe('GET /api/topics', () => {
     expect(body).toHaveLength(2);
   });
 
+  it('gõ không dấu / gõ dở vẫn ra topic, khớp đúng tên xếp trước', async () => {
+    const ml = await prisma.topic.findUniqueOrThrow({ where: { slug: 'machine-learning' } });
+    const { body } = await request(app.getHttpServer()).get('/api/topics?q=hoc%20may').expect(200);
+    expect(body.map((t: { id: string }) => t.id)).toContain(ml.id);
+    const partial = await request(app.getHttpServer()).get('/api/topics?q=jav').expect(200);
+    expect(partial.body.map((t: { name: string }) => t.name)).toEqual(expect.arrayContaining(['Java', 'JavaScript']));
+    const exact = await request(app.getHttpServer()).get('/api/topics?q=java').expect(200);
+    expect(exact.body[0].name).toBe('Java');
+  });
+
+  it('withCourses=true chỉ trả topic có khoá đang bán', async () => {
+    const { body } = await request(app.getHttpServer()).get('/api/topics?q=a&limit=20&withCourses=true').expect(200);
+    for (const t of body as { id: string }[]) {
+      expect(await prisma.courseTopic.count({ where: { topicId: t.id, course: { status: 'published' } } })).toBeGreaterThan(0);
+    }
+    await request(app.getHttpServer()).get('/api/topics?q=a&withCourses=maybe').expect(400);
+  });
+
   it('q rỗng / thiếu, limit ngoài 1–20 → 400 có path', async () => {
     const res = await request(app.getHttpServer()).get('/api/topics?q=%20').expect(400);
     expect(res.body).toMatchObject({ statusCode: 400, message: 'Dữ liệu không hợp lệ' });

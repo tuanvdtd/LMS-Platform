@@ -108,7 +108,7 @@ export class PostsPublicService {
     return { days: HIGHLIGHT_DAYS, popular, authors };
   }
 
-  // Tìm không dấu trên tiêu đề, như catalog (unaccent đã bật ở migration catalog_unaccent).
+  // Tìm không dấu trên tiêu đề (unaccent bật ở migration catalog_unaccent).
   // ponytail: seq scan trên bài published; đủ cho quy mô hiện tại, chậm thì thêm index trgm.
   private async searchIds(q: string): Promise<string[]> {
     const pattern = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;

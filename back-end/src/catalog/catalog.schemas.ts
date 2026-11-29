@@ -9,7 +9,8 @@ export const listCoursesQuery = z.object({
   topic: z.string().max(100).optional(),
   level: z.enum(SkillLevel).optional(),
   price: z.enum(['free', 'paid']).optional(),
-  sort: z.enum(['newest', 'popular', 'price_asc', 'price_desc']).default('newest'),
+  // Bỏ trống: có q thì xếp theo độ liên quan, không có q thì mới nhất.
+  sort: z.enum(['relevance', 'newest', 'popular', 'price_asc', 'price_desc']).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

@@ -9,7 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import { listCourses } from '@/lib/api/catalog';
 import { cn } from '@/lib/utils';
-import { catalogHref, type CatalogParams, type CatalogSort, type SkillLevel } from '@/types/catalog';
+import { catalogHref, defaultSort, type CatalogParams, type CatalogSort, type SkillLevel } from '@/types/catalog';
 import { SKILL_LEVEL_LABEL } from '@/types/instructor-course';
 import { CatalogFilterSheet } from './catalog-filter-sheet';
 import { SectionHeading } from './catalog-sections';
@@ -19,6 +19,7 @@ const LIMIT = 20;
 const RESULTS_ID = 'tat-ca-khoa-hoc';
 
 const SORT_LABEL: Record<CatalogSort, string> = {
+  relevance: 'Liên quan nhất',
   newest: 'Mới nhất',
   popular: 'Phổ biến',
   price_asc: 'Giá tăng dần',
@@ -180,11 +181,13 @@ async function CatalogResults({ base, params, category, topic }: Scope) {
           )}
           <div className="ml-auto">
             <CatalogSortMenu
-              options={(Object.keys(SORT_LABEL) as CatalogSort[]).map((s) => ({
-                label: SORT_LABEL[s],
-                href: href({ sort: s }),
-                active: (params.sort ?? 'newest') === s,
-              }))}
+              options={(Object.keys(SORT_LABEL) as CatalogSort[])
+                .filter((s) => s !== 'relevance' || params.q)
+                .map((s) => ({
+                  label: SORT_LABEL[s],
+                  href: href({ sort: s }),
+                  active: (params.sort ?? defaultSort(params.q)) === s,
+                }))}
             />
           </div>
         </div>

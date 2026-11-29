@@ -3,18 +3,20 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Hash, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { searchCourses } from '@/lib/api/catalog-client';
+import { topicHref } from '@/lib/category-links';
+import { searchCourses, suggestTopics } from '@/lib/api/catalog-client';
 import type { CourseCard, CourseList } from '@/types/catalog';
+import type { Ref } from '@/types/instructor-course';
 
 const SKELETON_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2'] as const;
 
-// Ô tìm khoá trên header: gõ ≥ 2 ký tự → debounce 250ms gọi /courses?q=&limit=6,
-// huỷ request cũ khi gõ tiếp. Khuôn combobox theo TopicSearch, nhưng mặc định không chọn dòng nào
-// để Enter vẫn đi /courses?q= như trước; ↑↓ đi qua các khoá và dòng "Xem tất cả".
+// Ô tìm khoá trên header: gõ ≥ 2 ký tự → debounce 250ms gọi song song /courses?q=&limit=6 và tối đa 3 chủ đề,
+// huỷ request cũ khi gõ tiếp. Mặc định không chọn dòng nào để Enter vẫn đi /courses?q=;
+// ↑↓ đi qua chủ đề, khoá rồi tới dòng "Xem tất cả".
 export function CourseSearch({
   className = 'flex',
   autoFocus,
@@ -28,7 +30,7 @@ export function CourseSearch({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState('');
-  const [result, setResult] = useState<CourseList | null>(null); // null = đang tải cho term hiện tại
+  const [result, setResult] = useState<{ courses: CourseList; topics: Ref[] } | null>(null); // null = đang tải cho term hiện tại
   const [error, setError] = useState(false);
   const [active, setActive] = useState(-1);
   const [open, setOpen] = useState(false);
@@ -38,7 +40,11 @@ export function CourseSearch({
     if (term.length < 2) return;
     const ctrl = new AbortController();
     const timer = setTimeout(() => {
-      searchCourses(term, ctrl.signal).then(setResult, () => !ctrl.signal.aborted && setError(true));
+      // Chủ đề chỉ là phần thêm: lỗi thì bỏ qua, vẫn hiện khoá.
+      Promise.all([searchCourses(term, ctrl.signal), suggestTopics(term, ctrl.signal).catch(() => [])]).then(
+        ([courses, topics]) => setResult({ courses, topics }),
+        () => !ctrl.signal.aborted && setError(true),
+      );
     }, 250);
     return () => {
       clearTimeout(timer);
@@ -46,10 +52,13 @@ export function CourseSearch({
     };
   }, [term]);
 
-  const items = result?.items ?? [];
+  const topics = result?.topics ?? [];
+  const items = result?.courses.items ?? [];
   const expanded = open && term.length >= 2;
-  const listShown = expanded && items.length > 0; // listbox chỉ tồn tại khi có khoá để chọn
-  const footerIdx = items.length;
+  const listShown = expanded && topics.length + items.length > 0; // listbox chỉ tồn tại khi có dòng để chọn
+  const courseIdx = topics.length;
+  const footerIdx = courseIdx + items.length;
+  const count = items.length ? footerIdx + 1 : footerIdx; // "Xem tất cả" chỉ có khi có khoá
   const shown = term.length > 24 ? `${term.slice(0, 24)}…` : term;
 
   function close() {
@@ -73,9 +82,12 @@ export function CourseSearch({
     navigate(`/course/${c.slug}`);
   }
 
+  function goTopic(t: Ref) {
+    navigate(topicHref(t.slug));
+  }
+
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return; // đang ghép dấu (Telex/IME); Safari báo keyCode 229 cho Enter chốt từ
-    const count = items.length ? items.length + 1 : 0; // các khoá + dòng "Xem tất cả"
     if (e.key === 'ArrowDown' && count) {
       e.preventDefault();
       setOpen(true);
@@ -84,9 +96,10 @@ export function CourseSearch({
       e.preventDefault();
       setOpen(true);
       setActive((i) => (i <= 0 ? count - 1 : i - 1));
-    } else if (e.key === 'Enter' && expanded && active >= 0 && active < items.length) {
+    } else if (e.key === 'Enter' && expanded && active >= 0 && active < footerIdx) {
       e.preventDefault(); // chặn form submit
-      goCourse(items[active]);
+      if (active < courseIdx) goTopic(topics[active]);
+      else goCourse(items[active - courseIdx]);
     } else if (e.key === 'Escape') {
       close();
     }
@@ -140,7 +153,7 @@ export function CourseSearch({
       </div>
 
       <span className="sr-only" role="status">
-        {!expanded ? '' : error ? 'Không tải được gợi ý' : result === null ? 'Đang tìm khoá học' : items.length ? `${items.length} gợi ý` : 'Không tìm thấy khoá học'}
+        {!expanded ? '' : error ? 'Không tải được gợi ý' : result === null ? 'Đang tìm khoá học' : listShown ? `${topics.length + items.length} gợi ý` : 'Không tìm thấy khoá học'}
       </span>
 
       {expanded && (
@@ -165,56 +178,87 @@ export function CourseSearch({
                 </li>
               ))}
             </ul>
-          ) : items.length === 0 ? (
+          ) : !listShown ? (
             <p className="px-4 py-6 text-center text-sm text-muted-foreground">
               Không tìm thấy khoá học nào cho <span className="text-foreground">&ldquo;{shown}&rdquo;</span>. Thử từ
               khoá khác.
             </p>
           ) : (
-            <ul id={listId} role="listbox" aria-label="Gợi ý khoá học" className="p-1.5">
-              {items.map((c, i) => (
+            <ul id={listId} role="listbox" aria-label="Gợi ý tìm kiếm" className="p-1.5">
+              {topics.map((t, i) => (
                 <li
-                  key={c.id}
+                  key={t.id}
                   id={`${listId}-${i}`}
                   role="option"
                   aria-selected={i === active}
                   onMouseEnter={() => setActive(i)}
-                  onClick={() => goCourse(c)}
+                  onClick={() => goTopic(t)}
                   className={cn(
-                    'flex h-14 cursor-pointer items-center gap-3 rounded-lg px-2.5',
+                    'flex h-10 cursor-pointer items-center gap-3 rounded-lg px-2.5 text-sm',
                     i === active && 'bg-accent',
                   )}
                 >
-                  <Image
-                    src={c.thumbnailUrl}
-                    alt=""
-                    width={64}
-                    height={36}
-                    unoptimized
-                    className="h-9 w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/5"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-1 text-sm font-semibold text-foreground">{c.title}</p>
-                    <p className="truncate text-xs text-muted-foreground">{c.instructor.name}</p>
-                  </div>
+                  <span className="flex h-7 w-16 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                    <Hash className="size-3.5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 truncate font-medium text-foreground">{t.name}</span>
+                  <span className="ml-auto shrink-0 text-xs text-muted-foreground">Chủ đề</span>
                 </li>
               ))}
-              <li aria-hidden className="-mx-1.5 my-1.5 border-t border-border" />
-              <li
-                id={`${listId}-${footerIdx}`}
-                role="option"
-                aria-selected={active === footerIdx}
-                onMouseEnter={() => setActive(footerIdx)}
-                onClick={goSearch}
-                className={cn(
-                  'flex h-10 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-primary',
-                  active === footerIdx && 'bg-accent',
-                )}
-              >
-                <Search className="size-4 shrink-0" aria-hidden />
-                <span className="min-w-0 truncate">Xem tất cả kết quả cho &ldquo;{shown}&rdquo;</span>
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground">{result.total}<span className="sr-only"> khoá học</span></span>
-              </li>
+              {topics.length > 0 && items.length > 0 && <li aria-hidden className="-mx-1.5 my-1.5 border-t border-border" />}
+              {items.map((c, j) => {
+                const i = courseIdx + j;
+                return (
+                  <li
+                    key={c.id}
+                    id={`${listId}-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => goCourse(c)}
+                    className={cn(
+                      'flex h-14 cursor-pointer items-center gap-3 rounded-lg px-2.5',
+                      i === active && 'bg-accent',
+                    )}
+                  >
+                    <Image
+                      src={c.thumbnailUrl}
+                      alt=""
+                      width={64}
+                      height={36}
+                      unoptimized
+                      className="h-9 w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/5"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-1 text-sm font-semibold text-foreground">{c.title}</p>
+                      <p className="truncate text-xs text-muted-foreground">{c.instructor.name}</p>
+                    </div>
+                  </li>
+                );
+              })}
+              {items.length > 0 && (
+                <>
+                  <li aria-hidden className="-mx-1.5 my-1.5 border-t border-border" />
+                  <li
+                    id={`${listId}-${footerIdx}`}
+                    role="option"
+                    aria-selected={active === footerIdx}
+                    onMouseEnter={() => setActive(footerIdx)}
+                    onClick={goSearch}
+                    className={cn(
+                      'flex h-10 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-primary',
+                      active === footerIdx && 'bg-accent',
+                    )}
+                  >
+                    <Search className="size-4 shrink-0" aria-hidden />
+                    <span className="min-w-0 truncate">Xem tất cả kết quả cho &ldquo;{shown}&rdquo;</span>
+                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                      {result.courses.total}
+                      <span className="sr-only"> khoá học</span>
+                    </span>
+                  </li>
+                </>
+              )}
             </ul>
           )}
         </div>

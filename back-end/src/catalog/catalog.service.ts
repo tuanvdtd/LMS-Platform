@@ -7,6 +7,7 @@ import { StorageService } from '../infra/storage.service.js';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../infra/prisma.service.js';
 import type { ListCoursesQuery } from './catalog.schemas.js';
+import { SearchIndexService } from './search-index.js';
 
 // Xem thử được ngay = lecture video có asset ready; dùng chung cho curriculum() và preview() để không lệch nhau.
 const canPreview = (i: {
@@ -34,7 +35,7 @@ export const CARD_SELECT = {
 type CardRow = Prisma.CourseGetPayload<{ select: typeof CARD_SELECT }>;
 export type CourseCard = Omit<CardRow, 'ratingAvg'> & { ratingAvg: number; lectureCount: number; totalDurationSec: number };
 
-const ORDER: Record<ListCoursesQuery['sort'], Prisma.CourseOrderByWithRelationInput[]> = {
+const ORDER: Record<Exclude<ListCoursesQuery['sort'], 'relevance' | undefined>, Prisma.CourseOrderByWithRelationInput[]> = {
   newest: [{ publishedAt: 'desc' }, { id: 'desc' }],
   popular: [{ enrollmentCount: 'desc' }, { publishedAt: 'desc' }, { id: 'desc' }],
   price_asc: [{ priceAmount: 'asc' }, { publishedAt: 'desc' }, { id: 'desc' }],
@@ -49,6 +50,7 @@ export class CatalogService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly search: SearchIndexService,
   ) {}
 
   async list(q: ListCoursesQuery) {
@@ -72,19 +74,39 @@ export class CatalogService {
       topic = { slug: t.slug, name: t.name };
       where.topics = { some: { topicId: t.id } };
     }
-    if (q.q) where.id = { in: await this.searchIds(q.q) };
+    const meta = { page: q.page, limit: q.limit, topic };
+    const skip = (q.page - 1) * q.limit;
+    const sort = q.sort ?? (q.q ? 'relevance' : 'newest');
+    const ranked = q.q ? await this.search.courseIds(q.q) : undefined;
+    if (ranked) where.id = { in: ranked };
 
-    const [total, rows] = await Promise.all([
-      this.prisma.course.count({ where }),
-      this.prisma.course.findMany({
-        where,
-        select: CARD_SELECT,
-        orderBy: ORDER[q.sort],
-        skip: (q.page - 1) * q.limit,
-        take: q.limit,
-      }),
-    ]);
-    return { items: await this.toCards(rows), total, page: q.page, limit: q.limit, topic };
+    if (sort !== 'relevance' || !ranked) {
+      const [total, rows] = await Promise.all([
+        this.prisma.course.count({ where }),
+        this.prisma.course.findMany({
+          where,
+          select: CARD_SELECT,
+          orderBy: ORDER[sort === 'relevance' ? 'newest' : sort],
+          skip,
+          take: q.limit,
+        }),
+      ]);
+      return { items: await this.toCards(rows), total, ...meta };
+    }
+
+    // Thứ hạng nằm ở chỉ mục, không ở DB. Chỉ mục chỉ chứa khoá published nên không lọc thêm thì dùng thẳng,
+    // đỡ một lượt hỏi DB; có lọc thì hỏi DB khoá nào qua lọc rồi giữ thứ tự hạng.
+    const rank = new Map(ranked.map((id, i) => [id, i]));
+    const byRank = (a: string, b: string) => rank.get(a)! - rank.get(b)!;
+    const ids = q.level || q.price || q.category || q.topic
+      ? (await this.prisma.course.findMany({ where, select: { id: true } })).map((r) => r.id).sort(byRank)
+      : ranked;
+    const rows = await this.prisma.course.findMany({
+      where: { status: 'published', id: { in: ids.slice(skip, skip + q.limit) } },
+      select: CARD_SELECT,
+    });
+    rows.sort((a, b) => byRank(a.id, b.id));
+    return { items: await this.toCards(rows), total: ids.length, ...meta };
   }
 
   // lectureCount/totalDurationSec trên bảng courses chưa ai ghi → tính lúc đọc.
@@ -103,17 +125,6 @@ export class CatalogService {
       lectureCount: byId.get(r.id)?._count._all ?? 0,
       totalDurationSec: byId.get(r.id)?._sum.durationSec ?? 0,
     }));
-  }
-
-  // Tìm không dấu trên title/subtitle. unaccent bật ở migration 20261013090000_catalog_unaccent.
-  // Chưa có index → seq scan trên khoá published; đủ cho quy mô đồ án, quá chậm thì chuyển Elasticsearch.
-  private async searchIds(q: string): Promise<string[]> {
-    const pattern = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
-    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
-      SELECT id::text AS id FROM courses
-      WHERE status = 'published'
-        AND (unaccent(title) ILIKE unaccent(${pattern}) OR unaccent(coalesce(subtitle, '')) ILIKE unaccent(${pattern}))`;
-    return rows.map((r) => r.id);
   }
 
   async detail(slug: string) {

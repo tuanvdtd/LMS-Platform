@@ -1,6 +1,6 @@
 // Khớp API back-end/src/catalog. File thuần, không import alias → test bằng node:test.
 export type SkillLevel = 'all_levels' | 'beginner' | 'intermediate' | 'advanced';
-export type CatalogSort = 'newest' | 'popular' | 'price_asc' | 'price_desc';
+export type CatalogSort = 'relevance' | 'newest' | 'popular' | 'price_asc' | 'price_desc';
 
 export interface CourseCard {
   id: string;
@@ -56,7 +56,10 @@ export interface CatalogParams {
 }
 
 const LEVELS: SkillLevel[] = ['all_levels', 'beginner', 'intermediate', 'advanced'];
-const SORTS: CatalogSort[] = ['newest', 'popular', 'price_asc', 'price_desc'];
+const SORTS: CatalogSort[] = ['relevance', 'newest', 'popular', 'price_asc', 'price_desc'];
+
+// Có từ khoá thì mặc định xếp theo độ liên quan; không có từ khoá thì không có gì để so độ liên quan.
+export const defaultSort = (q?: string): CatalogSort => (q ? 'relevance' : 'newest');
 
 export function formatHoursMinutes(sec: number): string {
   const total = sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0;
@@ -93,7 +96,7 @@ export function parseCatalogParams(sp: Record<string, string | string[] | undefi
   const price = one('price');
   if (price === 'free' || price === 'paid') out.price = price;
   const sort = one('sort');
-  if (sort && (SORTS as string[]).includes(sort)) out.sort = sort as CatalogSort;
+  if (sort && (SORTS as string[]).includes(sort) && (sort !== 'relevance' || out.q)) out.sort = sort as CatalogSort;
   const page = Number(one('page'));
   if (Number.isInteger(page) && page > 1) out.page = page;
   return out;
@@ -106,7 +109,7 @@ export function catalogHref(base: string, params: CatalogParams, patch: Partial<
   if (next.q) sp.set('q', next.q);
   if (next.level) sp.set('level', next.level);
   if (next.price) sp.set('price', next.price);
-  if (next.sort && next.sort !== 'newest') sp.set('sort', next.sort);
+  if (next.sort && next.sort !== defaultSort(next.q) && (next.sort !== 'relevance' || next.q)) sp.set('sort', next.sort);
   if (next.page > 1) sp.set('page', String(next.page));
   const s = sp.toString();
   return s ? `${base}?${s}` : base;
