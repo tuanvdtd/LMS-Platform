@@ -16,6 +16,8 @@ export const NOTIF_META: Record<NotificationType, Meta> = {
   course_nudge: { label: 'Nhắc học', audience: 'student' },
   // Báo đổi tài khoản nhận doanh thu, phòng bị chiếm phiên đăng nhập.
   payout_account: { label: 'Tài khoản nhận tiền', audience: 'instructor' },
+  // Người nhận là giảng viên hoặc tác giả blog — hiện chỉ giảng viên thật được đăng bài.
+  content_moderation: { label: 'Kiểm duyệt nội dung', audience: 'instructor' },
 };
 
 // Chip trang Thông báo: học viên thường không bao giờ nhận loại của giảng viên → không hiện chip đó.
@@ -31,6 +33,7 @@ export const metaOf = (type: string): Meta =>
 export function toastKind(n: Pick<AppNotification, 'type' | 'data'>): 'success' | 'error' | 'info' {
   if (n.type === 'verdict') return n.data.status === 'accepted' ? 'success' : 'error';
   if (n.type === 'course_review' || n.type === 'instructor_application') return n.data.approved ? 'success' : 'error';
+  if (n.type === 'content_moderation') return n.data.action === 'removed' ? 'error' : 'success';
   return 'info';
 }
 

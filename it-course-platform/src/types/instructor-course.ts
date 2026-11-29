@@ -58,6 +58,8 @@ export interface CourseDetail {
   priceAmount: number;
   publishedAt: string | null; // khác null → giá đã khoá
   lastReview: LastReview | null;
+  removedReason: string | null;
+  removedAt: string | null;
   title: string;
   subtitle: string | null;
   description: string | null;

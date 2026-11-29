@@ -332,6 +332,25 @@ export function accountLockedMail(feUrl: string, reason: string, until: Date | n
   });
 }
 
+// Admin gỡ khoá đang bán / bài blog. Lý do do admin nhập → render() tự escape qua trường reason.
+export function contentRemovedMail(feUrl: string, a: { kind: 'course' | 'post'; title: string; reason: string; courseId?: string }) {
+  const course = a.kind === 'course';
+  const noun = course ? 'Khoá học' : 'Bài viết';
+  const t = `<b style="color:${C.ink}">${escapeHtml(a.title)}</b>`;
+  return render({
+    subject: `${noun} "${a.title}" đã bị gỡ khỏi Aolumi`,
+    preheader: `${noun} không còn hiển thị công khai. Xem lý do bên trong.`,
+    status: ['danger', 'Đã gỡ'],
+    heading: `${noun} của bạn đã bị gỡ`,
+    body: course
+      ? `${t} đã bị gỡ khỏi catalog và tạm ngừng bán. Học viên đã ghi danh vẫn học bình thường. Lý do:`
+      : `${t} không còn hiển thị trên Blog. Lý do:`,
+    reason: a.reason,
+    cta: course ? ['Chỉnh sửa và gửi duyệt lại', `${feUrl}/instructor/courses/${a.courseId}/manage/goals`] : ['Xem bài viết của tôi', `${feUrl}/posts`],
+    note: 'Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ đội ngũ hỗ trợ của Aolumi.',
+  });
+}
+
 // Báo đổi tài khoản nhận tiền: phòng khi người khác chiếm phiên đăng nhập rồi đổi nơi nhận doanh thu.
 export function payoutAccountChangedMail(feUrl: string, a: { accountName: string; masked: string; at: Date }) {
   return render({

@@ -360,6 +360,8 @@ model Course {
   currency             String       @default("VND")
   status               CourseStatus @default(draft)
   publishedAt          DateTime?
+  removedReason        String? // admin gỡ khoá đang bán; xoá khi được duyệt lên lại hoặc đăng lại
+  removedAt            DateTime?
   copyrightConfirmedAt DateTime?
 
   // Trang "Học viên mục tiêu". Độ dài/số mục kiểm lúc gửi duyệt (service).
@@ -1103,6 +1105,7 @@ enum NotificationType {
   instructor_application
   post_comment
   course_nudge
+  content_moderation
   payout_account
 }
 
@@ -1436,6 +1439,7 @@ model Post {
   relatedCourseId String?    @db.Uuid
   publishedAt     DateTime?
   removedReason   String?
+  removedAt       DateTime?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
   likeCount       Int        @default(0) // cộng/trừ cùng transaction với post_likes
@@ -1634,6 +1638,7 @@ enum ReportTargetType {
   review
   quiz_question
   qa_question
+  post
   qa_answer
 }
 
@@ -1641,6 +1646,7 @@ enum ReportReason {
   copyright
   inaccurate
   spam
+  inappropriate
   other
 }
 
@@ -1748,15 +1754,20 @@ enum AuditAction {
   user_lock
   user_unlock
   user_revoke_sessions
+  course_remove
+  course_restore
+  post_remove
+  post_restore
+  report_dismiss
 }
 
-// targetId không FK: gói sau ghi cả thao tác lên khoá/bình luận..., tiền tố của action cho biết loại đối tượng.
+// targetId không FK: action cho biết loại đối tượng (user_*, course_*, post_*, report_* = id nội dung bị báo cáo).
 model AuditLog {
   id        String      @id @default(uuid(7)) @db.Uuid
   actorId   String?     @db.Uuid
   action    AuditAction
   targetId  String      @db.Uuid
-  data      Json        @default("{}") // user_lock: { reason, expiresAt }
+  data      Json        @default("{}") // user_lock: { reason, expiresAt, evidence: { targetType, targetId, title }[] }
   createdAt DateTime    @default(now())
 
   actor User? @relation("auditActor", fields: [actorId], references: [id], onDelete: SetNull)

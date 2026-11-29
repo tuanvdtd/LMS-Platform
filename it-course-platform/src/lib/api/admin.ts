@@ -1,6 +1,7 @@
 import { api } from '@/lib/api/client';
 import type { AdminOverview, AdminUserDetail, AdminUserRow, LockDuration, OverviewRange, UsersFilter } from '@/types/admin';
 import type { AdminPayoutDetail, AdminPayoutRow, ClosePeriodResult, Paged, PayoutStatus } from '@/types/revenue';
+import type { ReportTarget } from '@/types/report';
 
 // API admin. Chỉ gọi từ client component.
 export const getRevenueShare = () =>
@@ -56,7 +57,7 @@ export const listUsers = (f: UsersFilter) =>
 
 export const getUser = (id: string) => api.get<AdminUserDetail>(`/admin/users/${id}`).then((r) => r.data);
 
-export const lockUser = (id: string, body: { reason: string; duration: LockDuration }) =>
+export const lockUser = (id: string, body: { reason: string; duration: LockDuration; evidence?: { targetType: ReportTarget; targetId: string }[] }) =>
   api.post<AdminUserDetail>(`/admin/users/${id}/lock`, body).then((r) => r.data);
 
 export const unlockUser = (id: string) => api.post<AdminUserDetail>(`/admin/users/${id}/unlock`).then((r) => r.data);

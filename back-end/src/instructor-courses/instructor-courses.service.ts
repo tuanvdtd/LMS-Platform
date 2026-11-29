@@ -27,6 +27,8 @@ export const COURSE_SELECT = {
   requirements: true,
   targetAudience: true,
   updatedAt: true,
+  removedReason: true,
+  removedAt: true,
   category: { select: { id: true, slug: true, name: true, parent: REF } },
   topics: {
     select: { isPrimary: true, topic: REF },

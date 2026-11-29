@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Check, ChevronLeft, CircleAlert, Eye, Lock } from 'lucide-react';
 import { CourseStatusBadge } from '@/components/shared/course-status-badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import { ChecklistSidebar } from './checklist-sidebar';
 import { useCourse } from './course-provider';
@@ -65,6 +65,20 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
                 <Lock />
                 <AlertDescription className="text-inherit">
                   Khoá đang chờ duyệt nên tạm khoá chỉnh sửa. Bạn sẽ nhận thông báo khi có kết quả.
+                </AlertDescription>
+              </Alert>
+            )}
+            {course.removedAt && course.status !== 'published' && (
+              <Alert variant="destructive">
+                <CircleAlert />
+                <AlertTitle>Khoá học đã bị gỡ khỏi Aolumi</AlertTitle>
+                <AlertDescription className="text-inherit">
+                  <p className="whitespace-pre-line">{course.removedReason}</p>
+                  <p>
+                    {course.status === 'in_review'
+                      ? 'Khoá đang chờ duyệt lại.'
+                      : 'Sửa nội dung theo lý do trên rồi gửi duyệt lại. Học viên đã ghi danh vẫn học bình thường.'}
+                  </p>
                 </AlertDescription>
               </Alert>
             )}

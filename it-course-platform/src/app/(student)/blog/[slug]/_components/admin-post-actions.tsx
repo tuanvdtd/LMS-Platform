@@ -10,14 +10,7 @@ import { authClient } from '@/lib/auth-client';
 import { apiMessage } from '@/lib/api/checkout';
 import { adminRemovePost } from '@/lib/api/my-posts';
 import { isAdmin } from '@/lib/instructor-role';
-
-const PRESETS = [
-  'Quảng cáo hoặc spam.',
-  'Nội dung sai sự thật hoặc gây hiểu lầm.',
-  'Có dấu hiệu vi phạm bản quyền.',
-  'Ngôn từ xúc phạm hoặc gây thù ghét.',
-  'Không liên quan tới công nghệ và học tập.',
-];
+import { POST_REMOVE_PRESETS } from '@/types/report';
 
 // Nút "Gỡ bài" trên trang đọc, chỉ admin thấy. Tác giả thấy lý do ở "Bài viết của tôi" và không tự xuất bản lại được.
 export function AdminPostActions({ postId }: { postId: string }) {
@@ -50,7 +43,7 @@ export function AdminPostActions({ postId }: { postId: string }) {
         onOpenChange={setOpen}
         title="Gỡ bài viết này?"
         description="Bài sẽ ẩn khỏi Blog. Tác giả thấy lý do và không tự xuất bản lại được; quản trị viên có thể mở lại về nháp."
-        presets={PRESETS}
+        presets={POST_REMOVE_PRESETS}
         max={500}
         busy={busy}
         onConfirm={remove}

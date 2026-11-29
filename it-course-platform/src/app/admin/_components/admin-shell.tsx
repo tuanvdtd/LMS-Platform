@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeCheck, ChevronDown, ClipboardCheck, House, LayoutDashboard, Library, LockKeyhole, LogOut, Menu, PenLine, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, ChevronDown, ClipboardCheck, Flag, House, LayoutDashboard, Library, LockKeyhole, LogOut, Menu, PenLine, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -18,11 +18,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { listReports } from '@/lib/api/reports';
 import { listApprovals } from '@/lib/api/course-approvals';
 import { listApplications } from '@/lib/api/instructor-application';
 import { cn } from '@/lib/utils';
 
-type CountKey = 'courses' | 'applications';
+type CountKey = 'courses' | 'applications' | 'reports';
 type NavLink = { href: string; label: string; icon: LucideIcon; adminOnly?: true; count?: CountKey; exact?: true };
 
 // adminOnly: moderator không thấy (layout cũng trả 403 nếu mở thẳng URL).
@@ -34,6 +35,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       // Nhóm đã nói "duyệt" → nhãn ngắn, vừa sidebar 256px kèm số đang chờ.
       { href: '/admin/course-approvals', label: 'Khoá học', icon: ClipboardCheck, count: 'courses' },
       { href: '/admin/instructor-applications', label: 'Giảng viên cao cấp', icon: BadgeCheck, adminOnly: true, count: 'applications' },
+      { href: '/admin/reports', label: 'Báo cáo vi phạm', icon: Flag, adminOnly: true, count: 'reports' },
     ],
   },
   {
@@ -67,6 +69,12 @@ function usePendingCounts(admin: boolean) {
     };
     listApprovals({ status: 'pending', page: 1 }).then(set('courses'), () => undefined);
     if (admin) listApplications({ status: 'pending', page: 1 }).then(set('applications'), () => undefined);
+    if (admin) {
+      listReports({ tab: 'open', type: 'course', page: 1 }).then(
+        (d) => set('reports')({ total: d.openCounts.course + d.openCounts.post }),
+        () => undefined,
+      );
+    }
     return () => {
       stale = true;
     };

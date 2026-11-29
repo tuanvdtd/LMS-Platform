@@ -1,8 +1,9 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { AUTH, type Auth, authCall, isStaff } from '../auth/auth.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { authorRecord, loadRemovals } from '../moderation/author-record.js';
 import { MailService } from '../mail/mail.service.js';
 import { earnedItems } from '../revenue/revenue.service.js';
 import { USERS_PAGE_SIZE, type LockUserInput, type UsersQuery } from './admin.schemas.js';
@@ -23,6 +24,9 @@ const LIST_SELECT = {
   instructorProfile: { select: { userId: true } },
   _count: { select: { enrollments: true, courses: true } },
 } satisfies Prisma.UserSelect;
+
+const invalidEvidence = () =>
+  new BadRequestException({ statusCode: 400, code: 'INVALID_EVIDENCE', message: 'Căn cứ phải là nội dung của người này và đã từng bị gỡ' });
 
 const notLocked = () =>
   new ConflictException({ statusCode: 409, code: 'USER_NOT_LOCKED', message: 'Tài khoản đang không bị khoá' });
@@ -81,7 +85,7 @@ export class AdminUsersService {
   async detail(id: string, now = new Date()) {
     const u = await this.target(id);
     const roles = rolesOf(u.role);
-    const [enrollmentCount, completedCount, enrollments, paid, orders, teaching, sessions, audit] = await Promise.all([
+    const [enrollmentCount, completedCount, enrollments, paid, orders, teaching, sessions, audit, moderation] = await Promise.all([
       this.prisma.enrollment.count({ where: { userId: id } }),
       this.prisma.enrollment.count({ where: { userId: id, completedAt: { not: null } } }),
       this.prisma.enrollment.findMany({
@@ -104,6 +108,7 @@ export class AdminUsersService {
         select: { id: true, ipAddress: true, userAgent: true, createdAt: true, updatedAt: true },
       }),
       this.audit.forTarget(id),
+      authorRecord(this.prisma, id),
     ]);
     const s = lockState(u, now);
     return {
@@ -138,12 +143,14 @@ export class AdminUsersService {
       teaching,
       sessions,
       audit,
+      moderation,
     };
   }
 
   // Better Auth tự thu hồi mọi phiên (DB + Redis) khi ban.
   async lock(id: string, actorId: string, input: LockUserInput, headers: Headers) {
     const u = await this.target(id);
+    const evidence = await this.evidenceFor(id, input.evidence);
     const banExpiresIn = banSeconds(input.duration);
     const { user } = await authCall(() =>
       this.auth.api.banUser({ body: { userId: id, banReason: input.reason, banExpiresIn }, headers }),
@@ -153,7 +160,7 @@ export class AdminUsersService {
       actorId,
       action: 'user_lock',
       targetId: id,
-      data: { reason: input.reason, expiresAt: expiresAt?.toISOString() ?? null },
+      data: { reason: input.reason, expiresAt: expiresAt?.toISOString() ?? null, evidence },
     });
     await this.mail.sendAccountLocked(u.email, input.reason, expiresAt);
     return this.detail(id);
@@ -172,6 +179,18 @@ export class AdminUsersService {
     await authCall(() => this.auth.api.revokeUserSessions({ body: { userId: id }, headers }));
     await this.audit.record({ actorId, action: 'user_revoke_sessions', targetId: id });
     return this.detail(id);
+  }
+
+  private async evidenceFor(userId: string, picked: LockUserInput['evidence']) {
+    if (!picked.length) return [];
+    const { removals } = await loadRemovals(this.prisma, userId);
+    const byId = new Map(removals.map((r) => [r.targetId, r]));
+    const valid = picked.map((p) => {
+      const r = byId.get(p.targetId);
+      if (!r || r.targetType !== p.targetType) throw invalidEvidence();
+      return { targetType: r.targetType, targetId: r.targetId, title: r.title };
+    });
+    return [...new Map(valid.map((e) => [e.targetId, e])).values()];
   }
 
   // id sai dạng / không có / tài khoản staff → 404 (không lộ là staff).

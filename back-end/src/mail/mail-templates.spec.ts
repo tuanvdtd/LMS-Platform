@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   accountLockedMail,
+  contentRemovedMail,
   courseNudgeMail,
   courseReviewedMail,
   instructorApplicationReviewedMail,
@@ -66,5 +67,16 @@ describe('mail templates', () => {
     expect(html).toContain('&lt;b&gt;spam&lt;/b&gt;');
     expect(html).toContain('10:00 ngày 30/11/2026');
     expect(accountLockedMail(FE, 'x', null).html).toContain('vĩnh viễn');
+  });
+
+  it('mail gỡ nội dung escape tiêu đề + lý do, link đúng nơi sửa', () => {
+    const c = contentRemovedMail(FE, { kind: 'course', title: '<b>K</b>', reason: 'Vi phạm <i>bản quyền</i>', courseId: 'c-1' });
+    expect(c.subject).toBe('Khoá học "<b>K</b>" đã bị gỡ khỏi Aolumi');
+    expect(c.html).toContain('&lt;b&gt;K&lt;/b&gt;');
+    expect(c.html).toContain('Vi phạm &lt;i&gt;bản quyền&lt;/i&gt;');
+    expect(c.html).toContain(`${FE}/instructor/courses/c-1/manage/goals`);
+    const p = contentRemovedMail(FE, { kind: 'post', title: 'B', reason: 'Spam' });
+    expect(p.subject).toBe('Bài viết "B" đã bị gỡ khỏi Aolumi');
+    expect(p.html).toContain(`${FE}/posts`);
   });
 });
