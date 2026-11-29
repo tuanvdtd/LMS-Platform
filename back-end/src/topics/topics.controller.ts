@@ -2,31 +2,30 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { Occupation } from '@prisma/client';
 import { z } from 'zod';
 import { Public } from '../auth/decorators.js';
+import { SearchIndexService } from '../catalog/search-index.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 
 const searchQuery = z.object({
   q: z.string().trim().min(1).max(50),
   limit: z.coerce.number().int().min(1).max(20).default(10),
+  // Ô tìm trên header chỉ gợi ý topic có khoá để trang topic không rỗng; ô chọn topic của giảng viên cần đủ.
+  withCourses: z.stringbool().default(false),
 });
 
 const popularQuery = z.object({ occupation: z.enum(Occupation) });
 
-// Ô "Chủ đề chính" ở trang tổng quan. ILIKE dùng được
-// index idx_topics_name_trgm (gin_trgm_ops).
 @Public()
 @Controller('topics')
 export class TopicsController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly search: SearchIndexService,
+  ) {}
 
   @Get()
-  search(@Query(new ZodValidationPipe(searchQuery)) query: z.output<typeof searchQuery>) {
-    return this.prisma.topic.findMany({
-      where: { name: { contains: query.q, mode: 'insensitive' } },
-      orderBy: { name: 'asc' },
-      take: query.limit,
-      select: { id: true, slug: true, name: true },
-    });
+  find(@Query(new ZodValidationPipe(searchQuery)) query: z.output<typeof searchQuery>) {
+    return this.search.topics(query.q, query.limit, query.withCourses);
   }
 
   // Chip "Phổ biến với học viên như bạn" ở bước 2 onboarding.

@@ -224,12 +224,28 @@ describe('Catalog công khai (e2e)', () => {
       expect(res2.body.items.map((c: { id: string }) => c.id)).toEqual([sub.id]);
     });
 
-    it('ký tự % và _ trong q là chữ thường, không phải wildcard', async () => {
-      const c = await makeCourse({ title: `Lit ${TOKEN}x` });
-      const q = (s: string) => get(`/api/courses?q=${encodeURIComponent(s)}`).expect(200);
-      expect((await q(`${TOKEN}%`)).body.total).toBe(0);
-      expect((await q(`${TOKEN}_`)).body.total).toBe(0); // "_" khớp 1 ký tự nếu là wildcard → sẽ khớp "...x"
-      expect((await q(`${TOKEN}x`)).body.items.map((i: { id: string }) => i.id)).toContain(c.id);
+    it('tìm theo tiền tố, sửa lỗi gõ, từ không cần liền nhau; có q thì xếp theo độ liên quan', async () => {
+      const exact = await makeCourse({ title: `Kubernetes ${TOKEN}rank` });
+      const weaker = await makeCourse({ title: `Nhập môn ${TOKEN}rank` });
+      await prisma.course.update({ where: { id: weaker.id }, data: { subtitle: 'Có nhắc tới kubernetes' } });
+      const ids = async (s: string, extra = '') =>
+        (await get(`/api/courses?q=${encodeURIComponent(s)}${extra}`).expect(200)).body.items.map((i: { id: string }) => i.id);
+
+      expect(await ids(`kuber ${TOKEN}rank`)).toEqual([exact.id, weaker.id]);
+      expect(await ids(`kubernetse ${TOKEN}rank`)).toEqual([exact.id, weaker.id]);
+      expect(await ids(`${TOKEN}rank kubernetes`)).toEqual([exact.id, weaker.id]);
+      expect(await ids(`kubernetes ${TOKEN}rank`, '&sort=newest')).toEqual([weaker.id, exact.id]);
+    });
+
+    it('chỉ mục cập nhật ngay khi khoá đổi tiêu đề hoặc bị gỡ', async () => {
+      const c = await makeCourse({ title: `Cũ ${TOKEN}live` });
+      const total = async (s: string) => (await get(`/api/courses?q=${encodeURIComponent(s)}`).expect(200)).body.total;
+      expect(await total(`${TOKEN}live`)).toBe(1);
+      await prisma.course.update({ where: { id: c.id }, data: { title: `Mới ${TOKEN}fresh` } });
+      expect(await total(`${TOKEN}live`)).toBe(0);
+      expect(await total(`${TOKEN}fresh`)).toBe(1);
+      await prisma.course.update({ where: { id: c.id }, data: { status: 'unpublished' } });
+      expect(await total(`${TOKEN}fresh`)).toBe(0);
     });
 
     it('lỗi 400 không mang Cache-Control public', async () => {

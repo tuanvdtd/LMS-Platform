@@ -1,5 +1,6 @@
 import { api } from '@/lib/api/client';
 import type { CourseList } from '@/types/catalog';
+import type { Ref } from '@/types/instructor-course';
 
 // Tách khỏi lib/api/catalog.ts: file đó chỉ chạy ở server (fetch next.revalidate, Sentry server).
 // Gọi từ client khi bấm "Xem thử" — URL ký sống 1 giờ, không cache.
@@ -17,6 +18,12 @@ export async function listPopularCourses(category?: string) {
 // Gợi ý dưới ô tìm trên header. signal để huỷ request cũ khi gõ tiếp.
 export async function searchCourses(q: string, signal: AbortSignal) {
   const { data } = await api.get<CourseList>('/courses', { params: { q, limit: 6, page: 1 }, signal });
+  return data;
+}
+
+// Chủ đề gợi ý dưới ô tìm: chỉ chủ đề đang có khoá, để bấm vào không gặp trang rỗng.
+export async function suggestTopics(q: string, signal: AbortSignal) {
+  const { data } = await api.get<Ref[]>('/topics', { params: { q, limit: 3, withCourses: true }, signal });
   return data;
 }
 

@@ -27,6 +27,15 @@ test('catalogHref: đổi bộ lọc thì về trang 1, bỏ tham số mặc đ�
   assert.equal(catalogHref('/courses', { sort: 'popular', page: 1 }, { sort: 'newest' }), '/courses');
 });
 
+test('sort relevance: mặc định khi có từ khoá, vô nghĩa khi không có', () => {
+  assert.equal(parseCatalogParams({ q: 'react', sort: 'relevance' }).sort, 'relevance');
+  assert.equal(parseCatalogParams({ sort: 'relevance' }).sort, undefined);
+  assert.equal(catalogHref('/courses', { q: 'react', page: 1 }, { sort: 'relevance' }), '/courses?q=react');
+  assert.equal(catalogHref('/courses', { q: 'react', page: 1 }, { sort: 'newest' }), '/courses?q=react&sort=newest');
+  assert.equal(catalogHref('/courses', { q: 'react', sort: 'newest', page: 1 }, { q: undefined }), '/courses');
+  assert.equal(catalogHref('/courses', { q: 'react', sort: 'relevance', page: 1 }, { q: undefined }), '/courses');
+});
+
 test('curriculumSummary đếm cả quiz, bài code; thời lượng chỉ tính bài giảng', () => {
   const it = (type: 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise', durationSec: number) => ({ id: '', title: '', type, durationSec, isPreview: false });
   assert.equal(
