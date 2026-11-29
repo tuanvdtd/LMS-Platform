@@ -8,11 +8,24 @@ import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { topicHref } from '@/lib/category-links';
+import { highlight } from '@/lib/search-highlight';
 import { searchCourses, suggestTopics } from '@/lib/api/catalog-client';
 import type { CourseCard, CourseList } from '@/types/catalog';
 import type { Ref } from '@/types/instructor-course';
 
 const SKELETON_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2'] as const;
+
+function Highlighted({ text, q }: { text: string; q: string }) {
+  return highlight(text, q).map((p, i) =>
+    p.hit ? (
+      <mark key={i} className="bg-transparent text-primary">
+        {p.text}
+      </mark>
+    ) : (
+      <span key={i}>{p.text}</span>
+    ),
+  );
+}
 
 // Ô tìm khoá trên header: gõ ≥ 2 ký tự → debounce 250ms gọi song song /courses?q=&limit=6 và tối đa 3 chủ đề,
 // huỷ request cũ khi gõ tiếp. Mặc định không chọn dòng nào để Enter vẫn đi /courses?q=;
@@ -201,7 +214,9 @@ export function CourseSearch({
                   <span className="flex h-7 w-16 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                     <Hash className="size-3.5" aria-hidden />
                   </span>
-                  <span className="min-w-0 truncate font-medium text-foreground">{t.name}</span>
+                  <span className="min-w-0 truncate font-medium text-foreground">
+                    <Highlighted text={t.name} q={term} />
+                  </span>
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">Chủ đề</span>
                 </li>
               ))}
@@ -230,7 +245,9 @@ export function CourseSearch({
                       className="h-9 w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/5"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-1 text-sm font-semibold text-foreground">{c.title}</p>
+                      <p className="line-clamp-1 text-sm font-semibold text-foreground">
+                        <Highlighted text={c.title} q={term} />
+                      </p>
                       <p className="truncate text-xs text-muted-foreground">{c.instructor.name}</p>
                     </div>
                   </li>

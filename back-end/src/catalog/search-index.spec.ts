@@ -1,18 +1,38 @@
-import { courseIndex, fold, searchAll, tokenize, topicIndex } from './search-index.js';
+import type MiniSearch from 'minisearch';
+import { type CourseDoc, courseIndex, fold, searchAll, tokenize, topicIndex } from './search-index.js';
+
+const course = (id: string, title: string, subtitle = '', topics = '', category = ''): CourseDoc => ({
+  id,
+  title,
+  subtitle,
+  topics,
+  category,
+});
 
 const COURSES = [
-  { id: 'react', title: 'React từ cơ bản đến thực chiến với Hooks', subtitle: 'Dựng ứng dụng quản lý công việc', topics: 'React JS · JavaScript' },
-  { id: 'rn', title: 'React Native: từ ý tưởng đến App Store', subtitle: 'Ứng dụng di động bằng Expo', topics: 'React Native' },
-  { id: 'ts', title: 'TypeScript for JavaScript Developers', subtitle: 'Types that reach every corner of your app', topics: 'TypeScript' },
-  { id: 'js', title: 'JavaScript nền tảng cho người mới', subtitle: 'Biến, hàm, mảng và bất đồng bộ', topics: 'JavaScript' },
-  { id: 'docker', title: 'Docker từ zero đến production', subtitle: 'Đóng gói ứng dụng, chạy cả hệ thống với Compose', topics: 'Docker · DevOps' },
-  { id: 'mlops', title: 'MLOps: Deploying ML Models', subtitle: 'Container hoá mô hình', topics: 'Docker · Học máy' },
-  { id: 'ds', title: 'Khoa học dữ liệu nhập môn với Python', subtitle: 'Quy trình khoa học dữ liệu', topics: 'Học máy · Python' },
-  { id: 'node', title: 'Node.js & Express: xây REST API', subtitle: 'Định tuyến và middleware', topics: 'Node.js' },
-  { id: 'unreal', title: 'Unreal Engine 5: Blueprints & C++', subtitle: 'Gameplay bằng C++', topics: 'C++' },
-  { id: 'unity', title: 'Unity Game Development', subtitle: 'Script bằng C#', topics: 'C#' },
+  course('react', 'React từ cơ bản đến thực chiến với Hooks', 'Dựng ứng dụng quản lý công việc', 'React JS · JavaScript'),
+  course('rn', 'React Native: từ ý tưởng đến App Store', 'Ứng dụng di động bằng Expo', 'React Native'),
+  course('ts', 'TypeScript for JavaScript Developers', 'Types that reach every corner of your app', 'TypeScript'),
+  course('js', 'JavaScript nền tảng cho người mới', 'Biến, hàm, mảng và bất đồng bộ', 'JavaScript'),
+  course('docker', 'Docker từ zero đến production', 'Đóng gói ứng dụng, chạy cả hệ thống với Compose', 'Docker · DevOps'),
+  course('mlops', 'MLOps: Deploying ML Models', 'Container hoá mô hình', 'Docker · Học máy'),
+  course('ds', 'Khoa học dữ liệu nhập môn với Python', 'Quy trình khoa học dữ liệu', 'Học máy · Python'),
+  course('ml', 'Machine Learning A–Z in Python', 'Regression and classification', 'Python'),
+  course('node', 'Node.js & Express: xây REST API', 'Định tuyến và middleware', 'Node.js'),
+  course('unreal', 'Unreal Engine 5: Blueprints & C++', 'Gameplay bằng C++', 'C++'),
+  course('unity', 'Unity Game Development', 'Script bằng C#', 'C#'),
+  course('k8s', 'Kubernetes cho DevOps Engineer', 'Triển khai và tự phục hồi', 'Kubernetes'),
+  course('pg', 'PostgreSQL cho Backend Developer', 'Kiểu dữ liệu và chỉ mục', 'PostgreSQL', 'Thiết kế & Phát triển cơ sở dữ liệu · Phát triển'),
+  course('dsa', 'Cấu trúc dữ liệu & Giải thuật', 'Tự cài đặt danh sách liên kết, cây, đồ thị', 'Thuật toán'),
+  course('pytest', 'Kiểm thử Python với pytest', 'Fixture và mock', 'pytest'),
+  course('who', 'Ai cũng học được Git', 'Nhánh, commit, pull request', 'Git'),
+  course('scatter', 'Năng suất nhóm', 'Lý thuyết quản trị công ty, dữ liệu cơ bản cho cơ sở kinh doanh và việc nhóm'),
 ];
-const courses = courseIndex(COURSES);
+
+let courses: MiniSearch<CourseDoc>;
+beforeAll(async () => {
+  courses = await courseIndex(COURSES);
+});
 const ids = (q: string) => searchAll(courses, q).map((h) => h.id);
 
 describe('tokenize', () => {
@@ -24,6 +44,12 @@ describe('tokenize', () => {
   it('giữ c++ / c#, tách và nối từ có dấu chấm', () => {
     expect(tokenize('Node.js & C++ / C#, ASP.NET.')).toEqual(['node', 'js', 'nodejs', 'c++', 'c#', 'asp', 'net', 'aspnet']);
     expect(tokenize(' + — . ')).toEqual([]);
+  });
+
+  it('cặp từ liền nhau bỏ qua hư từ, không nối qua dấu câu', () => {
+    expect(tokenize('Cấu trúc dữ liệu & Giải thuật', 'pairs')).toEqual(['cau_truc', 'truc_du', 'du_lieu', 'lieu_giai', 'giai_thuat']);
+    expect(tokenize('dữ liệu và giải thuật', 'pairs')).toEqual(['du_lieu', 'lieu_giai', 'giai_thuat']);
+    expect(tokenize('React JS: Hooks', 'pairs')).toEqual(['react_js']);
   });
 });
 
@@ -42,6 +68,11 @@ describe('searchAll', () => {
     expect(ids('react hooks')).toEqual(['react']);
   });
 
+  it('các từ đứng liền nhau được xếp trên các từ nằm rải rác', () => {
+    expect(ids('quản lý công việc')[0]).toBe('react');
+    expect(ids('quản lý công việc')).toContain('scatter');
+  });
+
   it('có kết quả đúng thì không kéo theo kết quả sửa lỗi', () => {
     expect(ids('react')).not.toContain('ts'); // "reach" cách "react" 1 ký tự
   });
@@ -50,6 +81,10 @@ describe('searchAll', () => {
     expect(ids('dokcer')).toEqual(expect.arrayContaining(['docker', 'mlops']));
     expect(ids('reakt hoks')).toEqual(['react']);
     expect(ids('jvs')).toEqual([]); // từ ngắn không sửa lỗi, nếu không "jvs" sẽ khớp "js"
+  });
+
+  it('từ có trong từ điển là gõ đúng, không sửa lỗi', () => {
+    expect(ids('pentest')).toEqual([]); // sửa lỗi 2 ký tự thì ra "pytest"
   });
 
   it('từ đệm không bắt buộc khớp nhưng được cộng điểm', () => {
@@ -69,13 +104,30 @@ describe('searchAll', () => {
     expect(ids('node.js')).toEqual(['node']);
   });
 
+  it('viết tắt và tên tiếng Anh/Việt của cùng khái niệm tìm ra nhau', () => {
+    expect(ids('k8s')).toEqual(['k8s']);
+    expect(ids('ML')).toEqual(expect.arrayContaining(['ml', 'mlops', 'ds']));
+    expect(ids('machine learning')).toEqual(expect.arrayContaining(['ml', 'mlops', 'ds']));
+    expect(ids('c sharp')).toEqual(['unity']);
+    expect(ids('dsa')).toEqual(['dsa']);
+    expect(ids('cấu trúc dữ liệu và giải thuật')).toEqual(['dsa']);
+  });
+
+  it('cách gọi nhiều từ trong từ điển phải đứng liền nhau', () => {
+    expect(ids('csdl')).toEqual(['pg']); // "scatter" có cơ, sở, dữ liệu nhưng không liền nhau
+  });
+
+  it('viết tắt trùng chữ thường chỉ mở rộng một chiều', () => {
+    expect(ids('trí tuệ nhân tạo')).not.toContain('who'); // "Ai cũng học được" không phải AI
+  });
+
   it('không có từ nào → rỗng', () => {
     expect(ids('%_')).toEqual([]);
     expect(ids('vue')).toEqual([]);
   });
 
-  it('lọc kết quả (topic có khoá)', () => {
-    const topics = topicIndex([
+  it('lọc kết quả (topic có khoá)', async () => {
+    const topics = await topicIndex([
       { id: '1', slug: 'python', name: 'Python', courseCount: 3 },
       { id: '2', slug: 'pytorch', name: 'PyTorch', courseCount: 0 },
     ]);
@@ -83,8 +135,8 @@ describe('searchAll', () => {
     expect(searchAll(topics, 'py', (h) => (h.courseCount as number) > 0).map((h) => h.id)).toEqual(['1']);
   });
 
-  it('topic khớp ngang nhau thì topic nhiều khoá lên trước', () => {
-    const topics = topicIndex([
+  it('topic khớp ngang nhau thì topic nhiều khoá lên trước', async () => {
+    const topics = await topicIndex([
       { id: 'pytest', slug: 'pytest', name: 'pytest', courseCount: 1 },
       { id: 'python', slug: 'python', name: 'Python', courseCount: 8 },
     ]);
