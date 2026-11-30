@@ -28,6 +28,7 @@ import { CourseReviews } from './course-reviews';
 import { CurriculumAccordion } from './curriculum-accordion';
 import { AdminCourseActions } from './admin-course-actions';
 import { ReportButton } from '@/components/shared/report-button';
+import { AlsoEnrolledSection } from '@/components/shared/also-enrolled-section';
 import { PausingVideo } from '@/components/shared/pausing-video';
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
@@ -239,6 +240,13 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
             <p className="text-sm leading-relaxed whitespace-pre-line text-foreground">{course.description}</p>
           </section>
         )}
+
+        {/* Cột chính chừa chỗ cho khung mua bên phải: 3 cột từ xl để card giữ bề rộng như lưới danh mục. */}
+        <AlsoEnrolledSection
+          title="Học viên khoá này cũng học"
+          courses={course.alsoEnrolled}
+          gridClassName="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        />
 
         <section id="giang-vien" className="rounded-xl border bg-card p-6">
           <h2 className="mb-4 text-lg font-semibold text-foreground">Giảng viên</h2>

@@ -7,6 +7,7 @@ export function reasonText(r: Reason): string {
     return r.blockedTopic
       ? `Nên vững ${r.topic.name} (${r.pct}%) trước khi học ${r.blockedTopic.name}`
       : `Bạn đạt ${r.pct}% ở ${r.topic.name}`;
+  if (r.type === 'because_enrolled') return `Vì bạn đã học ${r.course.title}`;
   if (r.type === 'goal') return `Bạn đang theo dõi ${r.topic.name}`;
   return `Phổ biến với ${OCCUPATION_LABEL[r.occupation]} · ${r.topics.map((t) => t.name).join(', ')}`;
 }

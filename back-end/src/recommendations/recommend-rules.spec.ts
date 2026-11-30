@@ -90,6 +90,34 @@ describe('recommend', () => {
     const many = Array.from({ length: 10 }, (_, i) => course(`d${i}`, 'docker'));
     expect(ids(recommend(base({ targets: ['docker'], courses: many })), 'goal')).toHaveLength(8);
   });
+
+  describe('because_enrolled', () => {
+    const C = (id: string) => ({ id, slug: id, title: id.toUpperCase() });
+    const pick = (courseId: string, from: string) => ({ courseId, reason: { type: 'because_enrolled' as const, course: C(from) } });
+
+    it('đứng sau gap, trước goal; khoá đã ở nhóm trước không lặp lại', () => {
+      const g = recommend(
+        base({
+          targets: ['react'],
+          courses: [course('r1', 'react'), course('r2', 'react')],
+          behaviorPicks: [pick('r1', 'html'), pick('x1', 'html')],
+        }),
+      );
+      expect(g.map((x) => x.type)).toEqual(['because_enrolled', 'goal']);
+      expect(ids(g, 'because_enrolled')).toEqual(['r1', 'x1']);
+      expect(ids(g, 'goal')).toEqual(['r2']);
+      expect(g[0].picks[0].reason).toEqual({ type: 'because_enrolled', course: C('html') });
+    });
+
+    it('không có behaviorPicks → không có nhóm', () => {
+      expect(recommend(base({ targets: ['react'], courses: [course('r1', 'react')] })).map((x) => x.type)).toEqual(['goal']);
+    });
+
+    it('tối đa GROUP_LIMIT khoá', () => {
+      const many = Array.from({ length: 12 }, (_, i) => pick(`c${i}`, 'html'));
+      expect(ids(recommend(base({ behaviorPicks: many })), 'because_enrolled')).toHaveLength(8);
+    });
+  });
 });
 
 describe('recommend — nhóm gap', () => {
@@ -181,6 +209,19 @@ describe('recommend — nhóm gap', () => {
     expect(ids(run({ react: 35 }, courses), 'gap')).toEqual(['any', 'beg', 'adv', 'mid', 'sub']);
     // 40–59% hợp khoá trung cấp.
     expect(ids(run({ react: 50 }, courses), 'gap')).toEqual(['any', 'mid', 'adv', 'beg', 'sub']);
+  });
+
+  it('because_enrolled đứng sau gap; khoá đã ở gap không lặp lại', () => {
+    const from = { id: 'h0', slug: 'h0', title: 'H0' };
+    const g = run({ react: 35 }, [one('r1', 'react'), one('s1', 'sql')], {
+      targets: ['sql'],
+      behaviorPicks: [
+        { courseId: 'r1', reason: { type: 'because_enrolled', course: from } },
+        { courseId: 'x1', reason: { type: 'because_enrolled', course: from } },
+      ],
+    });
+    expect(g.map((x) => x.type)).toEqual(['gap', 'because_enrolled', 'goal']);
+    expect(ids(g, 'because_enrolled')).toEqual(['x1']);
   });
 
   it('nhóm gap đứng trước; khoá đã ở gap không lặp lại ở goal', () => {

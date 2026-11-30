@@ -48,8 +48,8 @@ export const useCartStore = create<CartState>()((set, get) => {
         await fetchCart(get().couponCode).catch(() => set({ cart: prev }));
         throw e;
       }
-      // Có mã thì couponError có thể đổi (vừa xoá khoá duy nhất được áp mã) → hỏi lại BE.
-      if (get().couponCode) await fetchCart(get().couponCode).catch(() => {});
+      // Hỏi lại BE: khoá gợi ý "thường được học cùng" tính theo giỏ, couponError cũng có thể đổi.
+      await fetchCart(get().couponCode).catch(() => {});
     },
     reset: () => {
       inflight = null;
