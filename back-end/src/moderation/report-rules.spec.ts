@@ -10,6 +10,9 @@ describe('topReason', () => {
     expect(topReason(['other', 'copyright'])).toBe('copyright');
     expect(topReason([])).toBeNull();
   });
+  it('chỉ một báo cáo có hại cũng thành lý do chính', () => {
+    expect(topReason(['spam', 'spam', 'harmful'])).toBe('harmful');
+  });
 });
 
 describe('createReportSchema', () => {

@@ -38,15 +38,14 @@ export class ReportQueueService {
 
   private async openPage(type: ModerationTarget, skip: number, total: number) {
     const where = { status: 'open' as const, targetType: type };
-    const groups = await this.prisma.contentReport.groupBy({
-      by: ['targetId'],
-      where,
-      _count: { _all: true },
-      _max: { createdAt: true },
-      orderBy: [{ _count: { targetId: 'desc' } }, { _max: { createdAt: 'desc' } }, { targetId: 'asc' }],
-      skip,
-      take: REPORTS_PAGE_SIZE,
-    });
+    // Nội dung có báo cáo "có hại" lên đầu, sau đó mới xếp theo số báo cáo và lần gần nhất.
+    const groups = await this.prisma.$queryRaw<{ targetId: string; n: number; lastAt: Date }[]>`
+      SELECT "targetId", COUNT(*)::int AS n, MAX("createdAt") AS "lastAt"
+      FROM content_reports
+      WHERE status = 'open' AND "targetType" = ${type}::"ReportTargetType"
+      GROUP BY "targetId"
+      ORDER BY bool_or(reason = 'harmful') DESC, n DESC, "lastAt" DESC, "targetId"
+      OFFSET ${skip} LIMIT ${REPORTS_PAGE_SIZE}`;
     const ids = groups.map((g) => g.targetId);
     const [summaries, reasons] = await Promise.all([
       this.summaries(type, ids),
@@ -57,7 +56,7 @@ export class ReportQueueService {
       const s = summaries.get(g.targetId);
       if (!s) return [];
       const rs: ReportReason[] = reasons.filter((r) => r.targetId === g.targetId).map((r) => r.reason);
-      return [{ targetType: type, targetId: g.targetId, ...s, reportCount: g._count._all, topReason: topReason(rs), lastReportedAt: g._max.createdAt }];
+      return [{ targetType: type, targetId: g.targetId, ...s, reportCount: g.n, topReason: topReason(rs), lastReportedAt: g.lastAt }];
     });
     return { items, total };
   }

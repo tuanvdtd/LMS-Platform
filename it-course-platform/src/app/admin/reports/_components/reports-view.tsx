@@ -125,7 +125,9 @@ export function ReportsView() {
                         </TableCell>
                         {tab === 'open' ? (
                           <>
-                            <TableCell>{r.topReason ? REPORT_REASON_LABEL[r.topReason] : '—'}</TableCell>
+                            <TableCell className={r.topReason === 'harmful' ? 'font-medium text-destructive' : undefined}>
+                              {r.topReason ? REPORT_REASON_LABEL[r.topReason] : '—'}
+                            </TableCell>
                             <TableCell className="text-right tabular-nums">{r.reportCount}</TableCell>
                             <TableCell title={r.lastReportedAt ? fullTime(r.lastReportedAt) : undefined}>
                               {r.lastReportedAt ? timeAgo(r.lastReportedAt) : '—'}
