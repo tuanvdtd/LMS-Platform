@@ -36,6 +36,7 @@
     "seed:blog": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed-demo/blog.ts",
     "seed:skills": "node --env-file-if-exists=.env --experimental-strip-types prisma/skill-bank/index.ts",
     "eval:recs": "node --env-file-if-exists=.env --experimental-strip-types prisma/rec-eval/index.ts",
+    "eval:cf": "node --env-file-if-exists=.env --experimental-strip-types prisma/cf-eval/index.ts",
     "hls:backfill": "nest build && node dist/hls/backfill.js"
   },
   "dependencies": {
@@ -48,6 +49,7 @@
     "@nestjs/core": "^12.5.0",
     "@nestjs/platform-express": "^12.5.0",
     "@nestjs/platform-socket.io": "12.5.0",
+    "@nestjs/schedule": "^12.0.4",
     "@nestjs/swagger": "^12.1.2",
     "@nestjs/websockets": "12.5.0",
     "@prisma/client": "^6.19.3",

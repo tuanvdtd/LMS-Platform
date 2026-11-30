@@ -9,6 +9,7 @@ export type CandidateCourse = {
   ratingAvg: number;
   topics: { topicId: string; isPrimary: boolean }[]; // chỉ các topic đang xét (mục tiêu / nghề / đã đo)
 };
+export type CourseRef = { id: string; slug: string; title: string };
 export type RecommendInput = {
   topics: Map<string, TopicRef>;
   targets: string[]; // topic học viên theo dõi, theo thứ tự thêm
@@ -17,9 +18,12 @@ export type RecommendInput = {
   courses: CandidateCourse[]; // đã loại khoá đã ghi danh và khoá của chính học viên
   skills: Map<string, number>; // topicId → % thành thạo; CHỈ topic đã làm bài đánh giá
   prereqs: Map<string, string[]>; // topicId → topic tiên quyết trực tiếp
+  // Khoá hay được học cùng các khoá đã học, điểm giảm dần; đã loại khoá đã học và khoá của chính học viên.
+  behaviorPicks?: RecPick[];
 };
 export type Reason =
   | { type: 'gap'; topic: TopicRef; pct: number; blockedTopic?: TopicRef; unmeasuredPrereqs: TopicRef[] }
+  | { type: 'because_enrolled'; course: CourseRef }
   | { type: 'goal'; topic: TopicRef }
   | { type: 'occupation'; occupation: Occupation; topics: TopicRef[] };
 export type GroupType = Reason['type'];
@@ -33,6 +37,7 @@ export const BEGINNER_PCT = 40; // dưới mức này hợp khoá cơ bản, t�
 export function recommend(input: RecommendInput): { type: GroupType; picks: RecPick[] }[] {
   const steps: [GroupType, RecPick[]][] = [
     ['gap', gapPicks(input)],
+    ['because_enrolled', input.behaviorPicks ?? []],
     ['goal', goalPicks(input)],
     ['occupation', occupationPicks(input)],
   ];

@@ -2,6 +2,8 @@ import { BadRequestException, ConflictException, Injectable, Logger, NotFoundExc
 import { Prisma } from '@prisma/client';
 import { v7 as uuidv7 } from 'uuid';
 import { isGuid } from '../common/zod.pipe.js';
+import { CatalogService } from '../catalog/catalog.service.js';
+import { CourseSimilarityService } from '../catalog/course-similarity.service.js';
 import { loadBuyable, loadCartCourses } from '../checkout/buyable.js';
 import { priceLines, summarize } from '../checkout/pricing.js';
 import { activeCoupons } from '../coupons/active-coupons.js';
@@ -10,11 +12,19 @@ import { PrismaService } from '../infra/prisma.service.js';
 @Injectable()
 export class CartService {
   private readonly logger = new Logger(CartService.name);
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly catalog: CatalogService,
+    private readonly similarity: CourseSimilarityService,
+  ) {}
 
   async get(userId: string, couponCode?: string) {
     const courses = await loadCartCourses(this.prisma, userId);
-    const coupons = couponCode ? await activeCoupons(this.prisma, couponCode, courses.map((c) => c.id)) : [];
+    const ids = courses.map((c) => c.id);
+    const [coupons, alsoEnrolled] = await Promise.all([
+      couponCode ? activeCoupons(this.prisma, couponCode, ids) : Promise.resolve([] as Awaited<ReturnType<typeof activeCoupons>>),
+      this.alsoEnrolled(userId, ids),
+    ]);
     const lines = priceLines(courses, coupons);
     let couponError: string | undefined;
     if (couponCode && !lines.some((l) => l.couponId)) {
@@ -31,7 +41,19 @@ export class CartService {
       })),
       summary: summarize(lines),
       couponError,
+      alsoEnrolled,
     };
+  }
+
+  // Header gọi /cart để hiện badge: giỏ trống thì không có khoá nguồn, không tốn thêm query.
+  private async alsoEnrolled(userId: string, cartIds: string[]) {
+    if (!cartIds.length) return [];
+    const owned = await this.prisma.course.findMany({
+      where: { OR: [{ instructorId: userId }, { enrollments: { some: { userId } } }] },
+      select: { id: true },
+    });
+    const picks = await this.similarity.similarTo(cartIds, owned.map((c) => c.id));
+    return this.catalog.cardsByIds(picks.map((p) => p.courseId));
   }
 
   async add(userId: string, courseId: string) {

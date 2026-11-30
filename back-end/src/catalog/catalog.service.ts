@@ -7,6 +7,7 @@ import { StorageService } from '../infra/storage.service.js';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../infra/prisma.service.js';
 import type { ListCoursesQuery } from './catalog.schemas.js';
+import { CourseSimilarityService } from './course-similarity.service.js';
 import { SearchIndexService } from './search-index.js';
 
 // Xem thử được ngay = lecture video có asset ready; dùng chung cho curriculum() và preview() để không lệch nhau.
@@ -51,6 +52,7 @@ export class CatalogService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly search: SearchIndexService,
+    private readonly similarity: CourseSimilarityService,
   ) {}
 
   async list(q: ListCoursesQuery) {
@@ -109,6 +111,15 @@ export class CatalogService {
     return { items: await this.toCards(rows), total: ids.length, ...meta };
   }
 
+  // Card theo danh sách id, giữ đúng thứ tự truyền vào; khoá không còn published thì bỏ.
+  async cardsByIds(ids: string[]): Promise<CourseCard[]> {
+    if (!ids.length) return [];
+    const rows = await this.prisma.course.findMany({ where: { status: 'published', id: { in: ids } }, select: CARD_SELECT });
+    const rank = new Map(ids.map((id, i) => [id, i]));
+    rows.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+    return this.toCards(rows);
+  }
+
   // lectureCount/totalDurationSec trên bảng courses chưa ai ghi → tính lúc đọc.
   async toCards(rows: CardRow[]): Promise<CourseCard[]> {
     if (!rows.length) return [];
@@ -149,10 +160,15 @@ export class CatalogService {
     });
     if (!c) throw courseNotFound();
     const { topics, instructor, ...rest } = c;
-    const [card] = await this.toCards([{ ...rest, instructor: { id: instructor.id, name: instructor.name } }]);
+    // Response public, cache chung cho mọi người → không lọc khoá người xem đã có.
+    const [[card], alsoEnrolled] = await Promise.all([
+      this.toCards([{ ...rest, instructor: { id: instructor.id, name: instructor.name } }]),
+      this.similarity.similarTo([c.id]).then((picks) => this.cardsByIds(picks.map((p) => p.courseId))),
+    ]);
     return {
       ...rest,
       ...card,
+      alsoEnrolled,
       topics: topics.map((t) => t.topic),
       instructor: {
         id: instructor.id,

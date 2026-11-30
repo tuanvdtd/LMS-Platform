@@ -405,10 +405,26 @@ model Course {
   announcements Announcement[]
   qaQuestions   CourseQuestion[]
   posts         Post[]
+  similarFrom   CourseSimilarity[] @relation("SimilarFrom")
+  similarTo     CourseSimilarity[] @relation("SimilarTo")
 
   @@index([instructorId])
   @@index([status, categoryId, level]) // duyệt danh mục
   @@map("courses")
+}
+
+// Khoá hay được học cùng (cùng học viên ghi danh). Dữ liệu dẫn xuất: cron tính lại toàn bộ mỗi đêm và lúc khởi động.
+model CourseSimilarity {
+  courseId  String @db.Uuid
+  similarId String @db.Uuid
+  score     Float
+
+  course  Course @relation("SimilarFrom", fields: [courseId], references: [id], onDelete: Cascade)
+  similar Course @relation("SimilarTo", fields: [similarId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, similarId])
+  @@index([courseId, score(sort: Desc)])
+  @@map("course_similarity")
 }
 
 // Unique (courseId, position) KHÔNG khai ở đây: tạo bằng SQL dạng DEFERRABLE INITIALLY DEFERRED

@@ -7,6 +7,8 @@ import { useSearchParams } from 'next/navigation';
 import { BookOpen, CircleAlert, Loader2, Lock, RotateCw, ShoppingCart, Tag, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { CartSkeleton } from '@/components/skeletons/cart-skeleton';
+import { AlsoEnrolledSection } from '@/components/shared/also-enrolled-section';
+import { COURSE_GRID } from '@/components/shared/catalog-course-card';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { apiMessage, startCheckout } from '@/lib/api/checkout';
@@ -81,111 +83,119 @@ export default function CartView() {
       ) : count === 0 ? (
         <EmptyCart />
       ) : (
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
-          <ul className="divide-y rounded-xl border bg-card" aria-label="Khoá học trong giỏ">
-            {cart.items.map((item) => (
-              <CartRow key={item.course.id} item={item} coupon={applied} onRemove={() => remove(item)} />
-            ))}
-          </ul>
+        <>
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+            <ul className="divide-y rounded-xl border bg-card" aria-label="Khoá học trong giỏ">
+              {cart.items.map((item) => (
+                <CartRow key={item.course.id} item={item} coupon={applied} onRemove={() => remove(item)} />
+              ))}
+            </ul>
 
-          <aside className="lg:sticky lg:top-24">
-            <section aria-labelledby="cart-summary" aria-busy={loading} className="rounded-xl border bg-card p-5 sm:p-6">
-              <h2 id="cart-summary" className="text-lg font-semibold text-foreground">Tóm tắt đơn hàng</h2>
+            <aside className="lg:sticky lg:top-24">
+              <section aria-labelledby="cart-summary" aria-busy={loading} className="rounded-xl border bg-card p-5 sm:p-6">
+                <h2 id="cart-summary" className="text-lg font-semibold text-foreground">Tóm tắt đơn hàng</h2>
 
-              <dl className={cn('mt-4 space-y-2.5 text-sm tabular-nums transition-opacity', loading && 'opacity-60')}>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">Giá gốc ({count} khoá)</dt>
-                  <dd className="text-foreground">{formatVnd(cart.summary.subtotal)}</dd>
-                </div>
-                {cart.summary.discount > 0 && (
-                  <div className="flex justify-between gap-4 text-success">
-                    <dt>Giảm giá ({Math.round((cart.summary.discount / cart.summary.subtotal) * 100)}%)</dt>
-                    <dd>−{formatVnd(cart.summary.discount)}</dd>
+                <dl className={cn('mt-4 space-y-2.5 text-sm tabular-nums transition-opacity', loading && 'opacity-60')}>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">Giá gốc ({count} khoá)</dt>
+                    <dd className="text-foreground">{formatVnd(cart.summary.subtotal)}</dd>
                   </div>
-                )}
-                <div className="flex items-baseline justify-between gap-4 border-t pt-3">
-                  <dt className="font-semibold text-foreground">Tổng cộng</dt>
-                  <dd className="text-2xl font-bold text-foreground">{formatVnd(cart.summary.total)}</dd>
-                </div>
-              </dl>
-
-              <form
-                className="mt-5"
-                onSubmit={(e) => { e.preventDefault(); setApplied(code.trim().toUpperCase()); }}
-              >
-                <label htmlFor="coupon-code" className="text-sm font-medium text-foreground">Mã giảm giá</label>
-                <div className="mt-2 flex gap-2">
-                  <div className="relative flex-1">
-                    <Tag className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                    <Input
-                      id="coupon-code"
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                      placeholder="Nhập mã"
-                      autoComplete="off"
-                      aria-describedby="coupon-status"
-                      aria-invalid={Boolean(applied && cart.couponError && !loading)}
-                      className="h-10 pl-9 uppercase placeholder:normal-case"
-                    />
-                  </div>
-                  <Button type="submit" variant="outline" className="h-10" disabled={!code.trim() || loading}>
-                    Áp dụng
-                  </Button>
-                </div>
-                <div id="coupon-status" aria-live="polite" className="text-sm">
-                  {applied && !loading && (
-                    <div className="mt-2 flex items-start justify-between gap-2">
-                      {cart.couponError ? (
-                        <p className="flex items-start gap-1.5 text-destructive">
-                          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {cart.couponError}
-                        </p>
-                      ) : (
-                        <p className="text-success">
-                          Đã áp mã <span className="font-semibold">{applied}</span>
-                        </p>
-                      )}
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        className="-my-1 shrink-0 text-muted-foreground"
-                        onClick={() => { setCode(''); setApplied(''); }}
-                        aria-label={`Gỡ mã ${applied}`}
-                      >
-                        <X aria-hidden />
-                      </Button>
+                  {cart.summary.discount > 0 && (
+                    <div className="flex justify-between gap-4 text-success">
+                      <dt>Giảm giá ({Math.round((cart.summary.discount / cart.summary.subtotal) * 100)}%)</dt>
+                      <dd>−{formatVnd(cart.summary.discount)}</dd>
                     </div>
                   )}
-                </div>
-              </form>
+                  <div className="flex items-baseline justify-between gap-4 border-t pt-3">
+                    <dt className="font-semibold text-foreground">Tổng cộng</dt>
+                    <dd className="text-2xl font-bold text-foreground">{formatVnd(cart.summary.total)}</dd>
+                  </div>
+                </dl>
 
-              <Button
-                variant="accent"
-                size="lg"
-                className="mt-5 h-12 w-full text-base"
-                disabled={paying || loading}
-                aria-busy={paying}
-                onClick={pay}
-              >
+                <form
+                  className="mt-5"
+                  onSubmit={(e) => { e.preventDefault(); setApplied(code.trim().toUpperCase()); }}
+                >
+                  <label htmlFor="coupon-code" className="text-sm font-medium text-foreground">Mã giảm giá</label>
+                  <div className="mt-2 flex gap-2">
+                    <div className="relative flex-1">
+                      <Tag className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                      <Input
+                        id="coupon-code"
+                        value={code}
+                        onChange={(e) => setCode(e.target.value)}
+                        placeholder="Nhập mã"
+                        autoComplete="off"
+                        aria-describedby="coupon-status"
+                        aria-invalid={Boolean(applied && cart.couponError && !loading)}
+                        className="h-10 pl-9 uppercase placeholder:normal-case"
+                      />
+                    </div>
+                    <Button type="submit" variant="outline" className="h-10" disabled={!code.trim() || loading}>
+                      Áp dụng
+                    </Button>
+                  </div>
+                  <div id="coupon-status" aria-live="polite" className="text-sm">
+                    {applied && !loading && (
+                      <div className="mt-2 flex items-start justify-between gap-2">
+                        {cart.couponError ? (
+                          <p className="flex items-start gap-1.5 text-destructive">
+                            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {cart.couponError}
+                          </p>
+                        ) : (
+                          <p className="text-success">
+                            Đã áp mã <span className="font-semibold">{applied}</span>
+                          </p>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="-my-1 shrink-0 text-muted-foreground"
+                          onClick={() => { setCode(''); setApplied(''); }}
+                          aria-label={`Gỡ mã ${applied}`}
+                        >
+                          <X aria-hidden />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </form>
+
+                <Button
+                  variant="accent"
+                  size="lg"
+                  className="mt-5 h-12 w-full text-base"
+                  disabled={paying || loading}
+                  aria-busy={paying}
+                  onClick={pay}
+                >
+                  {payLabel}
+                </Button>
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                  <Lock className="size-3.5" aria-hidden /> Thanh toán bảo mật qua Stripe
+                </p>
+              </section>
+            </aside>
+
+            {/* Mobile: tóm tắt nằm dưới cả danh sách → giữ tổng tiền và nút thanh toán dính đáy màn hình */}
+            <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-muted-foreground">Tổng cộng ({count} khoá)</p>
+                <p className={cn('text-lg font-bold text-foreground tabular-nums', loading && 'opacity-60')}>{formatVnd(cart.summary.total)}</p>
+              </div>
+              <Button variant="accent" size="lg" className="h-11" disabled={paying || loading} aria-busy={paying} onClick={pay}>
                 {payLabel}
               </Button>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                <Lock className="size-3.5" aria-hidden /> Thanh toán bảo mật qua Stripe
-              </p>
-            </section>
-          </aside>
-
-          {/* Mobile: tóm tắt nằm dưới cả danh sách → giữ tổng tiền và nút thanh toán dính đáy màn hình */}
-          <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-            <div className="min-w-0 flex-1">
-              <p className="text-xs text-muted-foreground">Tổng cộng ({count} khoá)</p>
-              <p className={cn('text-lg font-bold text-foreground tabular-nums', loading && 'opacity-60')}>{formatVnd(cart.summary.total)}</p>
             </div>
-            <Button variant="accent" size="lg" className="h-11" disabled={paying || loading} aria-busy={paying} onClick={pay}>
-              {payLabel}
-            </Button>
           </div>
-        </div>
+          <AlsoEnrolledSection
+            title="Thường được học cùng"
+            courses={cart.alsoEnrolled}
+            gridClassName={COURSE_GRID}
+            className="mt-10"
+          />
+        </>
       )}
     </div>
   );

@@ -40,3 +40,10 @@ test('unmeasuredTopics: gom tên không trùng, bỏ qua lý do khác gap', () =
     ['JavaScript', 'HTML'],
   );
 });
+
+test('reasonText: because_enrolled nêu khoá đã học', () => {
+  assert.equal(
+    reasonText({ type: 'because_enrolled', course: { id: 'c1', slug: 'html', title: 'HTML cơ bản' } }),
+    'Vì bạn đã học HTML cơ bản',
+  );
+});
