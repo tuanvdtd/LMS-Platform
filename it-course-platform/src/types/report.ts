@@ -1,12 +1,13 @@
 import type { Paged } from '@/types/revenue';
 
 export type ReportTarget = 'course' | 'post';
-export type ReportReason = 'inaccurate' | 'copyright' | 'inappropriate' | 'spam' | 'other';
+export type ReportReason = 'inaccurate' | 'copyright' | 'harmful' | 'inappropriate' | 'spam' | 'other';
 
 export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
   { value: 'inaccurate', label: 'Nội dung sai hoặc không chính xác' },
   { value: 'copyright', label: 'Vi phạm bản quyền' },
-  { value: 'inappropriate', label: 'Nội dung không phù hợp' },
+  { value: 'harmful', label: 'Có hại, bạo lực, thù hận hoặc phạm pháp' },
+  { value: 'inappropriate', label: 'Nội dung không phù hợp khác' },
   { value: 'spam', label: 'Quảng cáo hoặc spam' },
   { value: 'other', label: 'Khác' },
 ];

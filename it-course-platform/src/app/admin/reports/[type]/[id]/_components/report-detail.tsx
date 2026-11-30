@@ -115,7 +115,8 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
                   <li key={r.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
                       <span>
-                        <span className="font-medium">{r.reporter.name}</span> · {REPORT_REASON_LABEL[r.reason]}
+                        <span className="font-medium">{r.reporter.name}</span> ·{' '}
+                        <span className={r.reason === 'harmful' ? 'font-medium text-destructive' : undefined}>{REPORT_REASON_LABEL[r.reason]}</span>
                       </span>
                       <span className="text-xs text-muted-foreground" title={fmtDateTime(r.createdAt)}>
                         {fullTime(r.createdAt)}

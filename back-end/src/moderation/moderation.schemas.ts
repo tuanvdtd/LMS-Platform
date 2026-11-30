@@ -10,7 +10,7 @@ export const createReportSchema = z
   .object({
     targetType: targetTypeSchema,
     targetId: z.guid(),
-    reason: z.enum(['inaccurate', 'copyright', 'inappropriate', 'spam', 'other']),
+    reason: z.enum(['inaccurate', 'copyright', 'harmful', 'inappropriate', 'spam', 'other']),
     detail: z
       .string()
       .trim()
