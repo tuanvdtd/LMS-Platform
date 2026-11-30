@@ -4,14 +4,14 @@
 // Dùng lại được cho việc seed học viên vào DB: makeEnrollments chỉ sinh dữ liệu, không ghi.
 import { aggregate, computeSimilarity, type Measure, type SimOpts } from '../../src/catalog/course-similarity.ts';
 import { ancestors } from '../../src/recommendations/recommend-rules.ts';
-import { chance, int, mulberry32, pick, type Rng, shuffle, weighted } from '../seed-demo/rng.ts';
+import { chance, int, mulberry32, type Rng, shuffle, weighted } from '../seed-demo/rng.ts';
 
 export type CfCatalog = {
   courses: { id: string; topicId: string }[]; // topic chính của khoá
   prereqs: Map<string, string[]>; // topicId → topic tiên quyết trực tiếp
   occupations: string[][]; // topicIds mỗi nghề, theo position
 };
-export type Enrollment = { userId: string; courseId: string; at: number }; // at: ngày thứ mấy
+export type Enrollment = { userId: string; courseId: string; at: number; occ: number }; // at: ngày thứ mấy; occ: chỉ số nghề trong catalog.occupations
 
 export const SEED = 20261130;
 export const LEARNERS = 1000;
@@ -50,7 +50,9 @@ export function makeEnrollments(catalog: CfCatalog, n: number, rng: Rng): Enroll
   const out: Enrollment[] = [];
   for (let u = 0; u < n; u++) {
     const userId = `L${u}`;
-    const path = pick(rng, paths);
+    // Một lần gọi rng() như pick() → dữ liệu sinh ra không đổi so với trước khi ghi lại nghề.
+    const occ = Math.floor(rng() * paths.length);
+    const path = paths[occ];
     // Phần lớn ít khoá, đuôi dài; một nhóm nhỏ học rất nhiều.
     const k = chance(rng, HEAVY_SHARE) ? int(rng, 7, 10) : Math.min(1 + Math.floor(-Math.log(1 - rng()) * 2), 6);
     let step = chance(rng, 0.6) ? 0 : int(rng, 0, Math.max(path.length - 1, 0));
@@ -61,7 +63,7 @@ export function makeEnrollments(catalog: CfCatalog, n: number, rng: Rng): Enroll
       const courseId = onPath ? weighted(rng, topicWeights.get(path[step++])!) : weighted(rng, globalWeights);
       if (taken.has(courseId)) continue;
       taken.add(courseId);
-      out.push({ userId, courseId, at });
+      out.push({ userId, courseId, at, occ });
       at += int(rng, 1, 30);
     }
   }
@@ -69,10 +71,10 @@ export function makeEnrollments(catalog: CfCatalog, n: number, rng: Rng): Enroll
 }
 
 // Mỗi học viên ≥ 2 khoá: khoá ghi danh cuối cùng là đáp án, phần còn lại để học. Học viên 1 khoá vẫn góp vào train.
-export function splitLastOut(enrollments: readonly Enrollment[]) {
-  const byUser = new Map<string, Enrollment[]>();
+export function splitLastOut<E extends { userId: string; courseId: string; at: number }>(enrollments: readonly E[]) {
+  const byUser = new Map<string, E[]>();
   for (const e of enrollments) byUser.set(e.userId, [...(byUser.get(e.userId) ?? []), e]);
-  const train: Enrollment[] = [];
+  const train: E[] = [];
   const test = new Map<string, string>();
   for (const [userId, list] of byUser) {
     if (list.length < 2) {

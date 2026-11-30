@@ -11,7 +11,7 @@ export const COURSE_STATUS_LABEL = {
 export type CourseStatus = keyof typeof COURSE_STATUS_LABEL;
 
 // Bậc giá khớp BE revenue/price-guard.ts.
-export const PRICE_TIERS = [0, 99_000, 199_000, 299_000, 499_000, 799_000, 999_000, 1_499_000, 1_999_000] as const;
+export const PRICE_TIERS = [0, 49_000, 99_000, 199_000, 299_000, 499_000, 799_000, 999_000, 1_499_000, 1_999_000] as const;
 export const formatPrice = (n: number) => (n === 0 ? 'Miễn phí' : formatVnd(n));
 
 export const APPROVAL_STATUS_LABEL = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Bị từ chối' } as const;

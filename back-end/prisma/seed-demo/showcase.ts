@@ -14,9 +14,9 @@ import { DAY, HOUR, addMs, int, maxDate, minDate, pick, weighted, type Rng } fro
 export type Persona = 'finisher' | 'steady' | 'stuck' | 'stalled' | 'ghost' | 'new';
 const THETA_SHIFT: Record<Persona, number> = { finisher: 0.6, steady: 0.2, stuck: -0.5, stalled: -0.3, ghost: -0.2, new: 0 };
 const OCCUPATIONS: Occupation[] = ['frontend_developer', 'fullstack_developer', 'other'];
-const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý'];
-const DEM = ['Văn', 'Thị', 'Minh', 'Quốc', 'Thanh', 'Ngọc', 'Hoàng', 'Gia', 'Bảo', 'Khánh', 'Hải', 'Thu', 'Đức', 'Phương'];
-const TEN = ['An', 'Bình', 'Châu', 'Dũng', 'Giang', 'Hà', 'Hạnh', 'Hiếu', 'Hùng', 'Khoa', 'Lan', 'Linh', 'Long', 'Mai', 'Nam', 'Ngân',
+export const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý'];
+export const DEM = ['Văn', 'Thị', 'Minh', 'Quốc', 'Thanh', 'Ngọc', 'Hoàng', 'Gia', 'Bảo', 'Khánh', 'Hải', 'Thu', 'Đức', 'Phương'];
+export const TEN = ['An', 'Bình', 'Châu', 'Dũng', 'Giang', 'Hà', 'Hạnh', 'Hiếu', 'Hùng', 'Khoa', 'Lan', 'Linh', 'Long', 'Mai', 'Nam', 'Ngân',
   'Nhi', 'Phong', 'Phúc', 'Quân', 'Quỳnh', 'Sơn', 'Tâm', 'Thảo', 'Trang', 'Trí', 'Tú', 'Tuấn', 'Uyên', 'Vy', 'Yến', 'Khang'];
 
 export type ShowcaseLearner = { user: SeedUser & { createdAt: Date }; persona: Persona; theta: number; enrolledAt: Date };

@@ -3,7 +3,8 @@ import type { R2 } from './thumbnails.ts';
 import { SEED_DATA } from './data/index.ts';
 import { SHOWCASE } from './data/analytics-demo.ts';
 
-const U = `SELECT id FROM "user" WHERE email LIKE '%@skillpath.test'`;
+// Gồm cả học viên giả lập theo lộ trình (seed-learners): seed lại seed-demo thì phải chạy lại seed:learners.
+const U = `SELECT id FROM "user" WHERE email LIKE '%@skillpath.test' OR email LIKE '%@learners.aolumi.test'`;
 
 // Khoá của giảng viên trình diễn có thể đứng tên một tài khoản thật (SEED_SHOWCASE_OWNER=<email> trong .env) để demo bằng
 // tài khoản đó. Tài khoản thật không bị xoá; clean nhận ra khoá seed của nó qua tiêu đề.

@@ -1,7 +1,7 @@
 import type { CourseStatus } from '@prisma/client';
 
 // Bậc giá cố định, VND. FE giữ bản sao ở types/instructor-course.ts.
-export const PRICE_TIERS: readonly number[] = [0, 99_000, 199_000, 299_000, 499_000, 799_000, 999_000, 1_499_000, 1_999_000];
+export const PRICE_TIERS: readonly number[] = [0, 49_000, 99_000, 199_000, 299_000, 499_000, 799_000, 999_000, 1_499_000, 1_999_000];
 export const isPriceTier = (n: number) => PRICE_TIERS.includes(n);
 
 export type PriceGuardInput = {

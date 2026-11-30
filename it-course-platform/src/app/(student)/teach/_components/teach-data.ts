@@ -9,7 +9,7 @@ export const STATIONS = [
 // Khoá thật trên catalog làm đơn hàng ví dụ; không tải được thì dùng khoá giả định không ảnh.
 export const SHOWCASE_SLUG = 'react-tu-co-ban-den-thuc-chien-voi-hooks-nbvwnh';
 export type ShowcaseCourse = { title: string; slug: string; thumbnailUrl: string; price: number; instructor: string };
-export const FALLBACK_COURSE: ShowcaseCourse = { title: 'Khoá học của bạn', slug: '', thumbnailUrl: '', price: 499_000, instructor: '' };
+export const FALLBACK_COURSE: ShowcaseCourse = { title: 'Khoá học của bạn', slug: '', thumbnailUrl: '', price: 49_000, instructor: '' };
 export const ORDER_CODE = '#…7F2A';
 
 export const couponPrice = (price: number) => Math.round((price * 0.6) / 1000) * 1000;

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { planActivity, progressPct } from './activity.ts';
 import { mulberry32, DAY } from './rng.ts';
 import { splitRevenue } from '../../src/revenue/split-revenue.ts';
@@ -60,6 +61,12 @@ describe('planActivity', () => {
   it('cùng seed ra cùng kế hoạch', () => {
     const again = planActivity({ users, courses, sharePct: 70, now }, mulberry32(5));
     expect(again.enrollments.map((e) => [e.userId, e.courseId])).toEqual(plan.enrollments.map((e) => [e.userId, e.courseId]));
+  });
+  it('kế hoạch không đổi khi tách hàm (bỏ các trường uuid)', () => {
+    const fresh = planActivity({ users, courses, sharePct: 70, now }, mulberry32(5));
+    const uuidKeys = new Set(['id', 'orderId', 'enrollmentId', 'providerSessionId']);
+    const json = JSON.stringify(fresh, (k, v: unknown) => (uuidKeys.has(k) ? undefined : v));
+    expect(createHash('sha256').update(json).digest('hex')).toMatchInlineSnapshot(`"fc4a826a7a1ed8f7d05ab2c6ca7a845205384f65662686edd86776adfe74a49f"`);
   });
 });
 
