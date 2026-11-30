@@ -25,6 +25,14 @@ describe('makeEnrollments', () => {
       for (let i = 1; i < list.length; i++) expect(list[i].at).toBeGreaterThan(list[i - 1].at);
     }
   });
+
+  it('ghi chỉ số lộ trình của học viên, giống nhau trong cùng học viên', () => {
+    const two: CfCatalog = { ...catalog, occupations: [['a', 'b'], ['c', 'd']] };
+    const byUser = new Map<string, Set<number>>();
+    for (const e of makeEnrollments(two, 100, mulberry32(4))) byUser.set(e.userId, (byUser.get(e.userId) ?? new Set()).add(e.occ));
+    for (const s of byUser.values()) expect(s.size).toBe(1);
+    expect(new Set([...byUser.values()].flatMap((s) => [...s]))).toEqual(new Set([0, 1]));
+  });
 });
 
 describe('splitLastOut', () => {

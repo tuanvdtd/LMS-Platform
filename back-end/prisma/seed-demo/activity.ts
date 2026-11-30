@@ -23,37 +23,10 @@ export const progressPct = (done: number, total: number) => (total ? Math.round(
 // params: tham số IRT riêng theo khoá (khoá trình diễn có câu lỗi cài sẵn); khoá khác dùng defaultParam.
 export type ActivitySim = { rng: Rng; id: () => string; theta: (userId: string) => number; params?: Map<string, ItemParam[]> };
 
-export function planActivity(input: { users: PUser[]; courses: PCourse[]; sharePct: number; now: Date }, rng: Rng, sim?: ActivitySim) {
-  const { users, courses, sharePct, now } = input;
-  const latest = addMs(now, -HOUR);
-  // Khoá cho người mới và may rủi → vài khoá đông, vài khoá ngách ít người.
-  const popularity = new Map(courses.map((c) => [c.id, (c.level === 'beginner' ? 1.6 : 1) * (0.6 + rng() * 1.4)]));
-  const pairs: { user: PUser; course: PCourse }[] = [];
+type OrderEnrollment = { userId: string; courseId: string; at: Date; orderId: string | null; course: { priceAmount: number; instructorId: string } };
 
-  for (const user of users) {
-    const pool = courses.filter((c) => c.instructorId !== user.id && c.publishedAt < addMs(now, -DAY));
-    const k = Math.min(int(rng, 3, 8), pool.length);
-    const remaining = [...pool];
-    for (let i = 0; i < k; i++) {
-      const c = weighted(rng, remaining.map((x) => [x, popularity.get(x.id)! * (x.topicIds.some((t) => user.topicIds.includes(t)) ? 5 : 1)] as const));
-      remaining.splice(remaining.indexOf(c), 1);
-      pairs.push({ user, course: c });
-    }
-  }
-  for (const c of courses) {
-    if (pairs.some((p) => p.course === c)) continue;
-    const candidates = users.filter((u) => u.id !== c.instructorId);
-    pairs.push({ user: pick(rng, candidates), course: c });
-  }
-
-  const enrollments = pairs.map(({ user, course }) => ({
-    id: uuidv7(), userId: user.id, courseId: course.id, course,
-    at: between(rng, addMs(maxDate(user.createdAt, course.publishedAt), HOUR), latest),
-    orderId: null as string | null, progressPct: 0, completedAt: null as Date | null,
-    lastItemId: null as string | null, lastAccessedAt: null as Date | null,
-  }));
-
-  // Đơn hàng: ~20% đơn gộp 2 khoá có phí mua cùng lúc.
+// Đơn hàng: ~20% đơn gộp 2 khoá có phí mua cùng lúc. Gán orderId và dời ngày ghi danh về lúc trả tiền.
+export function planOrders(users: readonly { id: string }[], enrollments: OrderEnrollment[], rng: Rng, sharePct: number) {
   const orders: { id: string; userId: string; totalAmount: number; providerSessionId: string; paidAt: Date }[] = [];
   const orderItems: { orderId: string; courseId: string; instructorId: string; listPriceAmount: number; unitPriceAmount: number; instructorEarnAmount: number; platformFeeAmount: number }[] = [];
   for (const user of users) {
@@ -74,8 +47,18 @@ export function planActivity(input: { users: PUser[]; courses: PCourse[]; shareP
       orders.push({ id: orderId, userId: user.id, totalAmount: group.reduce((s, e) => s + e.course.priceAmount, 0), providerSessionId: `cs_seed_${uuidv7()}`, paidAt });
     }
   }
+  return { orders, orderItems };
+}
 
-  // Tiến độ: 25% học xong, 50% học dở, 25% chưa học; học theo đúng thứ tự item.
+type ProgressEnrollment = {
+  id: string; userId: string; courseId: string; at: Date; progressPct: number;
+  completedAt: Date | null; lastItemId: string | null; lastAccessedAt: Date | null;
+  course: Pick<PCourse, 'items' | 'quiz' | 'exercise'>;
+};
+
+// Tiến độ: 25% học xong, 50% học dở, 25% chưa học; học theo đúng thứ tự item.
+// Không có sim thì item quiz / bài code coi như qua khi tới lượt, không sinh lượt làm.
+export function planProgress(enrollments: ProgressEnrollment[], rng: Rng, latest: Date, sim?: ActivitySim) {
   const progress: { enrollmentId: string; itemId: string; durationSec: number; completedAt: Date }[] = [];
   const attempts: SimAttempt[] = [];
   const submissions: SimSubmission[] = [];
@@ -117,6 +100,41 @@ export function planActivity(input: { users: PUser[]; courses: PCourse[]; shareP
     e.completedAt = n > 0 && done === n ? t : null;
     e.lastAccessedAt = done ? t : e.at;
   }
+  return { progress, attempts, submissions };
+}
+
+export function planActivity(input: { users: PUser[]; courses: PCourse[]; sharePct: number; now: Date }, rng: Rng, sim?: ActivitySim) {
+  const { users, courses, sharePct, now } = input;
+  const latest = addMs(now, -HOUR);
+  // Khoá cho người mới và may rủi → vài khoá đông, vài khoá ngách ít người.
+  const popularity = new Map(courses.map((c) => [c.id, (c.level === 'beginner' ? 1.6 : 1) * (0.6 + rng() * 1.4)]));
+  const pairs: { user: PUser; course: PCourse }[] = [];
+
+  for (const user of users) {
+    const pool = courses.filter((c) => c.instructorId !== user.id && c.publishedAt < addMs(now, -DAY));
+    const k = Math.min(int(rng, 3, 8), pool.length);
+    const remaining = [...pool];
+    for (let i = 0; i < k; i++) {
+      const c = weighted(rng, remaining.map((x) => [x, popularity.get(x.id)! * (x.topicIds.some((t) => user.topicIds.includes(t)) ? 5 : 1)] as const));
+      remaining.splice(remaining.indexOf(c), 1);
+      pairs.push({ user, course: c });
+    }
+  }
+  for (const c of courses) {
+    if (pairs.some((p) => p.course === c)) continue;
+    const candidates = users.filter((u) => u.id !== c.instructorId);
+    pairs.push({ user: pick(rng, candidates), course: c });
+  }
+
+  const enrollments = pairs.map(({ user, course }) => ({
+    id: uuidv7(), userId: user.id, courseId: course.id, course,
+    at: between(rng, addMs(maxDate(user.createdAt, course.publishedAt), HOUR), latest),
+    orderId: null as string | null, progressPct: 0, completedAt: null as Date | null,
+    lastItemId: null as string | null, lastAccessedAt: null as Date | null,
+  }));
+
+  const { orders, orderItems } = planOrders(users, enrollments, rng, sharePct);
+  const { progress, attempts, submissions } = planProgress(enrollments, rng, latest, sim);
 
   // Đánh giá: 35–40% lượt có tiến độ ≥ 50% (đúng ngưỡng học viên được đánh giá); sao lệch về 4–5.
   const reviews: { courseId: string; userId: string; rating: number; comment: string; createdAt: Date; instructorReply: string | null; instructorRepliedAt: Date | null }[] = [];

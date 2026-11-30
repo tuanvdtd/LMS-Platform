@@ -1,7 +1,7 @@
 import prismaPkg from '@prisma/client';
 import type { Occupation } from '@prisma/client';
 import { SEED_DATA } from './data/index.ts';
-import { validateData, validateDb, validateShowcase, validateSkillAbilities, MIN_VIDEO_SEC } from './validate.ts';
+import { validateData, validateDb, validateShowcase, validateSkillAbilities, MIN_VIDEO_SEC, MIN_VIDEO_BYTES } from './validate.ts';
 import { DAY, mulberry32 } from './rng.ts';
 import { writeUsers } from './users.ts';
 import { courseSlug, writeCourse, type SeededCourse } from './courses.ts';
@@ -53,7 +53,7 @@ async function main() {
     const categoryBySlug = new Map(cats.map((c) => [c.slug, { id: c.id, rootSlug: c.parent?.slug ?? c.slug }]));
     const admin = await prisma.user.findFirstOrThrow({ where: { role: { contains: 'admin' } }, select: { id: true } });
     const videos = await prisma.asset.findMany({
-      where: { kind: 'video', status: 'ready', durationSec: { gte: MIN_VIDEO_SEC } },
+      where: { kind: 'video', status: 'ready', durationSec: { gte: MIN_VIDEO_SEC }, sizeBytes: { gte: MIN_VIDEO_BYTES } },
       select: { id: true, durationSec: true }, orderBy: { createdAt: 'asc' },
     });
     const share = await prisma.platformSetting.findUniqueOrThrow({ where: { key: 'revenue_share_pct' } });

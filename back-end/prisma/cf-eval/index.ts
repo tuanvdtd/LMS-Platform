@@ -5,7 +5,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import prismaPkg from '@prisma/client';
 import { computeSimilarity } from '../../src/catalog/course-similarity.ts';
-import { type CfCatalog, KS, runCfEval, SEED } from './simulate.ts';
+import { loadCfCatalog } from './catalog.ts';
+import { KS, runCfEval, SEED } from './simulate.ts';
 
 const { PrismaClient } = prismaPkg;
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
@@ -15,24 +16,7 @@ async function main() {
   const csvDir = process.argv.includes('--csv') ? process.argv[process.argv.indexOf('--csv') + 1] : undefined;
   const prisma = new PrismaClient();
   try {
-    const [courseRows, topicRows, occRows] = await Promise.all([
-      prisma.course.findMany({
-        where: { status: 'published' },
-        orderBy: { id: 'asc' },
-        select: { id: true, topics: { orderBy: { isPrimary: 'desc' }, take: 1, select: { topicId: true } } },
-      }),
-      prisma.topic.findMany({ select: { id: true, prerequisites: { select: { id: true } } } }),
-      prisma.occupationTopic.findMany({ orderBy: [{ occupation: 'asc' }, { position: 'asc' }], select: { occupation: true, topicId: true } }),
-    ]);
-    const byOcc = new Map<string, string[]>();
-    for (const r of occRows) byOcc.set(r.occupation, [...(byOcc.get(r.occupation) ?? []), r.topicId]);
-    const catalog: CfCatalog = {
-      // Khoá chưa gắn topic không nằm trên lộ trình nào, chỉ xuất hiện qua ghi danh ngẫu nhiên.
-      courses: courseRows.map((c) => ({ id: c.id, topicId: c.topics[0]?.topicId ?? `none:${c.id}` })),
-      prereqs: new Map(topicRows.filter((t) => t.prerequisites.length).map((t) => [t.id, t.prerequisites.map((p) => p.id)])),
-      occupations: [...byOcc.values()].filter((ids) => ids.length >= 2),
-    };
-    if (!catalog.occupations.length) throw new Error('Chưa có nghề nào đủ 2 topic trong occupation_topics');
+    const { catalog } = await loadCfCatalog(prisma);
     const r = runCfEval(catalog);
 
     log(`# Gợi ý "khoá hay được học cùng" (seed ${SEED})`);

@@ -43,6 +43,7 @@ describe('priceChangeProblem', () => {
 describe('isPriceTier', () => {
   it('chỉ nhận đúng bậc giá', () => {
     expect(isPriceTier(0)).toBe(true);
+    expect(isPriceTier(49_000)).toBe(true);
     expect(isPriceTier(199_000)).toBe(true);
     expect(isPriceTier(1_999_000)).toBe(true);
     expect(isPriceTier(123_000)).toBe(false);

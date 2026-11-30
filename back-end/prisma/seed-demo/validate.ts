@@ -8,6 +8,8 @@ import { MIN_ACTIVE_QUESTIONS } from '../../src/skills/skill-elo.ts';
 
 export const SEED_EMAIL_DOMAIN = '@skillpath.test';
 export const MIN_VIDEO_SEC = 120;
+// Asset video nhỏ hơn mức này là clip thử vài giây nhưng durationSec ghi số giả → không gắn vào bài giảng.
+export const MIN_VIDEO_BYTES = 1_000_000;
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const inRange = (n: number, min: number, max: number) => n >= min && n <= max;
 
@@ -107,8 +109,8 @@ export async function validateDb(prisma: PrismaClient, data: SeedData): Promise<
   const topics = new Set((await prisma.topic.findMany({ where: { slug: { in: topicSlugs } }, select: { slug: true } })).map((t) => t.slug));
   for (const s of topicSlugs) if (!topics.has(s)) errors.push(`DB thiếu topic "${s}"`);
 
-  if (!(await prisma.asset.count({ where: { kind: 'video', status: 'ready', durationSec: { gte: MIN_VIDEO_SEC } } })))
-    errors.push(`DB không có video ready dài ≥ ${MIN_VIDEO_SEC}s để gắn bài giảng`);
+  if (!(await prisma.asset.count({ where: { kind: 'video', status: 'ready', durationSec: { gte: MIN_VIDEO_SEC }, sizeBytes: { gte: MIN_VIDEO_BYTES } } })))
+    errors.push(`DB không có video ready dài ≥ ${MIN_VIDEO_SEC}s, nặng ≥ 1MB để gắn bài giảng`);
   if (!(await prisma.platformSetting.findUnique({ where: { key: 'revenue_share_pct' } }))) errors.push('Thiếu platform_settings.revenue_share_pct');
   for (const v of R2_ENV) if (!process.env[v]) errors.push(`Thiếu biến môi trường ${v}`);
 
