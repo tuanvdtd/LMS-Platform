@@ -165,6 +165,9 @@ describe('Revenue & payouts (e2e)', () => {
       expect(put.body.sharePct).toBe(target);
       const get = await call('get', '/api/admin/settings/revenue-share', admin.cookie).expect(200);
       expect(get.body.sharePct).toBe(target);
+      const terms = await call('get', '/api/revenue/terms').expect(200);
+      expect(terms.body).toEqual({ sharePct: target, payoutMinVnd: 200_000 });
+      expect(terms.headers['cache-control']).toBe('public, max-age=60');
       await call('put', '/api/admin/settings/revenue-share', admin.cookie).send({ sharePct: 101 }).expect(400);
     });
   });

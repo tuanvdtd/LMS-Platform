@@ -15,6 +15,25 @@
   --shadow-brand: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(29 78 216 / 0.25), 0 4px 12px -4px rgb(37 99 235 / 0.45);
   --shadow-brand-hover: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 4px rgb(29 78 216 / 0.25), 0 8px 20px -6px rgb(37 99 235 / 0.55);
   --shadow-buy: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(194 65 12 / 0.25), 0 4px 12px -4px rgb(249 115 22 / 0.5);
+  /* Hiệu ứng vào trang chạy bằng CSS để không phụ thuộc JS; delay đặt bằng style animation-delay */
+  --animate-rise-in: rise-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pop-in: pop-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-draw-x: draw-x 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slate-hit: slate-hit 0.35s ease-out;
+  @keyframes rise-in {
+    from { opacity: 0; translate: 0 0.4em; filter: blur(6px); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; scale: 0.4; }
+    70% { scale: 1.12; }
+  }
+  @keyframes draw-x {
+    from { scale: 0 1; }
+  }
+  @keyframes slate-hit {
+    30% { translate: 0 3px; }
+    60% { translate: 0 -1px; }
+  }
 }
 
 @theme inline {
