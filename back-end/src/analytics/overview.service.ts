@@ -38,10 +38,10 @@ export class OverviewAnalyticsService {
       }[]>`
         SELECT
           (SELECT COALESCE(SUM(i."instructorEarnAmount"), 0)::float8 FROM order_items i JOIN orders o ON o.id = i."orderId"
-             WHERE i."instructorId" = ${me.id}::uuid AND i."refundedAt" IS NULL AND o.status = 'paid'
+             WHERE i."instructorId" = ${me.id}::uuid AND i."refundedAt" IS NULL AND o.status IN ('paid', 'partially_refunded')
                AND o."paidAt" >= ${mtd.monthStart}) AS "earnedMonth",
           (SELECT COALESCE(SUM(i."instructorEarnAmount"), 0)::float8 FROM order_items i JOIN orders o ON o.id = i."orderId"
-             WHERE i."instructorId" = ${me.id}::uuid AND i."refundedAt" IS NULL AND o.status = 'paid'
+             WHERE i."instructorId" = ${me.id}::uuid AND i."refundedAt" IS NULL AND o.status IN ('paid', 'partially_refunded')
                AND o."paidAt" >= ${mtd.prevStart} AND o."paidAt" < ${mtd.prevEnd}) AS "earnedPrevMonth",
           (SELECT COUNT(*)::int FROM enrollments e JOIN courses c ON c.id = e."courseId"
              WHERE c."instructorId" = ${me.id}::uuid AND e."userId" <> c."instructorId" AND e."createdAt" >= ${w30.from}) AS "enrollments30d",

@@ -14,7 +14,7 @@ import { formatVnd } from '@/types/revenue';
 import type { AdminOverview, KpiKey, OverviewRange } from '@/types/admin';
 import { RevenueTrendChart } from './revenue-trend-chart';
 
-const KPIS: { key: KpiKey; label: string; money?: boolean }[] = [
+const KPIS: { key: Exclude<KpiKey, 'refunded'>; label: string; money?: boolean }[] = [
   { key: 'gmv', label: 'Doanh thu bán khoá', money: true },
   { key: 'platformFee', label: 'Phí sàn thu về', money: true },
   { key: 'paidOrders', label: 'Đơn đã thanh toán' },
@@ -56,6 +56,7 @@ export function OverviewView() {
         { href: '/admin/instructor-applications', text: 'Đơn giảng viên cao cấp chờ duyệt', n: data.queues.instructorApplications },
         { href: '/admin/payouts', text: 'Khoản chi trả chờ chuyển', n: data.queues.payouts },
         { href: '/admin/reports', text: 'Báo cáo vi phạm chờ xử lý', n: data.queues.reports },
+        { href: '/admin/orders', text: 'Yêu cầu hoàn tiền chờ duyệt', n: data.queues.refundRequests },
       ]
     : [];
   const noRevenue = data ? data.daily.every((d) => d.gmv === 0) : true;
@@ -106,6 +107,9 @@ export function OverviewView() {
                   <p className="mt-2 text-3xl font-extrabold tabular-nums">{f(value)}</p>
                   <div className="mt-2"><ChangeChip value={value} prev={prev} /></div>
                   <p className="mt-2 text-xs text-muted-foreground tabular-nums">Kỳ trước: {f(prev)}</p>
+                  {key === 'gmv' && data.kpis.refunded.value > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">Đã trừ {formatVnd(data.kpis.refunded.value)} hoàn tiền trong kỳ</p>
+                  )}
                 </div>
               );
             })}

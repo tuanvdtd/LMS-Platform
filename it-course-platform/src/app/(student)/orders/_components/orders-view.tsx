@@ -3,15 +3,19 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, CircleAlert, CircleCheck, CreditCard, Receipt, RotateCw, Tag, Wallet } from 'lucide-react';
+import { ArrowRight, BookOpen, CircleAlert, CircleCheck, Clock, CreditCard, Receipt, RotateCcw, RotateCw, Tag, Wallet } from 'lucide-react';
+import { fmt } from '@/lib/date';
 import { OrdersSkeleton } from '@/components/skeletons/orders-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { getMyOrders } from '@/lib/api/checkout';
 import type { MyOrder } from '@/types/checkout';
+import { cn } from '@/lib/utils';
 import { formatVnd } from '@/types/revenue';
+import { RefundDialog } from './refund-dialog';
 
-const dateFmt = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+type Item = MyOrder['items'][number];
+const kept = (o: MyOrder) => o.items.reduce((s, i) => s + (i.refundedAt ? 0 : i.unitPriceAmount), 0);
 
 export function OrdersView() {
   const [orders, setOrders] = useState<MyOrder[] | null>(null);
@@ -27,7 +31,7 @@ export function OrdersView() {
 
   if (!orders && !error) return <OrdersSkeleton />;
 
-  const spent = orders?.reduce((s, o) => s + o.totalAmount, 0) ?? 0;
+  const spent = orders?.reduce((s, o) => s + kept(o), 0) ?? 0;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 lg:py-10">
@@ -59,22 +63,24 @@ export function OrdersView() {
         </section>
       ) : (
         <ol className="mt-6 space-y-6" aria-label="Danh sách đơn hàng">
-          {orders.map((o) => <OrderCard key={o.id} order={o} />)}
+          {orders.map((o) => <OrderCard key={o.id} order={o} onChanged={() => setNonce((n) => n + 1)} />)}
         </ol>
       )}
     </div>
   );
 }
 
-function OrderCard({ order }: { order: MyOrder }) {
+function OrderCard({ order, onChanged }: { order: MyOrder; onChanged: () => void }) {
   const paidAt = new Date(order.paidAt);
   const Method = order.provider === 'vnpay' ? Wallet : CreditCard;
+  const [asking, setAsking] = useState<Item | null>(null);
+  const refunded = order.totalAmount - kept(order);
   return (
     <li className="overflow-hidden rounded-xl border bg-card">
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b bg-foreground/[0.03] px-4 py-3 sm:px-5">
         <time dateTime={order.paidAt} className="text-sm font-semibold text-foreground">
-          {dateFmt.format(paidAt)}
-          <span className="ml-1.5 font-normal text-muted-foreground">{timeFmt.format(paidAt)}</span>
+          {fmt(paidAt, "d 'tháng' M, yyyy")}
+          <span className="ml-1.5 font-normal text-muted-foreground">{fmt(paidAt, 'HH:mm')}</span>
         </time>
         <span className="text-sm text-muted-foreground">
           Mã đơn <span className="font-mono text-foreground">#{order.id.slice(-8).toUpperCase()}</span>
@@ -83,14 +89,20 @@ function OrderCard({ order }: { order: MyOrder }) {
           <Method className="size-4" aria-hidden />
           {order.provider === 'vnpay' ? 'VNPay' : 'Thẻ · Stripe'}
         </span>
-        <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-success">
-          <CircleCheck className="size-3.5" aria-hidden /> Đã thanh toán
-        </span>
+        {order.status === 'paid' ? (
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-success">
+            <CircleCheck className="size-3.5" aria-hidden /> Đã thanh toán
+          </span>
+        ) : (
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-foreground/5 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-foreground">
+            <RotateCcw className="size-3.5" aria-hidden /> {order.status === 'refunded' ? 'Đã hoàn tiền' : 'Hoàn một phần'}
+          </span>
+        )}
       </header>
 
       <ul className="divide-y">
         {order.items.map((it) => (
-          <li key={it.course.id} className="flex gap-4 px-4 py-4 sm:px-5">
+          <li key={it.id} className="flex gap-4 px-4 py-4 sm:px-5">
             <Link
               href={`/course/${it.course.slug}`}
               tabIndex={-1}
@@ -118,16 +130,21 @@ function OrderCard({ order }: { order: MyOrder }) {
                       <Tag className="size-3" aria-hidden /> {it.coupon.code}
                     </span>
                   )}
-                  <Link
-                    href={`/learn/${it.course.slug}`}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                  >
-                    Vào học <ArrowRight className="size-3.5" aria-hidden />
-                  </Link>
+                  {!it.refundedAt && (
+                    <Link
+                      href={`/learn/${it.course.slug}`}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                    >
+                      Vào học <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  )}
                 </div>
+                <RefundState item={it} onAsk={() => setAsking(it)} />
               </div>
               <p className="tabular-nums sm:text-right">
-                <span className="font-semibold text-foreground sm:block">{formatVnd(it.unitPriceAmount)}</span>
+                <span className={cn('font-semibold sm:block', it.refundedAt ? 'text-muted-foreground line-through' : 'text-foreground')}>
+                  {formatVnd(it.unitPriceAmount)}
+                </span>
                 {it.unitPriceAmount < it.listPriceAmount && (
                   <span className="ml-2 text-sm text-muted-foreground line-through sm:ml-0">{formatVnd(it.listPriceAmount)}</span>
                 )}
@@ -154,7 +171,61 @@ function OrderCard({ order }: { order: MyOrder }) {
           <dt className="font-semibold text-foreground">Tổng thanh toán</dt>
           <dd className="w-32 text-right text-lg font-bold text-foreground">{formatVnd(order.totalAmount)}</dd>
         </div>
+        {refunded > 0 && (
+          <div className="flex justify-end gap-6">
+            <dt className="text-muted-foreground">Đã hoàn</dt>
+            <dd className="w-32 text-right text-foreground">−{formatVnd(refunded)}</dd>
+          </div>
+        )}
       </dl>
+      {asking && (
+        <RefundDialog
+          item={{ id: asking.id, title: asking.course.title, amount: asking.unitPriceAmount }}
+          open
+          onOpenChange={(v) => !v && setAsking(null)}
+          onSent={onChanged}
+        />
+      )}
     </li>
+  );
+}
+
+function RefundState({ item, onAsk }: { item: Item; onAsk: () => void }) {
+  const req = item.refundRequest;
+  if (item.refundedAt) {
+    return (
+      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
+        <RotateCcw className="size-3.5" aria-hidden />
+        Đã hoàn {formatVnd(item.unitPriceAmount)} · {fmt(item.refundedAt, 'dd/MM/yyyy')}
+      </p>
+    );
+  }
+  if (req?.status === 'pending' || req?.status === 'approved') {
+    return (
+      <p className="mt-1.5 flex items-center gap-1.5 text-sm text-warning">
+        <Clock className="size-3.5" aria-hidden />
+        {req.status === 'pending' ? 'Đang chờ duyệt hoàn tiền' : 'Đã duyệt, đang hoàn tiền'}
+      </p>
+    );
+  }
+  if (req?.status === 'rejected') {
+    return (
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        Yêu cầu hoàn tiền chưa được chấp nhận{req.rejectReason ? `: ${req.rejectReason}` : '.'}
+      </p>
+    );
+  }
+  if (!item.refundDeadline) return null;
+  return (
+    <p className="mt-1.5 text-sm text-muted-foreground">
+      <button
+        type="button"
+        onClick={onAsk}
+        className="min-h-9 rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-6"
+      >
+        Yêu cầu hoàn tiền
+      </button>{' '}
+      · hạn đến {fmt(item.refundDeadline, "HH:mm 'ngày' dd/MM")}
+    </p>
   );
 }

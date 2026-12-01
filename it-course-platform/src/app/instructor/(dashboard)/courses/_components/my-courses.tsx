@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CircleX, ImageIcon } from 'lucide-react';
+import { fmtDate, fmtDateTime } from '@/lib/date';
 import { CourseStatusBadge } from '@/components/shared/course-status-badge';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -91,13 +92,13 @@ export function MyCourses() {
                   {rejected?.reason ? (
                     <p className="line-clamp-2 rounded-md bg-danger-soft px-2.5 py-1.5 text-xs text-foreground">
                       <span className="font-semibold text-danger">
-                        Lý do{rejected.reviewedAt && ` (${new Date(rejected.reviewedAt).toLocaleDateString('vi-VN')})`}:
+                        Lý do{rejected.reviewedAt && ` (${fmtDate(rejected.reviewedAt)})`}:
                       </span>{' '}
                       {rejected.reason}
                     </p>
                   ) : (
                     <p className="hidden text-xs text-muted-foreground sm:block">
-                      Sửa lần cuối {new Date(c.updatedAt).toLocaleString('vi-VN')}
+                      Sửa lần cuối {fmtDateTime(c.updatedAt)}
                     </p>
                   )}
                   <div className="flex max-w-sm flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">

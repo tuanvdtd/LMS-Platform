@@ -11,6 +11,8 @@ import {
   courseReviewedMail,
   instructorApplicationReviewedMail,
   payoutAccountChangedMail,
+  refundIssuedMail,
+  refundRejectedMail,
   resetPasswordMail,
   staffInviteMail,
   verificationMail,
@@ -78,6 +80,14 @@ export class MailService {
     a: { instructorName: string; courseTitle: string; courseSlug: string; kind: 'reminder' | 'encourage'; message: string },
   ) {
     return this.send(to, courseNudgeMail(this.feUrl, a));
+  }
+
+  sendRefundIssued(to: string, a: { courseTitle: string; amount: number }) {
+    return this.send(to, refundIssuedMail(this.feUrl, a));
+  }
+
+  sendRefundRejected(to: string, a: { courseTitle: string; reason: string }) {
+    return this.send(to, refundRejectedMail(this.feUrl, a));
   }
 
   // Không bao giờ throw: auth gọi không await, lỗi lọt ra thành unhandled rejection làm sập Node.

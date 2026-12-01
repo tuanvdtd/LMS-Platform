@@ -1,7 +1,7 @@
 import type { AuthorRecord } from '@/types/report';
 // Khớp API /admin/overview và /admin/users (back-end/src/admin). Ngày là chuỗi ISO.
 export type OverviewRange = '7d' | '30d' | '90d';
-export type KpiKey = 'gmv' | 'platformFee' | 'paidOrders' | 'newUsers' | 'newEnrollments' | 'newCourses';
+export type KpiKey = 'gmv' | 'platformFee' | 'refunded' | 'paidOrders' | 'newUsers' | 'newEnrollments' | 'newCourses';
 
 export type AdminOverview = {
   range: OverviewRange;
@@ -10,7 +10,7 @@ export type AdminOverview = {
   kpis: Record<KpiKey, { value: number; prev: number }>;
   daily: { date: string; gmv: number; platformFee: number }[];
   payouts: { pendingCount: number; pendingAmount: number; unsettledAmount: number };
-  queues: { courseApprovals: number; instructorApplications: number; payouts: number; reports: number };
+  queues: { courseApprovals: number; instructorApplications: number; payouts: number; reports: number; refundRequests: number };
   topCourses: { id: string; title: string; instructorName: string; orders: number; revenue: number }[];
   totals: { users: number; verifiedInstructors: number; publishedCourses: number };
 };

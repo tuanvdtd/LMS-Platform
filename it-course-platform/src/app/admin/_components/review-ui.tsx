@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Check, ChevronLeft, CircleCheck, CircleX, Clock, Hourglass, Loader2, Plus, TriangleAlert } from 'lucide-react';
+import { fmtDate as date, fmtDateTime as dateTime } from '@/lib/date';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -33,11 +34,8 @@ export function ReviewStatusBadge({ status, className }: { status: ReviewStatus;
   );
 }
 
-export const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '—');
-export const fmtDateTime = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '—';
+export const fmtDate = (iso: string | null) => (iso ? date(iso) : '—');
+export const fmtDateTime = (iso: string | null) => (iso ? dateTime(iso) : '—');
 
 // ponytail: ngưỡng "chờ lâu" cố định 3 ngày; đưa vào Cài đặt admin khi cần chỉnh theo SLA.
 const OVERDUE_HOURS = 72;

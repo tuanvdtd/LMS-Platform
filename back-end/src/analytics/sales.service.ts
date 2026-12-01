@@ -40,7 +40,7 @@ export async function revenueSeries(prisma: PrismaService, instructorId: string,
     SELECT to_char(o."paidAt" + interval '7 hours', ${fmt}) AS key,
            SUM(i."instructorEarnAmount")::float8 AS earned, SUM(i."unitPriceAmount")::float8 AS gross, COUNT(*)::int AS sales
     FROM order_items i JOIN orders o ON o.id = i."orderId"
-    WHERE i."instructorId" = ${instructorId}::uuid AND i."refundedAt" IS NULL AND o.status = 'paid' AND o."paidAt" >= ${from}
+    WHERE i."instructorId" = ${instructorId}::uuid AND i."refundedAt" IS NULL AND o.status IN ('paid', 'partially_refunded') AND o."paidAt" >= ${from}
     GROUP BY 1`;
   const byKey = new Map(rows.map((r) => [r.key, r]));
   return keys.map((key) => {
@@ -101,7 +101,7 @@ export class SalesAnalyticsService {
       this.prisma.$queryRaw<{ courseId: string; earned: number; sales: number }[]>`
         SELECT i."courseId", SUM(i."instructorEarnAmount")::float8 AS earned, COUNT(*)::int AS sales
         FROM order_items i JOIN orders o ON o.id = i."orderId"
-        WHERE i."instructorId" = ${instructorId}::uuid AND i."refundedAt" IS NULL AND o.status = 'paid' AND o."paidAt" >= ${from}
+        WHERE i."instructorId" = ${instructorId}::uuid AND i."refundedAt" IS NULL AND o.status IN ('paid', 'partially_refunded') AND o."paidAt" >= ${from}
         GROUP BY 1`,
       this.funnelData(ids, from),
     ]);

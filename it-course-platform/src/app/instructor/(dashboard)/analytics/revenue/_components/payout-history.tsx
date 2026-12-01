@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { fmtDate } from '@/lib/date';
 import { Badge } from '@/components/ui/badge';
 import { ClientPagination } from '@/components/shared/client-pagination';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,7 +11,6 @@ import { listMyPayouts } from '@/lib/api/revenue';
 import { formatPeriod, formatVnd, PAYOUT_STATUS_LABEL } from '@/types/revenue';
 import type { MyPayout, Paged, PayoutStatus } from '@/types/revenue';
 
-const fmtDate = (d: string) => new Date(d).toLocaleDateString('vi-VN');
 
 function StatusBadge({ status }: { status: PayoutStatus }) {
   return status === 'paid' ? (

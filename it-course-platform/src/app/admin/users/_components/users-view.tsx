@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { BadgeCheck, CircleCheck, Lock, Search, SearchX, TriangleAlert } from 'lucide-react';
 import { useKeyed } from '@/app/instructor/(dashboard)/analytics/_components/use-keyed';
 import { AdminUsersTableSkeleton } from '@/components/skeletons/admin-users-skeleton';
+import { ClientPagination } from '@/components/shared/client-pagination';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -250,16 +251,8 @@ export function UsersView() {
               </Table>
             </div>
             {pages > 1 && (
-              <div className="flex items-center justify-end gap-2 text-sm">
-                <Button size="sm" variant="outline" disabled={filter.page <= 1} onClick={() => go({ ...filter, page: filter.page - 1 })}>
-                  Trước
-                </Button>
-                <span>
-                  Trang {filter.page}/{pages}
-                </span>
-                <Button size="sm" variant="outline" disabled={filter.page >= pages} onClick={() => go({ ...filter, page: filter.page + 1 })}>
-                  Sau
-                </Button>
+              <div className="flex justify-end">
+                <ClientPagination page={filter.page} pageCount={pages} onPageChange={(p) => go({ ...filter, page: p })} />
               </div>
             )}
           </>

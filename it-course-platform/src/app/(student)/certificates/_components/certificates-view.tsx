@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Award, Download, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { fmtDate } from '@/lib/date';
 import { CertificateImage } from '@/components/certificate/certificate-image';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -11,7 +12,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { certificatePdfUrl, listMyCertificates } from '@/lib/api/certificates';
 import type { CertificateSummary } from '@/types/certificate';
 
-const dateOf = (iso: string) => new Date(iso).toLocaleDateString('vi-VN');
 
 async function copyVerifyLink(serial: string) {
   try {
@@ -40,7 +40,7 @@ function CertificateCard({ cert }: { cert: CertificateSummary }) {
           {cert.revoked && <Badge variant="destructive">Đã thu hồi</Badge>}
         </div>
         <p className="text-sm text-muted-foreground">
-          Cấp ngày {dateOf(cert.issuedAt)} · <span className="font-mono">{cert.serialNo}</span>
+          Cấp ngày {fmtDate(cert.issuedAt)} · <span className="font-mono">{cert.serialNo}</span>
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

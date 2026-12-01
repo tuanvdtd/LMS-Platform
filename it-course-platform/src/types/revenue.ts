@@ -8,7 +8,8 @@ export type PayoutAccountState = { verified: boolean; account: BankAccount | nul
 
 export type RevenueTerms = { sharePct: number; payoutMinVnd: number };
 
-export type EarningsSummary = { sharePct: number; unsettled: number; pending: number; paid: number };
+// unsettled đã trừ deductions (khoản bị hoàn sau khi đã vào kỳ, chờ trừ ở lần chốt tới), có thể âm.
+export type EarningsSummary = { sharePct: number; unsettled: number; deductions: number; pending: number; paid: number };
 
 export type Paged<T> = { items: T[]; total: number; page: number; pageSize: number };
 
@@ -36,6 +37,7 @@ export type AdminPayoutDetail = AdminPayoutRow &
     createdAt: string;
     qrUrl: string | null;
     items: { id: string; unitPriceAmount: number; instructorEarnAmount: number; paidAt: string; course: { id: string; title: string } }[];
+    clawbacks: { id: string; instructorEarnAmount: number; refundedAt: string; course: { id: string; title: string } }[];
   };
 
 export type ClosePeriodResult = {

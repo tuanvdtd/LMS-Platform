@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { fmtDate } from '@/lib/date';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { TicketPercent } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -211,7 +212,7 @@ export function PromotionsView() {
                     <TableCell>{COUPON_TYPE_LABEL[c.type]}</TableCell>
                     <TableCell className="tabular-nums">{c.priceAmount ? formatVnd(c.priceAmount) : 'Miễn phí'}</TableCell>
                     <TableCell className="tabular-nums">
-                      {new Date(c.startsAt).toLocaleDateString('vi-VN')} – {new Date(c.endsAt).toLocaleDateString('vi-VN')}
+                      {fmtDate(c.startsAt)} – {fmtDate(c.endsAt)}
                     </TableCell>
                     <TableCell className="text-right font-mono">
                       {c.redeemedCount}

@@ -7,6 +7,7 @@ import { maskAccountNo } from '../instructor-applications/application-rules.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import { vietQrUrl } from './bank.js';
+import { payoutNet } from './payout-net.js';
 import { isPeriodEnded, periodEnd } from './period.js';
 import type { AdminPayoutsQuery, MarkPaidInput, PayoutAccountInput } from './revenue.schemas.js';
 
@@ -18,10 +19,21 @@ const PAGE_SIZE = 20;
 // ponytail: ~3-4 query/giảng viên trong 1 tx 30s → chốt được ~5-7 giảng viên trên DB dev chậm; nhiều hơn thì gom insert/update theo lô hoặc nâng timeout (P2028 hiện ra 500).
 const CLOSE_TX = { ...TX_OPTIONS, timeout: 30_000, isolationLevel: Prisma.TransactionIsolationLevel.Serializable };
 
-// Item tính vào doanh thu giảng viên. Đợt hoàn tiền: đổi status thành { in: ['paid', 'partially_refunded'] }.
+// Đơn còn tiền thật: hoàn một phần thì các khoá chưa hoàn vẫn tính.
+export const PAID_STATUSES: ('paid' | 'partially_refunded')[] = ['paid', 'partially_refunded'];
+
+// Item tính vào doanh thu giảng viên.
 export const earnedItems = (extra: Prisma.OrderItemWhereInput = {}): Prisma.OrderItemWhereInput => ({
   refundedAt: null,
-  order: { status: 'paid' },
+  order: { status: { in: PAID_STATUSES } },
+  ...extra,
+});
+
+// Item đã nằm trong một payout rồi mới bị hoàn: trừ vào lần chốt kỳ kế tiếp.
+export const clawbackItems = (extra: Prisma.OrderItemWhereInput = {}): Prisma.OrderItemWhereInput => ({
+  refundedAt: { not: null },
+  payoutId: { not: null },
+  clawbackPayoutId: null,
   ...extra,
 });
 
@@ -96,18 +108,21 @@ export class RevenueService {
   }
 
   async summary(userId: string) {
-    const [{ sharePct }, unsettled, byStatus] = await Promise.all([
+    const [{ sharePct }, unsettled, owed, byStatus] = await Promise.all([
       this.getSharePct(),
       this.prisma.orderItem.aggregate({
         where: earnedItems({ instructorId: userId, payoutId: null }),
         _sum: { instructorEarnAmount: true },
       }),
+      this.prisma.orderItem.aggregate({ where: clawbackItems({ instructorId: userId }), _sum: { instructorEarnAmount: true } }),
       this.prisma.payout.groupBy({ by: ['status'], where: { instructorId: userId }, _sum: { amount: true } }),
     ]);
     const sumOf = (s: 'pending' | 'paid') => byStatus.find((r) => r.status === s)?._sum.amount ?? 0;
+    const deductions = owed._sum.instructorEarnAmount ?? 0;
     return {
       sharePct,
-      unsettled: unsettled._sum.instructorEarnAmount ?? 0,
+      unsettled: (unsettled._sum.instructorEarnAmount ?? 0) - deductions,
+      deductions,
       pending: sumOf('pending'),
       paid: sumOf('paid'),
     };
@@ -168,6 +183,10 @@ export class RevenueService {
                 order: { select: { paidAt: true } },
               },
             },
+            clawbacks: {
+              orderBy: { refundedAt: 'asc' },
+              select: { id: true, instructorEarnAmount: true, refundedAt: true, course: { select: { id: true, title: true } } },
+            },
           },
         })
       : null;
@@ -217,21 +236,23 @@ export class RevenueService {
   }
 
   private async closeInTx(tx: Prisma.TransactionClient, period: string) {
-    const base = earnedItems({ payoutId: null, order: { status: 'paid', paidAt: { lt: periodEnd(period) } } });
-    const groups = await tx.orderItem.groupBy({
-      by: ['instructorId'],
-      where: base,
-      _sum: { instructorEarnAmount: true },
-    });
+    const end = periodEnd(period);
+    const base = earnedItems({ payoutId: null, order: { status: { in: PAID_STATUSES }, paidAt: { lt: end } } });
+    const back = clawbackItems({ refundedAt: { lt: end } });
+    const sumBy = (where: Prisma.OrderItemWhereInput) =>
+      tx.orderItem
+        .groupBy({ by: ['instructorId'], where, _sum: { instructorEarnAmount: true } })
+        .then((rows) => new Map(rows.map((r) => [r.instructorId, r._sum.instructorEarnAmount ?? 0])));
+    const [earned, owed] = await Promise.all([sumBy(base), sumBy(back)]);
     const result = { created: 0, updated: 0, skippedBelowMin: 0, skippedNoBank: 0, skippedPaid: 0 };
 
-    for (const g of groups) {
-      const amount = g._sum.instructorEarnAmount ?? 0;
-      if (amount < PAYOUT_MIN_VND) {
+    for (const instructorId of new Set([...earned.keys(), ...owed.keys()])) {
+      const amount = payoutNet(earned.get(instructorId) ?? 0, owed.get(instructorId) ?? 0, PAYOUT_MIN_VND);
+      if (amount === null) {
         result.skippedBelowMin++;
         continue;
       }
-      const key = { instructorId_period: { instructorId: g.instructorId, period } };
+      const key = { instructorId_period: { instructorId, period } };
       const existing = await tx.payout.findUnique({ where: key, select: { id: true, status: true } });
       if (existing?.status === 'paid') {
         result.skippedPaid++; // không sửa payout đã trả, dồn kỳ sau
@@ -244,14 +265,14 @@ export class RevenueService {
         payoutId = existing.id;
         result.updated++;
       } else {
-        const bank = await tx.instructorProfile.findUnique({ where: { userId: g.instructorId }, select: BANK });
+        const bank = await tx.instructorProfile.findUnique({ where: { userId: instructorId }, select: BANK });
         if (!bank?.bankBin || !bank.bankAccountNo || !bank.bankAccountName) {
           result.skippedNoBank++; // Đặt giá khoá trả phí đã bắt buộc có TK; chỉ gặp với dữ liệu cũ/seed tay
           continue;
         }
         const created = await tx.payout.create({
           data: {
-            instructorId: g.instructorId,
+            instructorId,
             period,
             amount,
             bankBin: bank.bankBin,
@@ -263,7 +284,8 @@ export class RevenueService {
         payoutId = created.id;
         result.created++;
       }
-      await tx.orderItem.updateMany({ where: { ...base, instructorId: g.instructorId }, data: { payoutId } });
+      await tx.orderItem.updateMany({ where: { ...base, instructorId }, data: { payoutId } });
+      await tx.orderItem.updateMany({ where: { ...back, instructorId }, data: { clawbackPayoutId: payoutId } });
     }
     return result;
   }

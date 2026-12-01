@@ -5,15 +5,13 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer,
   LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine,
 } from 'recharts';
+import { fmt } from '@/lib/date';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { SkillsOverview } from '@/types/skills';
 
 const TOOLTIP_STYLE = { background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8 };
 const TICK = { fontSize: 11, fill: 'var(--muted-foreground)' };
-const fmtDay = (iso: string) => {
-  const d = new Date(iso);
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-};
+const fmtDay = (iso: string) => fmt(iso, 'dd/MM');
 
 export function SkillsCharts({ topics, history }: Pick<SkillsOverview, 'topics' | 'history'>) {
   const measured = topics.filter((t) => t.pct !== null);

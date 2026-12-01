@@ -1,12 +1,10 @@
-const rtf = new Intl.RelativeTimeFormat('vi', { numeric: 'auto' });
-const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [['year', 31536e3], ['month', 2592e3], ['day', 86400], ['hour', 3600], ['minute', 60]];
+import { formatDistanceToNowStrict } from 'date-fns';
+import { vi } from 'date-fns/locale';
+import { fmtDateTime } from './date.ts';
 
 export function timeAgo(iso: string) {
-  const seconds = (new Date(iso).getTime() - Date.now()) / 1000;
-  for (const [unit, size] of STEPS) {
-    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
-  }
-  return 'Vừa xong';
+  if (Math.abs(Date.now() - new Date(iso).getTime()) < 60_000) return 'Vừa xong';
+  return formatDistanceToNowStrict(iso, { addSuffix: true, locale: vi });
 }
 
-export const fullTime = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+export const fullTime = (iso: string) => fmtDateTime(iso);

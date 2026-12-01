@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { subMonths } from 'date-fns';
+import { fmt, nowVN } from '@/lib/date';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,11 +14,7 @@ import type { AdminPayoutRow, Paged, PayoutStatus } from '@/types/revenue';
 
 // 12 tháng đã kết thúc gần nhất theo giờ VN (chỉ chốt được tháng đã kết thúc).
 function endedPeriods(): string[] {
-  const vn = new Date(Date.now() + 7 * 3600_000);
-  return Array.from({ length: 12 }, (_, i) => {
-    const d = new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1 - i, 1));
-    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
-  });
+  return Array.from({ length: 12 }, (_, i) => fmt(subMonths(nowVN(), i + 1), 'yyyy-MM'));
 }
 
 const SELECT = 'rounded-lg border bg-card px-3 py-1.5 text-sm';

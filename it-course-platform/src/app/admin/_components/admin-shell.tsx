@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeCheck, ChevronDown, ClipboardCheck, Flag, House, LayoutDashboard, Library, LockKeyhole, LogOut, Menu, PenLine, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, ChevronDown, ClipboardCheck, Flag, House, LayoutDashboard, Library, LockKeyhole, LogOut, Menu, PenLine, Receipt, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -21,9 +21,10 @@ import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from '@/comp
 import { listReports } from '@/lib/api/reports';
 import { listApprovals } from '@/lib/api/course-approvals';
 import { listApplications } from '@/lib/api/instructor-application';
+import { listRefundRequests } from '@/lib/api/refunds';
 import { cn } from '@/lib/utils';
 
-type CountKey = 'courses' | 'applications' | 'reports';
+type CountKey = 'courses' | 'applications' | 'reports' | 'refunds';
 type NavLink = { href: string; label: string; icon: LucideIcon; adminOnly?: true; count?: CountKey; exact?: true };
 
 // adminOnly: moderator không thấy (layout cũng trả 403 nếu mở thẳng URL).
@@ -42,6 +43,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     label: 'Vận hành',
     links: [
       { href: '/admin/users', label: 'Người dùng', icon: Users, adminOnly: true },
+      { href: '/admin/orders', label: 'Đơn hàng', icon: Receipt, adminOnly: true, count: 'refunds' },
       { href: '/admin/skill-bank', label: 'Ngân hàng kỹ năng', icon: Library },
       { href: '/admin/payouts', label: 'Thanh toán giảng viên', icon: Wallet, adminOnly: true },
       { href: '/admin/moderators', label: 'Moderator', icon: ShieldUser, adminOnly: true },
@@ -69,6 +71,7 @@ function usePendingCounts(admin: boolean) {
     };
     listApprovals({ status: 'pending', page: 1 }).then(set('courses'), () => undefined);
     if (admin) listApplications({ status: 'pending', page: 1 }).then(set('applications'), () => undefined);
+    if (admin) listRefundRequests({ status: 'pending', page: 1 }).then(set('refunds'), () => undefined);
     if (admin) {
       listReports({ tab: 'open', type: 'course', page: 1 }).then(
         (d) => set('reports')({ total: d.openCounts.course + d.openCounts.post }),

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Clock, TriangleAlert, UserRound } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -197,7 +198,7 @@ export function PremiumFlow() {
           <Alert variant="destructive">
             <TriangleAlert aria-hidden />
             <AlertTitle>
-              Đơn trước chưa được duyệt{view.rejectedAt && ` (ngày ${new Date(view.rejectedAt).toLocaleDateString('vi-VN')})`}
+              Đơn trước chưa được duyệt{view.rejectedAt && ` (ngày ${fmtDate(view.rejectedAt)})`}
             </AlertTitle>
             <AlertDescription className="whitespace-pre-line">
               Lý do: {view.rejectReason}

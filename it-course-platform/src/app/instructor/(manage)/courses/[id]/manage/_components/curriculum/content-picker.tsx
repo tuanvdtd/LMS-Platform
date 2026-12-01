@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { FileUp, Loader2, Search, X } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
@@ -245,7 +246,7 @@ function LibraryTab({ kind, onPick }: Pick<Props, 'onPick'> & { kind: AssetKind 
               <span className="min-w-0 flex-1 truncate">{a.fileName}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
                 {a.durationSec != null && `${formatDuration(a.durationSec)} · `}
-                {formatBytes(a.sizeBytes)} · {new Date(a.createdAt).toLocaleDateString('vi-VN')}
+                {formatBytes(a.sizeBytes)} · {fmtDate(a.createdAt)}
               </span>
             </button>
           </li>

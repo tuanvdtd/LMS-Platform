@@ -87,6 +87,9 @@ model User {
   earnings              OrderItem[]             @relation("itemInstructor")
   payouts               Payout[]                @relation("payoutInstructor")
   payoutsPaid           Payout[]                @relation("payoutPayer")
+  refundRequests        RefundRequest[]         @relation("refundRequester")
+  refundReviews         RefundRequest[]         @relation("refundReviewer")
+  refundsCreated        Refund[]                @relation("refundCreator")
   settingsUpdated       PlatformSetting[]       @relation("settingUpdater")
   targetTopics          UserTargetTopic[]
   quizAttempts          QuizAttempt[]
@@ -656,37 +659,73 @@ model OrderItem {
   instructorEarnAmount Int
   refundedAt           DateTime?
   payoutId             String?   @db.Uuid // null = chưa chốt kỳ
+  // Hoàn tiền sau khi item đã vào một payout: bị trừ ở payout này (kỳ kế tiếp). null = chưa trừ.
+  clawbackPayoutId     String?   @db.Uuid
 
-  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  course     Course   @relation(fields: [courseId], references: [id])
-  coupon     Coupon?  @relation(fields: [couponId], references: [id], onDelete: SetNull)
-  instructor User     @relation("itemInstructor", fields: [instructorId], references: [id])
-  payout     Payout?  @relation(fields: [payoutId], references: [id], onDelete: Restrict)
-  refunds    Refund[]
+  order         Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  course        Course         @relation(fields: [courseId], references: [id])
+  coupon        Coupon?        @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  instructor    User           @relation("itemInstructor", fields: [instructorId], references: [id])
+  payout        Payout?        @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+  clawback      Payout?        @relation("payoutClawback", fields: [clawbackPayoutId], references: [id], onDelete: Restrict)
+  refunds       Refund[]
+  refundRequest RefundRequest?
 
   @@unique([orderId, courseId])
   @@index([instructorId])
   @@index([courseId])
   @@index([couponId])
   @@index([instructorId, payoutId])
+  @@index([clawbackPayoutId])
   @@map("order_items")
 }
 
+// Một lần hoàn tiền qua Stripe. Tạo ở pending TRƯỚC khi gọi Stripe (id làm idempotency key), nên providerRefundId có thể null.
+// Partial unique "refunds_item_active" (orderItemId WHERE status <> 'failed') chặn hoàn một item hai lần.
 model Refund {
   id               String       @id @default(uuid(7)) @db.Uuid
   orderId          String       @db.Uuid
   orderItemId      String?      @db.Uuid // null = hoàn toàn bộ đơn
   amount           Int
   reason           String?
-  providerRefundId String       @unique
+  providerRefundId String?      @unique
   status           RefundStatus @default(pending)
+  failureReason    String?
+  requestId        String?      @unique @db.Uuid
+  createdById      String?      @db.Uuid
   createdAt        DateTime     @default(now())
 
-  order     Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem OrderItem?     @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  request   RefundRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  createdBy User?          @relation("refundCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([orderId])
+  @@index([orderItemId])
   @@map("refunds")
+}
+
+// Học viên xin hoàn một khoá trong đơn. Mỗi item tối đa một yêu cầu; bị từ chối là dứt điểm.
+model RefundRequest {
+  id           String              @id @default(uuid(7)) @db.Uuid
+  orderItemId  String              @unique @db.Uuid
+  userId       String              @db.Uuid
+  reason       RefundReason
+  note         String?
+  status       RefundRequestStatus @default(pending)
+  reviewedById String?             @db.Uuid
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime            @default(now())
+
+  orderItem  OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  user       User      @relation("refundRequester", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User?     @relation("refundReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  refund     Refund?
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("refund_requests")
 }
 
 // Idempotency cho webhook Stripe. Insert trước khi xử lý; trùng khoá = đã nhận rồi.
@@ -762,6 +801,7 @@ model Payout {
   instructor User        @relation("payoutInstructor", fields: [instructorId], references: [id], onDelete: Restrict)
   paidBy     User?       @relation("payoutPayer", fields: [paidById], references: [id], onDelete: SetNull)
   items      OrderItem[]
+  clawbacks  OrderItem[] @relation("payoutClawback")
 
   @@unique([instructorId, period])
   @@index([status, period])
@@ -1123,6 +1163,7 @@ enum NotificationType {
   course_nudge
   content_moderation
   payout_account
+  refund
 }
 
 // ============================================================================
@@ -1692,6 +1733,18 @@ enum RefundStatus {
   failed
 }
 
+enum RefundReason {
+  charged_not_enrolled
+  duplicate_charge
+  not_as_described
+}
+
+enum RefundRequestStatus {
+  pending
+  approved
+  rejected
+}
+
 enum QuestionType {
   single_choice
   multiple_choice
@@ -1776,6 +1829,8 @@ enum AuditAction {
   post_remove
   post_restore
   report_dismiss
+  refund_issue
+  refund_reject
 }
 
 // targetId không FK: action cho biết loại đối tượng (user_*, course_*, post_*, report_* = id nội dung bị báo cáo).

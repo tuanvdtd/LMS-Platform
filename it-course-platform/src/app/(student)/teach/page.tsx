@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ChevronDown } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { getCourse } from '@/lib/api/catalog';
 import { getRevenueTerms } from '@/lib/api/teach';
 import { formatVnd, type RevenueTerms } from '@/types/revenue';
@@ -45,8 +46,6 @@ async function loadData(): Promise<{ terms: RevenueTerms | null; course: Showcas
   return { terms, course };
 }
 
-const today = () => new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
-
 export default async function TeachPage() {
   const { terms, course } = await loadData();
   return (
@@ -75,7 +74,7 @@ export default async function TeachPage() {
           </div>
         </div>
       </section>
-      <TeachClose today={today()} />
+      <TeachClose today={fmtDate(new Date())} />
     </MotionProvider>
   );
 }

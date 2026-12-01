@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BookOpen, CreditCard, Gauge, Loader2, PlayCircle, ReceiptText, Wallet } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { SessionOrder } from '@/types/checkout';
@@ -16,7 +17,6 @@ const ART = { w: 300, h: 250, edge: 200, hitX: 166, hitY: 231, hitMs: 533 };
 const LUMI_W = 270;
 const k = LUMI_W / ART.w;
 const LUMI_ABOVE = ART.edge * k;
-const dateFmt = new Intl.DateTimeFormat('vi-VN');
 
 function Perforation() {
   return (
@@ -43,7 +43,7 @@ function StampMark({ date }: { date: string }) {
 
 function Ticket({ order }: { order: SessionOrder | null }) {
   const paid = order?.status === 'paid';
-  const date = dateFmt.format(order?.paidAt ? new Date(order.paidAt) : new Date());
+  const date = fmtDate(order?.paidAt ?? new Date());
   const Method = order?.provider === 'vnpay' ? Wallet : CreditCard;
   const first = order?.items[0]?.course;
   return (
