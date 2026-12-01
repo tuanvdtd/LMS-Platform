@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, CircleCheck, CircleX, Lock, RotateCcw, Timer } from 'lucide-react';
+import { fmt } from '@/lib/date';
 import { Markdown } from '@/components/markdown';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -34,11 +35,7 @@ export function PassBadge({ passed, labels = ['Đạt', 'Chưa đạt'] }: { pas
 }
 
 // "14:30, 28/11"
-export function formatNextAttempt(iso: string) {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
-}
+export const formatNextAttempt = (iso: string) => fmt(iso, 'HH:mm, dd/MM');
 
 // Quiz có giới hạn giờ: hỏi trước khi bắt đầu lượt mới, vì đồng hồ chạy ngay và không dừng.
 export function StartConfirm({

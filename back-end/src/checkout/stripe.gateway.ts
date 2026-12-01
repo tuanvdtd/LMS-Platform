@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
 import { requireEnv } from '../env.js';
 
-// Chỗ duy nhất trong src/ gọi Stripe SDK. E2E thay 3 hàm gọi mạng bằng
+// Chỗ duy nhất trong src/ gọi Stripe SDK. E2E thay các hàm gọi mạng bằng
 // test/fake-stripe.ts; constructEvent giữ bản thật để kiểm chữ ký thật.
 // Tổng thời gian chờ (timeout × (1 + retries) + backoff ≈ 10.5s) phải < timeout TX checkout (60s, CHECKOUT_TX), không thì
 // Prisma ném "Transaction already closed" sau khi session đã tạo. Stripe treo → hết 10.5s ném lỗi → 502, TX rollback.
@@ -21,6 +21,10 @@ export class StripeGateway {
 
   expireSession(id: string): Promise<Stripe.Checkout.Session> {
     return this.stripe.checkout.sessions.expire(id);
+  }
+
+  createRefund(params: Stripe.RefundCreateParams, idempotencyKey: string): Promise<Stripe.Refund> {
+    return this.stripe.refunds.create(params, { idempotencyKey });
   }
 
   constructEvent(rawBody: Buffer, signature: string): Stripe.Event {

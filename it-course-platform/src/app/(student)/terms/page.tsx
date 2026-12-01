@@ -86,9 +86,11 @@ const SECTIONS: LegalSection[] = [
           <li>Mã giảm giá có điều kiện riêng (khoá áp dụng, số lượt, thời hạn), không quy đổi thành tiền và không cộng dồn trừ khi có ghi rõ.</li>
         </ul>
         <LegalNote title="Hoàn tiền:">
-          Nếu bạn bị trừ tiền nhưng không được ghi danh, bị thanh toán trùng, hoặc khoá học sai lệch nghiêm trọng so với mô tả, hãy gửi mã
-          đơn hàng tới <SupportEmail /> trong vòng 7 ngày kể từ ngày thanh toán. Chúng tôi xem xét từng trường hợp và hoàn về đúng phương
-          thức bạn đã dùng. Yêu cầu có thể bị từ chối nếu bạn đã học phần lớn khoá hoặc đã nhận chứng chỉ của khoá đó.
+          Nếu bạn bị trừ tiền nhưng không vào học được, bị thanh toán trùng, hoặc khoá học sai lệch nghiêm trọng so với mô tả, hãy bấm
+          &quot;Yêu cầu hoàn tiền&quot; ở từng khoá trong trang Lịch sử mua hàng, trong vòng 7 ngày kể từ lúc thanh toán. Mỗi khoá được
+          gửi yêu cầu một lần. Chúng tôi xem xét từng trường hợp, báo kết quả qua thông báo và email, và hoàn về đúng phương thức bạn đã
+          dùng. Yêu cầu có thể bị từ chối nếu bạn đã học phần lớn khoá hoặc đã nhận chứng chỉ của khoá đó. Khi được hoàn tiền, quyền học
+          và chứng chỉ (nếu có) của khoá đó chấm dứt. Gặp sự cố khác, hãy liên hệ <SupportEmail />.
         </LegalNote>
       </>
     ),

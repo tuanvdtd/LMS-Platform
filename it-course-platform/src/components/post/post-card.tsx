@@ -1,12 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { FileText, Heart, MessageCircle } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import type { PostCard } from '@/types/post';
 
-const dateFmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-export const postDate = (iso: string) => dateFmt.format(new Date(iso));
+export const postDate = (iso: string) => fmtDate(iso);
 
 // Số tim / bình luận trên thẻ và trang đọc. Cả hai bằng 0 → không hiện gì (không hiện "0").
 export function EngagementCounts({ likeCount, commentCount }: { likeCount: number; commentCount: number }) {

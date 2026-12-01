@@ -28,8 +28,14 @@ test('metaOf: loại đã khai lấy đúng, loại lạ / key prototype trả m
 });
 
 test('typesFor: học viên chỉ thấy loại của học viên, giảng viên thấy hết', () => {
-  assert.deepEqual(typesFor(false), ['verdict', 'qa_answer', 'post_comment', 'course_nudge']);
-  assert.deepEqual(typesFor(true), ['verdict', 'qa_answer', 'qa_question', 'course_review', 'instructor_application', 'post_comment', 'course_nudge', 'payout_account', 'content_moderation']);
+  assert.deepEqual(typesFor(false), ['verdict', 'qa_answer', 'post_comment', 'course_nudge', 'refund']);
+  assert.deepEqual(typesFor(true), ['verdict', 'qa_answer', 'qa_question', 'course_review', 'instructor_application', 'post_comment', 'course_nudge', 'payout_account', 'content_moderation', 'refund']);
+});
+
+test('refund: hoàn xong → success, từ chối → error, báo khấu trừ cho giảng viên → info', () => {
+  assert.equal(toastKind({ type: 'refund', data: { approved: true } }), 'success');
+  assert.equal(toastKind({ type: 'refund', data: { approved: false } }), 'error');
+  assert.equal(toastKind({ type: 'refund', data: {} }), 'info');
 });
 
 test('content_moderation: gỡ → error, đăng lại → success; nằm ở tab giảng viên', () => {

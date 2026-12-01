@@ -5,7 +5,7 @@ import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { authorRecord, loadRemovals } from '../moderation/author-record.js';
 import { MailService } from '../mail/mail.service.js';
-import { earnedItems } from '../revenue/revenue.service.js';
+import { earnedItems, PAID_STATUSES } from '../revenue/revenue.service.js';
 import { USERS_PAGE_SIZE, type LockUserInput, type UsersQuery } from './admin.schemas.js';
 import { AuditLogService } from './audit-log.service.js';
 import { activeWhere, banSeconds, lockedWhere, lockState, NON_STAFF, rolesOf } from './user-rules.js';
@@ -94,7 +94,11 @@ export class AdminUsersService {
         take: RECENT,
         select: { courseId: true, progressPct: true, createdAt: true, completedAt: true, course: { select: { title: true, slug: true } } },
       }),
-      this.prisma.order.aggregate({ where: { userId: id, status: 'paid' }, _count: { _all: true }, _sum: { totalAmount: true } }),
+      // Đã chi ròng: tính các khoá chưa hoàn của mọi đơn từng thanh toán.
+      Promise.all([
+        this.prisma.order.count({ where: { userId: id, paidAt: { not: null } } }),
+        this.prisma.orderItem.aggregate({ where: { refundedAt: null, order: { userId: id, status: { in: PAID_STATUSES } } }, _sum: { unitPriceAmount: true } }),
+      ]),
       this.prisma.order.findMany({
         where: { userId: id },
         orderBy: { createdAt: 'desc' },
@@ -136,8 +140,8 @@ export class AdminUsersService {
         })),
       },
       purchases: {
-        paidOrderCount: paid._count._all,
-        totalSpent: paid._sum.totalAmount ?? 0,
+        paidOrderCount: paid[0],
+        totalSpent: paid[1]._sum.unitPriceAmount ?? 0,
         recent: orders.map(({ items, ...o }) => ({ ...o, courses: items.map((i) => i.course.title) })),
       },
       teaching,

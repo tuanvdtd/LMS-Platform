@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { fmtDate, fmtDateTime } from '@/lib/date';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -98,7 +99,7 @@ export function PayoutDetail() {
           {payout.status === 'paid' && (
             <>
               <dt className="text-muted-foreground">Ngày trả</dt>
-              <dd>{payout.paidAt ? new Date(payout.paidAt).toLocaleString('vi-VN') : '—'}</dd>
+              <dd>{payout.paidAt ? fmtDateTime(payout.paidAt) : '—'}</dd>
               <dt className="text-muted-foreground">Mã giao dịch</dt>
               <dd className="font-mono">{payout.bankTxnRef ?? '—'}</dd>
             </>
@@ -134,7 +135,7 @@ export function PayoutDetail() {
               {payout.items.map((i) => (
                 <tr key={i.id} className="border-t">
                   <td className="py-2">{i.course.title}</td>
-                  <td className="py-2">{new Date(i.paidAt).toLocaleDateString('vi-VN')}</td>
+                  <td className="py-2">{fmtDate(i.paidAt)}</td>
                   <td className="py-2 font-mono">{formatVnd(i.unitPriceAmount)}</td>
                   <td className="py-2 font-mono">{formatVnd(i.instructorEarnAmount)}</td>
                 </tr>
@@ -143,6 +144,35 @@ export function PayoutDetail() {
           </table>
         </div>
       </section>
+
+      {payout.clawbacks.length > 0 && (
+        <section className="rounded-2xl border bg-card p-5">
+          <h2 className="font-bold">Khấu trừ do hoàn tiền ({payout.clawbacks.length})</h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">
+            Khoá đã được trả ở kỳ trước rồi mới bị hoàn tiền. Số tiền kỳ này đã trừ các khoản dưới đây.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="py-2 font-medium">Khoá học</th>
+                  <th className="py-2 font-medium">Ngày hoàn</th>
+                  <th className="py-2 font-medium">Trừ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payout.clawbacks.map((c) => (
+                  <tr key={c.id} className="border-t">
+                    <td className="py-2">{c.course.title}</td>
+                    <td className="py-2">{fmtDate(c.refundedAt)}</td>
+                    <td className="py-2 font-mono">−{formatVnd(c.instructorEarnAmount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

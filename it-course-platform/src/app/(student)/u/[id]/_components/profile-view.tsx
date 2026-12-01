@@ -1,4 +1,5 @@
 import { ArrowUpRight, BadgeCheck } from 'lucide-react';
+import { fmt } from '@/lib/date';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MessageButton } from '@/components/messages/message-button';
 import { buttonVariants } from '@/components/ui/button';
@@ -7,7 +8,6 @@ import type { PublicProfile } from '@/types/profile';
 import { OwnerBar } from './owner-bar';
 import { ProfileSections, sectionsOf } from './profile-sections';
 
-const joinedFmt = new Intl.DateTimeFormat('vi-VN', { month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 const num = (n: number) => n.toLocaleString('vi-VN');
 
 // Chỉ đếm thứ có thật; ô nào bằng 0 thì bỏ, không hiện "0 chứng chỉ" như một thành tích.
@@ -94,7 +94,7 @@ export function ProfileView({ p, posts }: { p: PublicProfile; posts: PostCard[] 
               {f.label}
             </li>
           ))}
-          <li>Tham gia từ tháng {joinedFmt.format(new Date(p.joinedAt))}</li>
+          <li>Tham gia từ tháng {fmt(p.joinedAt, 'M/yyyy')}</li>
         </ul>
 
         {/* Thanh mục dính dưới header (h-16): link neo thường, không cần JS. Chỉ hiện khi có từ 2 mục. */}

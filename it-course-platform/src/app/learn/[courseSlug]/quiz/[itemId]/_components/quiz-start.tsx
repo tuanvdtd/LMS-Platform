@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { CircleCheck, CircleX, Play, RotateCcw } from 'lucide-react';
+import { fmtDateTime } from '@/lib/date';
 import { Markdown } from '@/components/markdown';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { QuizOverview } from '@/types/learn-quiz';
 import { formatNextAttempt, PassBadge, StartConfirm } from './quiz-result';
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const formatDate = (iso: string) => fmtDateTime(iso);
 
 // Không có link "Về khoá học": header khung học đã có tên khoá (link) + mục lục.
 export function QuizStart({

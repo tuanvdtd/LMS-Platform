@@ -1,5 +1,6 @@
 // Hợp đồng API thanh toán.
 import type { CourseCard } from './catalog';
+import type { RefundReason, RefundRequestStatus } from './refund';
 
 export interface CartCourse { id: string; slug: string; title: string; thumbnailUrl: string | null; instructorName: string }
 export interface CartItem { course: CartCourse; listPrice: number; finalPrice: number; couponApplied: boolean }
@@ -18,16 +19,22 @@ export interface CouponPreview { type: 'fixed_price' | 'free'; priceAmount: numb
 
 export interface MyOrder {
   id: string;
+  status: 'paid' | 'partially_refunded' | 'refunded';
   paidAt: string;
   subtotalAmount: number;
   discountAmount: number;
   totalAmount: number;
   provider: 'stripe' | 'vnpay';
   items: {
+    id: string;
     listPriceAmount: number;
     unitPriceAmount: number;
+    refundedAt: string | null;
     coupon: { code: string } | null;
     course: { id: string; slug: string; title: string; thumbnailUrl: string | null };
+    refundRequest: { status: RefundRequestStatus; reason: RefundReason; rejectReason: string | null; createdAt: string } | null;
+    // null = không còn gửi yêu cầu hoàn tiền được
+    refundDeadline: string | null;
   }[];
 }
 

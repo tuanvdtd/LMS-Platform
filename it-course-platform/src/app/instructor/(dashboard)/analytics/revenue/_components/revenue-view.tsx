@@ -45,7 +45,15 @@ export function RevenueView() {
 
       {summary ? (
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard label="Chờ chốt" value={formatVnd(summary.unsettled)} sub="Sẽ vào kỳ thanh toán tới" />
+          <StatCard
+            label="Chờ chốt"
+            value={formatVnd(summary.unsettled)}
+            sub={
+              summary.deductions > 0
+                ? `Đã trừ ${formatVnd(summary.deductions)} của khoá bị hoàn tiền sau khi đã vào kỳ trước`
+                : 'Sẽ vào kỳ thanh toán tới'
+            }
+          />
           <StatCard label="Chờ chuyển khoản" value={formatVnd(summary.pending)} />
           <StatCard label="Đã nhận" value={formatVnd(summary.paid)} />
         </div>

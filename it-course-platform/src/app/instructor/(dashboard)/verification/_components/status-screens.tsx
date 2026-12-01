@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BadgeCheck, Check, Hourglass } from 'lucide-react';
+import { fmtDateTime } from '@/lib/date';
 import { buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
@@ -10,7 +11,7 @@ const SHELL = 'mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-2xl border b
 
 // Đã gửi → đang duyệt → kết quả. Mốc hiện tại tô nổi, mốc sau mờ.
 export function PendingScreen({ view }: { view: ApplicationView }) {
-  const sent = view.submittedAt ? new Date(view.submittedAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : null;
+  const sent = view.submittedAt ? fmtDateTime(view.submittedAt) : null;
   const steps = [
     { title: 'Đã gửi đơn', sub: sent ?? '', state: 'done' },
     { title: 'Aolumi đang duyệt', sub: 'Khoảng 2 ngày làm việc', state: 'current' },

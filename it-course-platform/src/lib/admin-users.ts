@@ -54,17 +54,7 @@ export function describeUserAgent(ua: string | null): string {
   return os ? `${browser ?? 'Trình duyệt khác'} trên ${os}` : browser!;
 }
 
-const VN = 7 * 3_600_000;
-const pad = (n: number) => String(n).padStart(2, '0');
-const vn = (iso: string) => new Date(new Date(iso).getTime() + VN);
-export const formatDate = (iso: string) => {
-  const d = vn(iso);
-  return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
-};
-export const formatDateTime = (iso: string) => {
-  const d = vn(iso);
-  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} ${formatDate(iso)}`;
-};
+export { fmtDate as formatDate, fmtDateTime as formatDateTime } from './date.ts';
 
 const isRole = (v: string | null): v is RoleFilter => !!v && Object.hasOwn(ROLE_FILTER_LABEL, v);
 const isStatus = (v: string | null): v is StatusFilter => !!v && Object.hasOwn(STATUS_FILTER_LABEL, v);

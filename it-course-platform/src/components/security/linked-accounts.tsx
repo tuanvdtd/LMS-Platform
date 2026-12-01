@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { fmtDate } from '@/lib/date';
 import { NETWORK } from '@/app/(auth)/_components/auth-messages';
 import { PROVIDERS, type Provider } from '@/app/(auth)/_components/social-buttons';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,6 @@ import { type AuthError, securityError } from './messages';
 
 export type LinkedAccount = { id: string; providerId: string; createdAt: Date | string };
 
-const date = (d: Date | string) => new Date(d).toLocaleDateString('vi-VN');
 
 // Google / GitHub gắn vào tài khoản này. Cách đăng nhập cuối cùng không huỷ được (back-end cũng chặn).
 export function LinkedAccounts({ accounts, onChange }: { accounts: LinkedAccount[]; onChange: () => void }) {
@@ -53,7 +53,7 @@ export function LinkedAccounts({ accounts, onChange }: { accounts: LinkedAccount
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground">{p.label}</p>
                 <p className="text-sm text-muted-foreground">
-                  {linked ? `Đã liên kết từ ${date(linked.createdAt)}` : 'Chưa liên kết'}
+                  {linked ? `Đã liên kết từ ${fmtDate(linked.createdAt)}` : 'Chưa liên kết'}
                 </p>
               </div>
               {linked ? (

@@ -1,4 +1,5 @@
 // src/lib/messages.ts — Helper thuần của tin nhắn (không React): link, xem trước, nhóm theo ngày, nhãn giờ, badge.
+import { fmt } from './date.ts';
 import type { MessageDto } from '@/types/message';
 
 export type LinkPart = { type: 'text'; value: string } | { type: 'link'; href: string; value: string };
@@ -24,22 +25,17 @@ export function previewText(last: string, hasImages: boolean, senderIsMe: boolea
 
 export const badgeText = (n: number): string | null => (n <= 0 ? null : n > 9 ? '9+' : String(n));
 
-const VN = 'Asia/Ho_Chi_Minh';
-const dayKeyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: VN });
-const timeFmt = new Intl.DateTimeFormat('vi-VN', { timeZone: VN, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const dayKey = (d: Date | string) => dayKeyFmt.format(new Date(d));
+const dayKey = (d: Date | string) => fmt(d, 'yyyy-MM-dd');
 
 export function dayLabel(iso: string, now: Date): string {
   const key = dayKey(iso);
   if (key === dayKey(now)) return 'Hôm nay';
   if (key === dayKey(new Date(now.getTime() - 86_400_000))) return 'Hôm qua';
-  const [y, m, d] = key.split('-');
-  return `${d}/${m}/${y}`;
+  return fmt(iso, 'dd/MM/yyyy');
 }
 
-// dd/MM theo giờ VN (toLocaleDateString vi-VN ở Chrome ra "20-11").
-export const shortDate = (iso: string): string => dayKey(iso).slice(5).split('-').reverse().join('/');
-export const timeLabel = (iso: string): string => timeFmt.format(new Date(iso));
+export const shortDate = (iso: string): string => fmt(iso, 'dd/MM');
+export const timeLabel = (iso: string): string => fmt(iso, 'HH:mm');
 
 export interface MessageGroup {
   day: string;

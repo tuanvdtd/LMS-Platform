@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Download, ExternalLink, MoreHorizontal, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { fmtDate } from '@/lib/date';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -46,8 +47,7 @@ export function FileStatusBadge({ file }: { file: LibraryFile }) {
   return null;
 }
 
-export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+export const formatDate = (iso: string) => fmtDate(iso);
 
 // "N bài giảng" → popover liệt kê bài giảng đang dùng (tải khi mở).
 export function UsagePopover({ file, className }: { file: LibraryFile; className?: string }) {

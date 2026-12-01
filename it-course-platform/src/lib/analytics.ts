@@ -37,13 +37,12 @@ export const GAIN_META: Record<GainBand, { label: string; tone: Tone }> = {
 };
 
 const nf = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
-const df = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const DAY = 86_400_000;
 
 export const fmtNum = (x: number) => nf.format(x);
 export const fmtPct = (x: number | null) => (x === null ? '—' : `${nf.format(x)}%`);
 export const fmtRatio = (x: number | null) => (x === null ? '—' : x.toFixed(2).replace('.', ','));
-export const fmtDate = (iso: string) => df.format(new Date(iso));
+export { fmtDate } from './date.ts';
 
 export function lastActiveText(iso: string | null, now = new Date()): string {
   if (!iso) return 'Chưa vào học';

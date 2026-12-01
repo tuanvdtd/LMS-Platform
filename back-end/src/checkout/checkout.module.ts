@@ -1,14 +1,15 @@
 import { Module } from '@nestjs/common';
+import { RefundsModule } from '../refunds/refunds.module.js';
 import { RevenueModule } from '../revenue/revenue.module.js';
 import { CheckoutController } from './checkout.controller.js';
 import { CheckoutService } from './checkout.service.js';
 import { MeCheckoutController } from './me-checkout.controller.js';
 import { StripeWebhookController } from './stripe-webhook.controller.js';
-import { StripeGateway } from './stripe.gateway.js';
+import { StripeModule } from './stripe.module.js';
 
 @Module({
-  imports: [RevenueModule],
+  imports: [RevenueModule, StripeModule, RefundsModule],
   controllers: [CheckoutController, StripeWebhookController, MeCheckoutController],
-  providers: [CheckoutService, StripeGateway],
+  providers: [CheckoutService],
 })
 export class CheckoutModule {}

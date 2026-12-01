@@ -6,6 +6,8 @@ import { isGuid } from '../common/zod.pipe.js';
 import { activeCoupons } from '../coupons/active-coupons.js';
 import { requireEnv } from '../env.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { refundDeadline, requestBlock } from '../refunds/refund-rules.js';
+import { RefundsService } from '../refunds/refunds.service.js';
 import { splitRevenue } from '../revenue/split-revenue.js';
 import { RevenueService } from '../revenue/revenue.service.js';
 import { BUY_SELECT, type BuyableCourse, loadBuyable, loadCartCourses } from './buyable.js';
@@ -32,6 +34,7 @@ export class CheckoutService {
     private readonly prisma: PrismaService,
     private readonly stripe: StripeGateway,
     private readonly revenue: RevenueService,
+    private readonly refunds: RefundsService,
   ) {}
 
   // Lỗi mạng / Stripe → 502. Không dùng cho expire trong closePending (cần bắt lỗi riêng).
@@ -212,6 +215,11 @@ export class CheckoutService {
       if (prev?.processedAt) return { received: true };
     }
     try {
+      if (event.type === 'refund.updated' || event.type === 'refund.failed') {
+        await this.refunds.onStripeRefund(event.data.object);
+        await this.prisma.paymentEvent.update({ where: pk, data: { processedAt: new Date(), error: null } });
+        return { received: true };
+      }
       await this.prisma.$transaction(async (tx) => {
         if (event.type === 'checkout.session.completed') {
           const res = await fulfill(tx, event.data.object);
@@ -233,20 +241,33 @@ export class CheckoutService {
   // ---- Của tôi ----
 
   async myOrders(userId: string) {
-    return this.prisma.order.findMany({
-      where: { userId, status: 'paid' },
+    const orders = await this.prisma.order.findMany({
+      where: { userId, status: { in: ['paid', 'partially_refunded', 'refunded'] } },
       orderBy: { paidAt: 'desc' },
       select: {
-        id: true, paidAt: true, subtotalAmount: true, discountAmount: true, totalAmount: true, provider: true,
+        id: true, status: true, paidAt: true, subtotalAmount: true, discountAmount: true, totalAmount: true, provider: true,
         items: {
           select: {
-            listPriceAmount: true, unitPriceAmount: true,
+            id: true, listPriceAmount: true, unitPriceAmount: true, refundedAt: true,
             coupon: { select: { code: true } },
             course: { select: { id: true, slug: true, title: true, thumbnailUrl: true } },
+            refundRequest: { select: { status: true, reason: true, rejectReason: true, createdAt: true } },
+            refunds: { where: { status: { not: 'failed' } }, select: { id: true } },
           },
         },
       },
     });
+    const now = new Date();
+    return orders.map((o) => ({
+      ...o,
+      items: o.items.map(({ refunds, ...i }) => {
+        const open = !requestBlock(
+          { unitPriceAmount: i.unitPriceAmount, refundedAt: i.refundedAt, orderStatus: o.status, paidAt: o.paidAt, hasRequest: !!i.refundRequest, activeRefund: refunds.length > 0 },
+          now,
+        );
+        return { ...i, refundDeadline: open ? refundDeadline(o.paidAt!) : null };
+      }),
+    }));
   }
 
   // Trang success: chưa paid → hỏi Stripe, đã trả thì fulfill luôn (không phụ thuộc hẳn webhook). Gồm cả đơn

@@ -1,13 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Award, BookOpen, ChevronDown, CircleCheck, Lock } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { PostCardView } from '@/components/post/post-card';
 import { CatalogCourseCard, COURSE_GRID_WITH_SIDEBAR } from '@/components/shared/catalog-course-card';
 import type { PostCard } from '@/types/post';
 import type { PublicProfile } from '@/types/profile';
 
-const dateFmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-const dateOf = (iso: string) => dateFmt.format(new Date(iso));
 const rowLink =
   'rounded-sm font-semibold text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50';
 
@@ -112,7 +111,7 @@ function CertCard({ c }: { c: Cert }) {
         <span className="flex min-w-0 flex-col gap-1">
           <span className="line-clamp-2 text-sm leading-snug font-semibold text-foreground">{c.courseTitle}</span>
           <span className="text-xs text-muted-foreground">
-            Cấp ngày <span className="tabular-nums">{dateOf(c.issuedAt)}</span>
+            Cấp ngày <span className="tabular-nums">{fmtDate(c.issuedAt)}</span>
           </span>
           <span className="truncate font-mono text-xs text-muted-foreground">{c.serialNo}</span>
         </span>
@@ -232,7 +231,7 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
               <CourseRow key={c.slug} course={c}>
                 <p className="flex items-center gap-1.5 text-sm font-medium text-success">
                   <CircleCheck className="size-4" aria-hidden />
-                  Xong ngày <span className="tabular-nums">{dateOf(c.completedAt)}</span>
+                  Xong ngày <span className="tabular-nums">{fmtDate(c.completedAt)}</span>
                 </p>
               </CourseRow>
             )}

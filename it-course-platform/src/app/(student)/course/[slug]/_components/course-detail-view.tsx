@@ -15,6 +15,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { RatingStars } from '@/components/shared/product-ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CourseViewTracker } from './course-view-tracker';
@@ -32,7 +33,6 @@ import { AlsoEnrolledSection } from '@/components/shared/also-enrolled-section';
 import { PausingVideo } from '@/components/shared/pausing-video';
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
-const dateFmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 
 // Trang chi tiết khoá public, bố cục wireframe B: hero tối, khối mua phủ lên hero và dính phải.
 // Server component; chỉ accordion, dialog xem thử, nút mua là client.
@@ -125,7 +125,7 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
               <Globe className="size-4" aria-hidden /> {lang}
             </span>
             <span className="flex items-center gap-1">
-              <RefreshCw className="size-4" aria-hidden /> Cập nhật {dateFmt.format(new Date(course.updatedAt))}
+              <RefreshCw className="size-4" aria-hidden /> Cập nhật {fmtDate(course.updatedAt)}
             </span>
           </div>
 

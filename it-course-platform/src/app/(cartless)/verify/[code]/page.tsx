@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { BadgeCheck, Download, FileQuestion, ShieldX } from 'lucide-react';
+import { fmtDate } from '@/lib/date';
 import { CertificateImage } from '@/components/certificate/certificate-image';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -46,7 +47,7 @@ export default async function VerifyCertificatePage({ params }: PageProps<'/veri
     ],
     ['Giảng viên', cert.instructorName],
     ...(cert.skills.length ? ([['Kỹ năng', cert.skills.join(', ')]] as [string, React.ReactNode][]) : []),
-    ['Ngày cấp', new Date(cert.issuedAt).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })],
+    ['Ngày cấp', fmtDate(cert.issuedAt)],
     ['Mã chứng chỉ', <span key="serial" className="font-mono">{cert.serialNo}</span>],
   ];
 

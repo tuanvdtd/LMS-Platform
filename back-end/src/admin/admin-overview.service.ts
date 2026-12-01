@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../infra/prisma.service.js';
-import { earnedItems } from '../revenue/revenue.service.js';
+import { earnedItems, PAID_STATUSES } from '../revenue/revenue.service.js';
 import { dailySeries, rangeBounds, type OverviewRange } from './overview-range.js';
 import { NON_STAFF } from './user-rules.js';
 
@@ -13,15 +13,15 @@ export class AdminOverviewService {
 
   async overview(range: OverviewRange, now = new Date()) {
     const { days, from, prevFrom } = rangeBounds(range, now);
-    const [cur, prev, orders, pending, unsettled, approvals, applications, top, users, verifiedInstructors, publishedCourses, reportRows] =
+    const [cur, prev, orders, pending, unsettled, approvals, applications, top, users, verifiedInstructors, publishedCourses, reportRows, refundRequests] =
       await Promise.all([
         this.kpis(from, now),
         // cùng độ dài, tới cùng giờ trong ngày: ngày hiện tại còn dở thì so với đúng phần dở của kỳ trước
         this.kpis(prevFrom, new Date(now.getTime() - days * 86_400_000)),
         // ponytail: kéo mọi đơn của kỳ về gom theo ngày; kỳ 90 ngày vượt ~50k đơn thì chuyển sang GROUP BY trong SQL.
         this.prisma.order.findMany({
-          where: { status: 'paid', paidAt: { gte: from, lt: now } },
-          select: { paidAt: true, totalAmount: true, items: { where: { refundedAt: null }, select: { platformFeeAmount: true } } },
+          where: { status: { in: PAID_STATUSES }, paidAt: { gte: from, lt: now } },
+          select: { paidAt: true, items: { where: { refundedAt: null }, select: { unitPriceAmount: true, platformFeeAmount: true } } },
         }),
         this.prisma.payout.aggregate({ where: { status: 'pending' }, _count: { _all: true }, _sum: { amount: true } }),
         this.prisma.orderItem.aggregate({ where: earnedItems({ payoutId: null }), _sum: { instructorEarnAmount: true } }),
@@ -33,6 +33,7 @@ export class AdminOverviewService {
         this.prisma.course.count({ where: { status: 'published' } }),
         // đếm thẳng để AdminModule không phải phụ thuộc ModerationModule
         this.prisma.$queryRaw<{ n: number }[]>`SELECT COUNT(*)::int AS n FROM (SELECT 1 FROM content_reports WHERE status = 'open' AND "targetType" IN ('course','post') GROUP BY "targetType", "targetId") t`,
+        this.prisma.refundRequest.count({ where: { status: 'pending' } }),
       ]);
     const kpis = Object.fromEntries(
       (Object.keys(cur) as (keyof typeof cur)[]).map((k) => [k, { value: cur[k], prev: prev[k] }]),
@@ -45,7 +46,7 @@ export class AdminOverviewService {
       daily: dailySeries(
         orders.map((o) => ({
           paidAt: o.paidAt!,
-          totalAmount: o.totalAmount,
+          totalAmount: o.items.reduce((s, i) => s + i.unitPriceAmount, 0),
           platformFee: o.items.reduce((s, i) => s + i.platformFeeAmount, 0),
         })),
         from,
@@ -56,7 +57,7 @@ export class AdminOverviewService {
         pendingAmount: pending._sum.amount ?? 0,
         unsettledAmount: unsettled._sum.instructorEarnAmount ?? 0,
       },
-      queues: { courseApprovals: approvals, instructorApplications: applications, payouts: pending._count._all, reports: reportRows[0]?.n ?? 0 },
+      queues: { courseApprovals: approvals, instructorApplications: applications, payouts: pending._count._all, reports: reportRows[0]?.n ?? 0, refundRequests },
       topCourses: top,
       totals: { users, verifiedInstructors, publishedCourses },
     };
@@ -64,20 +65,23 @@ export class AdminOverviewService {
 
   private async kpis(gte: Date, lt: Date) {
     const paidAt = { gte, lt };
-    const [orders, fee, newUsers, newEnrollments, newCourses] = await Promise.all([
-      this.prisma.order.aggregate({ where: { status: 'paid', paidAt }, _count: { _all: true }, _sum: { totalAmount: true } }),
+    // GMV ròng: chỉ tính khoá chưa hoàn; khoản đã hoàn theo ngày hoàn.
+    const [orders, net, refunded, newUsers, newEnrollments, newCourses] = await Promise.all([
+      this.prisma.order.count({ where: { status: { in: PAID_STATUSES }, paidAt } }),
       this.prisma.orderItem.aggregate({
-        where: { refundedAt: null, order: { status: 'paid', paidAt } },
-        _sum: { platformFeeAmount: true },
+        where: { refundedAt: null, order: { status: { in: PAID_STATUSES }, paidAt } },
+        _sum: { unitPriceAmount: true, platformFeeAmount: true },
       }),
+      this.prisma.orderItem.aggregate({ where: { refundedAt: { gte, lt } }, _sum: { unitPriceAmount: true } }),
       this.prisma.user.count({ where: { AND: [NON_STAFF, { createdAt: { gte, lt } }] } }),
       this.prisma.enrollment.count({ where: { createdAt: { gte, lt } } }),
       this.prisma.course.count({ where: { publishedAt: { gte, lt } } }),
     ]);
     return {
-      gmv: orders._sum.totalAmount ?? 0,
-      platformFee: fee._sum.platformFeeAmount ?? 0,
-      paidOrders: orders._count._all,
+      gmv: net._sum.unitPriceAmount ?? 0,
+      platformFee: net._sum.platformFeeAmount ?? 0,
+      refunded: refunded._sum.unitPriceAmount ?? 0,
+      paidOrders: orders,
       newUsers,
       newEnrollments,
       newCourses,
@@ -87,7 +91,7 @@ export class AdminOverviewService {
   private async topCourses(gte: Date, lt: Date) {
     const groups = await this.prisma.orderItem.groupBy({
       by: ['courseId'],
-      where: { refundedAt: null, order: { status: 'paid', paidAt: { gte, lt } } },
+      where: { refundedAt: null, order: { status: { in: PAID_STATUSES }, paidAt: { gte, lt } } },
       _sum: { unitPriceAmount: true },
       _count: { _all: true },
       orderBy: [{ _sum: { unitPriceAmount: 'desc' } }, { courseId: 'asc' }],

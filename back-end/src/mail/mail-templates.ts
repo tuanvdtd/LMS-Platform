@@ -362,3 +362,30 @@ export function payoutAccountChangedMail(feUrl: string, a: { accountName: string
     note: 'Nếu không phải bạn đổi, hãy đổi mật khẩu ngay và liên hệ đội ngũ hỗ trợ của Aolumi trước kỳ chi trả.',
   });
 }
+
+const vnd = (n: number) => `${n.toLocaleString('vi-VN')} ₫`;
+
+export function refundIssuedMail(feUrl: string, a: { courseTitle: string; amount: number }) {
+  return render({
+    subject: `Đã hoàn ${vnd(a.amount)} cho khoá "${a.courseTitle}"`,
+    preheader: 'Tiền về lại phương thức thanh toán bạn đã dùng, thường trong 5–10 ngày làm việc.',
+    status: ['success', 'Đã hoàn tiền'],
+    heading: 'Yêu cầu hoàn tiền đã được xử lý',
+    body: `Aolumi đã hoàn <b style="color:${C.ink}">${vnd(a.amount)}</b> cho khoá <b style="color:${C.ink}">${escapeHtml(a.courseTitle)}</b> về phương thức thanh toán bạn đã dùng. Tuỳ ngân hàng, tiền thường về tài khoản trong 5–10 ngày làm việc. Quyền học khoá này đã kết thúc.`,
+    cta: ['Xem đơn hàng', `${feUrl}/orders`],
+  });
+}
+
+// Lý do do admin nhập → render() tự escape qua trường reason.
+export function refundRejectedMail(feUrl: string, a: { courseTitle: string; reason: string }) {
+  return render({
+    subject: `Yêu cầu hoàn tiền khoá "${a.courseTitle}" chưa được chấp nhận`,
+    preheader: 'Xem lý do bên trong.',
+    status: ['danger', 'Từ chối'],
+    heading: 'Yêu cầu hoàn tiền chưa được chấp nhận',
+    body: `Yêu cầu hoàn tiền khoá <b style="color:${C.ink}">${escapeHtml(a.courseTitle)}</b> của bạn chưa được chấp nhận. Bạn vẫn học khoá này bình thường. Lý do:`,
+    reason: a.reason,
+    cta: ['Xem đơn hàng', `${feUrl}/orders`],
+    note: 'Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ đội ngũ hỗ trợ của Aolumi.',
+  });
+}
