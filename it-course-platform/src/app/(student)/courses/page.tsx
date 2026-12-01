@@ -66,6 +66,7 @@ async function Body({ searchParams }: PageProps<'/courses'>) {
               name: c.name,
               href: categoryHref(c.slug),
               meta: `${c.children.length} danh mục con`,
+              categorySlug: c.slug,
             }))}
           />
         </>

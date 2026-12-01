@@ -61,7 +61,7 @@ export function PersonalHome() {
               Xem tất cả <ChevronRight className="size-3.5" aria-hidden />
             </Link>
           </div>
-          <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {continuing.map((e) => <EnrollmentCard key={e.course.id} enrollment={e} />)}
           </ul>
         </section>

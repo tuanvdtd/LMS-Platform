@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Hash } from 'lucide-react';
 import { CatalogCourseCard } from '@/components/shared/catalog-course-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CourseCardSkeleton } from '@/components/skeletons/course-card-skeleton';
@@ -8,6 +8,7 @@ import { categoryHref, topicHref } from '@/lib/category-links';
 import { cn } from '@/lib/utils';
 import type { CategoryNode, TopicLink } from '@/types';
 import { CatalogStarterTabs } from './catalog-starter-tabs';
+import { CategoryIcon, categoryTone } from './category-icon';
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 
@@ -124,6 +125,7 @@ export function CatalogStarterSkeleton() {
 }
 
 // Lưới ô liên kết (chủ đề / danh mục) trên dải nền xám — chỉ dữ liệu thật từ category tree, tối đa 10 ô.
+// Ô danh mục mang icon + tông của lĩnh vực như thẻ danh mục ở trang chủ; ô chủ đề dùng dấu #.
 export function LinkTiles({
   title,
   description,
@@ -131,7 +133,7 @@ export function LinkTiles({
 }: {
   title: string;
   description?: string;
-  links: { id: string; name: string; href: string; meta?: string }[];
+  links: { id: string; name: string; href: string; meta?: string; categorySlug?: string }[];
 }) {
   if (!links.length) return null;
   return (
@@ -143,14 +145,22 @@ export function LinkTiles({
             <li key={l.id}>
               <Link
                 href={l.href}
-                className="group card-interactive flex min-h-14 items-center justify-between gap-2 px-3 py-3 sm:min-h-16 sm:px-4"
+                className="group card-interactive flex h-full min-h-14 items-center gap-3 p-3 sm:min-h-16"
               >
-                <span className="flex min-w-0 flex-col">
+                <span
+                  className={cn(
+                    'grid size-9 shrink-0 place-items-center rounded-lg',
+                    l.categorySlug ? categoryTone(l.categorySlug) : 'bg-secondary text-secondary-foreground',
+                  )}
+                >
+                  {l.categorySlug ? <CategoryIcon slug={l.categorySlug} className="size-4.5" /> : <Hash className="size-4" aria-hidden />}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
                   <span className="line-clamp-2 text-sm font-semibold text-foreground">{l.name}</span>
                   {l.meta && <span className="text-xs text-muted-foreground">{l.meta}</span>}
                 </span>
-                <ArrowUpRight
-                  className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary"
+                <ArrowRight
+                  className="size-4 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none"
                   aria-hidden
                 />
               </Link>

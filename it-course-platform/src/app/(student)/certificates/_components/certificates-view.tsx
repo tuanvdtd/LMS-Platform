@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Award, Download, Link2 } from 'lucide-react';
+import { Award, Ban, Download, Link2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { fmtDate } from '@/lib/date';
 import { CertificateImage } from '@/components/certificate/certificate-image';
@@ -26,7 +26,8 @@ function CertificateCard({ cert }: { cert: CertificateSummary }) {
   return (
     <li className="flex flex-col gap-4">
       {cert.revoked ? (
-        <div className="flex aspect-[842/595] w-full items-center justify-center rounded-lg border border-border bg-muted px-6 text-center text-sm text-muted-foreground">
+        <div className="flex aspect-[842/595] w-full flex-col items-center justify-center gap-2 rounded-lg border border-border bg-muted px-6 text-center text-sm text-pretty text-muted-foreground">
+          <Ban className="size-5" aria-hidden />
           Chứng chỉ này đã bị thu hồi nên không còn xem hay tải được.
         </div>
       ) : (
@@ -34,10 +35,17 @@ function CertificateCard({ cert }: { cert: CertificateSummary }) {
       )}
       <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-3">
-          <Link href={`/course/${cert.course.slug}`} className="font-bold text-foreground hover:underline">
+          <Link
+            href={`/verify/${cert.serialNo}`}
+            className="rounded-sm font-bold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
             {cert.course.title}
           </Link>
-          {cert.revoked && <Badge variant="destructive">Đã thu hồi</Badge>}
+          {cert.revoked ? (
+            <Badge variant="danger"><Ban data-icon="inline-start" />Đã thu hồi</Badge>
+          ) : (
+            <Badge variant="success"><ShieldCheck data-icon="inline-start" />Hợp lệ</Badge>
+          )}
         </div>
         <p className="text-sm text-muted-foreground">
           Cấp ngày {fmtDate(cert.issuedAt)} · <span className="font-mono">{cert.serialNo}</span>

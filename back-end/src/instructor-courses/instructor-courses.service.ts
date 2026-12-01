@@ -80,7 +80,7 @@ export class InstructorCoursesService {
     const courses = await this.prisma.course.findMany({
       where: { instructorId },
       orderBy: { updatedAt: 'desc' },
-      select: COURSE_SELECT,
+      select: { ...COURSE_SELECT, enrollmentCount: true, ratingAvg: true, ratingCount: true },
     });
     const stats = await this.lectureStats(courses.map((c) => c.id));
     return courses.map((c) => {
@@ -92,6 +92,9 @@ export class InstructorCoursesService {
         thumbnailUrl: c.thumbnailUrl,
         updatedAt: c.updatedAt,
         progress: { done: checklist.filter((i) => i.done).length, total: checklist.length },
+        enrollmentCount: c.enrollmentCount,
+        ratingAvg: Number(c.ratingAvg),
+        ratingCount: c.ratingCount,
         // Khoá bị từ chối quay về nháp → FE dựa vào đây để tách "bị từ chối, cần sửa" khỏi nháp chưa gửi.
         lastReview: c.approvals[0] ?? null,
       };

@@ -83,6 +83,9 @@ export interface CourseListItem {
   thumbnailUrl: string | null;
   updatedAt: string;
   progress: { done: number; total: number };
+  enrollmentCount: number;
+  ratingAvg: number;
+  ratingCount: number;
   lastReview: LastReview | null; // lần gửi duyệt gần nhất (draft + rejected = bị từ chối, cần sửa)
 }
 

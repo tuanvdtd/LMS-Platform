@@ -34,7 +34,13 @@ export const CARD_SELECT = {
   instructor: { select: { id: true, name: true } },
 } satisfies Prisma.CourseSelect;
 type CardRow = Prisma.CourseGetPayload<{ select: typeof CARD_SELECT }>;
-export type CourseCard = Omit<CardRow, 'ratingAvg'> & { ratingAvg: number; lectureCount: number; totalDurationSec: number };
+export type CourseCard = Omit<CardRow, 'ratingAvg'> & {
+  ratingAvg: number;
+  lectureCount: number;
+  totalDurationSec: number;
+  exerciseCount: number;
+  quizCount: number;
+};
 
 const ORDER: Record<Exclude<ListCoursesQuery['sort'], 'relevance' | undefined>, Prisma.CourseOrderByWithRelationInput[]> = {
   newest: [{ publishedAt: 'desc' }, { id: 'desc' }],
@@ -121,20 +127,24 @@ export class CatalogService {
   }
 
   // lectureCount/totalDurationSec trên bảng courses chưa ai ghi → tính lúc đọc.
+  // quizCount gộp quiz + practice_test: cả hai đều chấm tự động.
   async toCards(rows: CardRow[]): Promise<CourseCard[]> {
     if (!rows.length) return [];
     const stats = await this.prisma.curriculumItem.groupBy({
-      by: ['courseId'],
-      where: { courseId: { in: rows.map((r) => r.id) }, isPublished: true, type: 'lecture' },
+      by: ['courseId', 'type'],
+      where: { courseId: { in: rows.map((r) => r.id) }, isPublished: true },
       _count: { _all: true },
       _sum: { durationSec: true },
     });
-    const byId = new Map(stats.map((s) => [s.courseId, s]));
+    const count = (id: string, ...types: string[]) =>
+      stats.filter((s) => s.courseId === id && types.includes(s.type)).reduce((n, s) => n + s._count._all, 0);
     return rows.map((r) => ({
       ...r,
       ratingAvg: Number(r.ratingAvg),
-      lectureCount: byId.get(r.id)?._count._all ?? 0,
-      totalDurationSec: byId.get(r.id)?._sum.durationSec ?? 0,
+      lectureCount: count(r.id, 'lecture'),
+      totalDurationSec: stats.find((s) => s.courseId === r.id && s.type === 'lecture')?._sum.durationSec ?? 0,
+      exerciseCount: count(r.id, 'coding_exercise'),
+      quizCount: count(r.id, 'quiz', 'practice_test'),
     }));
   }
 

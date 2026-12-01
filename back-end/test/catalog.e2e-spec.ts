@@ -134,11 +134,21 @@ describe('Catalog công khai (e2e)', () => {
     await app?.close();
   }, 120_000);
 
+  const ASSESSED = { lectureKind: null, videoAssetId: null, durationSec: 0 };
+
   describe('GET /api/courses', () => {
-    it('chỉ trả khoá published; đếm bài & thời lượng chỉ tính item đã xuất bản', async () => {
+    it('chỉ trả khoá published; đếm bài, thời lượng, bài code/quiz chỉ tính item đã xuất bản', async () => {
       const pub = await makeCourse({
         title: `Published ${TOKEN}`,
-        items: [{}, {}, { isPublished: false, durationSec: 999 }],
+        items: [
+          {},
+          {},
+          { isPublished: false, durationSec: 999 },
+          { ...ASSESSED, type: 'coding_exercise' },
+          { ...ASSESSED, type: 'quiz' },
+          { ...ASSESSED, type: 'practice_test' },
+          { ...ASSESSED, type: 'quiz', isPublished: false },
+        ],
       });
       await makeCourse({ title: `Draft ${TOKEN}`, status: 'draft' });
       await makeCourse({ title: `Review ${TOKEN}`, status: 'in_review' });
@@ -152,6 +162,8 @@ describe('Catalog công khai (e2e)', () => {
         slug: pub.slug,
         lectureCount: 2,
         totalDurationSec: 600,
+        exerciseCount: 1,
+        quizCount: 2,
         ratingAvg: 0,
         instructor: { id: teacher.id, name: 'Giảng Viên E2E' },
       });

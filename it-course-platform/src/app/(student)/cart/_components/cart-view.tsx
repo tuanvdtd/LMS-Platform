@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { BookOpen, CircleAlert, Loader2, Lock, RotateCw, ShoppingCart, Tag, Trash2, X } from 'lucide-react';
+import { CircleAlert, Loader2, Lock, RotateCw, ShoppingCart, Tag, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { CartSkeleton } from '@/components/skeletons/cart-skeleton';
 import { AlsoEnrolledSection } from '@/components/shared/also-enrolled-section';
 import { COURSE_GRID } from '@/components/shared/catalog-course-card';
+import { CourseThumb } from '@/components/shared/course-thumb';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { apiMessage, startCheckout } from '@/lib/api/checkout';
@@ -209,28 +210,22 @@ function CartRow({ item, coupon, onRemove }: { item: CartItem; coupon: string; o
         href={`/course/${course.slug}`}
         tabIndex={-1}
         aria-hidden
-        className="relative flex aspect-video w-28 shrink-0 self-start items-center justify-center overflow-hidden rounded-lg bg-foreground/5 sm:w-40"
+        className="self-start"
       >
-        {course.thumbnailUrl ? (
-          <Image src={course.thumbnailUrl} alt="" fill sizes="160px" unoptimized className="object-cover" />
-        ) : (
-          <BookOpen className="size-6 text-muted-foreground" />
-        )}
+        <CourseThumb src={course.thumbnailUrl} size="md" className="max-sm:w-28" />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:gap-6">
         <div className="min-w-0 flex-1">
           <Link
             href={`/course/${course.slug}`}
-            className="line-clamp-2 leading-snug font-semibold text-foreground transition-colors hover:text-primary"
+            className="line-clamp-2 rounded-sm leading-snug font-semibold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {course.title}
           </Link>
           <p className="mt-1 truncate text-sm text-muted-foreground">{course.instructorName}</p>
           {couponApplied && coupon && (
-            <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
-              <Tag className="size-3" aria-hidden /> {coupon}
-            </span>
+            <Badge variant="success" className="mt-2"><Tag data-icon="inline-start" />{coupon}</Badge>
           )}
         </div>
 

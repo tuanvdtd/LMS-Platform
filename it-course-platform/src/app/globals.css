@@ -307,6 +307,8 @@
 /* Thẻ bấm được (card khoá học, ô danh mục). Hover và focus bàn phím dùng cùng một phản hồi: nhấc 2px + bóng mềm.
    Viền giữ trung tính vì viền xanh là ngôn ngữ "đã chọn" (đáp án quiz, bộ lọc đang áp). */
 @utility card-interactive {
+  /* Giữ phần tử absolute bên trong (span sr-only) trong thẻ; không có thì nó thoát khung cuộn ngang và kéo rộng cả trang. */
+  position: relative;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border);
   background-color: var(--card);

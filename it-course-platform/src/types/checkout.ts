@@ -54,6 +54,10 @@ export interface MyEnrollment {
   progressPct: string;
   lastAccessedAt: string | null;
   completedAt: string | null;
+  itemsDone: number;
+  itemsTotal: number;
+  nextItemTitle: string | null; // item đầu tiên chưa xong theo thứ tự mục lục
+  certificateSerial: string | null; // chứng chỉ còn hiệu lực
   course: { id: string; slug: string; title: string; thumbnailUrl: string | null; priceAmount: number; instructor: { name: string } };
 }
 

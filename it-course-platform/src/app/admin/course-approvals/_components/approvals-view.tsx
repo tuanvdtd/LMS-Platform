@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, ImageOff } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { CourseThumb } from '@/components/shared/course-thumb';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listApprovals } from '@/lib/api/course-approvals';
 import { cn } from '@/lib/utils';
@@ -107,13 +107,7 @@ function Row({ row, now }: { row: AdminApprovalRow; now: number }) {
 }
 
 function Thumb({ src }: { src: string | null }) {
-  return src ? (
-    <Image src={src} alt="" width={112} height={63} unoptimized className="aspect-video w-24 shrink-0 rounded-md border object-cover sm:w-28" />
-  ) : (
-    <span className="grid aspect-video w-24 shrink-0 place-items-center rounded-md border bg-muted text-muted-foreground sm:w-28">
-      <ImageOff className="size-4" aria-hidden />
-    </span>
-  );
+  return <CourseThumb src={src} size="sm" className="max-sm:w-24" />;
 }
 
 function RowsSkeleton() {

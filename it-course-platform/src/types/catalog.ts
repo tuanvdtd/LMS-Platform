@@ -16,6 +16,8 @@ export interface CourseCard {
   enrollmentCount: number;
   lectureCount: number;
   totalDurationSec: number;
+  exerciseCount: number; // bài code chấm tự động
+  quizCount: number; // quiz + bài kiểm tra thử
   instructor: { id: string; name: string };
 }
 

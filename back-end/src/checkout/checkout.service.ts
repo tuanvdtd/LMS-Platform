@@ -290,8 +290,9 @@ export class CheckoutService {
     return find();
   }
 
-  myEnrollments(userId: string) {
-    return this.prisma.enrollment.findMany({
+  // Kèm số item đã xong / tổng, item kế tiếp chưa xong theo thứ tự mục lục, và mã chứng chỉ còn hiệu lực.
+  async myEnrollments(userId: string) {
+    const rows = await this.prisma.enrollment.findMany({
       // Khoá do chính mình dạy (ghi danh lúc xem trước) không phải "Học tập của tôi".
       where: { userId, course: { instructorId: { not: userId } } },
       orderBy: { createdAt: 'desc' },
@@ -301,7 +302,31 @@ export class CheckoutService {
         lastAccessedAt: true,
         completedAt: true,
         course: { select: { ...BUY_SELECT, instructor: { select: { name: true } } } },
+        progress: { where: { completedAt: { not: null } }, select: { itemId: true } },
       },
+    });
+    const courseIds = rows.map((r) => r.course.id);
+    const [items, certs] = await Promise.all([
+      this.prisma.curriculumItem.findMany({
+        where: { courseId: { in: courseIds }, isPublished: true },
+        orderBy: [{ section: { position: 'asc' } }, { position: 'asc' }],
+        select: { id: true, courseId: true, title: true },
+      }),
+      this.prisma.certificate.findMany({
+        where: { userId, courseId: { in: courseIds }, revokedAt: null },
+        select: { courseId: true, serialNo: true },
+      }),
+    ]);
+    return rows.map(({ progress, ...e }) => {
+      const done = new Set(progress.map((p) => p.itemId));
+      const list = items.filter((i) => i.courseId === e.course.id);
+      return {
+        ...e,
+        itemsDone: list.filter((i) => done.has(i.id)).length,
+        itemsTotal: list.length,
+        nextItemTitle: list.find((i) => !done.has(i.id))?.title ?? null,
+        certificateSerial: certs.find((c) => c.courseId === e.course.id)?.serialNo ?? null,
+      };
     });
   }
 }

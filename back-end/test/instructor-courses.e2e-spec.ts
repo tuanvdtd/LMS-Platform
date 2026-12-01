@@ -140,6 +140,9 @@ describe('Instructor courses (e2e)', () => {
         thumbnailUrl: null,
         updatedAt: expect.any(String),
         progress: { done: 0, total: 3 },
+        enrollmentCount: 0,
+        ratingAvg: 0,
+        ratingCount: 0,
         lastReview: null,
       });
     });
