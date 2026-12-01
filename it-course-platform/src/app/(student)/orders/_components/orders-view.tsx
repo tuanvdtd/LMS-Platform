@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, CircleAlert, CircleCheck, Clock, CreditCard, Receipt, RotateCcw, RotateCw, Tag, Wallet } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck, CircleX, CreditCard, Hourglass, Receipt, RotateCcw, RotateCw, Tag, Wallet } from 'lucide-react';
 import { fmt } from '@/lib/date';
 import { OrdersSkeleton } from '@/components/skeletons/orders-skeleton';
+import { CourseThumb } from '@/components/shared/course-thumb';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { getMyOrders } from '@/lib/api/checkout';
 import type { MyOrder } from '@/types/checkout';
@@ -107,20 +108,16 @@ function OrderCard({ order, onChanged }: { order: MyOrder; onChanged: () => void
               href={`/course/${it.course.slug}`}
               tabIndex={-1}
               aria-hidden
-              className="relative flex aspect-video w-20 shrink-0 self-start items-center justify-center overflow-hidden rounded-md bg-foreground/5 sm:w-28"
+              className="self-start"
             >
-              {it.course.thumbnailUrl ? (
-                <Image src={it.course.thumbnailUrl} alt="" fill sizes="112px" unoptimized className="object-cover" />
-              ) : (
-                <BookOpen className="size-5 text-muted-foreground" />
-              )}
+              <CourseThumb src={it.course.thumbnailUrl} size="sm" className="max-sm:w-20" />
             </Link>
 
             <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:gap-6">
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/course/${it.course.slug}`}
-                  className="line-clamp-2 leading-snug font-semibold text-foreground transition-colors hover:text-primary"
+                  className="line-clamp-2 rounded-sm leading-snug font-semibold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {it.course.title}
                 </Link>
@@ -202,17 +199,18 @@ function RefundState({ item, onAsk }: { item: Item; onAsk: () => void }) {
   }
   if (req?.status === 'pending' || req?.status === 'approved') {
     return (
-      <p className="mt-1.5 flex items-center gap-1.5 text-sm text-warning">
-        <Clock className="size-3.5" aria-hidden />
+      <Badge variant="warning" className="mt-2">
+        <Hourglass data-icon="inline-start" />
         {req.status === 'pending' ? 'Đang chờ duyệt hoàn tiền' : 'Đã duyệt, đang hoàn tiền'}
-      </p>
+      </Badge>
     );
   }
   if (req?.status === 'rejected') {
     return (
-      <p className="mt-1.5 text-sm text-muted-foreground">
-        Yêu cầu hoàn tiền chưa được chấp nhận{req.rejectReason ? `: ${req.rejectReason}` : '.'}
-      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Badge variant="danger"><CircleX data-icon="inline-start" />Không được hoàn tiền</Badge>
+        {req.rejectReason && <span className="text-sm text-muted-foreground">{req.rejectReason}</span>}
+      </div>
     );
   }
   if (!item.refundDeadline) return null;

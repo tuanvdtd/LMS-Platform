@@ -491,6 +491,8 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
       expect(enr.body.map((e: { course: { id: string } }) => e.course.id).sort()).toEqual([A.id, B.id].sort());
       expect(enr.body[0]).toHaveProperty('lastAccessedAt');
       expect(enr.body[0]).toHaveProperty('completedAt');
+      expect(enr.body[0]).toMatchObject({ itemsDone: 0, certificateSerial: null });
+      expect(enr.body[0].itemsTotal).toBeGreaterThanOrEqual(0);
     }, T);
 
     it('đơn failed (webhook expired) mà session sau đó được trả → by-session trả paid', async () => {

@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { CircleX, ImageIcon } from 'lucide-react';
+import { CircleX, ImageIcon, Star, Users } from 'lucide-react';
 import { fmtDate, fmtDateTime } from '@/lib/date';
 import { CourseStatusBadge } from '@/components/shared/course-status-badge';
+import { CourseThumb } from '@/components/shared/course-thumb';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -63,26 +63,13 @@ export function MyCourses() {
                 key={c.id}
                 className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-2.5 sm:flex-row sm:items-center sm:gap-5 sm:p-3.5"
               >
-                {c.thumbnailUrl ? (
-                  <Image
-                    src={c.thumbnailUrl}
-                    alt=""
-                    width={140}
-                    height={79}
-                    unoptimized
-                    className="aspect-video w-full shrink-0 rounded-lg object-cover sm:w-35"
-                  />
-                ) : (
-                  <div className="flex aspect-video w-full shrink-0 items-center justify-center rounded-lg border border-dashed bg-muted text-muted-foreground sm:w-35">
-                    <ImageIcon />
-                  </div>
-                )}
+                <CourseThumb src={c.thumbnailUrl} sizes="(min-width:640px) 140px, 100vw" className="rounded-lg sm:w-35" />
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
                     <p className="line-clamp-2 text-sm font-semibold sm:truncate sm:text-base">{c.title}</p>
                     {rejected ? (
-                      <Badge className="gap-1 bg-danger-soft font-semibold text-danger">
-                        <CircleX aria-hidden />
+                      <Badge variant="danger">
+                        <CircleX data-icon="inline-start" />
                         Bị từ chối · cần sửa
                       </Badge>
                     ) : (
@@ -101,12 +88,32 @@ export function MyCourses() {
                       Sửa lần cuối {fmtDateTime(c.updatedAt)}
                     </p>
                   )}
-                  <div className="flex max-w-sm flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
-                    <Progress value={(c.progress.done / c.progress.total) * 100} className="sm:flex-1" aria-label="Mức hoàn thiện" />
-                    <span className="text-[11px] whitespace-nowrap sm:text-xs">
-                      Hoàn thiện {c.progress.done}/{c.progress.total} bước
-                    </span>
-                  </div>
+                  {c.status === 'published' || c.status === 'unpublished' ? (
+                    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <li className="flex items-center gap-1">
+                        <Users className="size-3.5" aria-hidden />
+                        <span className="font-mono font-semibold text-foreground tabular-nums">{c.enrollmentCount.toLocaleString('vi-VN')}</span> học viên
+                      </li>
+                      <li className="flex items-center gap-1">
+                        <Star className="size-3.5 fill-rating text-rating" aria-hidden />
+                        {c.ratingCount ? (
+                          <>
+                            <span className="font-mono font-semibold text-foreground tabular-nums">{c.ratingAvg.toFixed(1)}</span>
+                            <span className="tabular-nums">({c.ratingCount.toLocaleString('vi-VN')} đánh giá)</span>
+                          </>
+                        ) : (
+                          'Chưa có đánh giá'
+                        )}
+                      </li>
+                    </ul>
+                  ) : (
+                    <div className="flex max-w-sm flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                      <Progress value={(c.progress.done / c.progress.total) * 100} className="sm:flex-1" aria-label="Mức hoàn thiện" />
+                      <span className="text-[11px] whitespace-nowrap sm:text-xs">
+                        Hoàn thiện {c.progress.done}/{c.progress.total} bước
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <Link
                   href={`/instructor/courses/${c.id}/manage/goals`}

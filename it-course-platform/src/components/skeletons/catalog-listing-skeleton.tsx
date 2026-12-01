@@ -1,9 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { CourseCardSkeleton } from '@/components/skeletons/course-card-skeleton';
-import { COURSE_GRID_WITH_SIDEBAR } from '@/components/shared/catalog-course-card';
-import { cn } from '@/lib/utils';
+import { CourseListRowSkeleton } from '@/components/skeletons/course-card-skeleton';
 
-// Khớp khu kết quả của CatalogListing: thanh công cụ (lọc · tổng số | sắp xếp), cột bộ lọc (lg), lưới card dùng chung.
+// Khớp khu kết quả của CatalogListing: thanh công cụ (lọc · tổng số | sắp xếp), cột bộ lọc (lg), danh sách hàng khoá học.
 export function CatalogResultsSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Đang tải khoá học">
@@ -25,9 +23,9 @@ export function CatalogResultsSkeleton() {
           ))}
         </div>
 
-        <div className={cn(COURSE_GRID_WITH_SIDEBAR, 'min-w-0 flex-1 content-start')}>
-          {Array.from({ length: 6 }, (_, i) => (
-            <CourseCardSkeleton key={i} />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          {Array.from({ length: 5 }, (_, i) => (
+            <CourseListRowSkeleton key={i} />
           ))}
         </div>
       </div>

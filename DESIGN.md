@@ -282,10 +282,23 @@ Chắc tay nhưng mềm: cao 36px, bo 8px, chữ semibold 14px. Khi bấm, nút 
 - **Background:** `card` (trắng ở theme sáng, slate-800 ở theme tối).
 - **Shadow Strategy:** nghỉ ở `shadow-sm`. Card bấm được dùng utility `card-interactive` (`globals.css`): hover **và** focus bàn phím cùng nhấc 2px, bóng lên `shadow-md`, viền đậm lên thành `foreground` 16% (trung tính), nền chuyển `--card-hover` (sáng hơn một bậc ở theme tối, nơi bóng gần như không thấy). Focus có thêm quầng ring 3px.
 - **Border:** 1px `border`. Không bao giờ đổi viền sang xanh khi hover.
-- **Một tín hiệu xanh:** khi hover, chỉ CTA/mũi tên ("Xem chi tiết →", mũi tên ↗) phản hồi bằng màu hoặc nhích sang phải. Tiêu đề giữ màu chữ thường.
+- **Một tín hiệu xanh:** khi hover, chỉ mũi tên → (kèm chữ CTA nếu có) phản hồi bằng màu xanh và nhích sang phải. Tiêu đề giữ màu chữ thường.
+- **`card-interactive` có `position: relative`:** phần tử absolute bên trong (span `sr-only`, lớp `::after` của link kéo giãn) nằm trong thẻ, không thoát khung cuộn ngang.
 - **Carousel:** khung cuộn ngang (`overflow-x-auto`) cắt cả chiều dọc, nên phải chừa `pt-3 pb-5` + `px-3` rồi bù bằng margin âm, để card nhấc lên và bóng không bị che.
-- **Dữ liệu trống:** ẩn mục meta bằng 0 (số bài, thời lượng, học viên). Khoá chưa có đánh giá hiện chip "Khoá mới". Phụ đề luôn giữ chỗ 2 dòng để card cùng hàng thẳng nhau. Ảnh bìa trống dùng nền `muted` + icon.
+- **Dữ liệu trống:** ẩn mục meta bằng 0. Khoá chưa có đánh giá hiện chữ "Chưa có đánh giá" (không dùng chip "Khoá mới"). Ảnh bìa trống luôn qua `CourseThumb` (nền `cover-placeholder` + icon sách), không ô xám.
 - **Internal Padding:** 16px cho card khoá học, 20–24px cho panel dashboard.
+
+### Hệ thẻ khoá học
+Mỗi ngữ cảnh một loại, không tự vẽ thẻ mới (`src/components/shared/`):
+- **`CourseThumb`:** ảnh 16:9 dùng chung, cỡ `xs` 64 / `sm` 112 / `md` 160 hoặc rộng hết khung.
+- **`CatalogCourseCard`** (catalog, khoá nổi bật, carousel, gợi ý "học cùng", tab Giảng dạy): ảnh, tên 2 dòng, giảng viên · cấp độ, đánh giá, một dòng dữ kiện đo được (thời lượng, số bài code/quiz chấm tự động), chân giá + mũi tên. Không gắn nhãn quan hệ (trong giỏ, đã ghi danh, khoá của bạn). Dưới `sm` thành hàng ngang. `hideInstructor` khi cả lưới cùng một giảng viên.
+- **`CourseListRow`** (danh sách có cột lọc ở `/courses`): ảnh lớn trái, phụ đề 2 dòng, dữ kiện đầy đủ, giá bên phải.
+- **`RecommendationCourseCard`:** thẻ catalog có khối lý do nền `muted` ngay dưới ảnh. Lý do theo kỹ năng hiện Skill Bar (tên · `35% · Yếu` · thanh 8px tô `skill-*`).
+- **`EnrollmentCard`** ("Học tập của tôi", "Tiếp tục học"): hàng tiến độ 2 cột từ `lg`. `%` mono · `Bài 5/12` · lần học cuối, bài tiếp theo; xong thì chip `success` "Đã hoàn thành" + link chứng chỉ. Cả thẻ dẫn vào trang học qua `::after` của link tiêu đề.
+- **Hàng khoá học** (giỏ, đơn hàng, hồ sơ, khoá của giảng viên, admin, tìm kiếm): `CourseThumb` + tên + dòng phụ + khe phải. Hàng có nhiều thao tác: tiêu đề là link gạch chân khi hover. Hàng chỉ một đích: cả hàng là link, hover đổi nền `muted`.
+- **Chứng chỉ:** mặt chứng chỉ thật (`CertificateImage`) làm ảnh, ngày cấp, mã số mono, chip "Hợp lệ" / "Đã thu hồi" có icon. Tên khoá dẫn tới `/verify`.
+- **Ô danh mục / chủ đề:** icon tông lĩnh vực (`categoryTone`) hoặc dấu `#` cho chủ đề, tên, dòng phụ, mũi tên →.
+- **Bài viết không dùng thẻ:** danh sách bài là luồng hoặc `PostRow`.
 
 ### Inputs / Fields
 - **Style:** viền 1px `input`, nền `muted` có bóng trong rất nhẹ, bo 8px, cao 36px (select cũng 36px). Hover viền đậm lên một bậc. Ô tìm kiếm ở header bo tròn hẳn.

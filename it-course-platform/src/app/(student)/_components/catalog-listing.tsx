@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { BookOpen, ChevronDown, ChevronRight, SearchX, X } from 'lucide-react';
-import { CatalogCourseCard, COURSE_GRID_WITH_SIDEBAR } from '@/components/shared/catalog-course-card';
+import { CourseListRow } from '@/components/shared/catalog-course-card';
 import { LinkPagination } from '@/components/shared/link-pagination';
 import { EmptyState } from '@/components/shared/product-ui';
 import { CatalogResultsSkeleton } from '@/components/skeletons/catalog-listing-skeleton';
@@ -268,10 +268,10 @@ async function CatalogResults({ base, params, category, topic }: Scope) {
               />
             )
           ) : (
-            <ul className={COURSE_GRID_WITH_SIDEBAR}>
+            <ul className="flex flex-col gap-3">
               {data.items.map((c) => (
                 <li key={c.id}>
-                  <CatalogCourseCard course={c} />
+                  <CourseListRow course={c} />
                 </li>
               ))}
             </ul>

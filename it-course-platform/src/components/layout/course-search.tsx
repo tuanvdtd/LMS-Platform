@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Hash, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
+import { CourseThumb } from '@/components/shared/course-thumb';
 import { Skeleton } from '@/components/ui/skeleton';
 import { topicHref } from '@/lib/category-links';
 import { highlight } from '@/lib/search-highlight';
@@ -236,14 +236,7 @@ export function CourseSearch({
                       i === active && 'bg-accent',
                     )}
                   >
-                    <Image
-                      src={c.thumbnailUrl}
-                      alt=""
-                      width={64}
-                      height={36}
-                      unoptimized
-                      className="h-9 w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/5"
-                    />
+                    <CourseThumb src={c.thumbnailUrl} size="xs" className="self-center rounded-md" />
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-sm font-semibold text-foreground">
                         <Highlighted text={c.title} q={term} />

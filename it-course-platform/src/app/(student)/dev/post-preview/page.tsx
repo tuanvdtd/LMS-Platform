@@ -113,6 +113,8 @@ const SAMPLE: PostDetail = {
     enrollmentCount: 1540,
     lectureCount: 86,
     totalDurationSec: 52200,
+    exerciseCount: 6,
+    quizCount: 4,
     instructor: { id: author.id, name: author.name },
   },
   fromAuthor: [

@@ -1,9 +1,11 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { Award, BookOpen, ChevronDown, CircleCheck, Lock } from 'lucide-react';
+import { BookOpen, ChevronDown, CircleCheck, Lock, ShieldCheck } from 'lucide-react';
 import { fmtDate } from '@/lib/date';
-import { PostCardView } from '@/components/post/post-card';
+import { CertificateImage } from '@/components/certificate/certificate-image';
+import { PostRow } from '@/components/post/post-card';
 import { CatalogCourseCard, COURSE_GRID_WITH_SIDEBAR } from '@/components/shared/catalog-course-card';
+import { CourseThumb } from '@/components/shared/course-thumb';
+import { Badge } from '@/components/ui/badge';
 import type { PostCard } from '@/types/post';
 import type { PublicProfile } from '@/types/profile';
 
@@ -55,25 +57,13 @@ function More({ count, noun, children }: { count: number; noun: string; children
   );
 }
 
-function Thumb({ src }: { src: string }) {
-  return (
-    <div className="relative flex aspect-video w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted sm:w-28">
-      {src ? (
-        <Image src={src} alt="" fill unoptimized sizes="112px" className="object-cover" />
-      ) : (
-        <BookOpen className="size-5 text-muted-foreground" aria-hidden />
-      )}
-    </div>
-  );
-}
-
 type RowCourse = { slug: string; title: string; thumbnailUrl: string; instructorName: string };
 
 // Một dòng khoá học: ảnh nhỏ, tên + giảng viên, cột phải là tiến độ hoặc ngày xong.
 function CourseRow({ course, children }: { course: RowCourse; children: React.ReactNode }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
-      <Thumb src={course.thumbnailUrl} />
+      <CourseThumb src={course.thumbnailUrl} size="sm" className="max-sm:w-24" />
       <div className="min-w-0 flex-1 basis-48">
         <Link href={`/course/${course.slug}`} className={`${rowLink} line-clamp-2 text-sm leading-snug sm:text-base`}>
           {course.title}
@@ -100,20 +90,19 @@ function Rows<T>({ items, render }: { items: T[]; render: (item: T) => React.Rea
 
 type Cert = NonNullable<PublicProfile['learning']>['certificates'][number];
 
-// Thẻ chứng chỉ gọn: cả thẻ là link sang trang xác thực. Lưới 1 → 2 → 3 cột nên 6 thẻ chỉ chiếm hai hàng.
+// Thẻ chứng chỉ gọn: mặt chứng chỉ thu nhỏ + tên, ngày cấp, mã số. Cả thẻ là link sang trang xác thực.
 function CertCard({ c }: { c: Cert }) {
   return (
     <li>
-      <Link href={`/verify/${c.serialNo}`} className="card-interactive flex h-full items-start gap-3 p-4">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-accent-soft text-brand-accent-strong">
-          <Award className="size-5" aria-hidden />
-        </span>
+      <Link href={`/verify/${c.serialNo}`} className="card-interactive flex h-full items-start gap-3 p-3">
+        <CertificateImage serial={c.serialNo} alt="" className="w-28 shrink-0 rounded-md" />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="line-clamp-2 text-sm leading-snug font-semibold text-foreground">{c.courseTitle}</span>
           <span className="text-xs text-muted-foreground">
             Cấp ngày <span className="tabular-nums">{fmtDate(c.issuedAt)}</span>
           </span>
           <span className="truncate font-mono text-xs text-muted-foreground">{c.serialNo}</span>
+          <Badge variant="success" className="mt-1"><ShieldCheck data-icon="inline-start" />Hợp lệ</Badge>
         </span>
       </Link>
     </li>
@@ -121,7 +110,7 @@ function CertCard({ c }: { c: Cert }) {
 }
 
 const CERT_GRID = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
-const POST_GRID = 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3';
+const POST_GRID = 'grid gap-x-8 gap-y-1 lg:grid-cols-2';
 const POST_FIRST = 6;
 
 export function ProfileSections({ profile: p, posts }: { profile: PublicProfile; posts: PostCard[] }) {
@@ -141,7 +130,7 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
           {p.teaching.courses.length ? (
             <div className={COURSE_GRID_WITH_SIDEBAR}>
               {p.teaching.courses.map((c) => (
-                <CatalogCourseCard key={c.id} course={c} />
+                <CatalogCourseCard key={c.id} course={c} hideInstructor />
               ))}
             </div>
           ) : (
@@ -154,13 +143,13 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
         <Section id="bai-viet" title="Bài viết" count={posts.length}>
           <div className={POST_GRID}>
             {posts.slice(0, POST_FIRST).map((post) => (
-              <PostCardView key={post.id} post={post} />
+              <PostRow key={post.id} post={post} showAuthor={false} />
             ))}
           </div>
           <More count={posts.length - POST_FIRST} noun="bài viết">
-            <div className={`mt-6 ${POST_GRID}`}>
+            <div className={`mt-1 ${POST_GRID}`}>
               {posts.slice(POST_FIRST).map((post) => (
-                <PostCardView key={post.id} post={post} />
+                <PostRow key={post.id} post={post} showAuthor={false} />
               ))}
             </div>
           </More>
@@ -229,9 +218,9 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
             items={l.completed}
             render={(c) => (
               <CourseRow key={c.slug} course={c}>
-                <p className="flex items-center gap-1.5 text-sm font-medium text-success">
-                  <CircleCheck className="size-4" aria-hidden />
-                  Xong ngày <span className="tabular-nums">{fmtDate(c.completedAt)}</span>
+                <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Badge variant="success"><CircleCheck data-icon="inline-start" />Hoàn thành</Badge>
+                  <span className="tabular-nums">{fmtDate(c.completedAt)}</span>
                 </p>
               </CourseRow>
             )}
