@@ -247,6 +247,11 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
           courses={course.alsoEnrolled}
           gridClassName="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
         />
+        <AlsoEnrolledSection
+          title="Khoá có nội dung tương tự"
+          courses={course.similarContent}
+          gridClassName="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        />
 
         <section id="giang-vien" className="rounded-xl border bg-card p-6">
           <h2 className="mb-4 text-lg font-semibold text-foreground">Giảng viên</h2>

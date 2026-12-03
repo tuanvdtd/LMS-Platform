@@ -20,10 +20,13 @@ export type RecommendInput = {
   prereqs: Map<string, string[]>; // topicId → topic tiên quyết trực tiếp
   // Khoá hay được học cùng các khoá đã học, điểm giảm dần; đã loại khoá đã học và khoá của chính học viên.
   behaviorPicks?: RecPick[];
+  // Khoá có nội dung gần khoá học viên ghi danh gần nhất, giống nhất trước; đã loại khoá đã học và khoá của chính học viên.
+  contentPicks?: RecPick[];
 };
 export type Reason =
   | { type: 'gap'; topic: TopicRef; pct: number; blockedTopic?: TopicRef; unmeasuredPrereqs: TopicRef[] }
   | { type: 'because_enrolled'; course: CourseRef }
+  | { type: 'similar_content'; course: CourseRef }
   | { type: 'goal'; topic: TopicRef }
   | { type: 'occupation'; occupation: Occupation; topics: TopicRef[] };
 export type GroupType = Reason['type'];
@@ -38,6 +41,7 @@ export function recommend(input: RecommendInput): { type: GroupType; picks: RecP
   const steps: [GroupType, RecPick[]][] = [
     ['gap', gapPicks(input)],
     ['because_enrolled', input.behaviorPicks ?? []],
+    ['similar_content', input.contentPicks ?? []],
     ['goal', goalPicks(input)],
     ['occupation', occupationPicks(input)],
   ];

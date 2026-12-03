@@ -381,10 +381,11 @@ model Course {
   totalDurationSec Int     @default(0)
   lectureCount     Int     @default(0) // lecture đã xuất bản
 
-  // Prisma không có kiểu vector → khai Unsupported, thao tác bằng $queryRaw.
-  // embedding ghi bởi worker khi nhận event `course.approved`.
-  // Tìm kiếm khoá học dùng Elasticsearch, không lưu tsvector trong DB.
-  embedding Unsupported("vector(1536)")?
+  // Prisma không có kiểu vector → khai Unsupported, đọc/ghi bằng SQL thô.
+  // Embedding Gemini của nội dung khoá (gợi ý "khoá có nội dung tương tự"); job CourseEmbeddingService ghi
+  // cùng lúc với embeddingHash = sha256 của chuỗi đã embed, để biết nội dung đổi mà tạo lại.
+  embedding     Unsupported("vector(1536)")?
+  embeddingHash String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
