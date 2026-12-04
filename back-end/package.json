@@ -40,6 +40,7 @@
     "seed:skills": "node --env-file-if-exists=.env --experimental-strip-types prisma/skill-bank/index.ts",
     "eval:recs": "node --env-file-if-exists=.env --experimental-strip-types prisma/rec-eval/index.ts",
     "eval:cf": "node --env-file-if-exists=.env --experimental-strip-types prisma/cf-eval/index.ts",
+    "embed:check": "node --env-file-if-exists=.env --experimental-strip-types prisma/embed-check.ts",
     "hls:backfill": "nest build && node dist/hls/backfill.js"
   },
   "dependencies": {

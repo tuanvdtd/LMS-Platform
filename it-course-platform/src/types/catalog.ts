@@ -39,6 +39,7 @@ export interface CourseDetail extends CourseCard {
   publishedAt: string;
   updatedAt: string;
   alsoEnrolled: CourseCard[]; // khoá hay được học cùng; rỗng = chưa đủ dữ liệu, ẩn khối
+  similarContent: CourseCard[]; // khoá có nội dung gần khoá này; rỗng = chưa có embedding / không khoá nào đủ giống, ẩn khối
   category: { slug: string; name: string; parent: { slug: string; name: string } | null } | null;
   topics: { slug: string; name: string }[];
   instructor: { id: string; name: string; image: string | null; headline: string | null };

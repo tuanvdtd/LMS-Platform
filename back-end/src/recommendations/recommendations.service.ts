@@ -1,6 +1,7 @@
 // back-end/src/recommendations/recommendations.service.ts
 import { Injectable } from '@nestjs/common';
 import { CARD_SELECT, CatalogService, type CourseCard } from '../catalog/catalog.service.js';
+import { CourseEmbeddingService } from '../catalog/course-embedding.service.js';
 import { CourseSimilarityService } from '../catalog/course-similarity.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { masteryPct } from '../skills/skill-elo.js';
@@ -10,13 +11,15 @@ const REF = { select: { id: true, slug: true, name: true } } as const;
 export type RecommendedCourse = CourseCard & { reason: Reason };
 export type RecommendationGroup = { type: GroupType; courses: RecommendedCourse[] };
 
-// Gợi ý theo lỗ hổng kỹ năng đo được + khoá hay được học cùng + topic học viên theo dõi + topic phổ biến của nghề. Tính mỗi lần gọi: vài query nhỏ.
+// Gợi ý theo lỗ hổng kỹ năng đo được + khoá hay được học cùng + khoá gần nội dung khoá vừa học + topic học viên theo dõi
+// + topic phổ biến của nghề. Tính mỗi lần gọi: vài query nhỏ.
 @Injectable()
 export class RecommendationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly catalog: CatalogService,
     private readonly similarity: CourseSimilarityService,
+    private readonly embedding: CourseEmbeddingService,
   ) {}
 
   async groups(userId: string): Promise<RecommendationGroup[]> {
@@ -38,7 +41,12 @@ export class RecommendationsService {
         where: { prerequisites: { some: {} } },
         select: { id: true, prerequisites: { select: { id: true } } },
       }),
-      this.prisma.enrollment.findMany({ where: { userId }, select: { course: { select: { id: true, slug: true, title: true } } } }),
+      // Mới nhất trước: phần tử đầu (không phải khoá của chính mình) là nguồn của nhóm "gần giống khoá vừa học".
+      this.prisma.enrollment.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: { course: { select: { id: true, slug: true, title: true } } },
+      }),
       this.prisma.course.findMany({ where: { instructorId: userId }, select: { id: true } }),
     ]);
     const skills = new Map(skillRows.map((r) => [r.topicId, masteryPct(r.rating)]));
@@ -58,9 +66,12 @@ export class RecommendationsService {
     const refIds = [...new Set([...related, ...[...skills.keys()].flatMap((id) => prereqs.get(id) ?? [])])];
 
     const enrolled = new Map(enrolledRows.map((r) => [r.course.id, r.course]));
+    // Chủ khoá được ghi danh thật khi xem trước khoá của mình → không lấy khoá tự dạy làm nguồn.
+    const ownIds = ownRows.map((c) => c.id);
+    const latest = enrolledRows.find((r) => !ownIds.includes(r.course.id))?.course;
 
     // Chưa có topic nào vẫn phải chạy phần hành vi: học viên chỉ cần đã học khoá là có gợi ý.
-    const [topics, courses, similar] = await Promise.all([
+    const [topics, courses, similar, sameContent] = await Promise.all([
       related.length ? this.prisma.topic.findMany({ where: { id: { in: refIds } }, ...REF }) : [],
       related.length
         ? this.prisma.course.findMany({
@@ -81,7 +92,8 @@ export class RecommendationsService {
           })
         : [],
       // Lấy dư: nhóm lỗ hổng đứng trước có thể đã giữ một số khoá.
-      this.similarity.similarTo([...enrolled.keys()], ownRows.map((c) => c.id), GROUP_LIMIT * 2),
+      this.similarity.similarTo([...enrolled.keys()], ownIds, GROUP_LIMIT * 2),
+      latest ? this.embedding.similarTo(latest.id, [...enrolled.keys(), ...ownIds], GROUP_LIMIT * 2) : [],
     ]);
     const picked = recommend({
       topics: new Map(topics.map((t) => [t.id, t])),
@@ -95,6 +107,7 @@ export class RecommendationsService {
         courseId: s.courseId,
         reason: { type: 'because_enrolled' as const, course: enrolled.get(s.from)! },
       })),
+      contentPicks: sameContent.map((s) => ({ courseId: s.courseId, reason: { type: 'similar_content' as const, course: latest! } })),
     });
     return this.attachCards(picked);
   }

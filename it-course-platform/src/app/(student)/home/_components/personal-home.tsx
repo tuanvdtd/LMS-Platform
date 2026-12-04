@@ -37,14 +37,18 @@ export function PersonalHome() {
     .sort((a, b) => (b.lastAccessedAt ?? '').localeCompare(a.lastAccessedAt ?? ''))
     .slice(0, CONTINUE_LIMIT);
   // Chỉ mời khi chắc chắn chưa có mục tiêu (đã tải xong preferences), tránh nháy lúc đang tải.
-  // Nhóm "học viên như bạn cũng học" chỉ dựa vào khoá đã học: vẫn mời chọn mục tiêu để có gợi ý theo nghề/kỹ năng.
+  // Nhóm "học viên như bạn cũng học" và "gần giống khoá vừa học" chỉ dựa vào khoá đã học: vẫn mời chọn mục tiêu để có gợi ý theo nghề/kỹ năng.
   const askGoal =
-    groups?.every((g) => g.type === 'because_enrolled') && prefs !== null && !prefs.occupation && prefs.topics.length === 0;
+    groups?.every((g) => g.type === 'because_enrolled' || g.type === 'similar_content') &&
+    prefs !== null &&
+    !prefs.occupation &&
+    prefs.topics.length === 0;
   // BE không trả nhóm rỗng nên luôn có courses[0].
   const title = (g: RecommendationGroup) => {
     const r = g.courses[0].reason;
     if (r.type === 'gap') return 'Bù lỗ hổng kỹ năng';
     if (r.type === 'because_enrolled') return 'Học viên như bạn cũng học';
+    if (r.type === 'similar_content') return `Gần giống "${r.course.title}"`;
     return r.type === 'occupation' ? `Dành cho ${OCCUPATION_LABEL[r.occupation]}` : 'Theo mục tiêu của bạn';
   };
 

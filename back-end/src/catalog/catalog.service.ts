@@ -7,6 +7,7 @@ import { StorageService } from '../infra/storage.service.js';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../infra/prisma.service.js';
 import type { ListCoursesQuery } from './catalog.schemas.js';
+import { CourseEmbeddingService } from './course-embedding.service.js';
 import { CourseSimilarityService } from './course-similarity.service.js';
 import { SearchIndexService } from './search-index.js';
 
@@ -59,6 +60,7 @@ export class CatalogService {
     private readonly storage: StorageService,
     private readonly search: SearchIndexService,
     private readonly similarity: CourseSimilarityService,
+    private readonly embedding: CourseEmbeddingService,
   ) {}
 
   async list(q: ListCoursesQuery) {
@@ -171,14 +173,14 @@ export class CatalogService {
     if (!c) throw courseNotFound();
     const { topics, instructor, ...rest } = c;
     // Response public, cache chung cho mọi người → không lọc khoá người xem đã có.
-    const [[card], alsoEnrolled] = await Promise.all([
+    const [[card], related] = await Promise.all([
       this.toCards([{ ...rest, instructor: { id: instructor.id, name: instructor.name } }]),
-      this.similarity.similarTo([c.id]).then((picks) => this.cardsByIds(picks.map((p) => p.courseId))),
+      this.related(c.id),
     ]);
     return {
       ...rest,
       ...card,
-      alsoEnrolled,
+      ...related,
       topics: topics.map((t) => t.topic),
       instructor: {
         id: instructor.id,
@@ -187,6 +189,14 @@ export class CatalogService {
         headline: instructor.profile?.headline ?? null,
       },
     };
+  }
+
+  // Hai mục gợi ý ở trang khoá. Tuần tự vì mục nội dung phải loại khoá đã có ở "học viên cũng học".
+  private async related(courseId: string) {
+    const cfIds = (await this.similarity.similarTo([courseId])).map((p) => p.courseId);
+    const contentIds = (await this.embedding.similarTo(courseId, cfIds)).map((p) => p.courseId);
+    const [alsoEnrolled, similarContent] = await Promise.all([this.cardsByIds(cfIds), this.cardsByIds(contentIds)]);
+    return { alsoEnrolled, similarContent };
   }
 
   async curriculum(slug: string) {
