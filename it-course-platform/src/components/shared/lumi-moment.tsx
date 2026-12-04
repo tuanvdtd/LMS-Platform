@@ -11,11 +11,11 @@ RuntimeLoader.setWasmUrl('/rive/rive.wasm');
 const LAYOUT = new Layout({ fit: Fit.Contain, alignment: Alignment.Center });
 
 // mood: -1 trống, n phản ứng rồi giữ tư thế cuối, 10+n vào thẳng tư thế cuối (giảm chuyển động: chạy vài khung rồi dừng vẽ)
-function useLumi(artboard: 'Coder' | 'Examiner' | ErrorScene) {
+function useLumi(artboard: 'Coder' | 'Examiner' | ErrorScene | EmptyScene, src = '/rive/lumi.riv') {
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [ready, setReady] = useState(false);
   const { rive, RiveComponent } = useRive({
-    src: '/rive/lumi.riv',
+    src,
     artboard,
     stateMachines: artboard,
     autoplay: true,
@@ -49,12 +49,22 @@ function useLumi(artboard: 'Coder' | 'Examiner' | ErrorScene) {
 
 export type ErrorScene = 'Lost' | 'Guard' | 'Fixer';
 
-export function ErrorLumi({ scene, className }: { scene: ErrorScene; className?: string }) {
-  const { rive, react, view } = useLumi(scene);
+function PlayOnce({ scene, src, className }: { scene: ErrorScene | EmptyScene; src?: string; className?: string }) {
+  const { rive, react, view } = useLumi(scene, src);
   useEffect(() => {
     if (rive) react(0, true);
   }, [rive, react]);
   return view(className);
+}
+
+export function ErrorLumi({ scene, className }: { scene: ErrorScene; className?: string }) {
+  return <PlayOnce scene={scene} className={className} />;
+}
+
+export type EmptyScene = 'Window' | 'Frame' | 'Peak' | 'Cart' | 'Search' | 'Mailbox';
+
+export function EmptyLumi({ scene, className }: { scene: EmptyScene; className?: string }) {
+  return <PlayOnce scene={scene} src="/rive/empty.riv" className={className} />;
 }
 
 export type CoderMood = 0 | 1 | 2;

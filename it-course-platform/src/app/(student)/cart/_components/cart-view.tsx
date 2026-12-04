@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CircleAlert, Loader2, Lock, RotateCw, ShoppingCart, Tag, Trash2, X } from 'lucide-react';
+import { CircleAlert, Loader2, Lock, RotateCw, Tag, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { CartSkeleton } from '@/components/skeletons/cart-skeleton';
 import { AlsoEnrolledSection } from '@/components/shared/also-enrolled-section';
 import { COURSE_GRID } from '@/components/shared/catalog-course-card';
 import { CourseThumb } from '@/components/shared/course-thumb';
+import { EmptyArt } from '@/components/shared/empty-art';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -253,11 +254,9 @@ function CartRow({ item, coupon, onRemove }: { item: CartItem; coupon: string; o
 
 function EmptyCart() {
   return (
-    <section className="mt-6 flex flex-col items-center rounded-xl border border-dashed bg-card px-6 py-16 text-center">
-      <div className="flex size-14 items-center justify-center rounded-full bg-foreground/5">
-        <ShoppingCart className="size-6 text-muted-foreground" aria-hidden />
-      </div>
-      <h2 className="mt-5 text-lg font-semibold text-foreground">Giỏ hàng đang trống</h2>
+    <section className="mt-6 flex flex-col items-center rounded-xl border border-dashed bg-card px-6 py-10 text-center">
+      <EmptyArt scene="Cart" />
+      <h2 className="mt-4 text-lg font-semibold text-foreground">Giỏ hàng đang trống</h2>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
         Thêm những khoá bạn muốn học vào giỏ để thanh toán một lần cho tất cả.
       </p>

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
+import { EmptyArt } from '@/components/shared/empty-art';
 import { EnrollmentCard } from '@/components/shared/enrollment-card';
 import { EnrollmentListSkeleton } from '@/components/skeletons/enrollment-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -48,8 +48,8 @@ export default function MyLearningView() {
           <EnrollmentListSkeleton />
         )
       ) : items.length === 0 ? (
-        <div className="py-20 text-center">
-          <BookOpen className="mx-auto mb-4 size-10 text-muted-foreground" aria-hidden />
+        <div className="py-12 text-center">
+          <EmptyArt scene="Window" className="mb-4" />
           <p className="mb-4 text-lg text-muted-foreground">Bạn chưa ghi danh khoá nào</p>
           <Link href="/courses" className={buttonVariants()}>Khám phá khoá học</Link>
         </div>

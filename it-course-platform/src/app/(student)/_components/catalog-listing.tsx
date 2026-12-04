@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { BookOpen, ChevronDown, ChevronRight, SearchX, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { CourseListRow } from '@/components/shared/catalog-course-card';
+import { EmptyArt } from '@/components/shared/empty-art';
 import { LinkPagination } from '@/components/shared/link-pagination';
 import { EmptyState } from '@/components/shared/product-ui';
 import { CatalogResultsSkeleton } from '@/components/skeletons/catalog-listing-skeleton';
@@ -245,7 +246,7 @@ async function CatalogResults({ base, params, category, topic }: Scope) {
           ) : data.items.length === 0 ? (
             activeCount > 0 ? (
               <EmptyState
-                icon={SearchX}
+                media={<EmptyArt scene="Search" />}
                 title="Không tìm thấy khoá học phù hợp"
                 description="Thử bỏ bớt bộ lọc để xem thêm khoá học."
                 action={
@@ -256,7 +257,7 @@ async function CatalogResults({ base, params, category, topic }: Scope) {
               />
             ) : params.q ? (
               <EmptyState
-                icon={SearchX}
+                media={<EmptyArt scene="Search" />}
                 title={`Không tìm thấy khoá học cho “${params.q}”`}
                 description="Thử từ khoá khác hoặc ngắn hơn."
               />
