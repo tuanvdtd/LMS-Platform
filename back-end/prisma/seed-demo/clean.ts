@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { R2 } from './thumbnails.ts';
 import { SEED_DATA } from './data/index.ts';
 import { SHOWCASE } from './data/analytics-demo.ts';
+import { purgeSessions } from '../purge-sessions.ts';
 
 // Gồm cả học viên giả lập theo lộ trình (seed-learners): seed lại seed-demo thì phải chạy lại seed:learners.
 const U = `SELECT id FROM "user" WHERE email LIKE '%@skillpath.test' OR email LIKE '%@learners.aolumi.test'`;
@@ -40,6 +41,7 @@ export async function cleanSeed(prisma: PrismaClient, r2: R2 | null, log: (s: st
     log(`⚠ Sẽ xoá cả dữ liệu của tài khoản ngoài seed trên khoá seed: ${outside.enrollments} ghi danh, ${outside.reviews} đánh giá, ${outside.items} dòng đơn hàng.`);
 
   const thumbs = await prisma.$queryRawUnsafe<{ url: string }[]>(`SELECT "thumbnailUrl" AS url FROM courses WHERE id IN (${C}) AND "thumbnailUrl" IS NOT NULL`);
+  await purgeSessions(prisma, U);
 
   await prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`DELETE FROM enrollments WHERE "courseId" IN (${C}) OR "userId" IN (${U})`);

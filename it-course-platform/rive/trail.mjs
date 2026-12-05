@@ -170,7 +170,6 @@ function trail(c) {
   const [shadow, ...rest] = L.shapes;
   const bodyAt = rest.findIndex((s) => s.id === p + 'body') + 1;
 
-  const hillW = 360 * k;
   const shapes = [
     { id: 'dawn', type: 'ellipse', parent: 'dawnS', x: 0, y: 0, width: 340 * k, height: 340 * k, fill: rad([[a(WARM, 0.26), 0], [a(WARM, 0.08), 0.55], [a(WARM, 0), 1]], { x: 0, y: 0 }, { x: 170 * k, y: 0 }) },
     ...c.stars.map((_, i) => ({ id: `stS${i}`, type: 'ellipse', parent: `st${i}`, x: 0, y: 0, width: 2.6, height: 2.6, fill: { color: '#e0e7ff' } })),

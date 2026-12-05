@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Sinh từ postinstall (pdfjs wasm), không phải code của mình.
     "public/pdfjs/**",
+    // Skill cài cho agent (đã gitignore), không phải code sản phẩm.
+    ".agents/**",
   ]),
 ]);
 

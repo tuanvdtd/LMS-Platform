@@ -8,6 +8,7 @@ import { LEARNERS } from '../cf-eval/simulate.ts';
 import { planOrders, planProgress, writeActivity } from '../seed-demo/activity.ts';
 import { DAY, HOUR, mulberry32 } from '../seed-demo/rng.ts';
 import { writeUsers } from '../seed-demo/users.ts';
+import { purgeSessions } from '../purge-sessions.ts';
 import { measureNoise } from './measure.ts';
 import { LEARNER_DOMAIN, planLearners, type LearnerCourse } from './plan.ts';
 
@@ -24,6 +25,7 @@ const recount = (db: PrismaClient | Tx, courseIds: string[]) =>
   );
 
 async function clean(prisma: PrismaClient) {
+  await purgeSessions(prisma, L);
   const n = await prisma.$transaction(
     async (tx) => {
       const touched = await tx.$queryRawUnsafe<{ id: string }[]>(`DELETE FROM enrollments WHERE "userId" IN (${L}) RETURNING "courseId" AS id`);

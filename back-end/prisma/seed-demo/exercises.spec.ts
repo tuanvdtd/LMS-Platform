@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { normalize } from '../../src/exercise/grading.ts';
 import { SEED_DATA } from './data/index.ts';
 
-const RUN = { javascript: ['node', 'main.js'], python: ['python3', 'main.py'] } as const;
+// Python trên Windows cài từ python.org chỉ có lệnh `python`.
+const RUN = { javascript: ['node', 'main.js'], python: [process.platform === 'win32' ? 'python' : 'python3', 'main.py'] } as const;
 const dir = mkdtempSync(join(tmpdir(), 'seed-ex-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 

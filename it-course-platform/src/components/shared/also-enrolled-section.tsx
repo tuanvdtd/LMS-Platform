@@ -11,7 +11,8 @@ export function AlsoEnrolledSection({ title, courses, gridClassName, className }
   className?: string;
 }) {
   const id = useId();
-  if (!courses.length) return null;
+  // Vercel deploy FE ngay khi merge, BE chỉ lên khi EC2 bật → có lúc BE cũ chưa trả trường này.
+  if (!courses?.length) return null;
   return (
     <section aria-labelledby={id} className={className}>
       <h2 id={id} className="mb-4 text-lg font-semibold text-foreground">{title}</h2>
