@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { EmptyArt } from '@/components/shared/empty-art';
 import { Button } from '@/components/ui/button';
 import { getSkills } from '@/lib/api/skills';
 import { masteryLevel } from '@/lib/skills';
@@ -87,10 +88,13 @@ export function SkillsView() {
           <SkillGraph topics={topics} edges={edges} />
         </>
       ) : topics.length > 0 ? (
-        <p className="max-w-prose text-sm text-muted-foreground">
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
+          <EmptyArt scene="Peak" className="mx-0 max-w-[260px] shrink-0" />
+          <p className="max-w-prose text-sm text-muted-foreground">
           Mỗi bài đánh giá gồm 12 câu trong 15 phút, cho biết bạn đang vững hay yếu ở kỹ năng nào để chọn khoá học phù hợp.
           Làm xong một bài là hồ sơ này bắt đầu có biểu đồ và sơ đồ lộ trình.
-        </p>
+          </p>
+        </div>
       ) : null}
 
       <SkillsList topics={topics} now={now} />

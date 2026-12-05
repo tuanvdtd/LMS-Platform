@@ -3,6 +3,7 @@ import type { CourseStatus, Verdict } from '@/types';
 import { starFills } from '@/lib/reviews';
 import { MASTERY_COLOR, MASTERY_LABEL, masteryLevel } from '@/lib/skills';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 // ─── RatingStars ──────────────────────────────────────────────────────────────
 // Sao tô theo phần lẻ: lớp sao vàng nằm trên sao viền xám và bị cắt theo bề rộng.
@@ -243,20 +244,28 @@ export function StatCard({
 // ─── EmptyState ───────────────────────────────────────────────────────────────
 export function EmptyState({
   icon: Icon,
+  media,
   title,
   description,
   action,
 }: {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon?: React.ComponentType<{ size?: number; className?: string }>;
+  media?: React.ReactNode;
   title: string;
   description?: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-4 py-14 text-center">
-      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary-soft">
-        <Icon size={22} className="text-primary" />
-      </div>
+    <div className={cn('flex flex-col items-center justify-center rounded-xl border border-dashed px-4 text-center', media ? 'py-10' : 'py-14')}>
+      {media ? (
+        <div className="mb-4 w-full">{media}</div>
+      ) : (
+        Icon && (
+          <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary-soft">
+            <Icon size={22} className="text-primary" />
+          </div>
+        )
+      )}
       <h3 className="text-base font-semibold text-foreground">{title}</h3>
       {description && <p className="mt-1 max-w-sm text-sm text-pretty text-muted-foreground">{description}</p>}
       {action && <div className="mt-5">{action}</div>}

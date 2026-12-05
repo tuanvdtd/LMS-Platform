@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Award, Ban, Download, Link2, ShieldCheck } from 'lucide-react';
+import { Ban, Download, Link2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { fmtDate } from '@/lib/date';
 import { CertificateImage } from '@/components/certificate/certificate-image';
+import { EmptyArt } from '@/components/shared/empty-art';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -96,8 +97,8 @@ export function CertificatesView() {
           </div>
         )
       ) : items.length === 0 ? (
-        <div className="py-20 text-center">
-          <Award className="mx-auto mb-4 size-10 text-muted-foreground" aria-hidden />
+        <div className="py-12 text-center">
+          <EmptyArt scene="Frame" className="mb-4" />
           <p className="mb-1 text-lg text-foreground">Bạn chưa có chứng chỉ nào</p>
           <p className="mb-4 text-muted-foreground">Hoàn thành toàn bộ bài học của một khoá để nhận chứng chỉ.</p>
           <Link href="/my-learning" className={buttonVariants()}>Tới khoá học của tôi</Link>

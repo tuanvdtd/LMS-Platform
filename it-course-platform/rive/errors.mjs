@@ -258,3 +258,4 @@ function fixer() {
 export const lostArtboard = lost();
 export const guardArtboard = guard();
 export const fixerArtboard = fixer();
+export { artboard, faceBase, ground, both, zeroScale, GROUND, S };

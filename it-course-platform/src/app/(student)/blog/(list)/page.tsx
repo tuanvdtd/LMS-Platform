@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { FileText, Search, SearchX } from 'lucide-react';
+import { FileText, Search } from 'lucide-react';
 import { BlogAside } from '@/components/post/blog-aside';
 import { FeedPost, topicTag } from '@/components/post/feed-post';
+import { EmptyArt } from '@/components/shared/empty-art';
 import { LinkPagination } from '@/components/shared/link-pagination';
 import { EmptyState } from '@/components/shared/product-ui';
 import { BlogSkeleton } from '@/components/skeletons/blog-skeleton';
@@ -141,7 +142,7 @@ async function Body({ searchParams }: PageProps<'/blog'>) {
         {items.length === 0 ? (
           <div className="mt-8">
             {filtered ? (
-              <EmptyState icon={SearchX} title="Không có bài viết phù hợp" description="Thử từ khoá khác hoặc chọn chủ đề khác." />
+              <EmptyState media={<EmptyArt scene="Search" />} title="Không có bài viết phù hợp" description="Thử từ khoá khác hoặc chọn chủ đề khác." />
             ) : (
               <EmptyState icon={FileText} title="Chưa có bài viết nào" description="Bài viết của giảng viên sẽ xuất hiện ở đây." />
             )}

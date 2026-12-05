@@ -5,6 +5,7 @@
 // và public/rive/checkout.riv (artboard Stamp, thanh toán thành công) từ stamp.mjs
 // và public/rive/onboarding.riv (artboard Trail desktop, TrailWide mobile) từ trail.mjs
 // và public/rive/teach.riv (artboard Studio, Action — trang /teach) từ studio.mjs
+// và public/rive/empty.riv (artboard Window, Frame, Peak, Cart, Search, Mailbox — trang trống) từ empty.mjs
 // bằng rive-mcp-server (công cụ cộng đồng, ghi thẳng .riv, không qua Rive Editor nên không có màn splash của gói Free).
 // Cài 1 lần ngoài repo: npm i --prefix ../tools/rive-mcp rive-mcp-server@0.12.0 --ignore-scripts
 // Chạy: node rive/build.mjs   (RIVE_MCP=<đường dẫn dist/index.js> nếu cài chỗ khác)
@@ -19,6 +20,7 @@ import { libraryArtboard } from './library.mjs';
 import { stampArtboard } from './stamp.mjs';
 import { trailArtboard, trailWideArtboard } from './trail.mjs';
 import { studioArtboard, actionArtboard } from './studio.mjs';
+import { emptyArtboards } from './empty.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const server = process.env.RIVE_MCP ?? path.resolve(here, '../../tools/rive-mcp/node_modules/rive-mcp-server/dist/index.js');
@@ -34,6 +36,7 @@ const outputs = {
   'checkout.riv': [stampArtboard],
   'onboarding.riv': [trailArtboard, trailWideArtboard],
   'teach.riv': [studioArtboard, actionArtboard],
+  'empty.riv': emptyArtboards,
 };
 // node rive/build.mjs lumi.riv → chỉ build file được nêu
 const only = process.argv.slice(2);
