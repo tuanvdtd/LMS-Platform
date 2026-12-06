@@ -7,7 +7,7 @@ import { CircleUser, LogOut, MessageCircle, Moon, PenLine, Search, ShieldCheck, 
 import { LogoMark } from '@/components/shared/logo-mark';
 import { authClient } from '@/lib/auth-client';
 import { useCanWritePosts } from '@/lib/use-can-write-posts';
-import { isInstructor, isStaff, teachHref } from '@/lib/instructor-role';
+import { isInstructor, isStaff, myPostsHref, teachHref } from '@/lib/instructor-role';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -207,7 +207,7 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
                     </>
                   )}
                   {canWritePosts && (
-                    <DropdownMenuItem render={<Link href="/posts" />}>
+                    <DropdownMenuItem render={<Link href={myPostsHref(user)} />}>
                       <PenLine size={15} className="text-muted-foreground" />
                       Bài viết của tôi
                     </DropdownMenuItem>

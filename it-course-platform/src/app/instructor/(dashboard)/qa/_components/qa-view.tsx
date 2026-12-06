@@ -6,7 +6,7 @@ import { QaBoard, type QaApi } from '@/components/qa/qa-board';
 import type { LocalQuestion } from '@/components/qa/qa-thread';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { listMyCourses } from '@/lib/api/instructor-courses';
+import { listCourseOptions } from '@/lib/api/instructor-courses';
 import { deleteInstructorAnswer, deleteInstructorQuestion, listInstructorQuestions, postInstructorAnswer } from '@/lib/api/qa';
 
 // Giảng viên không ghi danh khoá mình → dẫn sang trang khoá công khai thay vì /learn.
@@ -27,7 +27,7 @@ export function QAView() {
   const [courses, setCourses] = useState<Record<string, string>>({ [ALL]: 'Tất cả khoá học' });
 
   useEffect(() => {
-    listMyCourses().then(
+    listCourseOptions().then(
       (l) => setCourses({ [ALL]: 'Tất cả khoá học', ...Object.fromEntries(l.map((c) => [c.id, c.title])) }),
       () => undefined, // không tải được danh sách khoá vẫn xem "Tất cả khoá học" được
     );

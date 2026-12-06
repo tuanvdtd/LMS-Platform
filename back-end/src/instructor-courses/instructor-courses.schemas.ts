@@ -1,4 +1,4 @@
-import { SkillLevel } from '@prisma/client';
+import { CourseStatus, SkillLevel } from '@prisma/client';
 import { z } from 'zod';
 import { isPriceTier } from '../revenue/price-guard.js';
 import { countWords } from './course-checklist.js';
@@ -10,6 +10,15 @@ const stringList = z
   .array(z.string().trim().max(160, 'Tối đa 160 ký tự'))
   .max(10, 'Tối đa 10 mục')
   .transform((list) => list.filter(Boolean));
+
+// GET /instructor/courses: trang "Khoá học của tôi".
+export const COURSES_PAGE_SIZE = 10;
+export const listCoursesQuery = z.object({
+  status: z.enum(CourseStatus).optional(),
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+});
+export type ListCoursesQuery = z.output<typeof listCoursesQuery>;
 
 export const createCourseSchema = z.object({ title }).strict();
 export type CreateCourseInput = z.output<typeof createCourseSchema>;

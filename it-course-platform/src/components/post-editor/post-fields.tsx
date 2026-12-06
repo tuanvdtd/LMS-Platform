@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { listMyCourses, searchTopics } from '@/lib/api/instructor-courses';
+import { listCourseOptions, searchTopics } from '@/lib/api/instructor-courses';
 import { cn } from '@/lib/utils';
 import { IMAGE_ACCEPT, imageProblem, uploadPostImage } from './upload-image';
 
@@ -225,7 +225,7 @@ export function RelatedCourseSelect({ value, onChange, error }: { value: string 
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    listMyCourses().then(
+    listCourseOptions().then(
       (all) => setCourses(all.filter((c) => c.status === 'published').map((c) => ({ id: c.id, title: c.title }))),
       () => setHidden(true),
     );

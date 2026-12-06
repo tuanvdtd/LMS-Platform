@@ -12,7 +12,7 @@ import { useNotificationStore } from '@/lib/notification-store';
 import { accountLinks } from '@/components/layout/account-links';
 import { useMessageStore } from '@/lib/message-store';
 import { badgeText } from '@/lib/messages';
-import { isStaff, teachHref } from '@/lib/instructor-role';
+import { isStaff, myPostsHref, teachHref } from '@/lib/instructor-role';
 import type { CategoryNode } from '@/types';
 
 type NavUser = { id: string; name: string; email: string; role?: string | null };
@@ -153,7 +153,7 @@ export function MobileNav({
                   </>
                 )}
                 {canWritePosts && (
-                  <Link href="/posts" onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
+                  <Link href={myPostsHref(user)} onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
                     <PenLine size={15} className="text-muted-foreground" />
                     Bài viết của tôi
                   </Link>

@@ -18,3 +18,8 @@ export function isInstructor(user: MaybeUser): boolean {
 export function teachHref(user: MaybeUser): '/instructor' | '/teach' {
   return isInstructor(user) ? '/instructor' : '/teach';
 }
+
+// "Bài viết của tôi" nằm trong khung của từng vai trò; chỉ admin và giảng viên được viết bài.
+export function myPostsHref(user: MaybeUser): '/admin/posts' | '/instructor/posts' {
+  return isAdmin(user) ? '/admin/posts' : '/instructor/posts';
+}

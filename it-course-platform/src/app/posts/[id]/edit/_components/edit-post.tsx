@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
-import { ArrowLeft, Eye, Loader2, PenLine } from 'lucide-react';
+import { ChevronLeft, Eye, Loader2, PenLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { CoverSlot, Panel, PublishChecklist, RelatedCourseSelect, TopicPicker, type CheckItem, type Topic } from '@/components/post-editor/post-fields';
 import { PostEditor } from '@/components/post-editor/post-editor';
@@ -14,6 +14,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { apiMessage } from '@/lib/api/checkout';
+import { authClient } from '@/lib/auth-client';
+import { myPostsHref } from '@/lib/instructor-role';
 import { getMyPost, publishPost, updatePost } from '@/lib/api/my-posts';
 import { cn } from '@/lib/utils';
 import type { MyPost, SavePostPayload } from '@/types/post';
@@ -34,6 +36,7 @@ function errorsOf(err: unknown): Record<string, string> | null {
 // Trang soạn: khung soạn bên trái (tiêu đề + thanh công cụ + nội dung),
 // cột thẻ bên phải (Xuất bản, Ảnh bìa, Tóm tắt, Chủ đề, Khoá học liên quan).
 function Editor({ initial }: { initial: MyPost }) {
+  const backHref = myPostsHref(authClient.useSession().data?.user);
   const [status, setStatus] = useState(initial.status);
   const [slug, setSlug] = useState(initial.slug);
   const [title, setTitle] = useState(initial.title);
@@ -113,31 +116,38 @@ function Editor({ initial }: { initial: MyPost }) {
   const saveLabel = status === 'published' ? (dirty ? 'Có thay đổi chưa cập nhật' : 'Đang công khai') : SAVE_LABEL[state];
 
   return (
-    <main className="min-h-[calc(100dvh-4rem)] pb-24">
-      {/* Thanh trên: tên bài đang soạn (h1 của trang), trạng thái lưu, xem trước, hành động chính. */}
-      <div className="sticky top-16 z-20 border-b bg-background">
-        <div className="mx-auto flex h-13 max-w-[78rem] items-center gap-3 px-4">
+    <main className="min-h-dvh pb-24">
+      {/* Thanh trên luôn tối như trang soạn khoá: tên bài (h1 của trang), trạng thái lưu, xem trước, hành động chính. */}
+      <div className="sticky top-0 z-20 bg-ink text-ink-foreground">
+        <div className="mx-auto flex h-15 max-w-[78rem] items-center gap-3.5 px-3 sm:px-4">
           <Link
-            href="/posts"
+            href={backHref}
             aria-label="Về bài viết của tôi"
-            title="Bài viết của tôi"
-            className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold outline-none hover:bg-ink-hover focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <ArrowLeft className="size-4" aria-hidden />
+            <ChevronLeft className="size-4" aria-hidden />
+            <span className="hidden sm:inline">Bài viết</span>
           </Link>
+          <div className="h-6 w-px shrink-0 bg-ink-border" aria-hidden />
           <div className="flex min-w-0 items-baseline gap-2">
-            <h1 className={cn('truncate text-sm font-semibold', title.trim() ? 'text-foreground' : 'text-muted-foreground')}>
+            <h1 className={cn('truncate text-[15px] font-semibold', !title.trim() && 'text-ink-muted')}>
               {title.trim() || 'Bài chưa có tiêu đề'}
             </h1>
             <p
               aria-live="polite"
-              className={cn('hidden shrink-0 text-xs text-muted-foreground sm:block', state === 'error' && status !== 'published' && 'text-danger')}
+              className={cn('hidden shrink-0 text-xs text-ink-muted sm:block', state === 'error' && status !== 'published' && 'text-destructive')}
             >
               {saveLabel}
             </p>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <Button variant="outline" size="sm" aria-pressed={preview} onClick={() => setPreview((p) => !p)}>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-pressed={preview}
+              onClick={() => setPreview((p) => !p)}
+              className="border-ink-border bg-transparent text-ink-foreground hover:bg-ink-hover hover:text-ink-foreground aria-pressed:bg-ink-hover"
+            >
               {preview ? <PenLine data-icon="inline-start" /> : <Eye data-icon="inline-start" />}
               {preview ? 'Soạn tiếp' : 'Xem trước'}
             </Button>
@@ -309,6 +319,7 @@ function Editor({ initial }: { initial: MyPost }) {
 export function EditPost({ id }: { id: string }) {
   const [post, setPost] = useState<MyPost | null>(null);
   const [error, setError] = useState<'notFound' | 'failed' | null>(null);
+  const user = authClient.useSession().data?.user;
 
   useEffect(() => {
     let stale = false;
@@ -323,13 +334,13 @@ export function EditPost({ id }: { id: string }) {
 
   if (error) {
     return (
-      <main className="mx-auto flex min-h-page max-w-xl flex-col justify-center px-4 py-16">
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-16">
         <EmptyState
           icon={PenLine}
           title={error === 'notFound' ? 'Không tìm thấy bài viết' : 'Không tải được bài viết'}
           description={error === 'notFound' ? 'Bài không tồn tại hoặc không phải của bạn.' : 'Hãy tải lại trang.'}
           action={
-            <Link href="/posts" className={buttonVariants({ variant: 'outline' })}>
+            <Link href={myPostsHref(user)} className={buttonVariants({ variant: 'outline' })}>
               Về bài viết của tôi
             </Link>
           }

@@ -47,8 +47,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       { href: '/admin/skill-bank', label: 'Ngân hàng kỹ năng', icon: Library },
       { href: '/admin/payouts', label: 'Thanh toán giảng viên', icon: Wallet, adminOnly: true },
       { href: '/admin/moderators', label: 'Moderator', icon: ShieldUser, adminOnly: true },
-      // Khu soạn bài dùng chung (/posts) nằm ngoài khung quản trị, có header chung.
-      { href: '/posts', label: 'Bài viết của tôi', icon: PenLine, adminOnly: true },
+      { href: '/admin/posts', label: 'Bài viết của tôi', icon: PenLine, adminOnly: true },
     ],
   },
   {

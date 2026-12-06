@@ -8,7 +8,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
   Activity,
-  ArrowUpRight,
   BookOpen,
   DollarSign,
   FileCheck,
@@ -49,7 +48,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/she
 import { NotificationPanel } from '@/components/layout/notification-panel';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 
-type NavLink = { icon: LucideIcon; label: string; to: string; external?: true; unread?: true };
+type NavLink = { icon: LucideIcon; label: string; to: string; unread?: true };
 
 const GROUPS: { label: string; links: NavLink[] }[] = [
   { label: '', links: [{ icon: LayoutDashboard, label: 'Tổng quan', to: '/instructor' }] },
@@ -58,7 +57,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     links: [
       { icon: BookOpen, label: 'Khoá học', to: '/instructor/courses' },
       { icon: FolderOpen, label: 'Thư viện file', to: '/instructor/library' },
-      { icon: PenLine, label: 'Bài viết', to: '/posts', external: true },
+      { icon: PenLine, label: 'Bài viết', to: '/instructor/posts' },
     ],
   },
   {
@@ -218,7 +217,7 @@ function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
               <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{g.label}</p>
             ))}
           {g.links.map((l) => {
-            const active = !l.external && isActive(pathname, l.to);
+            const active = isActive(pathname, l.to);
             const badge = l.unread ? unreadText : null;
             return (
               <Link
@@ -240,12 +239,6 @@ function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
               >
                 <l.icon className="size-4 shrink-0" aria-hidden />
                 {!collapsed && <span className="min-w-0 flex-1 truncate">{l.label}</span>}
-                {!collapsed && l.external && (
-                  <>
-                    <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                    <span className="sr-only">(sang khu bài viết)</span>
-                  </>
-                )}
                 {badge && !collapsed && (
                   <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-semibold text-primary-foreground tabular-nums" aria-label={`${unread} chưa đọc`}>
                     {badge}

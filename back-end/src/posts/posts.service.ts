@@ -10,7 +10,7 @@ import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js'
 import { courseSlug, slugify } from '../instructor-courses/slugify.js';
 import { markOrphans, postImageKeys, syncPostImages } from './post-images.js';
 import { canWriteFrom, excerptOf, publishProblems, readingMinutes } from './post-rules.js';
-import type { PostUploadInput, SavePostInput } from './posts.schemas.js';
+import { MY_POSTS_PAGE_SIZE, type MyPostsQuery, type PostUploadInput, type SavePostInput } from './posts.schemas.js';
 
 type User = AuthSession['user'];
 
@@ -30,6 +30,14 @@ const ROW = {
   removedReason: true,
   likeCount: true,
   commentCount: true,
+} satisfies Prisma.PostSelect;
+const LIST_ROW = {
+  ...ROW,
+  coverUrl: true,
+  readingMinutes: true,
+  excerpt: true,
+  autoExcerpt: true,
+  topics: { select: { topic: { select: { name: true } } } },
 } satisfies Prisma.PostSelect;
 const MINE = {
   ...ROW,
@@ -60,12 +68,43 @@ export class PostsService {
     if (!(await this.canWrite(user))) throw writeForbidden();
   }
 
-  list(userId: string, status?: PostStatus) {
-    return this.prisma.post.findMany({
-      where: { authorId: userId, ...(status && { status }) },
-      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-      select: ROW,
-    });
+  // Số bài từng trạng thái theo cùng từ khoá → nhãn tab luôn khớp danh sách đang lọc.
+  async list(userId: string, { status, q, page }: MyPostsQuery) {
+    const base: Prisma.PostWhereInput = { authorId: userId, ...(q && { id: { in: await this.searchIds(userId, q) } }) };
+    const where = { ...base, ...(status && { status }) };
+    const [rows, total, groups] = await Promise.all([
+      this.prisma.post.findMany({
+        where,
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        select: LIST_ROW,
+        skip: (page - 1) * MY_POSTS_PAGE_SIZE,
+        take: MY_POSTS_PAGE_SIZE,
+      }),
+      this.prisma.post.count({ where }),
+      this.prisma.post.groupBy({ by: ['status'], where: base, _count: { _all: true } }),
+    ]);
+    const counts: Record<PostStatus, number> = { draft: 0, published: 0, removed: 0 };
+    for (const g of groups) counts[g.status] = g._count._all;
+    return {
+      items: rows.map(({ topics, excerpt, autoExcerpt, ...r }) => ({
+        ...r,
+        excerpt: excerpt || autoExcerpt || null,
+        topics: topics.map((t) => t.topic.name),
+      })),
+      total,
+      page,
+      pageSize: MY_POSTS_PAGE_SIZE,
+      counts,
+    };
+  }
+
+  // Tìm không dấu trên tiêu đề bài của chính tác giả.
+  private async searchIds(userId: string, q: string): Promise<string[]> {
+    const pattern = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT id::text AS id FROM posts
+      WHERE "authorId" = ${userId}::uuid AND unaccent(title) ILIKE unaccent(${pattern})`;
+    return rows.map((r) => r.id);
   }
 
   async get(userId: string, id: string) {

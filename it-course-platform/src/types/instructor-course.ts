@@ -79,6 +79,7 @@ export interface CourseDetail {
 
 export interface CourseListItem {
   id: string;
+  slug: string;
   title: string;
   status: CourseStatus;
   thumbnailUrl: string | null;
@@ -88,6 +89,21 @@ export interface CourseListItem {
   ratingAvg: number;
   ratingCount: number;
   lastReview: LastReview | null; // lần gửi duyệt gần nhất (draft + rejected = bị từ chối, cần sửa)
+}
+
+export interface CoursePage {
+  items: CourseListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: Record<CourseStatus, number>;
+}
+
+// Ô chọn khoá (lọc Hỏi đáp, khoá liên quan của bài viết).
+export interface CourseOption {
+  id: string;
+  title: string;
+  status: CourseStatus;
 }
 
 // PATCH: chỉ gửi trường muốn đổi. subtitle/description chuỗi rỗng → BE lưu null.
