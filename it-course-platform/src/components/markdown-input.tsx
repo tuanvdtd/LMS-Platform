@@ -1,30 +1,66 @@
 // src/components/markdown-input.tsx
 'use client';
 
+import { cloneElement, isValidElement } from 'react';
 import dynamic from 'next/dynamic';
+import type { ICommand } from '@uiw/react-md-editor';
 import { useTheme } from 'next-themes';
 import '@uiw/react-md-editor/markdown-editor.css';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Markdown } from '@/components/markdown';
 
+// Thư viện chỉ có nhãn tiếng Anh: thay tooltip + aria-label theo `name` của lệnh, phím tắt giữ nguyên.
+const VI: Record<string, string> = {
+  bold: 'In đậm (Ctrl+B)',
+  italic: 'In nghiêng (Ctrl+I)',
+  strikethrough: 'Gạch ngang chữ (Ctrl+Shift+X)',
+  hr: 'Đường kẻ ngang (Ctrl+H)',
+  title: 'Tiêu đề',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`heading${i}`, `Tiêu đề ${i} (Ctrl+${i})`])),
+  link: 'Chèn link (Ctrl+L)',
+  quote: 'Trích dẫn (Ctrl+Q)',
+  code: 'Code trong dòng (Ctrl+J)',
+  codeBlock: 'Khối code (Ctrl+Shift+J)',
+  comment: 'Ghi chú ẩn (Ctrl+/)',
+  image: 'Chèn ảnh (Ctrl+K)',
+  table: 'Chèn bảng',
+  'unordered-list': 'Danh sách gạch đầu dòng (Ctrl+Shift+U)',
+  'ordered-list': 'Danh sách đánh số (Ctrl+Shift+O)',
+  'checked-list': 'Danh sách ô tích (Ctrl+Shift+C)',
+  help: 'Hướng dẫn Markdown',
+  edit: 'Soạn thảo (Ctrl+7)',
+  live: 'Soạn và xem cùng lúc (Ctrl+8)',
+  preview: 'Xem trước (Ctrl+9)',
+  fullscreen: 'Toàn màn hình (Ctrl+0)',
+};
+const vi = (cmd: ICommand): ICommand => {
+  const label = cmd.name && VI[cmd.name];
+  const level = cmd.name?.match(/^heading(\d)$/)?.[1];
+  const out = label ? { ...cmd, buttonProps: { ...cmd.buttonProps, 'aria-label': label, title: label } } : cmd;
+  // Mục trong menu tiêu đề hiện chữ "Heading N" nằm sẵn trong icon.
+  if (level && isValidElement(out.icon)) out.icon = cloneElement(out.icon, undefined, `Tiêu đề ${level}`);
+  return Array.isArray(out.children) ? ({ ...out, children: out.children.map(vi) } as ICommand) : out;
+};
+
+// Đủ nút như mặc định của thư viện (đề quiz, đề bài code).
+export const MarkdownEditor = dynamic(
+  () =>
+    import('@uiw/react-md-editor').then(({ default: MDEditor, commands: c }) => {
+      const toolbar = c.getCommands().map(vi);
+      const modes = c.getExtraCommands().map(vi);
+      return function MarkdownEditor(props: React.ComponentProps<typeof MDEditor>) {
+        return <MDEditor commands={toolbar} extraCommands={modes} {...props} />;
+      };
+    }),
+  { ssr: false, loading: () => <Skeleton className="h-60 w-full" /> },
+);
+
 // Toolbar gọn cho người dùng không nhớ cú pháp Markdown (Hỏi đáp). Không có nút ảnh / tiêu đề: Markdown userContent chặn cả hai.
 const Editor = dynamic(
   () =>
     import('@uiw/react-md-editor').then(({ default: MDEditor, commands: c }) => {
-      // Nhãn tiếng Việt cho tooltip + aria-label (thư viện chỉ có tiếng Anh). Phím tắt giữ nguyên của thư viện.
-      const vi = (cmd: typeof c.bold, label: string) => ({ ...cmd, buttonProps: { ...cmd.buttonProps, 'aria-label': label, title: label } });
-      const toolbar = [
-        vi(c.bold, 'In đậm (Ctrl+B)'),
-        vi(c.italic, 'In nghiêng (Ctrl+I)'),
-        vi(c.code, 'Code trong dòng (Ctrl+J)'),
-        vi(c.codeBlock, 'Khối code (Ctrl+Shift+J)'),
-        vi(c.link, 'Chèn link (Ctrl+L)'),
-        c.divider,
-        vi(c.unorderedListCommand, 'Danh sách gạch đầu dòng (Ctrl+Shift+U)'),
-        vi(c.orderedListCommand, 'Danh sách đánh số (Ctrl+Shift+O)'),
-        vi(c.quote, 'Trích dẫn (Ctrl+Q)'),
-      ];
-      const modes = [vi(c.codeEdit, 'Soạn thảo (Ctrl+7)'), vi(c.codePreview, 'Xem trước (Ctrl+9)')];
+      const toolbar = [c.bold, c.italic, c.code, c.codeBlock, c.link, c.divider, c.unorderedListCommand, c.orderedListCommand, c.quote].map(vi);
+      const modes = [c.codeEdit, c.codePreview].map(vi);
       return function Editor(props: React.ComponentProps<typeof MDEditor>) {
         return <MDEditor commands={toolbar} extraCommands={modes} {...props} />;
       };

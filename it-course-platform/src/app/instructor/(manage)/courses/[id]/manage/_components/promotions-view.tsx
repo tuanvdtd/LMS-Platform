@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { fmtDate } from '@/lib/date';
+import { fmtDate, fmtDateTime } from '@/lib/date';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { TicketPercent } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,10 @@ export function PromotionsView() {
 
   const tiers = PRICE_TIERS.filter((p) => p > 0 && p < course.priceAmount);
   const maxDays = type === 'free' ? 5 : 31;
+  // Ô datetime-local hiện theo locale trình duyệt (có thể là MM/dd, 12 giờ) → đọc lại bằng định dạng VN.
+  const startMs = new Date(startsAt).getTime();
+  const validity =
+    Number.isFinite(startMs) && Number(days) > 0 ? [fmtDateTime(startMs), fmtDateTime(startMs + Number(days) * DAY)] : null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -141,7 +145,7 @@ export function PromotionsView() {
               items={Object.fromEntries(tiers.map((p) => [String(p), formatVnd(p)]))}
             >
               <SelectTrigger id="coupon-price" className="w-full">
-                <SelectValue placeholder="Chọn bậc giá" />
+                <SelectValue placeholder="Chọn mức giá" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -167,6 +171,12 @@ export function PromotionsView() {
           <Label htmlFor="days">Số ngày (tối đa {maxDays})</Label>
           <Input id="days" type="number" min={1} max={maxDays} value={days} onChange={(e) => setDays(e.target.value)} required />
         </div>
+        {validity && (
+          <p className="text-sm text-muted-foreground sm:col-span-2" aria-live="polite">
+            Hiệu lực từ <span className="font-medium text-foreground tabular-nums">{validity[0]}</span> đến{' '}
+            <span className="font-medium text-foreground tabular-nums">{validity[1]}</span>
+          </p>
+        )}
         </CardContent>
         <CardFooter className="justify-end border-t bg-muted/50 py-4">
           <Button type="submit" isLoading={saving} disabled={type === 'fixed_price' && !price}>

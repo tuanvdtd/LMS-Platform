@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
@@ -12,7 +12,7 @@ import { useCourse } from "./course-provider";
 import { GuardedLink } from "./guarded-link";
 import { SubmitDialog } from "./submit-dialog";
 
-type Entry = { label: string; key?: ChecklistKey; page?: "goals" | "curriculum" | "basics" | "pricing" | "promotions" };
+type Entry = { label: string; key?: ChecklistKey; page?: "goals" | "curriculum" | "basics" | "pricing" | "promotions"; optional?: true };
 
 // Mục không có page = "Sắp có".
 const GROUPS: { title: string; entries: Entry[] }[] = [
@@ -28,8 +28,8 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
     title: "Xuất bản",
     entries: [
       { label: "Trang tổng quan", key: "basics", page: "basics" },
-      { label: "Định giá", page: "pricing" },
-      { label: "Khuyến mại", page: "promotions" },
+      { label: "Định giá", page: "pricing", optional: true },
+      { label: "Khuyến mại", page: "promotions", optional: true },
     ],
   },
 ];
@@ -44,6 +44,11 @@ function StepIcon({ done }: { done: boolean }) {
   );
 }
 
+// Không tính vào tiến độ gửi duyệt nên không có trạng thái xong / chưa xong.
+const OptionalIcon = () => (
+  <span className="size-5.5 shrink-0 rounded-full border-2 border-dashed border-muted-foreground/40" />
+);
+
 export function ChecklistSidebar() {
   const { course } = useCourse();
   const pathname = usePathname();
@@ -52,6 +57,13 @@ export function ChecklistSidebar() {
   const total = course.checklist.length;
   const left = total - done;
   const [submitOpen, setSubmitOpen] = useState(false);
+  // Dưới md checklist nằm trên nội dung trang → mặc định thu gọn, tự thu lại khi sang bước khác.
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    setStepsOpen(false);
+  }
   const canSubmit = left === 0 && (course.status === "draft" || course.status === "unpublished");
 
   return (
@@ -68,14 +80,29 @@ export function ChecklistSidebar() {
           className="[&_[data-slot=progress-indicator]]:bg-success"
           aria-label="Tiến độ gửi duyệt"
         />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-ml-2.5 w-fit md:hidden"
+          aria-expanded={stepsOpen}
+          aria-controls="manage-steps"
+          onClick={() => setStepsOpen((o) => !o)}
+        >
+          {stepsOpen ? "Thu gọn các bước" : "Xem các bước"}
+          <ChevronDown data-icon="inline-end" className={cn("transition-transform", stepsOpen && "rotate-180")} />
+        </Button>
       </div>
 
-      <nav className="flex flex-col gap-4" aria-label="Các bước tạo khoá học">
+      <nav
+        id="manage-steps"
+        className={cn("flex flex-col gap-4", !stepsOpen && "max-md:hidden")}
+        aria-label="Các bước tạo khoá học"
+      >
         {GROUPS.map((group, gi) => (
           <Fragment key={group.title}>
             {gi > 0 && <Separator />}
             <div className="flex flex-col gap-0.5">
-              <h2 className="px-2.5 pb-1 text-[11.5px] font-bold tracking-wider text-muted-foreground uppercase">
+              <h2 className="px-2.5 pb-1 text-xs font-semibold text-muted-foreground">
                 {group.title}
               </h2>
               {group.entries.map((entry) => {
@@ -105,11 +132,12 @@ export function ChecklistSidebar() {
                       className={cn(
                         "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-muted",
                         active &&
-                          "bg-primary/10 font-semibold text-primary hover:bg-primary/10",
+                          "bg-primary-soft font-semibold text-primary hover:bg-primary-soft",
                       )}
                     >
-                      <StepIcon done={entry.page === "pricing" || entry.page === "promotions" || !!item?.done} />
+                      {entry.optional ? <OptionalIcon /> : <StepIcon done={!!item?.done} />}
                       <span className="flex-1">{entry.label}</span>
+                      {entry.optional && <span className="text-xs font-normal text-muted-foreground">Tuỳ chọn</span>}
                       {missing.length > 0 && !active && (
                         <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-warning">
                           còn {missing.length}
@@ -140,7 +168,7 @@ export function ChecklistSidebar() {
 
       <div className="mt-auto flex flex-col gap-2 border-t px-2.5 pt-4">
         <Button variant="accent" className="w-full" disabled={!canSubmit} onClick={() => setSubmitOpen(true)}>
-          Gửi đi để xem xét
+          Gửi duyệt
         </Button>
         <p className="text-[12.5px]/normal text-muted-foreground">
           {course.status === "in_review"

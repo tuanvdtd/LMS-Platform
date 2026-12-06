@@ -60,6 +60,7 @@ export interface CourseDetail {
   lastReview: LastReview | null;
   removedReason: string | null;
   removedAt: string | null;
+  enrollmentCount: number;
   title: string;
   subtitle: string | null;
   description: string | null;

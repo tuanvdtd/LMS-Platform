@@ -34,7 +34,7 @@ export function AddItemForm({ sectionId }: { sectionId: string }) {
     return (
       <Button variant="ghost" size="sm" disabled={locked} onClick={() => setOpen(true)}>
         <Plus data-icon="inline-start" />
-        Mục trong chương trình
+        Thêm bài
       </Button>
     );
   }

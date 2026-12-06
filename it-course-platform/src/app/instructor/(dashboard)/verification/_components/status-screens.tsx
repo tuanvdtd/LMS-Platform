@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BadgeCheck, Check, Hourglass } from 'lucide-react';
+import { BadgeCheck, Check, Hourglass, TriangleAlert } from 'lucide-react';
 import { fmtDateTime } from '@/lib/date';
 import { buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -93,14 +93,26 @@ export function ApprovedScreen({ view }: { view: ApplicationView }) {
           Danh tính đã xác minh: <span className="font-semibold text-foreground">{view.identity.name}</span>
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Link href="/instructor/courses" className={buttonVariants()}>
-          Đặt giá cho khoá học
-        </Link>
-        <Link href="/instructor/profile" className={buttonVariants({ variant: 'outline' })}>
-          Tài khoản nhận tiền
-        </Link>
-      </div>
+      {view.payoutReady ? (
+        <div className="flex flex-wrap gap-2">
+          <Link href="/instructor/courses" className={buttonVariants()}>
+            Đặt giá cho khoá học
+          </Link>
+          <Link href="/instructor/profile" className={buttonVariants({ variant: 'outline' })}>
+            Tài khoản nhận tiền
+          </Link>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <p className="flex items-center gap-2 text-sm font-semibold text-warning">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            Còn một bước: khai tài khoản nhận tiền để đặt được giá trả phí.
+          </p>
+          <Link href="/instructor/profile" className={cn(buttonVariants(), 'w-fit')}>
+            Khai tài khoản nhận tiền
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

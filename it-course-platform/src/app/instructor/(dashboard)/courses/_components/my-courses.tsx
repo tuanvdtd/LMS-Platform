@@ -2,26 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CircleX, ImageIcon, Star, Users } from 'lucide-react';
+import { AlertTriangle, CircleX, ImageIcon, RotateCw, Star, Users } from 'lucide-react';
 import { fmtDate, fmtDateTime } from '@/lib/date';
 import { CourseStatusBadge } from '@/components/shared/course-status-badge';
 import { CourseThumb } from '@/components/shared/course-thumb';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { listMyCourses } from '@/lib/api/instructor-courses';
 import type { CourseListItem } from '@/types/instructor-course';
+import { AnalyticsEmpty } from '../../analytics/_components/analytics-shell';
 import { CreateCourseDialog } from './create-course-dialog';
 
 export function MyCourses() {
   const [courses, setCourses] = useState<CourseListItem[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     listMyCourses().then(setCourses, () => setFailed(true));
-  }, []);
+  }, [attempt]);
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -37,7 +39,22 @@ export function MyCourses() {
         </div>
 
         {failed ? (
-          <p className="text-sm text-destructive">Không tải được danh sách khoá học, thử tải lại trang.</p>
+          <AnalyticsEmpty
+            icon={AlertTriangle}
+            title="Không tải được danh sách khoá học"
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setFailed(false);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                <RotateCw data-icon="inline-start" /> Thử lại
+              </Button>
+            }
+          />
         ) : !courses ? (
           <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:grid-cols-1" role="status" aria-busy="true" aria-label="Đang tải">
             {Array.from({ length: 3 }, (_, i) => (
@@ -98,7 +115,7 @@ export function MyCourses() {
                         <Star className="size-3.5 fill-rating text-rating" aria-hidden />
                         {c.ratingCount ? (
                           <>
-                            <span className="font-mono font-semibold text-foreground tabular-nums">{c.ratingAvg.toFixed(1)}</span>
+                            <span className="font-mono font-semibold text-foreground tabular-nums">{c.ratingAvg.toFixed(1).replace('.', ',')}</span>
                             <span className="tabular-nums">({c.ratingCount.toLocaleString('vi-VN')} đánh giá)</span>
                           </>
                         ) : (

@@ -18,7 +18,7 @@ import { LectureDetailPanel } from './lecture-detail-panel';
 export const TYPE_ICON: Record<ItemType, { icon: typeof Play; className: string }> = {
   lecture: { icon: Play, className: 'bg-primary-soft text-primary' },
   quiz: { icon: CircleHelp, className: 'bg-tertiary-soft text-tertiary' },
-  practice_test: { icon: ClipboardCheck, className: 'bg-teal-50 text-teal-600 dark:bg-teal-950 dark:text-teal-300' },
+  practice_test: { icon: ClipboardCheck, className: 'bg-tone-teal-soft text-tone-teal' },
   coding_exercise: { icon: CodeXml, className: 'bg-brand-accent-soft text-brand-accent-strong' },
 };
 
@@ -75,7 +75,7 @@ export function ItemRow({ item, label }: { item: CurriculumItem; label: string }
         <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', iconClass)} aria-hidden>
           <TypeIcon className="size-4" />
         </span>
-        {/* Nhãn loại nằm trên tên: tên mọi mục bắt đầu cùng một cột dù nhãn dài ngắn khác nhau ("Bài giảng 10", "Bài tập coding 1").
+        {/* Nhãn loại nằm trên tên: tên mọi mục bắt đầu cùng một cột dù nhãn dài ngắn khác nhau ("Bài giảng 10", "Bài tập lập trình 1").
             pl = px-2 + viền 1px của ô sửa tên, để nhãn thẳng mép chữ bên dưới. */}
         <div className="flex min-w-40 flex-1 flex-col">
           <span className="pl-[calc(0.5rem+1px)] text-xs font-medium text-muted-foreground">{label}</span>

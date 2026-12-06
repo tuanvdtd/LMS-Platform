@@ -238,7 +238,7 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
 
   it('[revenue] doanh thu 30 ngày: tổng, khoá, chuyển đổi', async () => {
     const b = (await get(`${A}/revenue?range=30d`, alice.cookie).expect(200)).body;
-    expect(b.verified).toBe(true);
+    expect(b.sellStatus).toBe('ready');
     expect(b.canSell).toBe(true);
     expect(b.series).toHaveLength(30);
     expect(b.totals).toEqual({ earned: 1393000, gross: 1990000, sales: 10 });
@@ -267,7 +267,7 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
   it('[revenue] giảng viên khác → 404 / không có dữ liệu', async () => {
     await get(`${A}/courses/${courseB}/funnel`, bob.cookie).expect(404);
     const b = (await get(`${A}/revenue`, bob.cookie).expect(200)).body;
-    expect(b).toEqual(expect.objectContaining({ verified: false, canSell: false, courses: [] }));
+    expect(b).toEqual(expect.objectContaining({ sellStatus: 'not_premium', canSell: false, courses: [] }));
   }, SLOW);
 
   it('[overview] tổng quan: KPI, việc cần làm, đánh giá thấp', async () => {
@@ -286,7 +286,7 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
 
   it('[overview] giảng viên chưa có khoá → số 0, danh sách rỗng', async () => {
     const b = (await get(`${A}/overview`, bob.cookie).expect(200)).body;
-    expect(b).toEqual(expect.objectContaining({ verified: false, canSell: false, atRisk: [] }));
+    expect(b).toEqual(expect.objectContaining({ sellStatus: 'not_premium', canSell: false, atRisk: [] }));
     expect(b.kpis).toEqual({ earnedMonth: 0, earnedPrevMonth: 0, enrollments30d: 0, enrollmentsPrev30d: 0, active7d: 0, active7dPrev: 0, rating: null, reviewCount: 0 });
   }, SLOW);
 });

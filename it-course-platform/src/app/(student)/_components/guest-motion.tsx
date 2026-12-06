@@ -6,16 +6,13 @@ import { MotionConfig, motion, type Variants } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Đến nhanh rồi chậm dần (expo out): cảm giác "đặt xuống" chứ không nảy.
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-// Người dùng bật "giảm chuyển động" thì Motion bỏ dịch chuyển, chỉ giữ đổi độ mờ.
 export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
-// HTML server luôn ở trạng thái hiện: chỉ khối nằm dưới màn hình lúc mount mới bị ẩn rồi hiện khi cuộn tới,
-// nên JS tải chậm hay hỏng thì trang vẫn đủ nội dung. Đang focus bằng bàn phím thì luôn hiện.
+// Chỉ ẩn khối nằm dưới màn hình lúc mount, để JS chậm hay hỏng thì trang vẫn đủ nội dung.
 function useArrive<T extends Element>() {
   const ref = useRef<T>(null);
   const [state, setState] = useState<'shown' | 'hidden'>('shown');
@@ -39,7 +36,6 @@ function useArrive<T extends Element>() {
 
 const FOCUS_SHOWN = 'focus-within:opacity-100! focus-within:transform-none!';
 
-// Một khối hiện dần khi cuộn tới, một lần. delay để so le tiêu đề → nội dung → hình trong cùng section.
 export function Reveal({ children, delay = 0, y = 24, className }: { children: ReactNode; delay?: number; y?: number; className?: string }) {
   const [ref, state] = useArrive<HTMLDivElement>();
   return (
@@ -64,7 +60,6 @@ const itemV: Variants = {
   shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
 };
 
-// Danh sách hiện lần lượt từng mục (so le 90ms).
 export function RevealList({ children, ordered = false, className }: { children: ReactNode; ordered?: boolean; className?: string }) {
   const [ref, state] = useArrive<HTMLOListElement & HTMLUListElement>();
   const List = ordered ? motion.ol : motion.ul;
@@ -83,7 +78,7 @@ export function RevealItem({ children, className }: { children: ReactNode; class
   );
 }
 
-// Đặt về trạng thái đầu khi khối sắp vào màn hình (sớm 300px), chạy khi đã vào hẳn. Mặc định là trạng thái cuối.
+// Mặc định là trạng thái cuối; chỉ đặt về đầu khi khối sắp vào màn hình.
 function useStaged(onArm: () => void, onRun: () => () => void) {
   const ref = useRef<HTMLLIElement & HTMLDivElement>(null);
   const cb = useRef({ onArm, onRun });
@@ -118,7 +113,6 @@ function useStaged(onArm: () => void, onRun: () => () => void) {
   return ref;
 }
 
-// Dòng bài code trên thẻ hero: vào màn hình thì "Đang chấm…" rồi ra Accepted (cùng nhịp Lumi nhảy mừng).
 export function HeroCodeLesson({ title }: { title: string }) {
   const [done, setDone] = useState(true);
   const ref = useStaged(
@@ -154,11 +148,9 @@ export function HeroCodeLesson({ title }: { title: string }) {
   );
 }
 
-const TESTS = [3, 2, 4, 3, 5, 9, 6, 10]; // ms mỗi test, cộng lại ra thời gian chạy hiển thị
+const TESTS = [3, 2, 4, 3, 5, 9, 6, 10]; // ms
 const TOTAL_MS = TESTS.reduce((a, b) => a + b, 0);
 
-// Ví dụ máy chấm: khi khung lọt vào màn hình, các test lần lượt chuyển từ "đang chấm" sang đạt, rồi hiện verdict.
-// Mặc định (chưa có JS, giảm chuyển động) hiện sẵn kết quả cuối.
 export function VerdictDemo() {
   const [passed, setPassed] = useState(TESTS.length);
   const ref = useStaged(

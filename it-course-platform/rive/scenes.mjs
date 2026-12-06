@@ -1,4 +1,3 @@
-// 3 cảnh cho các section dưới hero. Lumi nhân bản từ khung hero (lumi-spec), đổi tiền tố id.
 import { lumiArtboard } from './lumi-spec.mjs';
 
 const W = 480, H = 360;
@@ -7,7 +6,7 @@ const lin = (stops, start, end) => ({ gradient: { type: 'linear', stops: stops.m
 const rad = (stops, start, end) => ({ gradient: { type: 'radial', stops: stops.map(([color, position]) => ({ color, position })), start, end } });
 const stroke = (color, thickness, extra = {}) => ({ stroke: { color, thickness, cap: 'round', join: 'round', ...extra } });
 
-// Path đơn giản (chỉ M/L/Q) → subpath cho writer, copy gọn từ lumi-spec
+// Chỉ hỗ trợ path M/L/Q
 function sub(d) {
   const t = d.match(/[MLQZ]|-?\d*\.?\d+/gi); let i = 0, op = ''; const n = () => parseFloat(t[i++]);
   const pts = []; let closed = false; const deg = (x, y) => (Math.atan2(y, x) * 180) / Math.PI;
@@ -34,7 +33,6 @@ const tr = (target, property, frames) => ({ target, property, keyframes: frames.
   return e ? { frame, value, easing: e } : { frame, value };
 }) });
 
-// Nhân bản Lumi: đổi tiền tố, đặt gốc ở (x,y) với tỉ lệ s; bỏ sao (của hero) và tuỳ chọn bóng.
 function lumi(p, parent, x, y, s, pose = {}) {
   const skip = (id) => id === 'sparkles' || id.startsWith('spark');
   const groups = lumiArtboard.groups.filter((g) => !skip(g.id)).map((g) => {
@@ -44,13 +42,12 @@ function lumi(p, parent, x, y, s, pose = {}) {
     return out;
   });
   const shapes = lumiArtboard.shapes.filter((sh) => !skip(sh.id)).map((sh) => ({ ...sh, id: p + sh.id, parent: p + sh.parent }));
-  // idle + chớp mắt của hero, đổi target (bỏ track tay để cảnh tự điều khiển tay)
+  // Bỏ track tay để từng cảnh tự điều khiển tay
   const pick = (name, dropArms) => lumiArtboard.animations.find((an) => an.name === name).tracks
     .filter((t) => !(dropArms && /^(arm|fore)/.test(t.target)))
     .map((t) => ({ ...t, target: p + t.target }));
   return { groups, shapes, idle: pick('idle', true), blink: pick('blink') };
 }
-// Bật/tắt mặt cười trong khoảng [from, to]
 const smile = (p, from, to) => [
   tr(p + 'eyesOpen', 'opacity', [[0, 1, 'hold'], [from, 0, 'hold'], [to, 1, 'hold']]),
   tr(p + 'eyesHappy', 'opacity', [[0, 0, 'hold'], [from, 1, 'hold'], [to, 0, 'hold']]),
@@ -59,13 +56,12 @@ const smile = (p, from, to) => [
   tr(p + 'cheeks', 'opacity', [[0, 0.6], [from - 8, 0.6], [from, 0.9], [to - 8, 0.9], [to, 0.6]]),
 ];
 
-// Nền sân khấu chung: xanh đêm chuyển sắc, bo 28
 const stage = (id) => ({ id, type: 'rect', x: W / 2, y: H / 2, width: W, height: H, cornerRadius: 28, fill: lin([['#1b2f74', 0], ['#0f1d4f', 0.55], ['#0b1437', 1]], { x: 0, y: -H / 2 }, { x: 0, y: H / 2 }) });
 const glowDot = (id, parent, x, y, r, color, alpha) => ({ id, type: 'ellipse', parent, x, y, width: r * 2, height: r * 2, fill: rad([[a(color, alpha), 0], [a(color, 0), 1]], { x: 0, y: 0 }, { x: r, y: 0 }) });
 const Q = ['M-4.6 -4 Q-4.6 -9.5 0.4 -9.5 Q5.6 -9.5 5.6 -4.6 Q5.6 -0.8 0.4 1.2 L0.4 3.6'];
 const CHECK = 'M-5.5 0.5 L-1.8 4.2 L5.8 -4.4';
 
-// State machine chung của cảnh: Lumi thở + chớp mắt + vòng lặp của cảnh (lớp sau đè lớp trước)
+// Lớp sau đè lớp trước
 const sceneSM = (name) => ({ name, layers: [
   { name: 'idle', states: [{ name: 'idle', animation: 'idle' }], transitions: [{ from: 'entry', to: 'idle' }] },
   { name: 'blink', states: [{ name: 'blink', animation: 'blink' }], transitions: [{ from: 'entry', to: 'blink' }] },
@@ -74,7 +70,7 @@ const sceneSM = (name) => ({ name, layers: [
 
 const toRad = (d) => (d * Math.PI) / 180;
 const rotv = (deg, [x, y]) => [x * Math.cos(toRad(deg)) - y * Math.sin(toRad(deg)), x * Math.sin(toRad(deg)) + y * Math.cos(toRad(deg))];
-// Bật mặt cười trong các khoảng [from,to]; from<=0 nghĩa là cười ngay từ frame 0
+// from<=0: cười ngay từ frame 0
 function happy(p, spans, dur) {
   const state0 = spans.some(([f]) => f <= 0);
   const ev = [];
@@ -94,7 +90,6 @@ function happy(p, spans, dur) {
 const star4 = (id, parent, x, y, s, color) => ({ id, type: 'polygon', parent, x, y, closed: true, fill: { color },
   points: Array.from({ length: 8 }, (_, k) => { const r = k % 2 ? s * 0.2 : s / 2; const t = (k * Math.PI) / 4 - Math.PI / 2; return { x: r * Math.cos(t), y: r * Math.sin(t) }; }) });
 
-// ─── 1. Study: Lumi chấm từng topic trên bảng, "?" thành thanh kỹ năng ───
 function study() {
   const p = 'S_', s = 0.78, rootY = 312, M = 23, DUR = 600;
   const RB = 382, RREST = 388;
@@ -112,10 +107,8 @@ function study() {
   const T0 = (i) => 120 + i * 102, TL = (i) => T0(i) + 36, TE = (i) => TL(i) + 42;
   const smooth = (x) => x * x * (3 - 2 * x), eo = (x) => 1 - (1 - x) ** 3, ei = (x) => x ** 3;
   const lerp = (x, y, k) => x + (y - x) * k;
-  // Nét bút hơi nhanh dần rồi chậm lại, không đứng hẳn ở hai đầu
   const pen = (u) => 0.85 * smooth(u) + 0.15 * u;
 
-  // IK hai khớp cho tay trái (đối xứng với tay phải): đích là đầu bút, khuỷu luôn chúi xuống
   const l1 = 27, l2 = 27 + M;
   const armIK = (sh, tip) => {
     let vx = (sh[0] - tip[0]) / s, vy = (tip[1] - sh[1]) / s;
@@ -126,7 +119,6 @@ function study() {
     return [-((h1 * 180) / Math.PI - 90), -((r2 * 180) / Math.PI)];
   };
 
-  // Đường đi của đầu bút theo từng hàng: lơ lửng, hạ xuống chỗ "?", kéo thành thanh, nhấc lên theo cung
   const hoverPt = (i) => [XS + 4, ROWS[i] - 14];
   const endPt = (i) => [XS + LEN[i] + 14, ROWS[i] - 13];
   const evs = [];
@@ -145,7 +137,6 @@ function study() {
     const done = evs.filter((v) => v.f1 < f);
     return done.length ? done[done.length - 1].at(done[done.length - 1].f1) : evs[0].at(evs[0].f0);
   };
-  // Thân nghiêng vào bảng trước khi tay đi, trôi ra theo nét kéo, rồi ổn định lại
   const rk = [[0, RREST]];
   ROWS.forEach((_, i) => rk.push([T0(i), i ? RB : RREST], [T0(i) + 14, RB - 8], [TL(i), RB - 8], [TE(i), RB + 6], [TE(i) + 22, RB]));
   rk.push([TE(3) + 28, RB], [TE(3) + 58, RREST], [DUR, RREST]);
@@ -178,7 +169,7 @@ function study() {
     ];
   };
   const shapes = [
-    // Nền sáng để góc vuông: khung HTML bo 28px và cắt góc, nên không lộ màu nền khung ở góc khi canvas phóng to.
+    // Không bo góc: khung HTML đã cắt góc 28px, bo ở đây sẽ lộ nền khung khi canvas phóng to
     { id: 'bg', type: 'rect', x: W / 2, y: H / 2, width: W, height: H, fill: lin([['#d6e4f7', 0], ['#c2d5ee', 1]], { x: 0, y: -H / 2 }, { x: 0, y: H / 2 }) },
     { id: 'floor', type: 'rect', x: W / 2, y: 330, width: W, height: 60, fill: lin([['#aec3e0', 0], ['#9bb3d7', 1]], { x: 0, y: -30 }, { x: 0, y: 30 }), clipBy: 'bg' },
     { id: 'base', type: 'rect', x: W / 2, y: 298, width: W, height: 6, fill: { color: '#8aa3c9' } },
@@ -239,7 +230,6 @@ function study() {
   rootK.push([DUR, RREST]); aK.push([DUR, REST_L[0]]); fK.push([DUR, REST_L[1]]);
   t.push(tr(p + 'lumi', 'x', rootK), tr(p + 'armL', 'rotation', aK), tr(p + 'foreL', 'rotation', fK));
 
-  // Mắt đi trước, đầu theo sau, tay đi sau cùng
   const PY = [-4, -2, 1, 3], FY = [-3, -1.5, 0.5, 2];
   const px = [[0, 0], [T0(0) - 2, 0]], py = [[0, 0], [T0(0) - 2, 0]], fx = [[0, 0], [T0(0) + 2, 0]], fy = [[0, 0], [T0(0) + 2, 0]];
   ROWS.forEach((_, i) => {
@@ -253,7 +243,6 @@ function study() {
   t.push(tr(p + 'pupils', 'x', px), tr(p + 'pupils', 'y', py), tr(p + 'faceLook', 'x', fx), tr(p + 'faceLook', 'y', fy));
   t.push(...happy(p, [[0, 70], [TE(3) + 50, DUR]], DUR));
 
-  // Mỗi lần đổi hàng thân nhún xuống rồi bật nhẹ; chạm bút thì lún một chút
   const hy = [[0, 0]], hsy = [[0, 1]], hsx = [[0, 1]];
   ROWS.forEach((_, i) => {
     const a0 = T0(i);
@@ -269,7 +258,7 @@ function study() {
 
   ROWS.forEach((_, i) => {
     const tl = TL(i), te = TE(i), wp = wipe(i), qa = 92 + i * 6;
-    // Đầu phải của thanh luôn bằng x của đầu bút: cùng hàm pen() với tipAt
+    // Dùng chung pen() với tipAt để đầu thanh luôn khớp đầu bút
     const fill = [[0, 1], [wp, 1], [wp + 16, 0, 'in'], [tl, 0, 'linear']];
     for (let f = tl + 3; f < te; f += 3) fill.push([f, pen((f - tl) / (te - tl)), 'linear']);
     fill.push([te, 1, 'cubic'], [DUR, 1]);
@@ -290,7 +279,6 @@ function study() {
   ], stateMachine: sceneSM('Study') };
 }
 
-// ─── 4. Start: Lumi chạm từng bước đăng ký trong cửa sổ app (tài khoản → đánh giá → gợi ý khoá) ───
 function start() {
   const p = 'T_', s = 0.8, rootY = 312, M = 6, DUR = 600, RB = 362;
   const OL = '#1e293b';
@@ -302,7 +290,6 @@ function start() {
   const CHEER_L = [150, -24], CHEER_L2 = [150, 22], REST_L = [28, -16];
   const CHEER_R = [-150, 24], CHEER_R2 = [-150, -22], REST_R = [-18, 28];
 
-  // Mốc thời gian: chạm trước, hiệu ứng sau 3–4 frame
   const C1 = 110, CO = [182, 222, 262], C3 = 396;
   const TAPS = [{ c: C1, T: [260, 240], eye: -0.5 }, { c: CO[0], T: [262, OPT_Y[1]], eye: -1.5 }, { c: CO[1], T: [262, OPT_Y[3]], eye: 1.2 }, { c: CO[2], T: [262, OPT_Y[2]], eye: -0.5 }];
   const OK = [C1 + 14, CO[2] + 14, C3 + 14];
@@ -310,7 +297,6 @@ function start() {
 
   const L = lumi(p, undefined, RB, rootY, s, {});
   const l1 = 27, l2 = 27 + M;
-  // IK cho tay trái (đối xứng tay phải): đích là tâm bàn tay
   const armIK = (rx, tip) => {
     let vx = (rx - 74 * s - tip[0]) / s, vy = (tip[1] - (rootY - 100 * s)) / s;
     const d = Math.hypot(vx, vy), dc = Math.min(Math.max(d, l2 - l1 + 1), l1 + l2 - 0.5);
@@ -354,7 +340,6 @@ function start() {
     { id: 'bg', type: 'rect', x: W / 2, y: H / 2, width: W, height: H, fill: lin([['#d6e4f7', 0], ['#c2d5ee', 1]], { x: 0, y: -H / 2 }, { x: 0, y: H / 2 }) },
     { id: 'floor', type: 'rect', x: W / 2, y: 330, width: W, height: 60, fill: lin([['#aec3e0', 0], ['#9bb3d7', 1]], { x: 0, y: -30 }, { x: 0, y: 30 }), clipBy: 'bg' },
     { id: 'base', type: 'rect', x: W / 2, y: 298, width: W, height: 6, fill: { color: '#8aa3c9' } },
-    // Kệ cúp và đồng hồ phía trên đầu Lumi
     { id: 'shelfSh', type: 'rect', x: 400, y: 156, width: 104, height: 6, cornerRadius: 3, fill: { color: a('#0f172a', 0.14) } },
     { id: 'shelf', type: 'rect', x: 400, y: 148, width: 104, height: 8, cornerRadius: 4, fill: { color: '#e9cf9c' }, ...ol() },
     { id: 'bk0', type: 'rect', x: 366, y: 128, width: 12, height: 32, cornerRadius: 2.5, fill: { color: '#2563eb' }, ...ol(OL, 2) },
@@ -368,7 +353,6 @@ function start() {
     path('hourH', undefined, 'M0 0 L6 -7', stroke(OL, 3), 400, 70),
     path('minS', 'minH', 'M0 0 L0 -15', stroke('#2563eb', 2.4)),
     { id: 'clockPin', type: 'ellipse', x: 400, y: 70, width: 5, height: 5, fill: { color: OL } },
-    // Cửa sổ app
     { id: 'winSh', type: 'rect', x: 184, y: 173, width: 284, height: 270, cornerRadius: 14, fill: { color: a('#0f172a', 0.2) } },
     { id: 'win', type: 'rect', x: 178, y: 165, width: 284, height: 270, cornerRadius: 14, fill: { color: '#ffffff' }, ...ol(OL, 2.8) },
     { id: 'hdr', type: 'rect', x: 178, y: 46, width: 280, height: 30, cornerRadius: 11, fill: { color: '#dbeafe' } },
@@ -399,7 +383,6 @@ function start() {
       { id: `nd${i}C`, type: 'ellipse', parent: `nd${i}`, x: 0, y: 0, width: 34, height: 34, fill: { color: '#16a34a' }, ...ol(OL, 2.2) },
       path(`nd${i}K`, `nd${i}`, 'M-7 0.5 L-2.2 5.2 L7.5 -5.5', stroke('#ffffff', 3.4)),
     ]),
-    // Bước 1: tạo tài khoản
     { id: 'avC', type: 'ellipse', parent: 's1', x: 207, y: 110, width: 46, height: 46, fill: { color: '#93c5fd' }, ...ol(OL, 2.2) },
     { id: 'avH', type: 'ellipse', parent: 's1', x: 207, y: 104, width: 15, height: 15, fill: { color: '#ffffff' } },
     path('avB', 's1', 'M193 128 Q193 115 207 115 Q221 115 221 128 Z', { fill: { color: '#ffffff' } }),
@@ -411,7 +394,6 @@ function start() {
     stub('btnT', 'btn', 0, 0, 44, 6, '#ffffff'),
     { id: 'btnD', type: 'rect', parent: 'btn', x: 0, y: 0, width: 90, height: 32, cornerRadius: 11, fill: { color: '#0f172a' }, opacity: 0 },
     { id: 'btnRingS', type: 'ellipse', parent: 'btnRing', x: 0, y: 0, width: 30, height: 30, stroke: { color: '#2563eb', thickness: 2.4 } },
-    // Bước 2: bài đánh giá
     stub('pLb', 's2', 146, 92, 24, 6, '#1e293b'),
     { id: 'pTrk', type: 'rect', parent: 's2', x: 224, y: 92, width: 112, height: 13, cornerRadius: 6.5, fill: { color: '#cbd5e1' }, ...ol(OL, 1.8) },
     { id: 'pFl', type: 'rect', parent: 'prog', x: 56, y: 0, width: 112, height: 9, cornerRadius: 4.5, fill: { color: '#2563eb' } },
@@ -425,7 +407,7 @@ function start() {
       { id: `hoR${i}`, type: 'ellipse', parent: `ho${i}`, x: 148, y, width: 10, height: 10, fill: { color: '#ffffff' } },
       stub(`hoT${i}`, `ho${i}`, 198, y, 76 - i * 8, 5, '#ffffff'),
     ]),
-    // Bước 3: thẻ gợi ý khoá học (toạ độ cục bộ quanh tâm thẻ)
+    // Toạ độ cục bộ quanh tâm thẻ
     { id: 'cardSh', type: 'rect', parent: 'card', x: 4, y: 6, width: 146, height: 172, cornerRadius: 12, fill: { color: a('#0f172a', 0.16) } },
     { id: 'cardB', type: 'rect', parent: 'card', x: 0, y: 0, width: 146, height: 172, cornerRadius: 12, fill: { color: '#ffffff' }, ...ol(OL, 2.4) },
     stub('cLb', 'card', -44, -70, 50, 6, '#1e293b'),
@@ -447,8 +429,7 @@ function start() {
   ];
 
   const t = [];
-  // Tay trái chốt theo tư thế (góc vai, khuỷu) để Rive nội suy góc: bàn tay đi theo cung, khuỷu xoay đều,
-  // cẳng tay trễ vài frame sau bắp tay. Bàn tay luôn cách vai về phía cửa sổ, lại gần vai thì tay gập và quét ngang mặt Lumi.
+  // Chốt theo góc vai/khuỷu thay vì vị trí bàn tay để Rive nội suy góc, bàn tay đi theo cung
   const aL = [[0, CHEER_L[0]], [14, CHEER_L[0]], [28, CHEER_L[0]], [48, REST_L[0]]];
   const fL = [[0, CHEER_L[1]], [14, CHEER_L2[1]], [28, CHEER_L[1]], [48, REST_L[1]]];
   const pose = (f, q, e = 'cubic', lag = 0) => { aL.push([f, q[0], e]); fL.push([f + lag, q[1], e]); };
@@ -476,7 +457,6 @@ function start() {
   const fR = [[0, CHEER_R[1], 'cubic'], [14, CHEER_R2[1], 'cubic'], [28, CHEER_R[1], 'cubic'], [34, CHEER_R[1], 'cubic'], [56, REST_R[1], 'cubic'], [REL, REST_R[1], 'cubic']];
   for (let f = W0, k = 0; f <= DUR; f += 14, k++) { aR.push([f, CHEER_R[0], 'cubic']); fR.push([f, k % 2 ? CHEER_R2[1] : CHEER_R[1], 'cubic']); }
   t.push(tr(p + 'armL', 'rotation', aL), tr(p + 'foreL', 'rotation', fL), tr(p + 'armR', 'rotation', aR), tr(p + 'foreR', 'rotation', fR), tr(p + 'lumi', 'x', rootK));
-  // Mắt đi trước đầu, đầu trước tay
   const pxK = [[0, 0], [30, 0], [34, -4], [REL + 4, -4], [REL + 14, 0], [DUR, 0]];
   const pyK = [[0, -1], [30, -1], [34, 0]], fyK = [[0, 0], [36, 0], [44, 0]];
   const eyes = [...TAPS.map((x) => [x.c, x.eye]), [C3, 1]];
@@ -490,7 +470,6 @@ function start() {
   t.push(tr(p + 'hop', 'scaleY', hs), tr(p + 'hop', 'scaleX', hx));
   t.push(tr(p + 'hop', 'y', [[0, 0], [6, 0], [16, -10, 'out'], [28, 0, 'in'], [OK[2] + 10, 0], [OK[2] + 18, -14, 'out'], [OK[2] + 32, 0, 'in'], [OK[2] + 70, 0], [OK[2] + 78, -9, 'out'], [OK[2] + 90, 0, 'in'], [DUR, 0]]));
 
-  // Stepper: đặt lại → bước 1 sáng → mỗi bước xong thì thành tròn xanh có dấu tích
   NY.forEach((_, i) => {
     const wp = 40 + (2 - i) * 6, ok = OK[i];
     t.push(tr(`nd${i}`, 'scaleX', [[0, 1], [wp, 1], [wp + 10, 0, 'in'], [ok, 0], [ok + 12, 1, 'back'], [DUR, 1]]), tr(`nd${i}`, 'scaleY', [[0, 1], [wp, 1], [wp + 10, 0, 'in'], [ok, 0], [ok + 12, 1, 'back'], [DUR, 1]]));
@@ -499,7 +478,6 @@ function start() {
   });
   [0, 1].forEach((i) => t.push(tr(`cl${i}`, 'scaleY', [[0, 1], [44, 1], [52, 0, 'in'], [OK[i] + 2, 0], [OK[i] + 18, 1, 'out'], [DUR, 1]])));
 
-  // Nội dung từng bước trượt vào/ra; thẻ gợi ý trượt lên
   t.push(tr('s1', 'opacity', [[0, 0, 'hold'], [52, 0], [70, 1, 'out'], [C1 + 28, 1], [C1 + 44, 0, 'in'], [DUR, 0]]));
   t.push(tr('s1', 'y', [[0, 18, 'hold'], [52, 18], [72, 0, 'out'], [C1 + 28, 0], [C1 + 44, 0], [DUR, 0]]));
   t.push(tr('s1', 'x', [[0, 0], [C1 + 28, 0], [C1 + 44, -26, 'hold'], [C1 + 45, 0], [DUR, 0]]));
@@ -509,7 +487,6 @@ function start() {
   t.push(tr('btnD', 'opacity', [[0, 0], [C1 + 2, 0], [C1 + 6, 0.35], [C1 + 18, 0], [DUR, 0]]));
   t.push(tr('btnRing', 'scaleX', [[0, 0], [C1 + 2, 0], [C1 + 16, 1.4, 'out'], [DUR, 1.4]]), tr('btnRing', 'scaleY', [[0, 0], [C1 + 2, 0], [C1 + 16, 1.4, 'out'], [DUR, 1.4]]));
   t.push(tr('btnRing', 'opacity', [[0, 0], [C1 + 2, 0], [C1 + 3, 0.9, 'out'], [C1 + 16, 0], [DUR, 0]]));
-  // Chọn đáp án: đáp án sáng xanh sau chạm 3 frame, thanh "câu" nhảy sau 6 frame; câu mới thì bỏ chọn
   const OPTS = [1, 3, 2];
   OPT_Y.forEach((_, i) => {
     const k = [[0, 0, 'hold']];
@@ -519,7 +496,6 @@ function start() {
   });
   t.push(tr('prog', 'scaleX', [[0, 0], [CO[0] + 5, 0], [CO[0] + 14, 1 / 3, 'out'], [CO[1] + 5, 1 / 3], [CO[1] + 14, 2 / 3, 'out'], [CO[2] + 5, 2 / 3], [CO[2] + 14, 1, 'out'], [OK[1] + 30, 1, 'hold'], [OK[1] + 31, 0], [DUR, 0]]));
   t.push(tr('qblk', 'opacity', [[0, 1], [CO[0] + 30, 1], [CO[0] + 34, 0.2], [CO[0] + 40, 1], [CO[1] + 30, 1], [CO[1] + 34, 0.2], [CO[1] + 40, 1], [DUR, 1]]));
-  // Thẻ gợi ý
   const IN3 = 296;
   t.push(tr('card', 'opacity', [[0, 1], [30, 1], [44, 0, 'in'], [IN3, 0], [IN3 + 18, 1, 'out'], [DUR, 1]]));
   t.push(tr('crsHi', 'opacity', [[0, 1, 'hold'], [44, 0, 'hold'], [C3 + 2, 0], [C3 + 7, 1, 'out'], [DUR, 1]]));
@@ -535,7 +511,6 @@ function start() {
   ], stateMachine: sceneSM('Start') };
 }
 
-// ─── 2. Teach: giảng viên soạn khoá, khoá được duyệt ─────────────────────
 function teach() {
   const p = 'T_';
   const L = lumi(p, undefined, 100, 300, 0.74, {}); // chân cao hơn mép dưới: 3 thẻ trạng thái HTML đè lên đáy cảnh
@@ -571,7 +546,6 @@ function teach() {
     { id: 'stickTip', type: 'ellipse', parent: 'stick', x: 0, y: 80, width: 8, height: 8, fill: { color: '#fde68a' } },
   ];
   const t = [];
-  // 0–60 trạng thái đủ; 60–80 xoá; dòng vào lần lượt, dấu tích, dòng 3 chờ duyệt → được duyệt
   [0, 1, 2].forEach((i) => {
     const f = 90 + i * 70;
     t.push(tr(`row${i}`, 'opacity', [[0, 1], [60, 1], [78, 0, 'hold'], [f, 0], [f + 18, 1, 'out']]));
@@ -592,7 +566,6 @@ function teach() {
     t.push(tr(`bst${i}`, 'scaleX', [[0, 0], [f, 0], [f + 10, 1.2, 'out'], [f + 30, 0]]));
     t.push(tr(`bst${i}`, 'scaleY', [[0, 0], [f, 0], [f + 10, 1.2, 'out'], [f + 30, 0]]));
   });
-  // Que chỉ chạm dấu tích trước khi dấu tích hiện 4–6 frame: chạm dòng 1, 2, chạm chờ duyệt ở dòng 3, rồi chạm lại khi được duyệt
   const S = 0.74, SH_Y = 300 - 100 * S, SH_DX = 86 * S, l1 = 27, l2 = 27 + 86;
   const pointIK = (shx, tip) => {
     let vx = (tip[0] - shx) / S, vy = (tip[1] - SH_Y) / S;
@@ -638,7 +611,6 @@ function teach() {
   rootK.push([480, 100]); aK.push([480, REST[0]]); fK.push([480, REST[1]]);
   t.push(tr(p + 'lumi', 'x', rootK), tr(p + 'armR', 'rotation', aK), tr(p + 'foreR', 'rotation', fK));
   t.push(tr(p + 'armL', 'rotation', [[0, 28], [240, 33], [480, 28]]));
-  // Mắt đi trước đầu, đầu đi trước tay
   const PY = [-4, -3, -1, -1], FY = [-3, -2, -0.5, -0.5];
   const px = [[0, 2], [56, 2]], py = [[0, 1], [56, 1]], fx = [[0, 2], [60, 2]], fy = [[0, 1], [60, 1]];
   HITS.forEach((h, j) => {
@@ -647,7 +619,6 @@ function teach() {
   });
   px.push([390, 4], [420, 2], [480, 2]); py.push([390, PY[3]], [420, 1], [480, 1]); fx.push([400, 4], [430, 2], [480, 2]); fy.push([400, FY[3]], [430, 1], [480, 1]);
   t.push(tr(p + 'pupils', 'x', px), tr(p + 'pupils', 'y', py), tr(p + 'faceLook', 'x', fx), tr(p + 'faceLook', 'y', fy));
-  // Nhún nhẹ mỗi lần đổi chỗ đứng
   const hy = [[0, 0]], hsy = [[0, 1]], hsx = [[0, 1]];
   HITS.forEach((h, j) => {
     if (j === 3) return;
@@ -671,13 +642,12 @@ function teach() {
   ] } };
 }
 
-// Động học thuận cho tay phải của Lumi (gốc root, tỉ lệ s): trả vị trí bàn tay và góc tổng
 const rot = (deg, [x, y]) => { const r = (deg * Math.PI) / 180; return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; };
 function fk(root, s, r1, r2) {
   const e = rot(r1, [0, 27]), h = rot(r1 + r2, [0, 27]);
   return { hand: [root[0] + s * (86 + e[0] + h[0]), root[1] + s * (-100 + e[1] + h[1])], elbow: [root[0] + s * (86 + e[0]), root[1] + s * (-100 + e[1])] };
 }
-// Tìm góc vai/khuỷu đưa bàn tay tới target, ưu tiên khuỷu chĩa xuống-ra ngoài (dáng tự nhiên)
+// Ưu tiên nghiệm khuỷu chĩa xuống-ra ngoài cho dáng tự nhiên
 function ik(root, s, target) {
   let best;
   for (let r1 = -180; r1 <= 180; r1 += 1) for (let r2 = -150; r2 <= 150; r2 += 1) {
@@ -691,19 +661,18 @@ function ik(root, s, target) {
   return best;
 }
 
-// ─── 3. Ask: kính lúp sát mắt kiểu thám tử ───────────────────────────────
 function ask() {
   const p = 'A_';
   const ROOT = [128, 326], S = 0.82;
   const EYE = [ROOT[0] + S * (-8 + 14), ROOT[1] + S * (-112 - 5)]; // mắt phải (phía người xem)
-  const HAND_B = [EYE[0] + 40, EYE[1] + 30]; // tay cầm cán, kính ở mắt
+  const HAND_B = [EYE[0] + 40, EYE[1] + 30];
   const B = ik(ROOT, S, HAND_B);
-  const A = { r1: -26, r2: 18 }; // hạ kính bên hông
+  const A = { r1: -26, r2: 18 };
   const LZ = Math.hypot(EYE[0] - HAND_B[0], EYE[1] - HAND_B[1]) / S - 4; // tâm kính trong toạ độ của nhóm mag
   const dir = [(EYE[0] - HAND_B[0]) / S, (EYE[1] - HAND_B[1]) / S];
   const thetaB = (Math.atan2(-dir[0], dir[1]) * 180) / Math.PI; // góc tổng để trục +y của kính chĩa vào mắt
   const r3B = thetaB - (B.r1 + B.r2);
-  let r3A = 200 - (A.r1 + A.r2); // lúc hạ: kính dựng chếch lên-phải
+  let r3A = 200 - (A.r1 + A.r2);
   while (r3A - r3B > 180) r3A -= 360;
   while (r3B - r3A > 180) r3A += 360;
   const L = lumi(p, undefined, ROOT[0], ROOT[1], S, { armR: A.r1, foreR: A.r2 });
@@ -725,22 +694,18 @@ function ask() {
     { id: 'bigQD', type: 'ellipse', parent: 'bigQ', x: 1, y: 30, width: 11, height: 11, fill: { color: '#2563eb' } },
     path('bigCk', 'bubble', 'M-28 -4 L-8 16 L28 -24', stroke('#16a34a', 10, { trim: { start: 0, end: 0 } })),
     ...rest,
-    // Cán kính (bàn tay vẽ đè lên cán)
     { id: 'magHandle', type: 'rect', parent: 'mag', x: 0, y: (LZ - 18) / 2, width: 8, height: LZ - 18, cornerRadius: 4, fill: lin([['#fdba74', 0], ['#c2410c', 1]], { x: -4, y: 0 }, { x: 4, y: 0 }) },
     ...armR,
-    // Mắt phóng to trong tròng kính (cắt theo hình tròn của kính)
     { id: 'magClip', type: 'ellipse', parent: 'magEye', x: 0, y: 0, width: 38, height: 38, fill: { color: '#ffffff' } },
     { id: 'bigSclera', type: 'ellipse', parent: 'magEye', x: 0, y: 0, width: 40, height: 48, fill: { color: '#ffffff' }, stroke: { color: '#1e3a8a', thickness: 2.4 }, clipBy: 'magClip' },
     { id: 'bigIris', type: 'ellipse', parent: 'magIris', x: 0, y: 0, width: 27, height: 32, fill: rad([['#7cb4fb', 0], ['#2563eb', 0.5], ['#0b1437', 1]], { x: 0, y: 6 }, { x: 0, y: -16 }), clipBy: 'magClip' },
     { id: 'bigPupil', type: 'ellipse', parent: 'magIris', x: 0, y: 2, width: 11, height: 13, fill: { color: '#0b1437' }, clipBy: 'magClip' },
     { id: 'bigHl', type: 'ellipse', parent: 'magIris', x: -6, y: -7, width: 9, height: 9, fill: { color: '#ffffff' }, clipBy: 'magClip' },
     { id: 'bigHl2', type: 'ellipse', parent: 'magIris', x: 6, y: 9, width: 4, height: 4, fill: { color: '#ffffff' }, clipBy: 'magClip' },
-    // Tròng kính + vành
     { id: 'magGlass', type: 'ellipse', parent: 'mag', x: 0, y: LZ, width: 44, height: 44, fill: rad([[a('#dbeafe', 0.35), 0], [a('#93c5fd', 0.25), 1]], { x: -8, y: -8 }, { x: 22, y: 0 }), stroke: { color: '#f97316', thickness: 6 } },
     path('magGlint', 'mag', `M-12 ${LZ - 6} Q-10 ${LZ - 14} -2 ${LZ - 16}`, stroke('#ffffff', 3)),
   ];
   const t = [];
-  // 0–40 nghỉ; 40–80 đưa kính lên mắt; 80–150 soi; 150 tìm ra; 166–206 hạ kính; 280–320 "?" quay lại
   t.push(tr(p + 'armR', 'rotation', [[0, A.r1], [40, A.r1], [80, B.r1], [150, B.r1], [166, B.r1], [206, A.r1], [360, A.r1]]));
   t.push(tr(p + 'foreR', 'rotation', [[0, A.r2], [40, A.r2], [80, B.r2], [166, B.r2], [206, A.r2], [360, A.r2]]));
   t.push(tr('mag', 'rotation', [[0, r3A], [40, r3A], [80, r3B], [110, r3B + 3], [130, r3B - 2], [166, r3B], [206, r3A], [360, r3A]]));

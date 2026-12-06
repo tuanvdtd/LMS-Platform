@@ -19,14 +19,14 @@ export function ProgressList({ courseId, progress, videoIds }: { courseId: strin
   const href = !hotItem
     ? ''
     : hotItem.type === 'lecture'
-      ? `?course=${courseId}&lecture=${hotItem.itemId}#retention`
+      ? `?course=${courseId}&lecture=${hotItem.itemId}#retention-${hotItem.itemId}`
       : `/instructor/analytics/assessments?course=${courseId}`;
   return (
-    <Panel title="Tiến độ theo bài" description={`Tỉ lệ học viên hoàn thành từng bài, tính trên ${n} học viên ghi danh từ ${minAgeDays} ngày trước`}>
+    <Panel title="Tiến độ theo bài" description={`Tỉ lệ học viên hoàn thành từng bài, tính trên ${n} học viên đã ghi danh ít nhất ${minAgeDays} ngày`}>
       {!enough && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Info className="size-4 shrink-0" aria-hidden />
-          Chưa đủ dữ liệu để kết luận (cần ≥ {minLearners} học viên ghi danh từ {minAgeDays} ngày trước).
+          Chưa đủ dữ liệu để kết luận (cần ≥ {minLearners} học viên đã ghi danh ít nhất {minAgeDays} ngày).
         </p>
       )}
       {n > 0 && (

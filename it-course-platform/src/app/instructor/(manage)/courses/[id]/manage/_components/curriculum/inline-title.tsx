@@ -53,7 +53,7 @@ export function InlineTitle({
         maxLength={MAX_TITLE}
         disabled={disabled}
         aria-invalid={failed || undefined}
-        className="h-8 border-transparent bg-transparent px-2 font-medium shadow-none hover:border-input dark:bg-transparent"
+        className="h-8 border-transparent bg-transparent px-2 font-medium text-ellipsis shadow-none hover:border-input dark:bg-transparent"
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => void commit()}
         onKeyDown={(e) => {

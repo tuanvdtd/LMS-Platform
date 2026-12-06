@@ -87,7 +87,7 @@ export class OverviewAnalyticsService {
 
     return {
       name: me.name,
-      verified: sell.verified,
+      sellStatus: sell.sellStatus,
       canSell: sell.canSell,
       kpis: {
         earnedMonth: Math.round(kp.earnedMonth), earnedPrevMonth: Math.round(kp.earnedPrevMonth),

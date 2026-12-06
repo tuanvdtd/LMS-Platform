@@ -15,8 +15,6 @@ const TRUST: [typeof ShieldCheck, string][] = [
   [BadgeCheck, 'Chứng chỉ xác thực bằng mã QR'],
 ];
 
-// Hero trang chủ khách: nền ink phẳng (không blob, không quầng sáng). Thẻ ví dụ là một khoá đang học, trong đó bài code
-// vừa nộp được chấm Accepted: con số đo được là thứ khác một trang chỉ để xem video.
 export function GuestHero() {
   return (
     <section className="relative overflow-hidden bg-ink text-ink-foreground">
@@ -30,7 +28,6 @@ export function GuestHero() {
             khoá học theo năng lực.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            {/* Không dùng bóng màu trên nền tối (thành quầng sáng). */}
             <Link href="/register" className={cn(buttonVariants({ size: 'lg' }), 'shadow-none hover:shadow-none')}>
               Bắt đầu miễn phí
             </Link>
@@ -52,8 +49,7 @@ export function GuestHero() {
         </div>
 
         <div className="mx-auto mt-4 w-full max-w-md text-card-foreground lg:mt-0 lg:mr-0">
-          {/* Lumi đứng trên mép thẻ (giữ chỗ sẵn nên không xô layout khi tải); nhảy mừng lúc chip Accepted hiện.
-              ~1/3 trên của canvas là khoảng trống cho cú nhảy và sao: từ lg kéo lên đè vào padding hero để hero không cao thêm. */}
+          {/* Phần trên canvas chừa chỗ cho cú nhảy; từ lg kéo lên đè padding hero để hero không cao thêm. */}
           <GuestLumi celebrateAfter={1000} className="relative z-10 -mb-2 ml-2 size-44 sm:size-52 lg:-mt-16 lg:size-60" />
           <div className="rounded-2xl border border-ink-border bg-card p-6 shadow-xl" aria-label="Ví dụ một khoá đang học">
             <div className="flex items-start gap-3">

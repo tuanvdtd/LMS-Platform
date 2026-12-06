@@ -5,7 +5,6 @@ import { ZodValidationPipe } from '../common/zod.pipe.js';
 import { AnalyticsCoursesService } from './analytics-courses.service.js';
 import { funnelQuery, nudgeSchema, revenueQuery, studentsQuery, type FunnelQuery, type NudgeInput, type RevenueQuery, type StudentsQuery } from './analytics.schemas.js';
 import { AssessmentsAnalyticsService } from './assessments.service.js';
-import { ClassSkillsService } from './class-skills.service.js';
 import { EngagementAnalyticsService } from './engagement.service.js';
 import { OverviewAnalyticsService } from './overview.service.js';
 import { SalesAnalyticsService } from './sales.service.js';
@@ -19,7 +18,6 @@ export class AnalyticsController {
   constructor(
     private readonly courses: AnalyticsCoursesService,
     private readonly assessments: AssessmentsAnalyticsService,
-    private readonly skills: ClassSkillsService,
     private readonly students: StudentsAnalyticsService,
     private readonly engagement: EngagementAnalyticsService,
     private readonly sales: SalesAnalyticsService,
@@ -49,11 +47,6 @@ export class AnalyticsController {
   @Get('exercises/:exerciseId')
   exercise(@CurrentUser() user: User, @Param('exerciseId') exerciseId: string) {
     return this.assessments.exercise(exerciseId, user.id);
-  }
-
-  @Get('courses/:courseId/skills')
-  skillsOf(@CurrentUser() user: User, @Param('courseId') courseId: string) {
-    return this.skills.course(courseId, user.id);
   }
 
   @Get('courses/:courseId/students')

@@ -7,7 +7,6 @@ import { AnalyticsCoursesService } from './analytics-courses.service.js';
 import { CourseEventsController } from './course-events.controller.js';
 import { AnalyticsController } from './analytics.controller.js';
 import { AssessmentsAnalyticsService } from './assessments.service.js';
-import { ClassSkillsService } from './class-skills.service.js';
 import { EngagementAnalyticsService } from './engagement.service.js';
 import { OverviewAnalyticsService } from './overview.service.js';
 import { SalesAnalyticsService } from './sales.service.js';
@@ -16,6 +15,6 @@ import { StudentsAnalyticsService } from './students.service.js';
 @Module({
   imports: [AuthModule, MailModule, MessagesModule, NotificationsModule],
   controllers: [AnalyticsController, CourseEventsController],
-  providers: [AnalyticsCoursesService, AssessmentsAnalyticsService, ClassSkillsService, EngagementAnalyticsService, OverviewAnalyticsService, SalesAnalyticsService, StudentsAnalyticsService],
+  providers: [AnalyticsCoursesService, AssessmentsAnalyticsService, EngagementAnalyticsService, OverviewAnalyticsService, SalesAnalyticsService, StudentsAnalyticsService],
 })
 export class AnalyticsModule {}

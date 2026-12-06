@@ -1,7 +1,14 @@
 // Kiểu dữ liệu API dashboard phân tích giảng viên (BE: src/analytics). Ngày giờ là chuỗi ISO.
 export type AnalyticsCourse = { id: string; title: string; status: string; enrolled: number };
 
-export type FlagCode = 'negative_d' | 'low_d' | 'too_easy' | 'too_hard' | 'dead_distractor' | 'attractive_distractor';
+export type FlagCode =
+  | 'negative_d'
+  | 'low_d'
+  | 'uncertain_d'
+  | 'too_easy'
+  | 'too_hard'
+  | 'dead_distractor'
+  | 'attractive_distractor';
 export type ItemStatus = 'good' | 'review' | 'fix' | 'insufficient';
 export type Verdict = 'accepted' | 'wrong_answer' | 'time_limit_exceeded' | 'runtime_error' | 'compile_error';
 export type Verdicts = Record<Verdict, number>;
@@ -66,18 +73,6 @@ export type ExerciseAnalytics = {
   verdicts: Verdicts;
   tests: { id: string; position: number; isPublic: boolean; graded: number; failed: number; failRatePct: number | null }[];
 };
-
-export type GainBand = 'low' | 'medium' | 'high';
-export type TopicSkill = {
-  topicId: string;
-  name: string;
-  isPrimary: boolean;
-  hasBank: boolean;
-  measured: number;
-  masteryPcts: number[] | null;
-  gain: { pairs: number; prePct: number; postPct: number; g: number | null; band: GainBand | null; improved: number; same: number; declined: number } | null;
-};
-export type ClassSkills = { enrolled: number; minGroup: number; topics: TopicSkill[] };
 
 export type RiskLevel = 'high' | 'watch' | 'ok' | 'new' | 'done';
 export type RiskReason =
@@ -159,10 +154,11 @@ export type Funnel = {
   trackedSince: string | null; // ISO, lượt ghi sớm nhất của khoá
 };
 export type RevenueRange = '30d' | '12m';
+export type SellStatus = 'not_premium' | 'missing_payout' | 'no_paid_course' | 'ready';
 export type RevenuePoint = { key: string; earned: number; gross: number; sales: number };
 // GET /instructor/analytics/revenue?range=30d|12m
 export type Sales = {
-  verified: boolean; canSell: boolean; range: RevenueRange; // verified = có hồ sơ + ngân hàng; canSell = verified + có khoá giá > 0
+  sellStatus: SellStatus; canSell: boolean; range: RevenueRange; // canSell = cao cấp + có khoá giá > 0
   series: RevenuePoint[];
   totals: { earned: number; gross: number; sales: number };
   courses: {
@@ -172,7 +168,7 @@ export type Sales = {
 };
 // GET /instructor/analytics/overview
 export type InstructorOverview = {
-  name: string; verified: boolean; canSell: boolean;
+  name: string; sellStatus: SellStatus; canSell: boolean;
   kpis: {
     earnedMonth: number; earnedPrevMonth: number;
     enrollments30d: number; enrollmentsPrev30d: number;

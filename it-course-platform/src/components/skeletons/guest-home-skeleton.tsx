@@ -1,7 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Khung chờ trang chủ khách: cùng hình hero ink (chữ trái, chỗ Lumi + thẻ ví dụ phải) và section "nỗi đau"
-// (cảnh minh hoạ 4:3 + 3 hàng kẻ mảnh) để không nhảy layout.
 export function GuestHomeSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Đang tải">

@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, ArrowLeft, Check, Pencil } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Check, Hourglass, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { StatCard } from '@/components/shared/product-ui';
@@ -71,7 +71,7 @@ export function QuizAnalyticsView({ quizId }: { quizId: string }) {
       </Panel>
       <Panel
         title="Từng câu hỏi"
-        description="Trả lời đúng = độ khó. Độ phân biệt = tỉ lệ đúng của 27% học viên điểm cao trừ 27% điểm thấp (xếp theo điểm các câu còn lại)."
+        description="Độ phân biệt = tỉ lệ đúng của nhóm điểm cao trừ nhóm điểm thấp; từ 0,2 trở lên là câu tách được người đã nắm bài."
         action={
           <ToggleGroup
             variant="outline"
@@ -167,7 +167,11 @@ function QuestionCard({ q, quiz }: { q: QuestionAnalytics; quiz: QuizAnalytics['
         <ul className="flex flex-col gap-1 rounded-md bg-muted p-3 text-sm">
           {q.flags.map((f) => (
             <li key={f.code + (f.optionId ?? '')} className="flex gap-2">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              {f.code === 'uncertain_d' ? (
+                <Hourglass className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              ) : (
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              )}
               {flagText(f.code, optionText(f.optionId))}
             </li>
           ))}

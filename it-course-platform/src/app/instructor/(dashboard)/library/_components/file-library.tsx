@@ -260,7 +260,8 @@ export function FileLibrary() {
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-semibold text-balance">Thư viện file</h1>
             <p className="mt-1 max-w-[55ch] text-sm text-pretty text-muted-foreground">
-              File đã tải lên dùng lại được ở mọi khoá học của bạn.
+              File đã tải lên dùng lại được ở mọi khoá học của bạn. Video tải lên ngay trong bài giảng, ở trang Khung
+              chương trình của khoá.
             </p>
           </div>
           <label className={cn(buttonVariants(), 'cursor-pointer has-focus-visible:ring-3 has-focus-visible:ring-ring/50')}>

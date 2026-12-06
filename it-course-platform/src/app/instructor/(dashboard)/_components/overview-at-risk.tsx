@@ -5,26 +5,24 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
 import { fmtPct, givenName, reasonText } from '@/lib/analytics';
 import type { InstructorOverview } from '@/types/analytics';
-import { Panel } from '../analytics/_components/analytics-shell';
 
 export function OverviewAtRisk({ rows, topCourseId }: { rows: InstructorOverview['atRisk']; topCourseId: string | null }) {
   return (
-    <Panel
-      title="Học viên nguy cơ cao"
-      action={
-        topCourseId && (
+    <section aria-labelledby="overview-risk" className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="overview-risk" className="text-lg font-bold text-foreground">Học viên nguy cơ cao</h2>
+        {topCourseId && (
           <Link href={`/instructor/analytics/students?course=${topCourseId}&level=high`} className={buttonVariants({ variant: 'link', size: 'sm' })}>
             Xem tất cả
           </Link>
-        )
-      }
-    >
+        )}
+      </div>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">Không có học viên nguy cơ cao</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y border-y">
           {rows.map((s) => (
-            <li key={`${s.userId}:${s.courseId}`} className="flex items-start gap-3 rounded-lg border p-3">
+            <li key={`${s.userId}:${s.courseId}`} className="flex items-start gap-3 py-3">
               <Avatar className="size-9">
                 {s.image && <AvatarImage src={s.image} alt="" />}
                 <AvatarFallback>{givenName(s.name).charAt(0).toUpperCase()}</AvatarFallback>
@@ -39,6 +37,6 @@ export function OverviewAtRisk({ rows, topCourseId }: { rows: InstructorOverview
           ))}
         </ul>
       )}
-    </Panel>
+    </section>
   );
 }

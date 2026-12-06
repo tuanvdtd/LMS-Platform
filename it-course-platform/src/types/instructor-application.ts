@@ -60,6 +60,7 @@ export type ApplicationView = {
   rejectedAt: string | null;
   missing: { step: ApplicationStep; message: string }[];
   revenueSharePct: number;
+  payoutReady: boolean;
 };
 
 export type InfoPayload = { name: string; headline: string; bio: string; website?: string; socials: Socials };

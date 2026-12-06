@@ -113,7 +113,7 @@ async function main() {
       now,
       course: { id: show.id, items: show.items, quiz: show.quiz!, exercise: show.exercise! },
       learners: learners.map((l) => ({ ...l, userId: showUsers.get(l.user.email)!.id })),
-      params: SHOWCASE.questions, bugs: SHOWCASE.bugs, exerciseB: SHOWCASE.exerciseB, gainRating: SHOWCASE.gainRating, id: uuidv7,
+      params: SHOWCASE.questions, bugs: SHOWCASE.bugs, exerciseB: SHOWCASE.exerciseB, id: uuidv7,
     });
     // Khoá trình diễn có phí (huy.do đã xác minh): mỗi ghi danh một đơn paid đúng lúc ghi danh — không gọi rng.
     const showOrders = planShowcaseOrders(showPlan.enrollments, {
@@ -161,17 +161,13 @@ async function main() {
     for (const q of skillQs) byTopic.set(q.topicId, [...(byTopic.get(q.topicId) ?? []), q]);
     const skillPlan = planSkillHistory({
       now,
-      learners: [
-        ...Object.entries(SKILL_ABILITIES).flatMap(([email, abilities]) =>
-          Object.entries(abilities).map(([slug, ability]) => ({ userId: users.get(email)!.id, topicId: topicIdBySlug.get(slug)!, ability })),
-        ),
-        // Khoá trình diễn: lịch đo trước / sau ghi danh → "Năng lực lớp" có số liệu thay đổi trong thời gian học.
-        ...showPlan.skill.map((s) => ({ userId: s.userId, topicId: topicIdBySlug.get('javascript')!, ability: s.schedule[0].ability, schedule: s.schedule })),
-      ],
+      learners: Object.entries(SKILL_ABILITIES).flatMap(([email, abilities]) =>
+        Object.entries(abilities).map(([slug, ability]) => ({ userId: users.get(email)!.id, topicId: topicIdBySlug.get(slug)!, ability })),
+      ),
       questions: byTopic,
     }, rng);
     await writeSkillHistory(prisma, skillPlan);
-    log(`✓ ${skillPlan.attempts.length} lượt đánh giá kỹ năng (${Object.keys(SKILL_ABILITIES).length} học viên mẫu + ${showPlan.skill.length} học viên khoá trình diễn)`);
+    log(`✓ ${skillPlan.attempts.length} lượt đánh giá kỹ năng (${Object.keys(SKILL_ABILITIES).length} học viên mẫu)`);
 
     await recomputeStats(prisma, ownerId);
     const cov = await coverageReport(prisma);

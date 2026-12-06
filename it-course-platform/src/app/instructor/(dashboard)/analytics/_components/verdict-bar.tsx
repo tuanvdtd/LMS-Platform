@@ -10,8 +10,17 @@ const FILL: Record<Verdict, string> = {
   compile_error: 'bg-tertiary/60',
 };
 
+const SHORT: Record<Verdict, string> = {
+  accepted: 'AC',
+  wrong_answer: 'WA',
+  time_limit_exceeded: 'TLE',
+  runtime_error: 'RE',
+  compile_error: 'CE',
+};
+
 // Thanh chồng tỉ lệ kết quả bài nộp; aria-label đọc đủ số liệu, legend có chữ để không phụ thuộc màu.
-export function VerdictBar({ verdicts, legend = false }: { verdicts: Verdicts; legend?: boolean }) {
+// legend="short": mã AC/WA… cho ô bảng hẹp, tên đầy đủ ở title.
+export function VerdictBar({ verdicts, legend = false }: { verdicts: Verdicts; legend?: boolean | 'short' }) {
   const shown = (Object.keys(VERDICT_META) as Verdict[]).filter((v) => verdicts[v] > 0);
   const total = shown.reduce((s, v) => s + verdicts[v], 0);
   if (!total) return <span className="text-sm text-muted-foreground">Chưa có bài nộp</span>;
@@ -27,11 +36,11 @@ export function VerdictBar({ verdicts, legend = false }: { verdicts: Verdicts; l
         ))}
       </div>
       {legend && (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <ul className={cn('flex flex-wrap gap-y-1 text-xs text-muted-foreground', legend === 'short' ? 'gap-x-3' : 'gap-x-4')}>
           {shown.map((v) => (
-            <li key={v} className="flex items-center gap-1.5">
+            <li key={v} className="flex items-center gap-1.5" title={legend === 'short' ? VERDICT_META[v].label : undefined}>
               <span className={cn('size-2.5 rounded-full', FILL[v])} aria-hidden />
-              {VERDICT_META[v].label}
+              {legend === 'short' ? SHORT[v] : VERDICT_META[v].label}
               <span className="font-mono text-foreground">{verdicts[v]}</span>
             </li>
           ))}

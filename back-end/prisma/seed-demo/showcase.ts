@@ -60,7 +60,7 @@ export function planShowcase(
   rng: Rng,
   a: {
     now: Date; course: ShowcaseCourse; learners: (ShowcaseLearner & { userId: string })[];
-    params: ItemParam[]; bugs: SimBug[]; exerciseB: number; gainRating: number; id: () => string;
+    params: ItemParam[]; bugs: SimBug[]; exerciseB: number; id: () => string;
   },
 ) {
   const enrollments: {
@@ -70,7 +70,6 @@ export function planShowcase(
   const progress: { enrollmentId: string; itemId: string; durationSec: number; completedAt: Date }[] = [];
   const attempts: SimAttempt[] = [];
   const submissions: SimSubmission[] = [];
-  const skill: { userId: string; schedule: { at: Date; ability: number }[] }[] = [];
   const personas = new Map<string, Persona>();
   const items = a.course.items;
   const n = items.length;
@@ -140,20 +139,6 @@ export function planShowcase(
       completedAt: done === n ? t : null, lastItemId, lastAccessedAt: lastActive,
     });
 
-    // Lịch đánh giá kỹ năng: ~60% đo trước khi ghi danh; học ≥ 50% thì ~70% đo lại sau, năng lực thật tăng theo tiến độ.
-    const R0 = Math.min(1600, Math.max(950, 1250 + 130 * l.theta));
-    const schedule: { at: Date; ability: number }[] = [];
-    if (rng() < 0.6) schedule.push({ at: addMs(E, -(1 + rng() * 3) * DAY), ability: R0 });
-    const frac = done / n;
-    if (l.persona !== 'new' && frac >= 0.5 && lastActive && rng() < 0.7) {
-      // Đo lại 1–3 lượt cách nhau vài ngày (như học viên làm lại bài đánh giá): Elo cần vài lượt mới bám sát năng lực mới.
-      let at = minDate(addMs(lastActive, (1 + rng() * 5) * DAY), daysAgo(2));
-      for (let k = 0; k < 3 && at.getTime() > E.getTime() + DAY && at <= daysAgo(2); k++) {
-        schedule.push({ at, ability: R0 + a.gainRating * frac });
-        at = addMs(at, (2 + rng() * 4) * DAY);
-      }
-    }
-    if (schedule.length) skill.push({ userId: l.userId, schedule });
   }
-  return { enrollments, progress, attempts, submissions, personas, skill };
+  return { enrollments, progress, attempts, submissions, personas };
 }

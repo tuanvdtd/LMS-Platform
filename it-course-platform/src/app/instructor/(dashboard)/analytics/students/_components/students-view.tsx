@@ -35,7 +35,7 @@ export function StudentsView() {
   return (
     <CourseScopedPage
       title="Học viên"
-      description="Ai đang tụt lại và vì sao. Mức nguy cơ dựa trên số ngày chưa vào học, tiến độ so với bạn cùng lứa ghi danh và điểm quiz lượt đầu."
+      description="Ai đang tụt lại và vì sao. Mức nguy cơ dựa trên số ngày chưa vào học, tiến độ so với người ghi danh cùng đợt và điểm quiz lượt đầu."
       skeleton={<AnalyticsStudentsSkeleton />}
     >
       {(course) => <Students key={course.id} courseId={course.id} />}
@@ -92,9 +92,6 @@ function Students({ courseId }: { courseId: string }) {
         <StatCard label="Nguy cơ cao" value={fmtNum(summary.high)} sub="Nên liên hệ sớm" />
         <StatCard label="Cần theo dõi" value={fmtNum(summary.watch)} />
       </div>
-      <p className="-mt-3 text-xs text-muted-foreground">
-        Hoạt động = xem video, mở / hoàn thành bài, làm quiz hoặc nộp bài code. Khác cột &quot;Hoạt động cuối&quot; (theo lần mở khoá gần nhất).
-      </p>
       <div className="flex flex-wrap items-center gap-2">
         <ToggleGroup
           variant="outline"

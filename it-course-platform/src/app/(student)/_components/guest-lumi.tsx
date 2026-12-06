@@ -12,10 +12,6 @@ const LAYOUT = new Layout({ fit: Fit.Contain, alignment: Alignment.BottomCenter 
 // Tâm mặt Lumi trên artboard 300×300 (lỗ chữ "a"), để tính hướng nhìn.
 const FACE = { x: 142 / 300, y: 176 / 300 };
 
-// Mascot Lumi (Rive, state machine "Lumi"): thở, chớp mắt, nhìn theo con trỏ (input lookX/lookY -1..1);
-// rê chuột thì cười vẫy tay, bấm thì nhảy mừng (listener trong file .riv).
-// celebrateAfter (ms): tự nhảy mừng sau khi Lumi vào màn hình, khớp lúc bài code trên thẻ hero ra Accepted.
-// Giảm chuyển động: đứng yên, không theo chuột, không tự nhảy.
 export function GuestLumi({ celebrateAfter, className }: { celebrateAfter?: number; className?: string }) {
   const [reduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [ready, setReady] = useState(false);
@@ -36,7 +32,6 @@ export function GuestLumi({ celebrateAfter, className }: { celebrateAfter?: numb
     const target = { x: 0, y: 0 };
     const cur = { x: 0, y: 0 };
     let raf = 0;
-    // Lerp mỗi frame tới hướng con trỏ cho mắt "đuổi" mềm, dừng khi đã tới nơi.
     const step = () => {
       cur.x += (target.x - cur.x) * 0.14;
       cur.y += (target.y - cur.y) * 0.14;
@@ -49,12 +44,12 @@ export function GuestLumi({ celebrateAfter, className }: { celebrateAfter?: numb
       const dx = e.clientX - (r.left + r.width * FACE.x);
       const dy = e.clientY - (r.top + r.height * FACE.y);
       const d = Math.hypot(dx, dy) || 1;
-      const k = Math.min(1, d / 360); // xa thì nhìn hết cỡ, gần thì nhìn nhẹ
+      const k = Math.min(1, d / 360);
       target.x = (dx / d) * k;
       target.y = (dy / d) * k;
       if (!raf) raf = requestAnimationFrame(step);
     };
-    // Bấm vào Lumi thì nhảy mừng (bắn trigger từ JS cho chắc ăn trên mọi runtime)
+    // Bắn trigger từ JS cho chắc trên mọi runtime, không chỉ dựa vào listener trong .riv
     const onDown = () => celebrate?.fire();
     window.addEventListener('pointermove', onMove, { passive: true });
     canvas.addEventListener('pointerdown', onDown);
@@ -87,9 +82,7 @@ export function GuestLumi({ celebrateAfter, className }: { celebrateAfter?: numb
 
 const SCENE_LAYOUT = new Layout({ fit: Fit.Contain, alignment: Alignment.Center });
 
-// Cảnh minh hoạ (artboard trùng tên state machine) tự lặp; giữ sẵn khung 4:3 nên không xô layout.
-// Khung đầu của mỗi vòng lặp là trạng thái đầy đủ, nên khi giảm chuyển động (không autoplay) vẫn là một hình có nghĩa.
-// Cảnh lặp không tự dừng nên có nút tạm dừng (WCAG 2.2.2); máy có chuột chỉ hiện nút khi rê vào cảnh, màn cảm ứng luôn hiện.
+// Cảnh lặp vô hạn nên cần nút tạm dừng (WCAG 2.2.2)
 export function GuestScene({ artboard, label, className }: { artboard: 'Study' | 'Teach' | 'Ask' | 'Start'; label: string; className?: string }) {
   const [reduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [ready, setReady] = useState(false);

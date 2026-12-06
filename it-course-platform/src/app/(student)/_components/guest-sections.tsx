@@ -25,8 +25,6 @@ const inner = 'mx-auto w-full max-w-screen-xl px-4 py-16 lg:py-24';
 const h2 = 'text-3xl font-extrabold tracking-tight text-foreground md:text-4xl';
 const lead = 'mt-3 max-w-2xl text-lg/relaxed text-pretty text-secondary-foreground';
 
-// ─── Nỗi đau → cách giải ────────────────────────────────────────────────────────
-
 const PAINS: [string, string][] = [
   ['Xem hết video nhưng không chắc mình làm được', 'Nộp bài code, máy chấm trả kết quả từng test trong vài giây.'],
   ['Không biết mình yếu ở topic nào', 'Bài đánh giá 12 câu cho ra mức thành thạo của bạn ở từng topic.'],
@@ -64,8 +62,6 @@ export function PainSection() {
     </section>
   );
 }
-
-// ─── Hai điểm khác biệt, mỗi điểm là một mảnh giao diện ──────────────────────────
 
 function AssessmentFragment() {
   const options = ['Sau mỗi lần render', 'Một lần, sau lần render đầu tiên', 'Trước lần render đầu tiên', 'Khi component bị gỡ khỏi trang'];
@@ -203,8 +199,6 @@ export function ShowcaseSection() {
   );
 }
 
-// ─── Giảng viên + kiểm duyệt ────────────────────────────────────────────────────
-
 const TEACH_POINTS = [
   'Tạo khoá miễn phí ngay khi trở thành giảng viên',
   'Tự soạn quiz và bài code chấm tự động cho học viên',
@@ -270,8 +264,6 @@ export function TeachSection() {
   );
 }
 
-// ─── Hỏi đáp ─────────────────────────────────────────────────────────────────────
-
 const FAQ: [string, string][] = [
   [
     'Học trên Aolumi có mất phí không?',
@@ -327,10 +319,6 @@ export function FaqSection() {
   );
 }
 
-// ─── CTA cuối trang ──────────────────────────────────────────────────────────────
-// Nền trắng + panel xanh sương: tách khỏi khối hỏi đáp (nền sương) phía trên và footer tối phía dưới.
-// Lumi đi qua đúng 3 bước bên trái ngay trên một cửa sổ app.
-
 const START_STEPS: [string, string, string, LucideIcon][] = [
   ['Tạo tài khoản', 'Xác minh email rồi chọn mục tiêu học (3 câu).', '3 phút', UserPlus],
   ['Làm bài đánh giá kỹ năng', '12 câu, chấm mức thành thạo theo từng topic.', '15 phút', ClipboardCheck],
@@ -352,7 +340,6 @@ export function SignupSection() {
             <RevealList ordered className="flex w-full max-w-lg flex-col">
               {START_STEPS.map(([title, desc, time, Icon], i) => (
                 <RevealItem key={title} className="relative flex gap-4 pb-5 last:pb-0">
-                  {/* Đường nối giữa các bước, bỏ ở bước cuối */}
                   {i < START_STEPS.length - 1 && <span className="absolute top-10 bottom-1 left-5 w-px bg-primary/20" aria-hidden />}
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary">
                     <Icon className="size-4.5" aria-hidden />

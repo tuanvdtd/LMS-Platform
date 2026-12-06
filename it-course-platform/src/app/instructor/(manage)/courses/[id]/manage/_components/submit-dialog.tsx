@@ -45,7 +45,7 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
       setAgree(false);
       setNote('');
       onOpenChange(false);
-      toast.success('Đã gửi duyệt. Bạn sẽ nhận email khi có kết quả.');
+      toast.success('Đã gửi duyệt. Bạn sẽ nhận thông báo và email khi có kết quả.');
     } catch (e) {
       const data = axios.isAxiosError(e) ? e.response?.data : undefined;
       toast.error(data?.message ?? 'Gửi duyệt thất bại, thử lại');
@@ -60,9 +60,9 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     <AlertDialog open={open} onOpenChange={changeOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Gửi khoá học đi duyệt</AlertDialogTitle>
+          <AlertDialogTitle>Gửi duyệt khoá học</AlertDialogTitle>
           <AlertDialogDescription>
-            Trong lúc chờ duyệt bạn không sửa được khoá học. Đội ngũ Aolumi sẽ phản hồi qua email.
+            Trong lúc chờ duyệt bạn không sửa được khoá học. Bạn sẽ nhận thông báo và email khi có kết quả.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col gap-4">
@@ -75,7 +75,7 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="note">Ghi chú cho người duyệt (tuỳ chọn)</Label>
             <Textarea id="note" value={note} maxLength={NOTE_MAX} rows={3} onChange={(e) => setNote(e.target.value)} />
-            <span className="self-end text-xs text-muted-foreground">{NOTE_MAX - note.length}</span>
+            <span className="self-end text-xs text-muted-foreground">{note.length}/{NOTE_MAX} ký tự</span>
           </div>
         </div>
         <AlertDialogFooter>

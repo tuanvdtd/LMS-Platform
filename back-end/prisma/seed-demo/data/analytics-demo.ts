@@ -8,7 +8,6 @@ export const SHOWCASE: {
   courseTitle: string;
   learners: number;
   publishedDaysAgo: number;
-  gainRating: number;
   questions: (ItemParam & { expect?: FlagCode[] })[];
   exerciseB: number;
   bugs: SimBug[];
@@ -21,8 +20,6 @@ export const SHOWCASE: {
   courseTitle: 'JavaScript nền tảng cho người mới',
   learners: 120,
   publishedDaysAgo: 240,
-  // Năng lực Elo tăng thêm khi học xong 100% (tỉ lệ thuận tiến độ), giữa lượt đánh giá trước và sau ghi danh.
-  gainRating: 500,
   // Theo đúng thứ tự câu trong quiz (data/courses/web.ts). a = độ phân biệt, b = độ khó trên thang θ ~ N(0, 1).
   questions: [
     { a: 2.0, b: 0.2 }, // "5" === 5

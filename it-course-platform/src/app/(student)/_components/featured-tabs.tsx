@@ -14,14 +14,11 @@ import { CategoryIcon } from './category-icon';
 const ALL = 'all';
 type TabState = CourseCard[] | 'loading' | 'error';
 
-// Khoá nổi bật ở trang chủ khách, cũng là chỗ chọn lĩnh vực. Tab "Tất cả" có sẵn từ server; tab danh mục tải khi bấm,
-// nhớ kết quả. Dưới sm chỉ hiện 4 khoá cho trang mobile khỏi dài, phần còn lại ở "Xem tất cả".
 export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | null; categories: { slug: string; name: string }[] }) {
   const [tab, setTab] = useState(ALL);
   const [byTab, setByTab] = useState<Record<string, TabState>>({ [ALL]: initial ?? 'loading' });
 
-  // Trang tĩnh có thể được dựng đúng lúc BE tắt (initial = null) và giữ bản lỗi tới lần revalidate sau
-  // → gọi lại BE từ trình duyệt thay vì hiện lỗi ngay.
+  // initial = null khi trang tĩnh được dựng lúc BE tắt: gọi lại từ trình duyệt thay vì giữ lỗi tới lần revalidate
   useEffect(() => {
     if (initial) return;
     listPopularCourses().then(
@@ -72,7 +69,6 @@ export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | 
             </TabsList>
           </div>
 
-          {/* Một panel cho tab đang chọn → aria-controls của tab trỏ đúng vùng lưới. */}
           <TabsContent value={tab} className="text-base">
             {state === 'loading' ? (
               <div className={COURSE_GRID} role="status" aria-busy="true" aria-label="Đang tải">

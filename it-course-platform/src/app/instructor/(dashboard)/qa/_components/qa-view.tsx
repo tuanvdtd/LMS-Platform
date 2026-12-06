@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { QaBoard, type QaApi } from '@/components/qa/qa-board';
 import type { LocalQuestion } from '@/components/qa/qa-thread';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { listMyCourses } from '@/lib/api/instructor-courses';
 import { deleteInstructorAnswer, deleteInstructorQuestion, listInstructorQuestions, postInstructorAnswer } from '@/lib/api/qa';
 
@@ -66,13 +66,21 @@ export function QAView() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <div className="flex gap-2" role="group" aria-label="Lọc câu hỏi">
+        <ToggleGroup
+          variant="outline"
+          aria-label="Lọc câu hỏi"
+          value={[filter]}
+          onValueChange={(v) => {
+            const f = v[0] as Filter | undefined;
+            if (f) setFilter(f);
+          }}
+        >
           {(['unanswered', 'all'] as const).map((f) => (
-            <Button key={f} variant={filter === f ? 'default' : 'outline'} className="h-11" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            <ToggleGroupItem key={f} value={f} className="h-11">
               {f === 'unanswered' ? 'Chưa trả lời' : 'Tất cả'}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </div>
       <QaBoard
         key={`${filter}-${courseId}`}

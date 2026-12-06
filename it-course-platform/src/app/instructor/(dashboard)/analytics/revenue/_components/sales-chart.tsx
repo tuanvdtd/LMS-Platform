@@ -7,7 +7,7 @@ import { formatVnd } from '@/types/revenue';
 import type { RevenueRange, Sales } from '@/types/analytics';
 import { Panel } from '../../_components/analytics-shell';
 import { RevenueBars } from '../../_components/revenue-bars';
-import { SellEmpty } from '../../_components/sell-empty';
+import { PayoutMissingNote, SellEmpty } from '../../_components/sell-empty';
 
 const RANGES: { value: RevenueRange; label: string }[] = [
   { value: '30d', label: '30 ngày' },
@@ -29,7 +29,14 @@ export function SalesChart({ sales, range, onRange }: { sales: Sales; range: Rev
         </ToggleGroup>
       }
     >
-      {sales.canSell ? <RevenueBars points={sales.series} range={sales.range} /> : <SellEmpty verified={sales.verified} />}
+      {sales.canSell ? (
+        <div className="flex flex-col gap-4">
+          {sales.sellStatus === 'missing_payout' && <PayoutMissingNote />}
+          <RevenueBars points={sales.series} range={sales.range} />
+        </div>
+      ) : (
+        <SellEmpty status={sales.sellStatus} />
+      )}
     </Panel>
   );
 }

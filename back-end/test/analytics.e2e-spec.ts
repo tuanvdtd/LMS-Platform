@@ -34,7 +34,6 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
   let courseId: string;
   let quizId: string;
   let exerciseId: string;
-  let topicId: string;
 
   const call = (method: Method, path: string, cookie?: string, body?: object) => {
     const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
@@ -67,8 +66,6 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
       makeUser('Alice Nguyễn'), makeUser('Bob'), makeUser('Trần Minh An'), makeUser('Lê Thu Hà'), makeUser('Phạm Quốc Bảo'),
     ]);
     courseId = (await call('post', '/api/instructor/courses', alice.cookie, { title: 'Khoá e2e phân tích' }).expect(201)).body.id as string;
-    topicId = (await prisma.topic.findFirstOrThrow({ where: { slug: 'javascript' }, select: { id: true } })).id;
-    await prisma.courseTopic.create({ data: { courseId, topicId, isPrimary: true } });
     const section = await prisma.section.create({ data: { courseId, title: 'Phần 1', position: 0 } });
 
     const quizItem = await prisma.curriculumItem.create({
@@ -124,7 +121,6 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
         { userId: s3.id, courseId, createdAt: daysAgo(40), lastAccessedAt: null, progressPct: 0 },
       ],
     });
-    await prisma.userTopicSkill.create({ data: { userId: s1.id, topicId, rating: 1300, answerCount: 12, lastStartedAt: daysAgo(3) } });
   }, SLOW);
 
   // course cascade → quiz/attempt/exercise/submission/enrollment/nudge; user cascade → thông báo, điểm kỹ năng.
@@ -166,12 +162,6 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
     const body = (await call('get', `${A}/exercises/${exerciseId}`, alice.cookie).expect(200)).body;
     expect(body.summary).toMatchObject({ learners: 1, passed: 1, submissions: 2 });
     expect(body.tests.map((t: { failRatePct: number }) => t.failRatePct)).toEqual([0, 50]);
-  }, SLOW);
-
-  it('[skills] dưới 5 học viên đã đo → không trả điểm, không trả gain', async () => {
-    const body = (await call('get', `${A}/courses/${courseId}/skills`, alice.cookie).expect(200)).body;
-    expect(body).toMatchObject({ enrolled: 3, minGroup: 5 });
-    expect(body.topics).toEqual([expect.objectContaining({ topicId, isPrimary: true, measured: 1, masteryPcts: null, gain: null })]);
   }, SLOW);
 
   it('[students] mức nguy cơ + lý do; nguy cơ cao lên đầu', async () => {
@@ -230,28 +220,23 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
 
   it('[owner] giảng viên khác hoặc id sai → 404 ở mọi API có id', async () => {
     const paths = [
-      `courses/${courseId}/assessments`, `quizzes/${quizId}`, `exercises/${exerciseId}`, `courses/${courseId}/skills`,
+      `courses/${courseId}/assessments`, `quizzes/${quizId}`, `exercises/${exerciseId}`,
       `courses/${courseId}/students`, `courses/${courseId}/students/${s2.id}`, 'courses/khong-phai-uuid/students', 'quizzes/khong-phai-uuid',
     ];
     for (const p of paths) await call('get', `${A}/${p}`, bob.cookie).expect(404);
     await call('post', `${A}/courses/${courseId}/nudges`, bob.cookie, { userIds: [s2.id], kind: 'reminder', message: 'x' }).expect(404);
   }, SLOW);
 
-  it('[owner-excluded] ghi danh của chính chủ khoá không tính vào học viên / kỹ năng / danh sách khoá', async () => {
+  it('[owner-excluded] ghi danh của chính chủ khoá không tính vào học viên / danh sách khoá', async () => {
     const enrolledOf = async () => ((await call('get', `${A}/courses`, alice.cookie).expect(200)).body as { id: string; enrolled: number }[]).find((c) => c.id === courseId)!.enrolled;
     const studentsOf = async () => (await call('get', `${A}/courses/${courseId}/students?level=all&page=1`, alice.cookie).expect(200)).body;
-    const [enrolled0, students0, skills0] = await Promise.all([
-      enrolledOf(),
-      studentsOf(),
-      call('get', `${A}/courses/${courseId}/skills`, alice.cookie).expect(200).then((r) => r.body),
-    ]);
+    const [enrolled0, students0] = await Promise.all([enrolledOf(), studentsOf()]);
     const own = await prisma.enrollment.create({ data: { userId: alice.id, courseId } });
     try {
       expect(await enrolledOf()).toBe(enrolled0);
       const students1 = await studentsOf();
       expect(students1.students.some((x: { userId: string }) => x.userId === alice.id)).toBe(false);
       expect(students1.counts.all).toBe(students0.counts.all);
-      expect((await call('get', `${A}/courses/${courseId}/skills`, alice.cookie).expect(200)).body.enrolled).toBe(skills0.enrolled);
     } finally {
       await prisma.enrollment.delete({ where: { id: own.id } });
     }

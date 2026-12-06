@@ -29,6 +29,7 @@ export const COURSE_SELECT = {
   updatedAt: true,
   removedReason: true,
   removedAt: true,
+  enrollmentCount: true,
   category: { select: { id: true, slug: true, name: true, parent: REF } },
   topics: {
     select: { isPrimary: true, topic: REF },
@@ -80,7 +81,7 @@ export class InstructorCoursesService {
     const courses = await this.prisma.course.findMany({
       where: { instructorId },
       orderBy: { updatedAt: 'desc' },
-      select: { ...COURSE_SELECT, enrollmentCount: true, ratingAvg: true, ratingCount: true },
+      select: { ...COURSE_SELECT, ratingAvg: true, ratingCount: true },
     });
     const stats = await this.lectureStats(courses.map((c) => c.id));
     return courses.map((c) => {

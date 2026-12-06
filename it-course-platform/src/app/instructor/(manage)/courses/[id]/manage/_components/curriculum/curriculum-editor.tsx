@@ -76,7 +76,9 @@ export function CurriculumEditor() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [pending, setPending] = useState(0);
   const [openItemId, setOpenItemId] = useState<string | null>(null);
-  const [pendingConfirm, setPendingConfirm] = useState<{ message: string; action: () => void } | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<{ message: string; action: () => void; label?: string } | null>(
+    null,
+  );
   const beforeDrag = useRef<CurriculumSection[] | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -133,8 +135,9 @@ export function CurriculumEditor() {
   // Panel đang có thay đổi chưa lưu (dirty do useDirtySync của panel báo lên) → hỏi trước khi đóng/đổi panel.
   const toggleItem = useCallback(
     (id: string) => {
-      if (dirty && !window.confirm('Bỏ thay đổi chưa lưu ở mục đang mở?')) return;
-      setOpenItemId((cur) => (cur === id ? null : id));
+      const go = () => setOpenItemId((cur) => (cur === id ? null : id));
+      if (dirty) setPendingConfirm({ message: 'Bỏ thay đổi chưa lưu ở mục đang mở?', action: go, label: 'Bỏ thay đổi' });
+      else go();
     },
     [dirty],
   );
@@ -294,7 +297,7 @@ export function CurriculumEditor() {
         <div className="flex items-start justify-between gap-4">
           <PageHeader
             title="Khung chương trình"
-            description="Chia khoá thành các phần, mỗi phần gồm bài giảng, trắc nghiệm, bài thi thử hoặc bài tập coding. Mọi thay đổi được lưu ngay."
+            description="Chia khoá thành các phần, mỗi phần gồm bài giảng, trắc nghiệm, bài thi thử hoặc bài tập lập trình. Mọi thay đổi được lưu ngay."
           />
           {/* Kéo thả / đổi tên / xoá không có nút để quay → báo tạm ở đây; lỗi đã toast. */}
           {pending > 0 && (
@@ -334,7 +337,7 @@ export function CurriculumEditor() {
                 setPendingConfirm(null);
               }}
             >
-              Đồng ý
+              {pendingConfirm?.label ?? 'Đồng ý'}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

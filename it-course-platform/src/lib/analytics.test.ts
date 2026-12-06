@@ -11,6 +11,7 @@ test('định dạng số kiểu Việt Nam', () => {
 test('lời khuyên của cờ có tên phương án', () => {
   assert.match(flagText('dead_distractor', 'print total = 0'), /"print total = 0" gần như không ai chọn/);
   assert.match(flagText('negative_d'), /kiểm tra lại đáp án đúng/);
+  assert.match(flagText('uncertain_d'), /có thể chỉ do ngẫu nhiên/);
   // Phương án đã có ngoặc kép thì không bọc thêm lớp nữa.
   assert.match(flagText('attractive_distractor', '"object"'), /^Phương án sai "object" được chọn/);
 });
@@ -19,9 +20,9 @@ test('lý do nguy cơ nói bằng con số của chính học viên', () => {
   assert.equal(reasonText({ code: 'inactive', days: 21 }), '21 ngày chưa vào học');
   assert.equal(
     reasonText({ code: 'lagging', lagPts: 34, peerMedianPct: 55, band: '14–30' }),
-    'Chậm hơn bạn cùng lứa 34 điểm % (trung vị nhóm ghi danh 14–30 ngày: 55%)',
+    'Tiến độ 21%, người ghi danh cùng đợt (14–30 ngày) đạt 55%',
   );
-  assert.equal(reasonText({ code: 'low_quiz', avgFirstPct: 48, gapPts: 22 }), 'Quiz lượt đầu TB 48%, dưới điểm đạt 22 điểm');
+  assert.equal(reasonText({ code: 'low_quiz', avgFirstPct: 48, gapPts: 22 }), 'Quiz lượt đầu trung bình 48%, dưới điểm đạt 22 điểm');
 });
 
 test('tên gọi + thay {ten}', () => {
