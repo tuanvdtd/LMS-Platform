@@ -2,9 +2,8 @@
 
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-// Mark của Recharts dùng mã màu (DESIGN.md: ngoại lệ duy nhất) theo token primary / slate; lưới, chữ trục dùng biến CSS như revenue-chart.
-const PASS = '#2563eb';
-const BELOW = '#94a3b8';
+const PASS = 'var(--primary)';
+const BELOW = 'var(--muted-foreground)';
 
 export function ScoreHistogram({ bins, passPct }: { bins: { fromPct: number; toPct: number; count: number }[]; passPct: number }) {
   const data = bins.map((b) => ({ label: `${b.fromPct}–${b.toPct}`, count: b.count, pass: b.fromPct >= passPct }));
@@ -23,7 +22,7 @@ export function ScoreHistogram({ bins, passPct }: { bins: { fromPct: number; toP
           />
           <Bar dataKey="count" radius={[4, 4, 0, 0]}>
             {data.map((d) => (
-              <Cell key={d.label} fill={d.pass ? PASS : BELOW} />
+              <Cell key={d.label} fill={d.pass ? PASS : BELOW} fillOpacity={d.pass ? 1 : 0.45} />
             ))}
           </Bar>
         </BarChart>

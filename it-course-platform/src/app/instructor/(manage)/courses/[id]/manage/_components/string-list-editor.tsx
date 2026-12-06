@@ -11,6 +11,11 @@ import type { GoalsListName, GoalsValues } from './goals-form';
 
 export const MAX_ITEMS = 10;
 export const MAX_ITEM_LENGTH = 160;
+const ADD_LABEL: Record<GoalsListName, string> = {
+  learningObjectives: 'Thêm mục tiêu',
+  requirements: 'Thêm yêu cầu',
+  targetAudience: 'Thêm đối tượng',
+};
 
 type Props = {
   name: GoalsListName;
@@ -47,7 +52,7 @@ export function StringListEditor({ name, anchor, title, hint, placeholder, min, 
                   <Input
                     placeholder={placeholder}
                     maxLength={MAX_ITEM_LENGTH}
-                    className="h-10 pr-14"
+                    className="h-10 pr-18"
                     aria-label={`${title} – ô ${i + 1}`}
                     aria-invalid={!!error}
                     {...register(`${name}.${i}.value`)}
@@ -81,7 +86,7 @@ export function StringListEditor({ name, anchor, title, hint, placeholder, min, 
           disabled={fields.length >= MAX_ITEMS}
           onClick={() => append({ value: '' })}
         >
-          <Plus data-icon="inline-start" /> Thêm câu trả lời
+          <Plus data-icon="inline-start" /> {ADD_LABEL[name]}
         </Button>
         <span
           className={cn(
@@ -89,7 +94,7 @@ export function StringListEditor({ name, anchor, title, hint, placeholder, min, 
             filled >= min ? 'text-success' : 'text-warning',
           )}
         >
-          {filled >= min ? <><Check className="size-3.5" strokeWidth={3} aria-hidden />Đủ yêu cầu</> : `Cần thêm ${min - filled}`}
+          {filled >= min ? <><Check className="size-3.5" strokeWidth={3} aria-hidden />Đủ yêu cầu</> : `Cần thêm ${min - filled} mục`}
         </span>
       </CardFooter>
     </Card>
@@ -100,7 +105,7 @@ function Remaining({ control, name, index }: { control: Control<GoalsValues>; na
   const value = useWatch({ control, name: `${name}.${index}.value` });
   return (
     <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono text-xs text-muted-foreground">
-      {MAX_ITEM_LENGTH - (value?.length ?? 0)}
+      {value?.length ?? 0}/{MAX_ITEM_LENGTH}
     </span>
   );
 }

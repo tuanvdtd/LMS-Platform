@@ -1,18 +1,25 @@
 'use client';
 
 import Link from 'next/link';
-import { Check, ChevronLeft, CircleAlert, Eye, Lock } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Check, ChevronLeft, CircleAlert, Eye, Lock, Users } from 'lucide-react';
 import { CourseStatusBadge } from '@/components/shared/course-status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
+import { fmtNum } from '@/lib/analytics';
 import { ChecklistSidebar } from './checklist-sidebar';
 import { useCourse } from './course-provider';
 import { GuardedLink } from './guarded-link';
 
 // Toàn màn hình: thanh trên + sidebar checklist, không dùng layout /instructor.
 // Thanh trên luôn tối (cả light/dark mode) để tách khỏi vùng soạn thảo.
+// Trang có nội dung học viên thấy ngay sau khi lưu.
+const LIVE_PAGES = ['goals', 'basics', 'curriculum'];
+
 export function CourseManageShell({ children }: { children: React.ReactNode }) {
   const { course, dirty } = useCourse();
+  const pathname = usePathname();
+  const live = course.status === 'published' && LIVE_PAGES.some((p) => pathname.endsWith(`/manage/${p}`));
   return (
     <div className="flex min-h-screen flex-col bg-muted">
       <header className="sticky top-0 z-20 flex h-15 items-center gap-3.5 bg-ink pr-4 pl-3 text-ink-foreground">
@@ -28,14 +35,14 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
         <CourseStatusBadge status={course.status} />
         <div className="flex-1" />
         {dirty ? (
-          <span className="hidden items-center gap-2 text-sm text-brand-accent sm:flex">
+          <span className="flex shrink-0 items-center gap-2 text-sm text-brand-accent">
             <span className="size-2 rounded-full bg-brand-accent" aria-hidden />
-            Có thay đổi chưa lưu
+            <span className="max-sm:sr-only">Có thay đổi chưa lưu</span>
           </span>
         ) : (
-          <span className="hidden items-center gap-1.5 text-sm text-ink-muted sm:flex">
-            <Check className="size-3.5" />
-            Đã lưu mọi thay đổi
+          <span className="flex shrink-0 items-center gap-1.5 text-sm text-ink-muted">
+            <Check className="size-3.5" aria-hidden />
+            <span className="max-sm:sr-only">Đã lưu mọi thay đổi</span>
           </span>
         )}
         {/* Mở tab mới: trang quản lý (và thay đổi chưa lưu) vẫn còn nguyên. */}
@@ -64,7 +71,17 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
               <Alert className="border-warning-border bg-warning-soft text-warning">
                 <Lock />
                 <AlertDescription className="text-inherit">
-                  Khoá đang chờ duyệt nên tạm khoá chỉnh sửa. Bạn sẽ nhận thông báo khi có kết quả.
+                  Khoá đang chờ duyệt nên tạm khoá chỉnh sửa. Bạn sẽ nhận thông báo và email khi có kết quả.
+                </AlertDescription>
+              </Alert>
+            )}
+            {live && (
+              <Alert>
+                <Users />
+                <AlertDescription className="text-foreground">
+                  {course.enrollmentCount > 0
+                    ? `Khoá đang bán: thay đổi bạn lưu sẽ hiện ngay với ${fmtNum(course.enrollmentCount)} học viên đã ghi danh.`
+                    : 'Khoá đang bán: thay đổi bạn lưu sẽ hiện ngay trên trang khoá học.'}
                 </AlertDescription>
               </Alert>
             )}

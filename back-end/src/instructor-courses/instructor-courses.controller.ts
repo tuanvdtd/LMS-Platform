@@ -1,9 +1,9 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import type { AuthSession } from '../auth/auth.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
-import { createCourseSchema, mediaKeySchema, priceSchema, updateCourseSchema } from './instructor-courses.schemas.js';
-import type { CreateCourseInput, MediaKeyInput, PriceInput, UpdateCourseInput } from './instructor-courses.schemas.js';
+import { createCourseSchema, listCoursesQuery, mediaKeySchema, priceSchema, updateCourseSchema } from './instructor-courses.schemas.js';
+import type { CreateCourseInput, ListCoursesQuery, MediaKeyInput, PriceInput, UpdateCourseInput } from './instructor-courses.schemas.js';
 import { InstructorCoursesService } from './instructor-courses.service.js';
 
 type User = AuthSession['user'];
@@ -19,8 +19,14 @@ export class InstructorCoursesController {
   }
 
   @Get()
-  list(@CurrentUser() user: User) {
-    return this.courses.list(user.id);
+  list(@CurrentUser() user: User, @Query(new ZodValidationPipe(listCoursesQuery)) q: ListCoursesQuery) {
+    return this.courses.list(user.id, q);
+  }
+
+  // Ô chọn khoá (lọc Hỏi đáp, khoá liên quan của bài viết): đủ mọi khoá, không phân trang. Khai trước ':id'.
+  @Get('options')
+  options(@CurrentUser() user: User) {
+    return this.courses.options(user.id);
   }
 
   @Get(':id')

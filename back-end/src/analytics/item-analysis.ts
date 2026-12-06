@@ -11,7 +11,14 @@ export const P_EASY = 0.9;
 export const P_HARD = 0.3;
 export const DISTRACTOR_DEAD = 0.05;
 
-export type FlagCode = 'negative_d' | 'low_d' | 'too_easy' | 'too_hard' | 'dead_distractor' | 'attractive_distractor';
+export type FlagCode =
+  | 'negative_d'
+  | 'low_d'
+  | 'uncertain_d'
+  | 'too_easy'
+  | 'too_hard'
+  | 'dead_distractor'
+  | 'attractive_distractor';
 export type ItemStatus = 'good' | 'review' | 'fix' | 'insufficient';
 export type Flag = { code: FlagCode; optionId?: string };
 export type ItemQuestion = { id: string; type: 'single_choice' | 'multiple_choice'; options: { id: string; isCorrect: boolean }[] };
@@ -66,8 +73,13 @@ export function analyzeItems(questions: ItemQuestion[], attempts: ItemAnswer[][]
     const p = mean(rows.map((r) => r.correct));
     const { d, se, pUpper, pLower } = discrimination(rows);
     const flags = n >= ITEM_MIN_N ? flagsOf(q, p, d, se, options) : [];
-    const status: ItemStatus =
+    let status: ItemStatus =
       n < ITEM_MIN_N ? 'insufficient' : flags.some((f) => f.code === 'negative_d') ? 'fix' : flags.length ? 'review' : 'good';
+    // D dưới ngưỡng nhưng chưa bật cờ chỉ vì sai số: không gọi là "Tốt", báo chưa đủ dữ liệu để kết luận.
+    if (status === 'good' && d !== null && d < D_LOW) {
+      status = 'insufficient';
+      flags.push({ code: 'uncertain_d' });
+    }
     return { id: q.id, n, p, d, dSe: se, pUpper, pLower, options, status, flags };
   });
 }

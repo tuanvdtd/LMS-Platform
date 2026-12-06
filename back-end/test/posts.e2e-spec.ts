@@ -245,8 +245,12 @@ describe('Blog (e2e)', () => {
         reason: 'Quảng cáo trá hình',
       }).expect(200);
       expect(removed.body.status).toBe('removed');
-      const mine = (await me('get', '?status=removed', author).expect(200)).body as { id: string; removedReason: string }[];
-      expect(mine.find((p) => p.id === postId)?.removedReason).toBe('Quảng cáo trá hình');
+      type Page = { items: { id: string; removedReason: string }[]; counts: Record<string, number>; pageSize: number };
+      const mine = (await me('get', '?status=removed', author).expect(200)).body as Page;
+      expect(mine.items.find((p) => p.id === postId)?.removedReason).toBe('Quảng cáo trá hình');
+      expect(mine.counts.removed).toBeGreaterThanOrEqual(1);
+      const found = (await me('get', `?q=${encodeURIComponent(`tieu de moi ${TAG}`)}`, author).expect(200)).body as Page;
+      expect(found.items.map((p) => p.id)).toEqual([postId]);
       expect((await me('post', `/${postId}/publish`, author).expect(409)).body.code).toBe('POST_REMOVED');
       const restored = await call('post', `/api/admin/posts/${postId}/restore`, admin.cookie).expect(200);
       expect(restored.body.status).toBe('draft');

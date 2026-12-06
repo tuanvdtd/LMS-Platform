@@ -13,7 +13,6 @@ import { ActivityChart } from './activity-chart';
 import { EngagementKpis } from './engagement-kpis';
 import { LecturesTable } from './lectures-table';
 import { ProgressList } from './progress-list';
-import { RetentionPanel } from './retention-panel';
 
 export function EngagementView() {
   return (
@@ -53,8 +52,7 @@ function EngagementBody({ courseId }: { courseId: string }) {
       <EngagementKpis data={data} />
       <ActivityChart weekly={data.weekly} />
       <ProgressList courseId={courseId} progress={data.progress} videoIds={new Set(data.lectures.map((l) => l.itemId))} />
-      <LecturesTable lectures={data.lectures} selectedId={selectedId} />
-      {selectedId && <RetentionPanel itemId={selectedId} enrolled={data.enrolled} defaultLecture={data.defaultLecture} />}
+      <LecturesTable lectures={data.lectures} selectedId={selectedId} enrolled={data.enrolled} defaultLecture={data.defaultLecture} />
     </div>
   );
 }

@@ -67,6 +67,22 @@ export interface MyPostRow {
   commentCount: number;
 }
 
+// Dòng ở danh sách "Bài viết của tôi": excerpt là tóm tắt tác giả nhập, trống thì đoạn đầu bài.
+export interface MyPostListItem extends MyPostRow {
+  coverUrl: string | null;
+  readingMinutes: number;
+  excerpt: string | null;
+  topics: string[];
+}
+
+export interface MyPostPage {
+  items: MyPostListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: Record<PostStatus, number>;
+}
+
 export interface MyPost extends MyPostRow {
   excerpt: string | null;
   coverUrl: string | null;

@@ -223,10 +223,7 @@ export function StatCard({
       </p>
       <div className="flex items-center gap-2">
         {change !== undefined && (
-          <span
-            className="text-xs font-semibold flex items-center gap-0.5"
-            style={{ color: pos ? 'var(--skill-strong)' : 'var(--skill-weak)' }}
-          >
+          <span className={`text-xs font-semibold flex items-center gap-0.5 ${pos ? 'text-success' : 'text-danger'}`}>
             {pos ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
             {Math.abs(change).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với kỳ trước
           </span>

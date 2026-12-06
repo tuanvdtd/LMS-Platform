@@ -235,12 +235,12 @@ function Editor({
             <p className="text-sm font-medium text-muted-foreground">{ITEM_TYPE_LABEL.coding_exercise}</p>
             <h1 className="text-2xl font-bold tracking-tight break-words">{exercise.title}</h1>
             {exercise.isPublished ? (
-              <Badge className="bg-(--skill-strong-bg) text-foreground">
+              <Badge variant="success">
                 <CircleCheck data-icon="inline-start" />
                 Đã xuất bản
               </Badge>
             ) : (
-              <Badge className="bg-(--skill-mid-bg) text-foreground">
+              <Badge variant="secondary">
                 <CircleDashed data-icon="inline-start" />
                 Chưa xuất bản
               </Badge>
@@ -249,6 +249,7 @@ function Editor({
           <div className="flex w-full flex-col gap-1.5 sm:w-auto sm:max-w-72 sm:items-end">
             <Button
               size="lg"
+              variant={exercise.isPublished ? 'outline' : 'default'}
               className="w-full sm:w-auto"
               disabled={locked || codeDirty || verifying}
               aria-busy={verifying || undefined}
@@ -262,7 +263,7 @@ function Editor({
               ) : (
                 <>
                   <ShieldCheck data-icon="inline-start" />
-                  Kiểm tra lời giải & xuất bản
+                  {exercise.isPublished ? 'Kiểm tra lại lời giải' : 'Kiểm tra lời giải & xuất bản'}
                 </>
               )}
             </Button>
@@ -271,7 +272,9 @@ function Editor({
                 ? 'Lưu Code & test trước khi kiểm tra.'
                 : verifying
                   ? 'Có thể mất tới vài chục giây với nhiều test.'
-                  : 'Chạy lời giải mẫu với mọi test; pass hết thì bài được xuất bản.'}
+                  : exercise.isPublished
+                    ? 'Chạy lại lời giải mẫu với mọi test.'
+                    : 'Chạy lời giải mẫu với mọi test; pass hết thì bài được xuất bản.'}
             </p>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { api } from '@/lib/api/client';
 import type {
-  AnalyticsCourse, AssessmentsOverview, ClassSkills, Engagement, ExerciseAnalytics, Funnel, InstructorOverview, NudgeKind, NudgeResult, QuizAnalytics, RevenueRange, Retention, Sales, StudentDetail, StudentFilter, StudentsAnalytics,
+  AnalyticsCourse, AssessmentsOverview, Engagement, ExerciseAnalytics, Funnel, InstructorOverview, NudgeKind, NudgeResult, QuizAnalytics, RevenueRange, Retention, Sales, StudentDetail, StudentFilter, StudentsAnalytics,
 } from '@/types/analytics';
 
 // API dashboard phân tích của giảng viên. Chỉ gọi từ client component.
@@ -10,7 +10,6 @@ export const listAnalyticsCourses = () => api.get<AnalyticsCourse[]>(`${base}/co
 export const getAssessments = (courseId: string) => api.get<AssessmentsOverview>(`${base}/courses/${courseId}/assessments`).then((r) => r.data);
 export const getQuizAnalytics = (quizId: string) => api.get<QuizAnalytics>(`${base}/quizzes/${quizId}`).then((r) => r.data);
 export const getExerciseAnalytics = (exerciseId: string) => api.get<ExerciseAnalytics>(`${base}/exercises/${exerciseId}`).then((r) => r.data);
-export const getClassSkills = (courseId: string) => api.get<ClassSkills>(`${base}/courses/${courseId}/skills`).then((r) => r.data);
 export const getStudents = (courseId: string, params: { level: StudentFilter; page: number }) =>
   api.get<StudentsAnalytics>(`${base}/courses/${courseId}/students`, { params }).then((r) => r.data);
 

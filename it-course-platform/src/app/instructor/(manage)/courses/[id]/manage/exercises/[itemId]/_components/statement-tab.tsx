@@ -1,17 +1,15 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
 import { Controller, useFieldArray, type UseFormReturn } from 'react-hook-form';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { z } from 'zod';
-import '@uiw/react-md-editor/markdown-editor.css';
 import { Markdown } from '@/components/markdown';
+import { MarkdownEditor } from '@/components/markdown-input';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import {
   type Difficulty,
@@ -24,11 +22,6 @@ import {
   type UpdateExercisePayload,
 } from '@/types/exercise';
 
-// Editor chỉ chạy ở client (đụng window) → tắt SSR.
-const MDEditor = dynamic(() => import('@uiw/react-md-editor'), {
-  ssr: false,
-  loading: () => <Skeleton className="h-60 w-full" />,
-});
 
 const NONE = 'none';
 const DIFFICULTY: Record<Difficulty, string> = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
@@ -101,7 +94,7 @@ export function StatementTab({
           name="instructions"
           render={({ field }) => (
             <div className="quiz-md" data-color-mode={colorMode}>
-              <MDEditor
+              <MarkdownEditor
                 value={field.value}
                 onChange={(v) => field.onChange(v ?? '')}
                 preview="edit"
@@ -244,7 +237,7 @@ export function StatementTab({
           name="solutionExplanation"
           render={({ field }) => (
             <div className="quiz-md" data-color-mode={colorMode}>
-              <MDEditor
+              <MarkdownEditor
                 value={field.value}
                 onChange={(v) => field.onChange(v ?? '')}
                 preview="edit"

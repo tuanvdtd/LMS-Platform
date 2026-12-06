@@ -97,13 +97,15 @@ export function PayoutHistory() {
           </div>
         </>
       )}
-      <div className="flex items-center justify-between gap-3 border-t px-5 py-3">
-        <span className="text-xs text-muted-foreground">
-          <span className="hidden sm:inline">{total === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} trong </span>
-          {total} kỳ thanh toán
-        </span>
-        <ClientPagination page={page} pageCount={pageCount} onPageChange={setPage} />
-      </div>
+      {pageCount > 1 && (
+        <div className="flex items-center justify-between gap-3 border-t px-5 py-3">
+          <span className="text-xs text-muted-foreground">
+            <span className="hidden sm:inline">{(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} trong </span>
+            {total} kỳ thanh toán
+          </span>
+          <ClientPagination page={page} pageCount={pageCount} onPageChange={setPage} />
+        </div>
+      )}
     </section>
   );
 }

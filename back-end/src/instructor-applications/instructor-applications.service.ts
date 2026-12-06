@@ -105,7 +105,7 @@ export class InstructorApplicationsService {
     if (opts.refresh) await this.refreshQuietly(userId);
     const [user, profile, app, { sharePct }, own] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, image: true } }),
-      this.prisma.instructorProfile.findUnique({ where: { userId }, select: { userId: true } }),
+      this.prisma.instructorProfile.findUnique({ where: { userId }, select: { bankBin: true } }),
       this.prisma.instructorApplication.findUnique({ where: { userId } }),
       this.revenue.getSharePct(),
       // Điền sẵn bước "Thông tin cá nhân" bằng hồ sơ đã có ở Cài đặt, để không phải gõ lại.
@@ -133,6 +133,7 @@ export class InstructorApplicationsService {
       identity: { status: app?.identityStatus ?? null, name: app?.identityName ?? null, issue: app?.identityIssue ?? null },
       missing: done ? [] : applicationMissing(a, user.image),
       revenueSharePct: sharePct,
+      payoutReady: !!profile?.bankBin,
     };
   }
 

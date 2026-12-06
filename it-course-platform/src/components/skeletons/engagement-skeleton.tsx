@@ -22,7 +22,7 @@ export function RetentionSkeleton() {
   );
 }
 
-// Thân trang Hành vi học: 3 thẻ chỉ số, biểu đồ 12 tuần, danh sách 6 dòng, bảng 5 dòng, đường giữ chân.
+// Thân trang Hành vi học: 3 thẻ chỉ số, biểu đồ 12 tuần, danh sách 6 dòng, bảng video mở sẵn đường giữ chân bài đầu.
 export function EngagementBody() {
   return (
     <div className="flex flex-col gap-6" role="status" aria-busy="true" aria-label="Đang tải">
@@ -40,11 +40,12 @@ export function EngagementBody() {
         ))}
       </PanelSkeleton>
       <PanelSkeleton>
-        {Array.from({ length: 5 }, (_, i) => (
+        <Skeleton className="h-12 w-full" />
+        <RetentionSkeleton />
+        {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-12 w-full" />
         ))}
       </PanelSkeleton>
-      <RetentionSkeleton />
     </div>
   );
 }

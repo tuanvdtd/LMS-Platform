@@ -8,5 +8,6 @@ example/
 /schema-database.md
 /tools
 .claude/
-.impeccable/
+.impeccable/*
+!.impeccable/design-full.md
 /source.md

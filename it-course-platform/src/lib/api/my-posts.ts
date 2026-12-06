@@ -1,11 +1,11 @@
 import { api } from '@/lib/api/client';
-import type { MyPost, MyPostRow, PostStatus, PostUploadTicket, SavePostPayload } from '@/types/post';
+import type { MyPost, MyPostPage, PostStatus, PostUploadTicket, SavePostPayload } from '@/types/post';
 
 // Khu "Bài viết của tôi" + thao tác của admin. Chỉ gọi từ client component (cần cookie session).
 export const getPostPermission = () => api.get<{ canWrite: boolean }>('/me/posts/permission').then((r) => r.data);
 
-export const listMyPosts = (status?: PostStatus) =>
-  api.get<MyPostRow[]>('/me/posts', { params: status ? { status } : undefined }).then((r) => r.data);
+export const listMyPosts = (params: { status?: PostStatus; q?: string; page?: number }) =>
+  api.get<MyPostPage>('/me/posts', { params }).then((r) => r.data);
 
 export const getMyPost = (id: string) => api.get<MyPost>(`/me/posts/${id}`).then((r) => r.data);
 

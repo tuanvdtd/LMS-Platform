@@ -10,15 +10,23 @@ const VN = 7 * 3_600_000;
 type Range = RevenueQuery['range'];
 export type RevenuePoint = { key: string; earned: number; gross: number; sales: number };
 
-// verified = hồ sơ xác minh có tài khoản nhận tiền (cùng điều kiện đặt giá ở price-guard.ts); canSell = verified + có khoá giá > 0.
-// FE chọn câu hướng dẫn theo hai cờ: chưa xác minh → "Xác minh hồ sơ…"; đã xác minh mà chưa có khoá có phí → "Đặt giá cho khoá…".
+export type SellStatus = 'not_premium' | 'missing_payout' | 'no_paid_course' | 'ready';
+
+// Hai điều kiện đặt giá > 0 ở price-guard.ts tách riêng: có hồ sơ cao cấp, rồi mới tới tài khoản nhận tiền.
+// canSell chỉ cần cao cấp + có khoá có phí: khoá đã bán thì vẫn hiện doanh thu dù tài khoản nhận tiền chưa khai.
 export async function sellState(prisma: PrismaService, instructorId: string) {
   const [profile, paid] = await Promise.all([
     prisma.instructorProfile.findUnique({ where: { userId: instructorId }, select: { bankBin: true } }),
     prisma.course.count({ where: { instructorId, priceAmount: { gt: 0 } } }),
   ]);
-  const verified = !!profile?.bankBin;
-  return { verified, canSell: verified && paid > 0 };
+  const sellStatus: SellStatus = !profile
+    ? 'not_premium'
+    : !profile.bankBin
+      ? 'missing_payout'
+      : paid > 0
+        ? 'ready'
+        : 'no_paid_course';
+  return { sellStatus, canSell: !!profile && paid > 0 };
 }
 
 // Khoảng của biểu đồ doanh thu: 30 ngày (theo ngày) / 12 tháng lịch (theo tháng, gồm tháng này). Bảng so sánh khoá dùng chung `from`
@@ -119,7 +127,7 @@ export class SalesAnalyticsService {
     });
     rows.sort((a, b) => b.earned - a.earned || b.newEnrollments - a.newEnrollments);
     const totals = series.reduce((t, p) => ({ earned: t.earned + p.earned, gross: t.gross + p.gross, sales: t.sales + p.sales }), { earned: 0, gross: 0, sales: 0 });
-    return { verified: sell.verified, canSell: sell.canSell, range, series, totals, courses: rows };
+    return { sellStatus: sell.sellStatus, canSell: sell.canSell, range, series, totals, courses: rows };
   }
 
   async funnel(courseId: string, instructorId: string, { days }: FunnelQuery) {

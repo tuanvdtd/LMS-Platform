@@ -18,7 +18,12 @@ export const listPostsQuery = z.object({
 });
 export type ListPostsQuery = z.output<typeof listPostsQuery>;
 
-export const myPostsQuery = z.object({ status: z.enum(PostStatus).optional() });
+export const MY_POSTS_PAGE_SIZE = 10;
+export const myPostsQuery = z.object({
+  status: z.enum(PostStatus).optional(),
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+});
 export type MyPostsQuery = z.output<typeof myPostsQuery>;
 
 // PATCH /me/posts/:id. Mọi trường tuỳ chọn: trình soạn tự lưu từng phần. Điều kiện xuất bản kiểm ở service.

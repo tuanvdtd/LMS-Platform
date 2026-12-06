@@ -252,7 +252,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
       role="toolbar"
       aria-label="Định dạng"
       // Desktop: tự xuống dòng khi hẹp (không thanh cuộn, không cắt nút). Mobile: một hàng vuốt ngang, ẩn thanh cuộn.
-      className="sticky top-[7.25rem] z-10 flex flex-wrap items-center gap-y-1 border-y bg-card px-4 py-1.5 sm:px-6 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none]"
+      className="sticky top-15 z-10 flex flex-wrap items-center gap-y-1 border-y bg-card px-4 py-1.5 sm:px-6 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none]"
     >
       <div className="flex shrink-0 items-center gap-0.5">
         <Button variant="ghost" size="icon-sm" aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)" disabled={!s.canUndo} onClick={() => run().undo().run()}>

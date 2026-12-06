@@ -1,12 +1,15 @@
 import { api } from '@/lib/api/client';
-import type { CourseDetail, CourseListItem, Ref, UpdateCoursePayload } from '@/types/instructor-course';
+import type { CourseDetail, CourseOption, CoursePage, CourseStatus, Ref, UpdateCoursePayload } from '@/types/instructor-course';
 
 // API giảng viên. Chỉ gọi từ client component:
 // cần cookie session (api có withCredentials, 401 → interceptor chuyển /login).
 export const createCourse = (title: string) =>
   api.post<{ id: string }>('/instructor/courses', { title }).then((r) => r.data);
 
-export const listMyCourses = () => api.get<CourseListItem[]>('/instructor/courses').then((r) => r.data);
+export const listMyCourses = (params: { status?: CourseStatus; q?: string; page?: number }) =>
+  api.get<CoursePage>('/instructor/courses', { params }).then((r) => r.data);
+
+export const listCourseOptions = () => api.get<CourseOption[]>('/instructor/courses/options').then((r) => r.data);
 
 export const getCourse = (id: string) => api.get<CourseDetail>(`/instructor/courses/${id}`).then((r) => r.data);
 

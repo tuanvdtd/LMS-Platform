@@ -1,4 +1,4 @@
-import type { FlagCode, FunnelStepKey, GainBand, ItemStatus, NudgeKind, RiskLevel, RiskReason, SkipReason, Verdict } from '@/types/analytics';
+import type { FlagCode, FunnelStepKey, ItemStatus, NudgeKind, RiskLevel, RiskReason, SkipReason, Verdict } from '@/types/analytics';
 import { formatDuration } from '../types/curriculum.ts';
 
 // Nhãn + định dạng cho dashboard phân tích. Thuần (chỉ import type) để chạy node --test.
@@ -29,13 +29,6 @@ export const VERDICT_META: Record<Verdict, { label: string; tone: Tone }> = {
   compile_error: { label: 'Compile Error', tone: 'tertiary' },
 };
 
-// Normalized gain (Hake 1998).
-export const GAIN_META: Record<GainBand, { label: string; tone: Tone }> = {
-  low: { label: 'Tăng thấp', tone: 'warning' },
-  medium: { label: 'Tăng trung bình', tone: 'info' },
-  high: { label: 'Tăng cao', tone: 'success' },
-};
-
 const nf = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
 const DAY = 86_400_000;
 
@@ -61,6 +54,8 @@ export function flagText(code: FlagCode, option?: string): string {
       return 'Nhóm điểm cao sai nhiều hơn nhóm điểm thấp: kiểm tra lại đáp án đúng hoặc câu chữ mơ hồ.';
     case 'low_d':
       return 'Câu không tách được người đã nắm bài và người chưa nắm.';
+    case 'uncertain_d':
+      return 'Độ phân biệt còn thấp, nhưng với số lượt hiện có thì chênh lệch này có thể chỉ do ngẫu nhiên. Xem lại khi có thêm lượt làm.';
     case 'too_easy':
       return 'Gần như ai cũng đúng. Có thể giữ nếu đây là câu khởi động.';
     case 'too_hard':
@@ -77,9 +72,9 @@ export function reasonText(r: RiskReason): string {
     case 'inactive':
       return `${r.days} ngày chưa vào học`;
     case 'lagging':
-      return `Chậm hơn bạn cùng lứa ${fmtNum(r.lagPts)} điểm % (trung vị nhóm ghi danh ${r.band} ngày: ${fmtPct(r.peerMedianPct)})`;
+      return `Tiến độ ${fmtPct(Math.max(0, r.peerMedianPct - r.lagPts))}, người ghi danh cùng đợt (${r.band} ngày) đạt ${fmtPct(r.peerMedianPct)}`;
     case 'low_quiz':
-      return `Quiz lượt đầu TB ${fmtPct(r.avgFirstPct)}, dưới điểm đạt ${fmtNum(r.gapPts)} điểm`;
+      return `Quiz lượt đầu trung bình ${fmtPct(r.avgFirstPct)}, dưới điểm đạt ${fmtNum(r.gapPts)} điểm`;
   }
 }
 

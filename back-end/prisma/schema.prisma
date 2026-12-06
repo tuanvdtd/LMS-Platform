@@ -1300,7 +1300,7 @@ model Certificate {
 // ============================================================================
 //  10. BỘ ĐẾM CHO DASHBOARD
 //  Chỉ giữ bộ đếm cho tín hiệu KHÔNG có dữ liệu gốc (lượt xem trang, giỏ, đoạn video). Chỉ số còn lại
-//  (chất lượng câu hỏi, bài code, nguy cơ bỏ học, năng lực lớp) tính trực tiếp từ dữ liệu gốc ở src/analytics.
+//  (chất lượng câu hỏi, bài code, nguy cơ bỏ học) tính trực tiếp từ dữ liệu gốc ở src/analytics.
 // ============================================================================
 
 enum CourseEventKind {

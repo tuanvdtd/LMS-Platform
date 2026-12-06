@@ -1,15 +1,12 @@
 import { exerciseStats } from '../../src/analytics/exercise-stats.ts';
 import { analyzeItems, firstAttempts } from '../../src/analytics/item-analysis.ts';
 import { assessRisk } from '../../src/analytics/risk.ts';
-import { topicGain } from '../../src/analytics/skill-gain.ts';
-import { masteryPct } from '../../src/skills/skill-elo.ts';
 import { SHOWCASE } from './data/analytics-demo.ts';
 import { SEED_DATA } from './data/index.ts';
 import { DAY, mulberry32 } from './rng.ts';
 import { computeRetention } from '../../src/analytics/video-retention.ts';
 import { planWatching } from './watching.ts';
 import { planShowcase, planShowcaseLearners } from './showcase.ts';
-import { planSkillHistory } from './skills.ts';
 
 // Kiểm chứng dashboard: chạy đúng planner của seed rồi đưa thẳng vào hàm phân tích của BE, khẳng định các lỗi cài sẵn
 // được phát hiện (cùng tinh thần đo gợi ý bằng Precision@K). Không cần DB.
@@ -34,7 +31,7 @@ const learners = planShowcaseLearners(rng, {
 }).map((l, i) => ({ ...l, userId: `u${i}` }));
 const plan = planShowcase(rng, {
   now, course: { id: 'course', items, quiz, exercise }, learners,
-  params: SHOWCASE.questions, bugs: SHOWCASE.bugs, exerciseB: SHOWCASE.exerciseB, gainRating: SHOWCASE.gainRating, id,
+  params: SHOWCASE.questions, bugs: SHOWCASE.bugs, exerciseB: SHOWCASE.exerciseB, id,
 });
 const firsts = firstAttempts(plan.attempts);
 
@@ -74,19 +71,6 @@ describe('khoá trình diễn: dashboard phát hiện đúng lỗi cài sẵn', 
       if (p === 'finisher') expect(risks.get(u)!.level).toBe('done');
       if (p === 'steady') expect(risks.get(u)!.level).not.toBe('high');
     }
-  });
-
-  it('topic javascript: ≥ 20 cặp trước/sau ghi danh, g mức trung bình', () => {
-    const pool = Array.from({ length: 60 }, (_, i) => ({ id: `q${i}`, rating: [1050, 1200, 1350][i % 3], answerCount: 0, correctCount: 0 }));
-    const sp = planSkillHistory({
-      now,
-      learners: plan.skill.map((s) => ({ userId: s.userId, topicId: 'js', ability: s.schedule[0].ability, schedule: s.schedule })),
-      questions: new Map([['js', pool]]),
-    }, mulberry32(7));
-    const points = sp.attempts.map((a) => ({ userId: a.userId, at: a.finishedAt, pct: masteryPct(a.ratingAfter) }));
-    const gain = topicGain(plan.enrollments.map((e) => ({ userId: e.userId, enrolledAt: e.at })), points)!;
-    expect(gain.pairs).toBeGreaterThanOrEqual(20);
-    expect(gain.band).toBe('medium');
   });
 });
 

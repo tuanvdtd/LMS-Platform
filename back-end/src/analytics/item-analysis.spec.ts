@@ -67,14 +67,14 @@ describe('analyzeItems', () => {
     const [m] = analyzeItems([{ ...single, type: 'multiple_choice' }], rows);
     expect(codes(m)).toEqual(['dead_distractor:D']);
   });
-  it('D thấp nhưng còn nằm trong sai số do cỡ mẫu → không gắn "phân biệt kém"', () => {
+  it('D thấp nhưng còn nằm trong sai số do cỡ mẫu → không gắn "phân biệt kém", không gọi là Tốt', () => {
     const upper = [7, 8, 9, 17, 18, 19, 27, 28, 29, 37, 38, 39]; // điểm còn lại 7–9
     const lower = [0, 1, 2, 10, 11, 12, 20, 21, 22, 30, 31, 32]; // điểm còn lại 0–2
     const right = new Set([...upper.slice(0, 7), ...lower.slice(0, 6), 3, 4, 5, 6, 13, 14, 15, 16]);
     const [s] = analyzeItems([single], many(40, (i) => att(right.has(i) ? 'A' : ['B', 'C', 'D'][i % 3], i % 10)));
     expect(s.d).toBeCloseTo(7 / 12 - 6 / 12);
     expect(s.d! + s.dSe!).toBeGreaterThan(0.2);
-    expect(s).toMatchObject({ status: 'good', flags: [] });
+    expect(s).toMatchObject({ status: 'insufficient', flags: [{ code: 'uncertain_d' }] });
   });
   it('câu chưa có lượt nào → null, Chưa đủ dữ liệu', () => {
     const [s] = analyzeItems([single], [[{ questionId: 'z', selectedOptionIds: [], isCorrect: true, pointsAwarded: 1 }]]);

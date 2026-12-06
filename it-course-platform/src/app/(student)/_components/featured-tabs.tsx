@@ -9,17 +9,16 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { listPopularCourses } from '@/lib/api/catalog-client';
 import type { CourseCard } from '@/types/catalog';
+import { CategoryIcon } from './category-icon';
 
 const ALL = 'all';
 type TabState = CourseCard[] | 'loading' | 'error';
 
-// Khối 4 trang chủ khách. Tab "Tất cả" có sẵn từ server; tab danh mục tải khi bấm, nhớ kết quả.
 export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | null; categories: { slug: string; name: string }[] }) {
   const [tab, setTab] = useState(ALL);
   const [byTab, setByTab] = useState<Record<string, TabState>>({ [ALL]: initial ?? 'loading' });
 
-  // Trang tĩnh có thể được dựng đúng lúc BE tắt (initial = null) và giữ bản lỗi tới lần revalidate sau
-  // → gọi lại BE từ trình duyệt thay vì hiện lỗi ngay.
+  // initial = null khi trang tĩnh được dựng lúc BE tắt: gọi lại từ trình duyệt thay vì giữ lỗi tới lần revalidate
   useEffect(() => {
     if (initial) return;
     listPopularCourses().then(
@@ -30,7 +29,7 @@ export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | 
 
   function load(slug: string) {
     setByTab((m) => ({ ...m, [slug]: 'loading' }));
-    listPopularCourses(slug).then(
+    listPopularCourses(slug === ALL ? undefined : slug).then(
       (d) => setByTab((m) => ({ ...m, [slug]: d.items })),
       () => setByTab((m) => ({ ...m, [slug]: 'error' })),
     );
@@ -44,12 +43,12 @@ export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | 
   const state = byTab[tab] ?? 'loading';
 
   return (
-    <section aria-labelledby="guest-featured" className="border-y bg-muted">
-      <div className="mx-auto w-full max-w-screen-xl px-4 py-20 lg:py-28">
+    <section aria-labelledby="guest-featured" className="bg-background">
+      <div className="mx-auto w-full max-w-screen-xl px-4 py-16 lg:py-24">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <h2 id="guest-featured" className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">Khoá học nổi bật</h2>
-            <p className="mt-2 text-secondary-foreground">Khoá được học viên ghi danh nhiều nhất.</p>
+            <p className="mt-2 text-pretty text-secondary-foreground">Khoá được ghi danh nhiều nhất, chọn theo lĩnh vực bạn quan tâm.</p>
           </div>
           <Link href="/courses?sort=popular" className="flex min-h-6 shrink-0 items-center gap-1 py-1 text-sm font-medium text-primary hover:underline">
             Xem tất cả <ChevronRight className="size-3.5" aria-hidden />
@@ -61,11 +60,15 @@ export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | 
           <div className="-mx-4 mb-2.5 overflow-x-auto overflow-y-hidden px-4 pb-1.5">
             <TabsList variant="line">
               <TabsTrigger value={ALL}>Tất cả</TabsTrigger>
-              {categories.map((c) => <TabsTrigger key={c.slug} value={c.slug}>{c.name}</TabsTrigger>)}
+              {categories.map((c) => (
+                <TabsTrigger key={c.slug} value={c.slug}>
+                  <CategoryIcon slug={c.slug} className="size-4" />
+                  {c.name}
+                </TabsTrigger>
+              ))}
             </TabsList>
           </div>
 
-          {/* Một panel cho tab đang chọn → aria-controls của tab trỏ đúng vùng lưới. mb-2.5 + gap-2 của Tabs = 18px như wireframe. */}
           <TabsContent value={tab} className="text-base">
             {state === 'loading' ? (
               <div className={COURSE_GRID} role="status" aria-busy="true" aria-label="Đang tải">
@@ -75,12 +78,8 @@ export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | 
               <div className="flex flex-col items-center gap-3 rounded-2xl border px-6 py-12 text-center">
                 <span className="grid size-12 place-items-center rounded-full bg-secondary"><WifiOff className="size-5 text-muted-foreground" aria-hidden /></span>
                 <p className="font-semibold">Không tải được khoá học</p>
-                <p className="max-w-sm text-sm text-muted-foreground">Kết nối tới máy chủ gặp sự cố. Thử lại sau ít phút.</p>
-                {tab === ALL ? (
-                  <Link href="/courses" className={buttonVariants({ variant: 'outline' })}>Xem tất cả khoá học</Link>
-                ) : (
-                  <Button variant="outline" onClick={() => load(tab)}><RotateCw data-icon="inline-start" />Thử lại</Button>
-                )}
+                <p className="max-w-sm text-sm text-muted-foreground">Kết nối tới máy chủ gặp sự cố. Bấm thử lại, hoặc quay lại sau ít phút.</p>
+                <Button variant="outline" onClick={() => load(tab)}><RotateCw data-icon="inline-start" />Thử lại</Button>
               </div>
             ) : state.length === 0 ? (
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center">
@@ -91,7 +90,11 @@ export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | 
               </div>
             ) : (
               <div className={COURSE_GRID}>
-                {state.map((c) => <CatalogCourseCard key={c.id} course={c} />)}
+                {state.map((c, i) => (
+                  <div key={c.id} className={i < 4 ? 'contents' : 'hidden sm:contents'}>
+                    <CatalogCourseCard course={c} />
+                  </div>
+                ))}
               </div>
             )}
           </TabsContent>

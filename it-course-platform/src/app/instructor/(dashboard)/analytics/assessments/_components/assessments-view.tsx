@@ -129,7 +129,7 @@ function Overview({ courseId }: { courseId: string }) {
                   <TableCell className="text-right font-mono">{e.avgSubmissionsToPass === null ? '—' : fmtNum(e.avgSubmissionsToPass)}</TableCell>
                   <TableCell className="text-right font-mono">{fmtNum(e.stuck)}</TableCell>
                   <TableCell>
-                    <VerdictBar verdicts={e.verdicts} />
+                    <VerdictBar verdicts={e.verdicts} legend="short" />
                   </TableCell>
                   <TableCell className="text-right">
                     <Link href={`/instructor/analytics/assessments/exercises/${e.exerciseId}`} className={detail}>

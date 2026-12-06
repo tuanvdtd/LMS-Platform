@@ -30,7 +30,17 @@ function DigestLine({ digest }: { digest: string }) {
   );
 }
 
-export function ServerErrorContent({ error, retry, standalone }: { error: unknown; retry: () => void; standalone?: boolean }) {
+export function ServerErrorContent({
+  error,
+  retry,
+  standalone,
+  home = { href: '/', label: 'Về trang chủ' },
+}: {
+  error: unknown;
+  retry: () => void;
+  standalone?: boolean;
+  home?: { href: string; label: string };
+}) {
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
@@ -44,7 +54,7 @@ export function ServerErrorContent({ error, retry, standalone }: { error: unknow
       actions={
         <>
           <Button size="lg" className="w-full sm:w-auto" onClick={retry}><RotateCw />Tải lại trang</Button>
-          <Link href="/" className={buttonVariants({ variant: 'outline', size: 'lg', className: 'w-full sm:w-auto' })}><Home />Về trang chủ</Link>
+          <Link href={home.href} className={buttonVariants({ variant: 'outline', size: 'lg', className: 'w-full sm:w-auto' })}><Home />{home.label}</Link>
         </>
       }
       footnote={digest && <DigestLine digest={digest} />}

@@ -1,22 +1,21 @@
 // src/app/instructor/(dashboard)/_components/overview-view.tsx
 'use client';
 
-import { AlertTriangle, RotateCw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { StatCard } from '@/components/shared/product-ui';
 import { InstructorDashboardSkeleton } from '@/components/skeletons/instructor-dashboard-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { deltaPct, fmtNum } from '@/lib/analytics';
 import { getOverview } from '@/lib/api/analytics';
-import { formatVnd } from '@/types/revenue';
 import type { InstructorOverview } from '@/types/analytics';
-import { AnalyticsEmpty, AnalyticsHeader, Panel } from '../analytics/_components/analytics-shell';
+import { AnalyticsEmpty } from '../analytics/_components/analytics-shell';
+import { CreateCourseDialog } from '../courses/_components/create-course-dialog';
 import { RevenueBars } from '../analytics/_components/revenue-bars';
-import { SellEmpty } from '../analytics/_components/sell-empty';
+import { PayoutMissingNote, SellEmpty } from '../analytics/_components/sell-empty';
 import { OverviewAtRisk } from './overview-at-risk';
+import { OverviewNumbers } from './overview-numbers';
 import { OverviewReviews } from './overview-reviews';
-import { OverviewTodo } from './overview-todo';
+import { OverviewTodo, todoItems } from './overview-todo';
 
 export function OverviewView() {
   const [data, setData] = useState<InstructorOverview | null>(null);
@@ -56,53 +55,51 @@ export function OverviewView() {
   }
   if (!data) return <InstructorDashboardSkeleton />;
 
-  const { kpis: k } = data;
-  const sellSub = data.verified ? 'Chưa có khoá có phí' : 'Chưa xác minh hồ sơ';
+  const items = todoItems(data.todo);
   return (
-    <div className="flex-1 flex flex-col gap-6 overflow-y-auto p-6">
-      <AnalyticsHeader title={`Xin chào, ${data.name}`} description="Tình hình các khoá học của bạn.">
-        <Link href="/instructor/courses" className={buttonVariants({ size: 'sm' })}>
-          Tạo khoá học mới
-        </Link>
-      </AnalyticsHeader>
+    <div className="flex flex-1 flex-col gap-8 overflow-y-auto p-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-extrabold text-balance text-foreground">Xin chào, {data.name}</h1>
+          <p className="flex items-center gap-2 text-lg text-foreground">
+            {items.length > 0 ? (
+              `Có ${items.length} việc đang chờ bạn.`
+            ) : (
+              <>
+                <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden /> Không có việc tồn đọng.
+              </>
+            )}
+          </p>
+        </div>
+        <CreateCourseDialog />
+      </header>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          label="Bạn nhận tháng này"
-          value={data.canSell ? formatVnd(k.earnedMonth) : '—'}
-          change={data.canSell ? deltaPct(k.earnedMonth, k.earnedPrevMonth) : undefined}
-          sub={data.canSell ? undefined : sellSub}
-        />
-        <StatCard label="Ghi danh mới 30 ngày" value={k.enrollments30d} change={deltaPct(k.enrollments30d, k.enrollmentsPrev30d)} />
-        <StatCard label="Học viên hoạt động 7 ngày" value={k.active7d} change={deltaPct(k.active7d, k.active7dPrev)} />
-        <StatCard
-          label="Đánh giá trung bình"
-          value={k.rating === null ? '—' : `${k.rating.toFixed(1).replace('.', ',')} ★`}
-          sub={`${fmtNum(k.reviewCount)} đánh giá`}
-        />
-      </div>
-      <p className="-mt-3 text-xs text-muted-foreground">
-        Hoạt động = xem video, mở / hoàn thành bài, làm quiz hoặc nộp bài code.
-      </p>
+      <OverviewNumbers data={data} />
 
-      <OverviewTodo todo={data.todo} />
+      {items.length > 0 && <OverviewTodo items={items} />}
 
-      <Panel
-        title="Doanh thu 12 tháng"
-        action={
-          data.canSell && (
+      <section aria-labelledby="overview-revenue" className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="overview-revenue" className="text-lg font-bold text-foreground">Doanh thu 12 tháng</h2>
+          {data.canSell && (
             <Link href="/instructor/analytics/revenue" className={buttonVariants({ variant: 'link', size: 'sm' })}>
               Xem chi tiết
             </Link>
-          )
-        }
-      >
-        {data.canSell ? <RevenueBars points={data.revenue12m} range="12m" /> : <SellEmpty verified={data.verified} />}
-      </Panel>
+          )}
+        </div>
+        {data.canSell ? (
+          <>
+            {data.sellStatus === 'missing_payout' && <PayoutMissingNote />}
+            <RevenueBars points={data.revenue12m} range="12m" />
+          </>
+        ) : (
+          <SellEmpty status={data.sellStatus} />
+        )}
+      </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <OverviewAtRisk rows={data.atRisk} topCourseId={data.todo.highRisk.topCourseId} />
-        <OverviewReviews reviews={data.reviews} rating={k.rating} reviewCount={k.reviewCount} />
+        <OverviewReviews reviews={data.reviews} />
       </div>
     </div>
   );

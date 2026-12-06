@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { CourseManageSkeleton } from '@/components/skeletons/course-manage-skeleton';
 import { getCourse } from '@/lib/api/instructor-courses';
 import { useNotificationStore } from '@/lib/notification-store';
 import type { CourseDetail } from '@/types/instructor-course';
@@ -88,22 +88,6 @@ export function flashAnchor(id: string, tries = 20) {
   setTimeout(() => delete el.dataset.flash, 1600);
 }
 
-export function ManageSkeleton() {
-  return (
-    <div className="min-h-screen" role="status" aria-busy="true" aria-label="Đang tải">
-      <div className="h-14 border-b" />
-      <div className="flex gap-8 p-6">
-        <Skeleton className="hidden h-72 w-64 md:block" />
-        <div className="flex-1 space-y-4">
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // useParams suspend khi prerender tĩnh route [id] → layout bọc <Suspense>.
 export function CourseProvider({ children }: { children: React.ReactNode }) {
@@ -212,7 +196,7 @@ export function CourseProvider({ children }: { children: React.ReactNode }) {
       </main>
     );
   }
-  if (!value) return <ManageSkeleton />;
+  if (!value) return <CourseManageSkeleton />;
   return (
     <CourseContext value={value}>
       {children}

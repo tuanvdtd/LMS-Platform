@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Download, ExternalLink, MoreHorizontal, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CircleX, Download, ExternalLink, Loader2, MoreHorizontal, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { fmtDate } from '@/lib/date';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -34,15 +35,17 @@ export function FileName({ name, className }: { name: string; className?: string
 export function FileStatusBadge({ file }: { file: LibraryFile }) {
   if (file.status === 'processing')
     return (
-      <span className="inline-flex shrink-0 items-center rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-warning">
+      <Badge variant="warning">
+        <Loader2 data-icon="inline-start" className="animate-spin motion-reduce:animate-none" />
         Đang xử lý
-      </span>
+      </Badge>
     );
   if (file.status === 'failed')
     return (
-      <span className="inline-flex shrink-0 items-center rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-danger dark:bg-destructive/20">
+      <Badge variant="danger">
+        <CircleX data-icon="inline-start" />
         Tải lên lỗi
-      </span>
+      </Badge>
     );
   return null;
 }

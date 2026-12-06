@@ -322,7 +322,7 @@ function ProfilePreview({ view, checklist }: { view: ApplicationView; checklist:
   );
 }
 
-function FlowSkeleton() {
+export function FlowSkeleton() {
   return (
     <div className={GRID}>
       <div className="hidden flex-col gap-2 lg:flex">

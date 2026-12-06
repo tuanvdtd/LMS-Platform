@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2, TriangleAlert } from 'lucide-react';
-import '@uiw/react-md-editor/markdown-editor.css';
 import { Markdown } from '@/components/markdown';
+import { MarkdownEditor } from '@/components/markdown-input';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,8 +21,6 @@ import { useDirtySync } from '../course-provider';
 import { submitToPromise } from '../form-save';
 import { NONE, questionSchema, type QuestionValues as Values, toPayload } from './question-schema';
 
-// Editor chỉ chạy ở client (đụng window) → tắt SSR.
-const MDEditor = dynamic(() => import('@uiw/react-md-editor'), { ssr: false });
 
 const L = QUIZ_LIMITS;
 
@@ -169,7 +166,7 @@ export function QuestionForm({
                 name="stem"
                 render={({ field }) => (
                   <div className="quiz-md" data-color-mode={resolvedTheme === 'dark' ? 'dark' : 'light'}>
-                    <MDEditor
+                    <MarkdownEditor
                       value={field.value}
                       onChange={(v) => field.onChange(v ?? '')}
                       preview="edit"

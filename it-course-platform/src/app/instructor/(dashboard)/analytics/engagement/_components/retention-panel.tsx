@@ -8,7 +8,7 @@ import { RetentionSkeleton } from '@/components/skeletons/engagement-skeleton';
 import { LONG_VIDEO_ADVICE, PEAK_ADVICE, dropText, fmtClock, fmtShare, peakText } from '@/lib/analytics';
 import { getRetention } from '@/lib/api/analytics';
 import type { Retention } from '@/types/analytics';
-import { AnalyticsEmpty, Panel } from '../../_components/analytics-shell';
+import { AnalyticsEmpty } from '../../_components/analytics-shell';
 import { useKeyed } from '../../_components/use-keyed';
 
 const TICK = { fontSize: 11, fill: 'var(--muted-foreground)' };
@@ -17,12 +17,12 @@ const Y_W = 40; // cùng bề rộng trục Y để hai biểu đồ thẳng hà
 type Row = { t: number; retention: number; stay: number; rewatch: number };
 
 // itemId = bài đang chọn; trùng defaultLecture thì dùng dữ liệu kèm theo, không gọi API.
-export function RetentionPanel({ itemId, enrolled, defaultLecture }: { itemId: string; enrolled: number; defaultLecture: Retention | null }) {
+export function RetentionPanel({ id, itemId, enrolled, defaultLecture }: { id: string; itemId: string; enrolled: number; defaultLecture: Retention | null }) {
   const own = defaultLecture?.itemId === itemId;
   const { data, error, reload } = useKeyed(own ? null : itemId, getRetention);
   const r = own ? defaultLecture : data;
   return (
-    <div id="retention" className="scroll-mt-6">
+    <div id={id} className="scroll-mt-20">
       {error ? (
         <AnalyticsEmpty icon={AlertTriangle} title="Không tải được đường giữ chân">
           <Button variant="outline" size="sm" onClick={reload}>
@@ -39,13 +39,13 @@ export function RetentionPanel({ itemId, enrolled, defaultLecture }: { itemId: s
 }
 
 function Body({ r, enrolled }: { r: Retention; enrolled: number }) {
-  const title = `Đường giữ chân: Bài ${r.label} — ${r.title}`;
+  const title = 'Đường giữ chân';
   const description = `${r.n} người xem / ${enrolled} ghi danh`;
   if (r.n === 0) {
     return (
-      <Panel title={title} description={description}>
+      <Section title={title} description={description}>
         <AnalyticsEmpty icon={Eye} title="Chưa có ai xem video này" />
-      </Panel>
+      </Section>
     );
   }
   const enough = r.n >= r.minViewers;
@@ -60,7 +60,7 @@ function Body({ r, enrolled }: { r: Retention; enrolled: number }) {
   );
   const long = enough && r.durationSec > 720 && r.finished !== null && r.finished < 0.5;
   return (
-    <Panel title={title} description={description}>
+    <Section title={title} description={description}>
       <div className="flex flex-col">
         <div
           className="h-[220px]"
@@ -162,6 +162,19 @@ function Body({ r, enrolled }: { r: Retention; enrolled: number }) {
       <p className="text-xs text-muted-foreground">
         Tua lại = người xem phát lại đoạn đó ít nhất hai lần. Rời bỏ = vị trí xa nhất người xem đạt tới; tua tới không bị tính là rời bỏ.
       </p>
-    </Panel>
+    </Section>
+  );
+}
+
+// Nằm trong hàng mở rộng của bảng Video (đã là một Panel) nên phẳng, không viền thẻ.
+function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 pt-1">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="font-bold text-foreground">{title}</h3>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {children}
+    </section>
   );
 }

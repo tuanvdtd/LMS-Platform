@@ -7,7 +7,7 @@ import { CircleUser, LogOut, MessageCircle, Moon, PenLine, Search, ShieldCheck, 
 import { LogoMark } from '@/components/shared/logo-mark';
 import { authClient } from '@/lib/auth-client';
 import { useCanWritePosts } from '@/lib/use-can-write-posts';
-import { isInstructor, isStaff, teachHref } from '@/lib/instructor-role';
+import { isInstructor, isStaff, myPostsHref, teachHref } from '@/lib/instructor-role';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -32,7 +32,6 @@ import { MobileNav } from '@/components/layout/mobile-nav';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 import type { CategoryNode } from '@/types';
 
-// Bố cục: < lg = ☰ · logo giữa · 🔍 🛒; ≥ lg = đầy đủ.
 export default function Header({ categories }: { categories: CategoryNode[] }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
@@ -119,8 +118,17 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
 
           <Separator orientation="vertical" className="mx-1 hidden h-6 data-vertical:self-center lg:block" />
 
+          {!user && !isPending && (
+            <Link href="/login" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'lg:hidden' })}>
+              Đăng nhập
+            </Link>
+          )}
           {!staff && (
-            <Link href="/cart" className={iconLink} aria-label={user ? `Giỏ hàng (${cartCount} khoá)` : 'Giỏ hàng'}>
+            <Link
+              href="/cart"
+              className={!user ? `${iconLink} max-lg:hidden` : iconLink}
+              aria-label={user ? `Giỏ hàng (${cartCount} khoá)` : 'Giỏ hàng'}
+            >
               <ShoppingCart size={18} className="text-foreground" />
               {user && cartCount > 0 && (
                 <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-brand-accent text-[10px] font-bold text-white ring-2 ring-card">
@@ -199,7 +207,7 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
                     </>
                   )}
                   {canWritePosts && (
-                    <DropdownMenuItem render={<Link href="/posts" />}>
+                    <DropdownMenuItem render={<Link href={myPostsHref(user)} />}>
                       <PenLine size={15} className="text-muted-foreground" />
                       Bài viết của tôi
                     </DropdownMenuItem>

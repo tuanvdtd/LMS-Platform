@@ -28,7 +28,7 @@ export class PostsMeController {
 
   @Get()
   list(@CurrentUser() user: User, @Query(new ZodValidationPipe(myPostsQuery)) q: MyPostsQuery) {
-    return this.posts.list(user.id, q.status);
+    return this.posts.list(user.id, q);
   }
 
   @Post()

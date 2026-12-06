@@ -1,12 +1,12 @@
 import { ConflictException, HttpException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, type CourseStatus } from '@prisma/client';
 import { imageProblem, mp4Duration, PROMO_MAX_BYTES, THUMBNAIL_MAX_BYTES, THUMBNAIL_MIN } from '../assets/file-check.js';
 import { type FieldError, isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { StorageService } from '../infra/storage.service.js';
 import { priceChangeProblem } from '../revenue/price-guard.js';
 import { buildChecklist } from './course-checklist.js';
-import type { UpdateCourseInput } from './instructor-courses.schemas.js';
+import { COURSES_PAGE_SIZE, type ListCoursesQuery, type UpdateCourseInput } from './instructor-courses.schemas.js';
 import { courseSlug } from './slugify.js';
 
 const REF = { select: { id: true, slug: true, name: true } } as const;
@@ -29,6 +29,7 @@ export const COURSE_SELECT = {
   updatedAt: true,
   removedReason: true,
   removedAt: true,
+  enrollmentCount: true,
   category: { select: { id: true, slug: true, name: true, parent: REF } },
   topics: {
     select: { isPrimary: true, topic: REF },
@@ -76,17 +77,29 @@ export class InstructorCoursesService {
     }
   }
 
-  async list(instructorId: string) {
-    const courses = await this.prisma.course.findMany({
-      where: { instructorId },
-      orderBy: { updatedAt: 'desc' },
-      select: { ...COURSE_SELECT, enrollmentCount: true, ratingAvg: true, ratingCount: true },
-    });
+  // Số khoá từng trạng thái theo cùng từ khoá → nhãn tab luôn khớp danh sách đang lọc.
+  async list(instructorId: string, { status, q, page }: ListCoursesQuery) {
+    const base: Prisma.CourseWhereInput = { instructorId, ...(q && { id: { in: await this.searchIds(instructorId, q) } }) };
+    const where = { ...base, ...(status && { status }) };
+    const [courses, total, groups] = await Promise.all([
+      this.prisma.course.findMany({
+        where,
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        select: { ...COURSE_SELECT, ratingAvg: true, ratingCount: true },
+        skip: (page - 1) * COURSES_PAGE_SIZE,
+        take: COURSES_PAGE_SIZE,
+      }),
+      this.prisma.course.count({ where }),
+      this.prisma.course.groupBy({ by: ['status'], where: base, _count: { _all: true } }),
+    ]);
+    const counts: Record<CourseStatus, number> = { draft: 0, in_review: 0, published: 0, unpublished: 0 };
+    for (const g of groups) counts[g.status] = g._count._all;
     const stats = await this.lectureStats(courses.map((c) => c.id));
-    return courses.map((c) => {
+    const items = courses.map((c) => {
       const checklist = this.checklistFor(c, stats.get(c.id));
       return {
         id: c.id,
+        slug: c.slug,
         title: c.title,
         status: c.status,
         thumbnailUrl: c.thumbnailUrl,
@@ -99,6 +112,24 @@ export class InstructorCoursesService {
         lastReview: c.approvals[0] ?? null,
       };
     });
+    return { items, total, page, pageSize: COURSES_PAGE_SIZE, counts };
+  }
+
+  options(instructorId: string) {
+    return this.prisma.course.findMany({
+      where: { instructorId },
+      orderBy: { updatedAt: 'desc' },
+      select: { id: true, title: true, status: true },
+    });
+  }
+
+  // Tìm không dấu trên tên khoá của chính giảng viên.
+  private async searchIds(instructorId: string, q: string): Promise<string[]> {
+    const pattern = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT id::text AS id FROM courses
+      WHERE "instructorId" = ${instructorId}::uuid AND unaccent(title) ILIKE unaccent(${pattern})`;
+    return rows.map((r) => r.id);
   }
 
   async detail(id: string, instructorId: string) {

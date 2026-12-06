@@ -130,11 +130,18 @@ describe('Instructor courses (e2e)', () => {
     it('danh sách chỉ có khoá của mình, kèm progress', async () => {
       const other = await call('post', '/api/instructor/courses', bob.cookie).send({ title: 'Khoá của Bob' }).expect(201);
       const { body } = await call('get', '/api/instructor/courses', alice.cookie).expect(200);
-      const list = body as { id: string }[];
+      const list = (body as { items: { id: string }[] }).items;
+      expect(body.counts.draft).toBeGreaterThanOrEqual(1);
+      const found = (await call('get', `/api/instructor/courses?q=${encodeURIComponent('lap trinh react')}`, alice.cookie).expect(200)).body;
+      expect((found.items as { id: string }[]).map((c) => c.id)).toContain(courseId);
+      const options = (await call('get', '/api/instructor/courses/options', alice.cookie).expect(200)).body as { id: string }[];
+      expect(options.map((c) => c.id)).toContain(courseId);
+      expect(options.map((c) => c.id)).not.toContain(other.body.id);
       expect(list.map((c) => c.id)).toContain(courseId);
       expect(list.map((c) => c.id)).not.toContain(other.body.id);
       expect(list.find((c) => c.id === courseId)).toEqual({
         id: courseId,
+        slug: expect.any(String),
         title: 'Lập trình React cơ bản',
         status: 'draft',
         thumbnailUrl: null,
@@ -154,6 +161,7 @@ describe('Instructor courses (e2e)', () => {
           'id', 'slug', 'status', 'title', 'subtitle', 'description', 'language', 'level',
           'thumbnailUrl', 'promoVideoUrl', 'learningObjectives', 'requirements', 'targetAudience',
           'category', 'topics', 'updatedAt', 'checklist', 'priceAmount', 'publishedAt', 'lastReview',
+          'removedReason', 'removedAt', 'enrollmentCount',
         ].sort(),
       );
       expect(body).toMatchObject({ id: courseId, language: 'vi', category: null, topics: [], learningObjectives: [] });

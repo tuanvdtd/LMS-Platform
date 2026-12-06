@@ -5,12 +5,23 @@ import { safeRedirect } from '@/lib/safe-redirect';
 
 const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/two-factor'];
 
-// Chỉ kiểm tra có cookie (lạc quan, không gọi back-end). Cookie hỏng → API trả 401, interceptor
-// lib/api/client.ts đưa về /login?redirect=. Prod cần COOKIE_DOMAIN để FE đọc được cookie do back-end set.
-export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const signedIn = !!getSessionCookie(request);
+// Cookie còn nhưng phiên đã bị thu hồi/hết hạn thì BE trả null kèm Set-Cookie xoá cookie: chuyển tiếp cho trình duyệt.
+// BE không phản hồi thì tin cookie như trước.
+async function checkSession(request: NextRequest) {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-session`, {
+      headers: { cookie: request.headers.get('cookie') ?? '' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    });
+    return { signedIn: res.ok && (await res.json()) !== null, setCookies: res.headers.getSetCookie() };
+  } catch {
+    return { signedIn: true, setCookies: [] };
+  }
+}
 
+function route(request: NextRequest, signedIn: boolean) {
+  const { pathname, search } = request.nextUrl;
   // Không có /reset-password: user đang đăng nhập vẫn bấm được link đặt lại
   if (signedIn && AUTH_PAGES.includes(pathname)) {
     const to = safeRedirect(request.nextUrl.searchParams.get('redirect'));
@@ -24,6 +35,21 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   return NextResponse.next();
+}
+
+// Trang riêng tư chỉ kiểm tra có cookie: cookie hỏng → API trả 401, interceptor lib/api/client.ts đưa về /login.
+// '/' và trang đăng nhập hỏi BE vì ở đó cookie cũ sẽ hiện nhầm trang thành viên hoặc chặn đường đăng nhập lại.
+// Prod cần COOKIE_DOMAIN để FE đọc được cookie do back-end set.
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  let signedIn = !!getSessionCookie(request);
+  let setCookies: string[] = [];
+  if (signedIn && (pathname === '/' || AUTH_PAGES.includes(pathname))) {
+    ({ signedIn, setCookies } = await checkSession(request));
+  }
+  const res = route(request, signedIn);
+  for (const c of setCookies) res.headers.append('set-cookie', c);
+  return res;
 }
 
 // Literal (Next bỏ qua biến). Rộng: mọi trang trừ _next, tunnel Sentry (/monitoring) và file tĩnh theo đuôi;

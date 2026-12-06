@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSelectedLayoutSegment } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { CourseManageSkeleton } from '@/components/skeletons/course-manage-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { authClient } from '@/lib/auth-client';
 import { isInstructor } from '@/lib/instructor-role';
@@ -13,6 +14,7 @@ import { isInstructor } from '@/lib/instructor-role';
 export default function InstructorLayout({ children }: { children: React.ReactNode }) {
   const { data, isPending, error, refetch } = authClient.useSession();
   const router = useRouter();
+  const group = useSelectedLayoutSegment();
   const signedOut = !isPending && !data && (!error || error.status === 401);
   const notInstructor = !!data && !isInstructor(data.user);
 
@@ -30,10 +32,20 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
     );
   }
   if (!data || notInstructor) {
+    if (group === '(manage)') return <CourseManageSkeleton />;
+    // Giữ chỗ khung của InstructorShell để khung không nhảy khi qua cửa kiểm quyền.
     return (
-      <div className="space-y-4 p-6" role="status" aria-busy="true" aria-label="Đang tải">
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-40 w-full" />
+      <div role="status" aria-busy="true" aria-label="Đang tải">
+        <div className="flex h-14 bg-ink">
+          <div className="hidden w-60 shrink-0 border-r border-ink-border lg:block" />
+        </div>
+        <div className="flex min-h-[calc(100dvh-3.5rem)]">
+          <div className="hidden w-60 shrink-0 border-r bg-secondary lg:block" />
+          <div className="flex flex-1 flex-col gap-4 p-6">
+            <Skeleton className="h-8 w-56" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        </div>
       </div>
     );
   }

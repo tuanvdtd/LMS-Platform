@@ -332,8 +332,12 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
           {detail.courses.length > 0 && (
             <ul className="mt-1 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Khoá học chung">
               {detail.courses.map((c) => (
-                <li key={c.id} className="shrink-0">
-                  <Link href={`/course/${c.slug}`} className={cn(badgeVariants({ variant: 'secondary' }), 'max-w-56 truncate hover:bg-secondary/70')}>
+                <li key={c.id} className="min-w-24">
+                  <Link
+                    href={`/course/${c.slug}`}
+                    title={c.title}
+                    className={cn(badgeVariants({ variant: 'secondary' }), 'max-w-full truncate hover:bg-secondary/70')}
+                  >
                     <span className="truncate">{c.title}</span>
                   </Link>
                 </li>

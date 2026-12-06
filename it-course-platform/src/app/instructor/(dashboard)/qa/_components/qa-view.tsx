@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { QaBoard, type QaApi } from '@/components/qa/qa-board';
 import type { LocalQuestion } from '@/components/qa/qa-thread';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { listMyCourses } from '@/lib/api/instructor-courses';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { listCourseOptions } from '@/lib/api/instructor-courses';
 import { deleteInstructorAnswer, deleteInstructorQuestion, listInstructorQuestions, postInstructorAnswer } from '@/lib/api/qa';
 
 // Giảng viên không ghi danh khoá mình → dẫn sang trang khoá công khai thay vì /learn.
@@ -27,7 +27,7 @@ export function QAView() {
   const [courses, setCourses] = useState<Record<string, string>>({ [ALL]: 'Tất cả khoá học' });
 
   useEffect(() => {
-    listMyCourses().then(
+    listCourseOptions().then(
       (l) => setCourses({ [ALL]: 'Tất cả khoá học', ...Object.fromEntries(l.map((c) => [c.id, c.title])) }),
       () => undefined, // không tải được danh sách khoá vẫn xem "Tất cả khoá học" được
     );
@@ -66,13 +66,21 @@ export function QAView() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <div className="flex gap-2" role="group" aria-label="Lọc câu hỏi">
+        <ToggleGroup
+          variant="outline"
+          aria-label="Lọc câu hỏi"
+          value={[filter]}
+          onValueChange={(v) => {
+            const f = v[0] as Filter | undefined;
+            if (f) setFilter(f);
+          }}
+        >
           {(['unanswered', 'all'] as const).map((f) => (
-            <Button key={f} variant={filter === f ? 'default' : 'outline'} className="h-11" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            <ToggleGroupItem key={f} value={f} className="h-11">
               {f === 'unanswered' ? 'Chưa trả lời' : 'Tất cả'}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </div>
       <QaBoard
         key={`${filter}-${courseId}`}
