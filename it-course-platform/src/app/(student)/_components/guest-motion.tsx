@@ -8,22 +8,50 @@ import { cn } from '@/lib/utils';
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Đến nhanh rồi chậm dần (expo out): cảm giác "đặt xuống" chứ không nảy.
 const EASE = [0.16, 1, 0.3, 1] as const;
-const VIEWPORT = { once: true, margin: '0px 0px -10% 0px' } as const;
 
 // Người dùng bật "giảm chuyển động" thì Motion bỏ dịch chuyển, chỉ giữ đổi độ mờ.
 export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
+// HTML server luôn ở trạng thái hiện: chỉ khối nằm dưới màn hình lúc mount mới bị ẩn rồi hiện khi cuộn tới,
+// nên JS tải chậm hay hỏng thì trang vẫn đủ nội dung. Đang focus bằng bàn phím thì luôn hiện.
+function useArrive<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [state, setState] = useState<'shown' | 'hidden'>('shown');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion() || el.getBoundingClientRect().top < window.innerHeight) return;
+    setState('hidden');
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setState('shown');
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, state] as const;
+}
+
+const FOCUS_SHOWN = 'focus-within:opacity-100! focus-within:transform-none!';
+
 // Một khối hiện dần khi cuộn tới, một lần. delay để so le tiêu đề → nội dung → hình trong cùng section.
 export function Reveal({ children, delay = 0, y = 24, className }: { children: ReactNode; delay?: number; y?: number; className?: string }) {
+  const [ref, state] = useArrive<HTMLDivElement>();
   return (
     <motion.div
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={VIEWPORT}
-      transition={{ duration: 0.7, ease: EASE, delay }}
+      ref={ref}
+      className={cn(FOCUS_SHOWN, className)}
+      initial={false}
+      animate={state}
+      variants={{
+        hidden: { opacity: 0, y, transition: { duration: 0 } },
+        shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE, delay } },
+      }}
     >
       {children}
     </motion.div>
@@ -31,13 +59,17 @@ export function Reveal({ children, delay = 0, y = 24, className }: { children: R
 }
 
 const listV: Variants = { hidden: {}, shown: { transition: { staggerChildren: 0.09 } } };
-const itemV: Variants = { hidden: { opacity: 0, y: 20 }, shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } };
+const itemV: Variants = {
+  hidden: { opacity: 0, y: 20, transition: { duration: 0 } },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+};
 
 // Danh sách hiện lần lượt từng mục (so le 90ms).
 export function RevealList({ children, ordered = false, className }: { children: ReactNode; ordered?: boolean; className?: string }) {
+  const [ref, state] = useArrive<HTMLOListElement & HTMLUListElement>();
   const List = ordered ? motion.ol : motion.ul;
   return (
-    <List className={className} variants={listV} initial="hidden" whileInView="shown" viewport={VIEWPORT}>
+    <List ref={ref} className={className} variants={listV} initial={false} animate={state}>
       {children}
     </List>
   );
@@ -45,22 +77,80 @@ export function RevealList({ children, ordered = false, className }: { children:
 
 export function RevealItem({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <motion.li className={className} variants={itemV}>
+    <motion.li className={cn(FOCUS_SHOWN, className)} variants={itemV}>
       {children}
     </motion.li>
   );
 }
 
-// Thanh năng lực chạy từ 0 lên mức thật khi trang vừa tải (khoảnh khắc chính của hero).
-export function GrowBar({ pct, delay, className }: { pct: number; delay: number; className?: string }) {
+// Đặt về trạng thái đầu khi khối sắp vào màn hình (sớm 300px), chạy khi đã vào hẳn. Mặc định là trạng thái cuối.
+function useStaged(onArm: () => void, onRun: () => () => void) {
+  const ref = useRef<HTMLLIElement & HTMLDivElement>(null);
+  const cb = useRef({ onArm, onRun });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion()) return;
+    let stop = () => {};
+    const arm = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        arm.disconnect();
+        cb.current.onArm();
+      },
+      { rootMargin: '0px 0px 300px 0px' },
+    );
+    const run = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        run.disconnect();
+        stop = cb.current.onRun();
+      },
+      { threshold: 0.6 },
+    );
+    arm.observe(el);
+    run.observe(el);
+    return () => {
+      arm.disconnect();
+      run.disconnect();
+      stop();
+    };
+  }, []);
+  return ref;
+}
+
+// Dòng bài code trên thẻ hero: vào màn hình thì "Đang chấm…" rồi ra Accepted (cùng nhịp Lumi nhảy mừng).
+export function HeroCodeLesson({ title }: { title: string }) {
+  const [done, setDone] = useState(true);
+  const ref = useStaged(
+    () => setDone(false),
+    () => {
+      const t = window.setTimeout(() => setDone(true), 900);
+      return () => window.clearTimeout(t);
+    },
+  );
   return (
-    <motion.div
-      className={cn('h-full origin-left rounded-full', className)}
-      style={{ width: `${pct}%` }}
-      initial={{ scaleX: 0 }}
-      animate={{ scaleX: 1 }}
-      transition={{ duration: 0.9, ease: EASE, delay }}
-    />
+    <li ref={ref} className="flex items-center gap-3 rounded-lg px-3 py-2">
+      {done ? (
+        <CircleCheck className="size-4 shrink-0 text-success" aria-label="Đã đạt" />
+      ) : (
+        <LoaderCircle className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" aria-label="Đang chấm" />
+      )}
+      <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{title}</span>
+      <span
+        className={cn(
+          'flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold transition-colors duration-300',
+          done ? 'bg-success-soft text-success' : 'bg-secondary text-muted-foreground',
+        )}
+      >
+        {done ? (
+          <>
+            Accepted · <span className="font-mono">8/8 test</span>
+          </>
+        ) : (
+          'Đang chấm…'
+        )}
+      </span>
+    </li>
   );
 }
 
@@ -70,43 +160,19 @@ const TOTAL_MS = TESTS.reduce((a, b) => a + b, 0);
 // Ví dụ máy chấm: khi khung lọt vào màn hình, các test lần lượt chuyển từ "đang chấm" sang đạt, rồi hiện verdict.
 // Mặc định (chưa có JS, giảm chuyển động) hiện sẵn kết quả cuối.
 export function VerdictDemo() {
-  const ref = useRef<HTMLDivElement>(null);
   const [passed, setPassed] = useState(TESTS.length);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reducedMotion()) return;
-    let timer: number | undefined;
-    // Quan sát sớm 300px để đặt lại về 0 trước khi người xem thấy, rồi chạy khi khung đã vào hẳn màn hình.
-    const arm = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        setPassed(0);
-        arm.disconnect();
-      },
-      { rootMargin: '0px 0px 300px 0px' },
-    );
-    const run = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        run.disconnect();
-        let n = 0;
-        timer = window.setInterval(() => {
-          n += 1;
-          setPassed(n);
-          if (n >= TESTS.length) window.clearInterval(timer);
-        }, 260);
-      },
-      { threshold: 0.6 },
-    );
-    arm.observe(el);
-    run.observe(el);
-    return () => {
-      arm.disconnect();
-      run.disconnect();
-      window.clearInterval(timer);
-    };
-  }, []);
+  const ref = useStaged(
+    () => setPassed(0),
+    () => {
+      let n = 0;
+      const timer = window.setInterval(() => {
+        n += 1;
+        setPassed(n);
+        if (n >= TESTS.length) window.clearInterval(timer);
+      }, 260);
+      return () => window.clearInterval(timer);
+    },
+  );
 
   const done = passed >= TESTS.length;
   return (
@@ -142,7 +208,7 @@ export function VerdictDemo() {
           );
         })}
       </ol>
-      <p className="flex items-center gap-2 border-t border-ink-border px-4 py-3 text-sm font-semibold" aria-live="polite">
+      <p className="flex items-center gap-2 border-t border-ink-border px-4 py-3 text-sm font-semibold">
         {done ? (
           <>
             <CircleCheck className="size-4 text-ink-success" aria-hidden />

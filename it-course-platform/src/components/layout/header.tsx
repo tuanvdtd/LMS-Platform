@@ -32,7 +32,7 @@ import { MobileNav } from '@/components/layout/mobile-nav';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 import type { CategoryNode } from '@/types';
 
-// Bố cục: < lg = ☰ · logo giữa · 🔍 🛒; ≥ lg = đầy đủ.
+// Bố cục: < lg = ☰ · logo giữa · 🔍 🛒 (khách: 🔍 Đăng nhập); ≥ lg = đầy đủ.
 export default function Header({ categories }: { categories: CategoryNode[] }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
@@ -119,8 +119,18 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
 
           <Separator orientation="vertical" className="mx-1 hidden h-6 data-vertical:self-center lg:block" />
 
+          {/* Khách dưới lg: chỗ của giỏ hàng (vẫn có trong menu ☰) dành cho Đăng nhập, người quay lại khỏi phải mở menu. */}
+          {!user && !isPending && (
+            <Link href="/login" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'lg:hidden' })}>
+              Đăng nhập
+            </Link>
+          )}
           {!staff && (
-            <Link href="/cart" className={iconLink} aria-label={user ? `Giỏ hàng (${cartCount} khoá)` : 'Giỏ hàng'}>
+            <Link
+              href="/cart"
+              className={!user ? `${iconLink} max-lg:hidden` : iconLink}
+              aria-label={user ? `Giỏ hàng (${cartCount} khoá)` : 'Giỏ hàng'}
+            >
               <ShoppingCart size={18} className="text-foreground" />
               {user && cartCount > 0 && (
                 <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-brand-accent text-[10px] font-bold text-white ring-2 ring-card">

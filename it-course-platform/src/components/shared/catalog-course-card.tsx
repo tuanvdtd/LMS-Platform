@@ -113,7 +113,7 @@ export function CourseListRow({ course }: { course: CourseCard }) {
         className="w-28 self-start rounded-md sm:w-48 sm:rounded-lg lg:w-56"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-1.5">
-        <h3 className="line-clamp-2 text-sm leading-snug font-bold text-pretty text-foreground sm:text-lg">{course.title}</h3>
+        <h3 className="line-clamp-2 text-sm leading-snug font-bold text-balance text-foreground sm:text-lg">{course.title}</h3>
         {course.subtitle && <p className="text-sm text-pretty text-muted-foreground max-sm:hidden sm:line-clamp-2">{course.subtitle}</p>}
         <p className="truncate text-xs text-foreground/80 sm:text-sm">
           {course.instructor.name}

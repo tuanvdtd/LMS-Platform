@@ -237,7 +237,7 @@ function Screen({ active, children }: { active: boolean; children: React.ReactNo
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <p className="px-4 pb-1 pt-4 text-xs font-bold uppercase text-muted-foreground">{children}</p>;
+  return <p className="px-4 pb-1 pt-4 text-xs font-bold text-muted-foreground">{children}</p>;
 }
 
 function DrillRow({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
