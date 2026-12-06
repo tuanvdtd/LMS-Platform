@@ -1,6 +1,6 @@
 // Trang /teach. Studio: input lookX/lookY -1..1, cta (bool). Action: trigger go; still = 1 vào thẳng tư thế cuối.
 import { lumi, tr, path, a, lin, rad, stroke } from './scenes.mjs';
-import { ik, star, sparks, anim, holdOf, msOf } from './moments.mjs';
+import { ik, anim, holdOf, msOf } from './moments.mjs';
 
 const hold = (target, prop, keys) => tr(target, prop, keys.map(([f, v]) => [f, v, 'hold']));
 const face = (p, ranges, total) => {

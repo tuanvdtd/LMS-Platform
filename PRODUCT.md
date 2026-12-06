@@ -43,8 +43,8 @@ Ba điểm khác Udemy, cùng một cơ chế kiểm duyệt:
 - Frontend `it-course-platform/` (Next.js App Router, React 19, Tailwind, shadcn/base-ui, Recharts, lucide). Backend NestJS `back-end/`. Xác thực bằng Better Auth (cookie session).
 - Ngôn ngữ giao diện: **tiếng Việt**, tiền `₫`, ngày `dd/MM/yyyy`. Key, enum và status trong code viết tiếng Anh, tiếng Việt chỉ có ở label.
 - Video: HLS 1080/720/480 qua MediaConvert, phát bằng Video.js qua CloudFront có ký. Video dọc và video dưới 720p bị chặn. Asset đang `processing` vẫn gắn vào bài được.
-- Gợi ý chia hai giai đoạn. Giai đoạn 1 (đã có): gợi ý theo mục tiêu tự khai và theo nghề, kèm lý do, cùng "Bài cần ôn" trong outline trang học. Bài đánh giá kỹ năng (đã có): 12 câu thích ứng / 15 phút, chấm Elo, nuôi `/skills`; đây là nguồn duy nhất của độ thành thạo topic. Giai đoạn 2 (chưa làm): gợi ý theo lỗ hổng topic dựa trên kết quả bài đánh giá. Giao diện không được hiện % thành thạo suy ra từ quiz hay bài code trong khoá.
-- Chưa quyết: gợi ý tầng 3 (collaborative filtering) và tầng 4 (pgvector) trong đề xuất chưa có kế hoạch triển khai.
+- Bài đánh giá kỹ năng: 12 câu thích ứng / 15 phút, chấm Elo, nuôi `/skills`; đây là nguồn duy nhất của độ thành thạo topic. Giao diện không được hiện % thành thạo suy ra từ quiz hay bài code trong khoá.
+- Gợi ý (đã có đủ, mỗi gợi ý kèm lý do): theo mục tiêu tự khai và theo nghề; theo lỗ hổng topic từ kết quả bài đánh giá, có xét topic tiên quyết; "Bài cần ôn" trong outline trang học; "hay được học cùng" (item-item CF trên ghi danh) ở trang khoá, giỏ hàng, trang chủ; "nội dung tương tự" (embedding Gemini + pgvector). Đo bằng `pnpm eval:recs` (Precision@K trên học viên giả lập) và `pnpm eval:cf`.
 
 ## Brand Commitments
 

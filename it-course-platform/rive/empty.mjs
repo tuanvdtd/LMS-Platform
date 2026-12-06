@@ -1,6 +1,6 @@
 // Trang trống: Window (học tập của tôi), Frame (chứng chỉ), Peak (hồ sơ năng lực), Cart (giỏ hàng), Search (không tìm thấy), Mailbox (tin nhắn).
 // Input `mood`: 0 diễn một lần rồi giữ tư thế cuối, 10 vào thẳng tư thế cuối.
-import { lumi, tr, path, a, lin, rad, stroke } from './scenes.mjs';
+import { lumi, tr, path, a, lin, stroke } from './scenes.mjs';
 import { K, ik, star, sparks, anim } from './moments.mjs';
 import { artboard, faceBase, ground, both, zeroScale, GROUND, S } from './errors.mjs';
 
