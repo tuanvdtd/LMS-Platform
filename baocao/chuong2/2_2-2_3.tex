@@ -1,0 +1,433 @@
+% Thay cho phần \section{Tổng quan chức năng} ... trước \section{Yêu cầu phi chức năng} trong Chuong/2_Khao_sat.tex.
+% Ảnh: tải thư mục png/ lên Overleaf thành Hinhve/Chuong2/.
+
+\section{Tổng quan chức năng}
+\label{section:2.2}
+Phần này trình bày các chức năng của hệ thống ở mức tổng quan, gồm biểu đồ use case tổng quát và các biểu đồ use case phân rã cho từng nhóm chức năng. Đặc tả chi tiết của những use case quan trọng nhất được trình bày ở phần \ref{section:2.3}.
+
+\subsection{Biểu đồ use case tổng quát}
+\label{subsection:2.2.1}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-tong-quat.png}
+    \caption{Biểu đồ use case tổng quát}
+    \label{fig:uc-tong-quat}
+\end{figure}
+
+Hình \ref{fig:uc-tong-quat} mô tả biểu đồ use case tổng quát của hệ thống. Các chức năng được thực hiện thông qua năm tác nhân người dùng gồm Khách, Học viên, Giảng viên, Kiểm duyệt viên, Quản trị viên và hai hệ thống ngoài là Stripe và Didit.
+
+Khách là người truy cập chưa đăng nhập. Khách có thể tra cứu khóa học, đọc bài viết, xem trang cá nhân của người dùng khác, đăng ký tài khoản và đăng nhập.
+
+Học viên là người dùng đã đăng nhập và kế thừa toàn bộ chức năng của Khách. Học viên mua hoặc ghi danh khóa học, học các bài giảng, làm bài trắc nghiệm và bài tập lập trình, làm bài đánh giá kỹ năng theo chủ đề và tham gia tương tác cộng đồng.
+
+Giảng viên kế thừa các chức năng của Học viên. Mọi học viên đều có thể trở thành giảng viên để tạo và quản lý khóa học của mình, đồng thời theo dõi các số liệu phân tích giảng dạy. Giảng viên muốn đặt giá bán cho khóa học và nhận doanh thu cần đăng ký trở thành giảng viên cao cấp.
+
+Kiểm duyệt viên là tài khoản nghiệp vụ do quản trị viên cấp, mỗi kiểm duyệt viên phụ trách một số danh mục khóa học. Kiểm duyệt viên duyệt các khóa học thuộc danh mục được giao và soạn ngân hàng câu hỏi cho bài đánh giá kỹ năng.
+
+Quản trị viên kế thừa các chức năng của Kiểm duyệt viên với phạm vi toàn hệ thống. Ngoài ra, quản trị viên duyệt hồ sơ giảng viên cao cấp, xử lý báo cáo vi phạm, quản lý người dùng, quản lý đơn hàng, hoàn tiền và chi trả doanh thu cho giảng viên.
+
+Stripe là cổng thanh toán bên ngoài, thực hiện các giao dịch thanh toán bằng thẻ, hoàn tiền và báo kết quả về hệ thống qua webhook. Didit là dịch vụ xác minh danh tính bằng giấy tờ tùy thân, được sử dụng khi giảng viên đăng ký giảng viên cao cấp.
+
+Tổng thể, hệ thống được chia thành mười một nhóm chức năng gồm Tra cứu khóa học, Quản lý tài khoản, Tương tác cộng đồng, Mua khóa học, Học khóa học, Đánh giá kỹ năng, Quản lý khóa học, Đăng ký giảng viên cao cấp, Xem phân tích giảng dạy, Kiểm duyệt nội dung và Quản trị hệ thống. Mỗi nhóm chức năng được phân rã ở các mục tiếp theo.
+
+\subsection{Biểu đồ use case phân rã Quản lý tài khoản}
+\label{subsection:2.2.2}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-tai-khoan.png}
+    \caption{Biểu đồ use case phân rã Quản lý tài khoản}
+    \label{fig:uc-tai-khoan}
+\end{figure}
+
+Hình \ref{fig:uc-tai-khoan} mô tả các use case phân rã của nhóm Quản lý tài khoản. Khách có thể đăng ký tài khoản bằng email và mật khẩu, đăng nhập và khôi phục mật khẩu qua liên kết gửi đến email. Khi tài khoản đã bật xác thực hai lớp, use case \textit{Xác thực hai lớp khi đăng nhập} mở rộng use case \textit{Đăng nhập}, yêu cầu người dùng nhập thêm mã xác thực sau khi nhập đúng mật khẩu.
+
+Học viên quản lý tài khoản của mình qua các use case \textit{Cập nhật hồ sơ cá nhân}, \textit{Đổi mật khẩu}, \textit{Thiết lập xác thực hai lớp}, \textit{Liên kết tài khoản Google, GitHub} và \textit{Quản lý phiên đăng nhập}, trong đó use case cuối cho phép xem các thiết bị đang đăng nhập và đăng xuất từ xa. Use case \textit{Thiết lập lộ trình học} ghi nhận nghề nghiệp và mục tiêu học tập của học viên để làm cơ sở gợi ý khóa học. Use case \textit{Trở thành giảng viên} kích hoạt vai trò giảng viên cho tài khoản hiện tại.
+
+\subsection{Biểu đồ use case phân rã Tra cứu khóa học}
+\label{subsection:2.2.3}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-tra-cuu.png}
+    \caption{Biểu đồ use case phân rã Tra cứu khóa học}
+    \label{fig:uc-tra-cuu}
+\end{figure}
+
+Hình \ref{fig:uc-tra-cuu} mô tả các use case giúp người dùng tìm đến khóa học phù hợp. Use case \textit{Duyệt khóa học theo danh mục} hiển thị khóa học theo cây danh mục hai cấp. Use case \textit{Tìm kiếm khóa học} cho phép tìm theo từ khóa, kể cả khi người dùng gõ không dấu. Use case \textit{Xem trang chủ đề} tập hợp các khóa học thuộc cùng một chủ đề kỹ thuật. Use case \textit{Xem chi tiết khóa học} hiển thị mô tả, mục tiêu, chương trình học, giảng viên và giá; use case này được mở rộng bởi \textit{Học thử bài xem trước} và \textit{Xem đánh giá khóa học}.
+
+\subsection{Biểu đồ use case phân rã Mua khóa học}
+\label{subsection:2.2.4}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-mua-khoa.png}
+    \caption{Biểu đồ use case phân rã Mua khóa học}
+    \label{fig:uc-mua-khoa}
+\end{figure}
+
+Hình \ref{fig:uc-mua-khoa} mô tả các use case của nhóm Mua khóa học. Use case \textit{Quản lý giỏ hàng} cho phép học viên thêm và xóa khóa học trong giỏ. Với khóa học miễn phí, học viên dùng use case \textit{Ghi danh khóa học miễn phí} mà không cần thanh toán. Use case \textit{Thanh toán khóa học} tạo đơn hàng và thực hiện giao dịch qua Stripe; use case này được mở rộng bởi \textit{Áp dụng mã giảm giá}. Sau khi mua, học viên xem lại các đơn hàng qua use case \textit{Xem lịch sử đơn hàng} và có thể gửi \textit{Yêu cầu hoàn tiền} cho từng khóa học trong đơn.
+
+\subsection{Biểu đồ use case phân rã Học khóa học}
+\label{subsection:2.2.5}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-hoc-khoa.png}
+    \caption{Biểu đồ use case phân rã Học khóa học}
+    \label{fig:uc-hoc-khoa}
+\end{figure}
+
+Hình \ref{fig:uc-hoc-khoa} mô tả các hoạt động học tập của học viên trong một khóa học đã ghi danh. Use case \textit{Xem bài giảng video} phát video theo nhiều mức chất lượng và ghi nhận vị trí đã xem; use case này được mở rộng bởi \textit{Ghi chú theo mốc thời gian video}. Use case \textit{Tải tài liệu bài học} cho phép tải các tài liệu đính kèm. Use case \textit{Làm bài trắc nghiệm} chấm điểm ngay khi học viên nộp bài. Use case \textit{Làm bài tập lập trình} chấm mã nguồn tự động trong sandbox và được mở rộng bởi \textit{Chạy thử mã nguồn}. Học viên còn có thể đặt câu hỏi trong từng bài học, đánh giá khóa học, theo dõi tiến độ học tập và nhận chứng chỉ khi hoàn thành khóa học.
+
+\subsection{Biểu đồ use case phân rã Đánh giá kỹ năng}
+\label{subsection:2.2.6}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-ky-nang.png}
+    \caption{Biểu đồ use case phân rã Đánh giá kỹ năng}
+    \label{fig:uc-ky-nang}
+\end{figure}
+
+Hình \ref{fig:uc-ky-nang} mô tả các use case liên quan đến năng lực của học viên. Use case \textit{Làm bài đánh giá kỹ năng} cung cấp một bài kiểm tra thích ứng theo từng chủ đề, trong đó độ khó của câu hỏi được điều chỉnh theo câu trả lời của học viên. Use case \textit{Xem hồ sơ kỹ năng} hiển thị độ thành thạo hiện tại và lịch sử thay đổi của học viên ở các chủ đề đã đánh giá. Use case \textit{Xem gợi ý khóa học} hiển thị các khóa học được đề xuất, mỗi gợi ý kèm lý do cụ thể.
+
+\subsection{Biểu đồ use case phân rã Tương tác cộng đồng}
+\label{subsection:2.2.7}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-cong-dong.png}
+    \caption{Biểu đồ use case phân rã Tương tác cộng đồng}
+    \label{fig:uc-cong-dong}
+\end{figure}
+
+Hình \ref{fig:uc-cong-dong} mô tả các use case chia sẻ và trao đổi giữa người dùng. Khách có thể đọc bài viết và xem trang cá nhân của người dùng khác. Học viên có thể thích và bình luận bài viết, nhắn tin trao đổi với giảng viên, xem thông báo của hệ thống và báo cáo khóa học hoặc bài viết vi phạm. Giảng viên có thể viết bài chia sẻ kiến thức và quản lý các bài viết của mình, gồm chỉnh sửa, xuất bản, ẩn và xóa bài viết.
+
+\subsection{Biểu đồ use case phân rã Quản lý khóa học}
+\label{subsection:2.2.8}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-quan-ly-khoa.png}
+    \caption{Biểu đồ use case phân rã Quản lý khóa học}
+    \label{fig:uc-quan-ly-khoa}
+\end{figure}
+
+Hình \ref{fig:uc-quan-ly-khoa} mô tả các use case giảng viên dùng để xây dựng khóa học. Sau khi \textit{Tạo khóa học}, giảng viên cập nhật thông tin cơ bản, mục tiêu học tập và đối tượng học viên qua use case \textit{Cập nhật thông tin khóa học}. Use case \textit{Quản lý thư viện video} cho phép tải video lên và dùng lại một video ở nhiều bài giảng. Use case \textit{Soạn chương trình học} tổ chức khóa học thành các chương và bài học; use case này được mở rộng bởi \textit{Soạn bài trắc nghiệm} và \textit{Soạn bài tập lập trình}. Giảng viên còn đặt giá, tạo mã giảm giá, gửi duyệt khóa học và trả lời câu hỏi của học viên.
+
+\subsection{Biểu đồ use case phân rã Đăng ký giảng viên cao cấp}
+\label{subsection:2.2.9}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-gv-cao-cap.png}
+    \caption{Biểu đồ use case phân rã Đăng ký giảng viên cao cấp}
+    \label{fig:uc-gv-cao-cap}
+\end{figure}
+
+Hình \ref{fig:uc-gv-cao-cap} mô tả các bước giảng viên thực hiện để trở thành giảng viên cao cấp. Giảng viên khai hồ sơ chuyên môn, đồng ý điều khoản chia doanh thu, xác minh danh tính qua Didit và khai tài khoản ngân hàng nhận tiền. Khi đã hoàn thành các bước trên, giảng viên dùng use case \textit{Gửi hồ sơ giảng viên cao cấp} để chuyển hồ sơ cho quản trị viên xét duyệt.
+
+\subsection{Biểu đồ use case phân rã Xem phân tích giảng dạy}
+\label{subsection:2.2.10}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-phan-tich.png}
+    \caption{Biểu đồ use case phân rã Xem phân tích giảng dạy}
+    \label{fig:uc-phan-tich}
+\end{figure}
+
+Hình \ref{fig:uc-phan-tich} mô tả các use case phân tích dành cho giảng viên. Use case \textit{Xem tổng quan giảng dạy} tóm tắt các chỉ số chính của tất cả khóa học. Use case \textit{Xem doanh thu và chi trả} hiển thị doanh thu theo thời gian và các kỳ chi trả. Use case \textit{Xem mức độ tương tác} thể hiện phễu từ lượt xem trang khóa học đến lượt ghi danh và tỷ lệ giữ chân người xem trên từng video. Use case \textit{Xem chất lượng bài kiểm tra} thống kê độ khó và độ phân biệt của từng câu hỏi. Use case \textit{Theo dõi học viên} hiển thị tiến độ của từng học viên và cảnh báo các học viên có nguy cơ bỏ học.
+
+\subsection{Biểu đồ use case phân rã Kiểm duyệt nội dung}
+\label{subsection:2.2.11}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-kiem-duyet.png}
+    \caption{Biểu đồ use case phân rã Kiểm duyệt nội dung}
+    \label{fig:uc-kiem-duyet}
+\end{figure}
+
+Hình \ref{fig:uc-kiem-duyet} mô tả các use case kiểm duyệt. Kiểm duyệt viên thực hiện \textit{Duyệt khóa học} đối với các khóa học thuộc danh mục được giao và \textit{Quản lý ngân hàng câu hỏi kỹ năng} cho bài đánh giá kỹ năng. Quản trị viên kế thừa hai use case này, đồng thời thực hiện \textit{Duyệt hồ sơ giảng viên cao cấp} và \textit{Xử lý báo cáo vi phạm}. Khi báo cáo được xác nhận, use case \textit{Gỡ khóa học, bài viết vi phạm} mở rộng use case xử lý báo cáo. Nội dung đã gỡ có thể được phục hồi qua use case \textit{Khôi phục nội dung đã gỡ}.
+
+\subsection{Biểu đồ use case phân rã Quản trị hệ thống}
+\label{subsection:2.2.12}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/uc-quan-tri.png}
+    \caption{Biểu đồ use case phân rã Quản trị hệ thống}
+    \label{fig:uc-quan-tri}
+\end{figure}
+
+Hình \ref{fig:uc-quan-tri} mô tả các use case quản trị. Use case \textit{Xem tổng quan hệ thống} hiển thị các chỉ số vận hành chính. Use case \textit{Quản lý người dùng} cho phép khóa, mở khóa tài khoản và thu hồi các phiên đăng nhập. Use case \textit{Quản lý kiểm duyệt viên} tạo tài khoản kiểm duyệt viên và gán danh mục phụ trách. Quản trị viên theo dõi đơn hàng, xử lý yêu cầu hoàn tiền qua Stripe, chốt kỳ và chi trả doanh thu cho giảng viên, đồng thời cấu hình tỷ lệ chia doanh thu giữa giảng viên và nền tảng.
+
+\subsection{Quy trình nghiệp vụ xuất bản khóa học}
+\label{subsection:qt-xuat-ban}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/qt-xuat-ban-khoa.png}
+    \caption{Biểu đồ hoạt động quy trình xuất bản khóa học}
+    \label{fig:qt-xuat-ban-khoa}
+\end{figure}
+
+Hình \ref{fig:qt-xuat-ban-khoa} mô tả quy trình đưa một khóa học từ lúc tạo đến khi xuất hiện trong danh mục. Giảng viên tạo khóa học, nhập thông tin cơ bản và tải video bài giảng lên. Hệ thống chuyển mã mỗi video thành nhiều mức chất lượng để phát ổn định với các tốc độ đường truyền khác nhau. Giảng viên tiếp tục soạn chương trình học, bài trắc nghiệm và bài tập lập trình. Nếu muốn bán khóa học có phí, giảng viên cần đăng ký giảng viên cao cấp rồi mới đặt được giá; khóa học miễn phí bỏ qua bước này.
+
+Khi nội dung đã sẵn sàng, giảng viên gửi duyệt. Hệ thống kiểm tra danh sách điều kiện và tạo yêu cầu duyệt cho kiểm duyệt viên phụ trách danh mục. Trường hợp khóa học bị từ chối, giảng viên chỉnh sửa theo lý do nhận được và gửi duyệt lại. Khi khóa học được duyệt, hệ thống xuất bản khóa học lên danh mục, từ đó giảng viên theo dõi học viên ghi danh và các số liệu phân tích giảng dạy.
+
+\subsection{Quy trình nghiệp vụ học tập}
+\label{subsection:qt-hoc-tap}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/qt-hoc-tap.png}
+    \caption{Biểu đồ hoạt động quy trình học tập}
+    \label{fig:qt-hoc-tap}
+\end{figure}
+
+Hình \ref{fig:qt-hoc-tap} mô tả quá trình học tập của một học viên. Học viên tra cứu và xem chi tiết khóa học. Với khóa học có phí, học viên thanh toán qua Stripe; với khóa học miễn phí, học viên ghi danh trực tiếp. Sau khi ghi danh, học viên học các bài giảng, làm bài trắc nghiệm và bài tập lập trình. Hệ thống chấm điểm và cập nhật tiến độ sau mỗi bài.
+
+Khi học viên hoàn thành mọi bài trong khóa học, hệ thống cấp chứng chỉ có mã xác thực. Học viên có thể làm bài đánh giá kỹ năng ở các chủ đề liên quan để cập nhật hồ sơ kỹ năng, sau đó xem các khóa học được gợi ý để tiếp tục học.
+
+\subsection{Quy trình nghiệp vụ chia và chi trả doanh thu}
+\label{subsection:qt-chi-tra}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/qt-chi-tra.png}
+    \caption{Biểu đồ hoạt động quy trình chia và chi trả doanh thu}
+    \label{fig:qt-chi-tra}
+\end{figure}
+
+Hình \ref{fig:qt-chi-tra} mô tả quá trình chia doanh thu của một giao dịch và chi trả cho giảng viên. Khi học viên thanh toán, hệ thống chia giá bán của từng khóa học theo tỷ lệ do quản trị viên cấu hình và ghi phần của giảng viên trên từng dòng đơn hàng. Nếu khóa học sau đó được hoàn tiền, khoản tương ứng bị loại khỏi doanh thu; trường hợp khoản này đã được chi trả, số tiền được trừ vào kỳ chi trả kế tiếp.
+
+Sau khi một tháng kết thúc, quản trị viên chốt kỳ chi trả. Hệ thống tính số tiền thực nhận của từng giảng viên và tạo khoản chi trả kèm thông tin tài khoản ngân hàng; giảng viên có số tiền dưới 200.000 đồng được cộng dồn sang kỳ sau. Quản trị viên chuyển khoản, nhập mã giao dịch, hệ thống đánh dấu khoản chi trả đã hoàn tất và thông báo cho giảng viên.
+
+\section{Đặc tả chức năng}
+\label{section:2.3}
+Phần này đặc tả bảy use case thể hiện các nghiệp vụ chính của hệ thống, gồm Thanh toán khóa học, Làm bài trắc nghiệm, Làm bài tập lập trình, Làm bài đánh giá kỹ năng, Duyệt khóa học, Gửi hồ sơ giảng viên cao cấp và Xử lý yêu cầu hoàn tiền. Các use case này đều có nhiều tác nhân hoặc nhiều nhánh xử lý nên mỗi đặc tả được minh họa thêm bằng một biểu đồ hoạt động.
+
+\subsection{Đặc tả use case Thanh toán khóa học}
+\label{subsection:dt-thanh-toan}
+\begin{longtable}{|p{3.2cm}|p{10.9cm}|}
+\caption{Đặc tả use case Thanh toán khóa học}\label{tab:uc-thanh-toan}\\
+\hline
+\textbf{Tên use case} & Thanh toán khóa học \\ \hline
+\textbf{Tác nhân} & Học viên, Stripe \\ \hline
+\textbf{Tiền điều kiện} & Học viên đã đăng nhập. Giỏ hàng có ít nhất một khóa học có phí mà học viên chưa ghi danh, hoặc học viên chọn mua ngay một khóa học có phí tại trang chi tiết khóa học. \\ \hline
+\textbf{Luồng sự kiện chính} &
+1.~Học viên mở giỏ hàng, nhập mã giảm giá nếu có và chọn Thanh toán.\newline
+2.~Hệ thống kiểm tra các khóa học trong giỏ và tính lại giá. Nếu học viên nhập mã giảm giá, hệ thống kiểm tra thời hạn, số lượt còn lại và áp dụng mã cho các khóa học phù hợp.\newline
+3.~Hệ thống hủy đơn hàng chờ thanh toán trước đó của học viên nếu có, rồi tạo đơn hàng mới ở trạng thái chờ thanh toán. Đơn hàng lưu giá của từng khóa học cùng phần doanh thu của giảng viên và của nền tảng. Hệ thống giữ một lượt sử dụng của mã giảm giá.\newline
+4.~Hệ thống yêu cầu Stripe tạo phiên thanh toán và chuyển học viên sang trang thanh toán của Stripe.\newline
+5.~Học viên nhập thông tin thẻ và xác nhận thanh toán.\newline
+6.~Stripe xử lý giao dịch và gửi sự kiện thanh toán thành công về hệ thống qua webhook.\newline
+7.~Hệ thống xác thực chữ ký của webhook, chuyển đơn hàng sang trạng thái đã thanh toán, ghi danh học viên vào các khóa học trong đơn và xóa các khóa học này khỏi giỏ hàng.\newline
+8.~Học viên quay về trang kết quả và vào học các khóa học vừa mua. \\ \hline
+\textbf{Luồng sự kiện phát sinh} &
+2a.~Giỏ hàng trống, hoặc mã giảm giá đã hết hạn, hết lượt hay không áp dụng được cho khóa học nào: hệ thống thông báo lỗi và không tạo đơn hàng.\newline
+2b.~Khóa học được chọn mua ngay là khóa học miễn phí: hệ thống yêu cầu học viên ghi danh trực tiếp.\newline
+4a.~Không kết nối được Stripe: hệ thống hủy đơn hàng vừa tạo và báo lỗi cho học viên.\newline
+5a.~Học viên hủy thanh toán hoặc phiên thanh toán hết hạn: Stripe gửi sự kiện hết hạn, hệ thống chuyển đơn hàng sang trạng thái thất bại và trả lại lượt sử dụng mã giảm giá.\newline
+6a.~Stripe gửi lại một sự kiện đã xử lý: hệ thống nhận ra sự kiện trùng và bỏ qua, đơn hàng không bị ghi nhận hai lần.\newline
+7a.~Chữ ký webhook không hợp lệ: hệ thống từ chối sự kiện và không thay đổi dữ liệu. \\ \hline
+\textbf{Hậu điều kiện} & Đơn hàng ở trạng thái đã thanh toán, học viên được ghi danh vào các khóa học đã mua. Phần doanh thu của giảng viên được ghi nhận trên từng dòng đơn hàng để tính vào kỳ chi trả. \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/ad-thanh-toan.png}
+    \caption{Biểu đồ hoạt động use case Thanh toán khóa học}
+    \label{fig:ad-thanh-toan}
+\end{figure}
+
+Hình \ref{fig:ad-thanh-toan} thể hiện ba bên tham gia vào quá trình thanh toán. Hệ thống ghi danh học viên khi nhận được webhook đã xác thực chữ ký từ Stripe, vì vậy học viên vẫn được ghi danh nếu đóng trình duyệt trước lúc quay về trang kết quả.
+
+\subsection{Đặc tả use case Làm bài trắc nghiệm}
+\label{subsection:dt-trac-nghiem}
+\begin{longtable}{|p{3.2cm}|p{10.9cm}|}
+\caption{Đặc tả use case Làm bài trắc nghiệm}\label{tab:uc-trac-nghiem}\\
+\hline
+\textbf{Tên use case} & Làm bài trắc nghiệm \\ \hline
+\textbf{Tác nhân} & Học viên \\ \hline
+\textbf{Tiền điều kiện} & Học viên đã đăng nhập và đã ghi danh khóa học chứa bài trắc nghiệm. \\ \hline
+\textbf{Luồng sự kiện chính} &
+1.~Học viên mở bài trắc nghiệm. Hệ thống hiển thị số câu hỏi, thời gian làm bài, ngưỡng điểm đạt và số lượt làm còn lại.\newline
+2.~Học viên chọn Bắt đầu.\newline
+3.~Hệ thống kiểm tra số lượt học viên đã làm trong 24 giờ gần nhất so với số lượt tối đa giảng viên cho phép.\newline
+4.~Hệ thống tạo lượt làm bài, trộn thứ tự câu hỏi nếu bài được thiết lập trộn câu và bắt đầu tính giờ nếu bài có giới hạn thời gian.\newline
+5.~Học viên chọn đáp án cho từng câu. Hệ thống tự động lưu các đáp án đã chọn.\newline
+6.~Học viên chọn Nộp bài.\newline
+7.~Hệ thống chấm điểm, tính tỷ lệ câu trả lời đúng và so sánh với ngưỡng đạt. Nếu bài đạt, hệ thống ghi nhận học viên đã hoàn thành bài học.\newline
+8.~Học viên xem điểm và kết quả đúng sai của từng câu. \\ \hline
+\textbf{Luồng sự kiện phát sinh} &
+3a.~Học viên đã dùng hết số lượt trong 24 giờ: hệ thống không tạo lượt mới và hiển thị thời điểm được làm lại.\newline
+3b.~Học viên đang có một lượt làm dở: hệ thống mở lại lượt đó và không tính thêm lượt.\newline
+6a.~Hết thời gian làm bài: lượt làm được nộp với các đáp án đã lưu.\newline
+8a.~Học viên chưa từng đạt bài trắc nghiệm này: hệ thống chỉ cho biết câu đúng, câu sai và bài giảng liên quan cần ôn lại, chưa hiển thị đáp án đúng và lời giải. \\ \hline
+\textbf{Hậu điều kiện} & Lượt làm được lưu cùng điểm và kết quả đạt hoặc chưa đạt. Tiến độ học tập được cập nhật khi bài đạt. \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/ad-trac-nghiem.png}
+    \caption{Biểu đồ hoạt động use case Làm bài trắc nghiệm}
+    \label{fig:ad-trac-nghiem}
+\end{figure}
+
+\subsection{Đặc tả use case Làm bài tập lập trình}
+\label{subsection:dt-bai-tap}
+\begin{longtable}{|p{3.2cm}|p{10.9cm}|}
+\caption{Đặc tả use case Làm bài tập lập trình}\label{tab:uc-bai-tap}\\
+\hline
+\textbf{Tên use case} & Làm bài tập lập trình \\ \hline
+\textbf{Tác nhân} & Học viên \\ \hline
+\textbf{Tiền điều kiện} & Học viên đã đăng nhập và đã ghi danh khóa học chứa bài tập. \\ \hline
+\textbf{Luồng sự kiện chính} &
+1.~Học viên mở bài tập, đọc đề bài, chọn ngôn ngữ lập trình (JavaScript, Python hoặc C++) và viết mã nguồn.\newline
+2.~Học viên chọn Nộp bài.\newline
+3.~Hệ thống kiểm tra học viên đã ghi danh khóa học và ngôn ngữ được chọn thuộc danh sách bài tập cho phép.\newline
+4.~Hệ thống tạo bài nộp ở trạng thái chờ chấm, đưa yêu cầu chấm vào hàng đợi và phản hồi ngay cho học viên. Học viên có thể tiếp tục học trong lúc chờ.\newline
+5.~Bộ chấm bài nhận yêu cầu từ hàng đợi, biên dịch mã nguồn và chạy lần lượt từng test case trong sandbox với giới hạn thời gian chạy.\newline
+6.~Bộ chấm bài so sánh đầu ra với kết quả mong đợi, xác định kết quả của từng test case (Accepted, Wrong Answer, Time Limit Exceeded hoặc Runtime Error) và tính điểm theo số test case đạt.\newline
+7.~Bộ chấm bài lưu kết quả. Nếu bài nộp đạt toàn bộ test case, hệ thống ghi nhận học viên đã hoàn thành bài học.\newline
+8.~Hệ thống tạo thông báo kết quả và gửi đến học viên qua kết nối thời gian thực.\newline
+9.~Học viên xem điểm và kết quả chi tiết của từng test case. \\ \hline
+\textbf{Luồng sự kiện phát sinh} &
+2a.~Học viên chọn Chạy thử: hệ thống chạy mã nguồn với các test case công khai và trả kết quả ngay, không tạo bài nộp.\newline
+3a.~Học viên chưa ghi danh khóa học: hệ thống từ chối yêu cầu.\newline
+4a.~Học viên đang có một bài nộp khác chờ chấm: hệ thống không tạo bài nộp mới và chuyển học viên đến bài nộp đang chờ.\newline
+4b.~Hàng đợi chấm bài không sẵn sàng: hệ thống đánh dấu bài nộp gặp lỗi hệ thống và đề nghị học viên thử lại sau.\newline
+5a.~Mã nguồn không biên dịch được: bài nộp nhận kết quả Compile Error và điểm 0.\newline
+5b.~Quá trình chấm gặp sự cố: bài nộp chuyển sang trạng thái lỗi hệ thống, học viên nhận thông báo và có thể nộp lại. \\ \hline
+\textbf{Hậu điều kiện} & Bài nộp có kết quả chấm và điểm, học viên nhận được thông báo kết quả. Tiến độ học tập được cập nhật khi bài nộp đạt toàn bộ test case. \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/ad-nop-bai-code.png}
+    \caption{Biểu đồ hoạt động use case Làm bài tập lập trình}
+    \label{fig:ad-nop-bai-code}
+\end{figure}
+
+Hình \ref{fig:ad-nop-bai-code} cho thấy việc chấm bài diễn ra bất đồng bộ. Sau khi bài nộp được đưa vào hàng đợi, luồng xử lý tách làm hai nhánh song song: học viên tiếp tục học, còn bộ chấm bài chạy mã nguồn trong sandbox. Hai nhánh hợp lại khi kết quả được gửi đến học viên qua kết nối thời gian thực.
+
+\subsection{Đặc tả use case Làm bài đánh giá kỹ năng}
+\label{subsection:dt-ky-nang}
+\begin{longtable}{|p{3.2cm}|p{10.9cm}|}
+\caption{Đặc tả use case Làm bài đánh giá kỹ năng}\label{tab:uc-ky-nang}\\
+\hline
+\textbf{Tên use case} & Làm bài đánh giá kỹ năng \\ \hline
+\textbf{Tác nhân} & Học viên \\ \hline
+\textbf{Tiền điều kiện} & Học viên đã đăng nhập. Chủ đề được chọn có ít nhất 12 câu hỏi đang sử dụng trong ngân hàng câu hỏi. \\ \hline
+\textbf{Luồng sự kiện chính} &
+1.~Học viên chọn một chủ đề trên trang kỹ năng và bắt đầu bài đánh giá.\newline
+2.~Hệ thống kiểm tra đã đủ 24 giờ kể từ lượt bắt đầu gần nhất của học viên ở chủ đề này.\newline
+3.~Hệ thống tạo lượt làm bài, lấy điểm Elo hiện tại của học viên ở chủ đề (mặc định 1200 với học viên chưa làm bài) và chọn câu hỏi đầu tiên có độ khó sát với điểm của học viên.\newline
+4.~Học viên chọn đáp án và gửi.\newline
+5.~Hệ thống chấm câu trả lời và cập nhật điểm Elo của học viên cùng điểm độ khó của câu hỏi, dựa trên xác suất trả lời đúng kỳ vọng.\newline
+6.~Nếu lượt làm chưa đủ 12 câu và còn thời gian, hệ thống chọn câu tiếp theo theo điểm mới của học viên và quay lại bước 4.\newline
+7.~Khi đủ 12 câu hoặc hết 15 phút, hệ thống kết thúc lượt làm và quy đổi điểm Elo thành độ thành thạo chủ đề theo thang phần trăm.\newline
+8.~Học viên xem kết quả gồm số câu trả lời đúng, độ thành thạo trước và sau lượt làm. \\ \hline
+\textbf{Luồng sự kiện phát sinh} &
+2a.~Chưa đủ 24 giờ kể từ lượt trước: hệ thống không tạo lượt mới và hiển thị thời điểm học viên được làm lại.\newline
+2b.~Học viên đang có lượt làm dở ở chủ đề này: hệ thống tiếp tục lượt làm đó thay vì tạo lượt mới.\newline
+4a.~Câu trả lời được gửi sau khi hết giờ và quá khoảng gia hạn 10 giây dành cho đường truyền chậm: câu trả lời không được tính và lượt làm kết thúc.\newline
+4b.~Học viên rời khỏi bài giữa chừng: lượt làm tự kết thúc khi hết 15 phút, kết quả được tính trên các câu đã trả lời. \\ \hline
+\textbf{Hậu điều kiện} & Lượt làm được lưu cùng điểm trước và sau. Điểm Elo của học viên ở chủ đề và điểm độ khó của các câu hỏi đã dùng được cập nhật. Hồ sơ kỹ năng hiển thị độ thành thạo mới. \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/ad-danh-gia-ky-nang.png}
+    \caption{Biểu đồ hoạt động use case Làm bài đánh giá kỹ năng}
+    \label{fig:ad-danh-gia-ky-nang}
+\end{figure}
+
+Hình \ref{fig:ad-danh-gia-ky-nang} thể hiện vòng lặp thích ứng của bài đánh giá. Sau mỗi câu trả lời, điểm của học viên thay đổi và câu hỏi tiếp theo được chọn theo điểm mới, nhờ đó độ khó của bài tiến dần về năng lực thực tế của học viên.
+
+\subsection{Đặc tả use case Duyệt khóa học}
+\label{subsection:dt-duyet-khoa}
+Trước khi gửi duyệt, khóa học phải thỏa mãn danh sách điều kiện do hệ thống kiểm tra, gồm phần mô tả tối thiểu 200 từ, ít nhất bốn mục tiêu học tập, năm bài giảng đã xuất bản và 30 phút video đã xử lý xong. Khóa học có phí chỉ được gửi duyệt khi giảng viên là giảng viên cao cấp và đã khai tài khoản nhận tiền.
+
+\begin{longtable}{|p{3.2cm}|p{10.9cm}|}
+\caption{Đặc tả use case Duyệt khóa học}\label{tab:uc-duyet-khoa}\\
+\hline
+\textbf{Tên use case} & Duyệt khóa học \\ \hline
+\textbf{Tác nhân} & Kiểm duyệt viên, Quản trị viên \\ \hline
+\textbf{Tiền điều kiện} & Giảng viên đã gửi duyệt khóa học và khóa học đang ở trạng thái chờ duyệt. Kiểm duyệt viên đã đăng nhập và được giao danh mục chứa khóa học. \\ \hline
+\textbf{Luồng sự kiện chính} &
+1.~Kiểm duyệt viên mở hàng đợi duyệt khóa học. Hệ thống chỉ hiển thị các yêu cầu thuộc danh mục được giao cho kiểm duyệt viên; quản trị viên xem được mọi yêu cầu.\newline
+2.~Kiểm duyệt viên chọn một yêu cầu. Hệ thống hiển thị thông tin khóa học, chương trình học, video, tài liệu và ghi chú bản quyền của giảng viên.\newline
+3.~Kiểm duyệt viên xem nội dung khóa học và chọn Duyệt.\newline
+4.~Hệ thống ghi nhận kết quả, người duyệt, thời điểm duyệt và chuyển khóa học sang trạng thái đã xuất bản để khóa học xuất hiện trong danh mục.\newline
+5.~Hệ thống gửi thông báo và email kết quả cho giảng viên. \\ \hline
+\textbf{Luồng sự kiện phát sinh} &
+2a.~Yêu cầu không thuộc danh mục được giao: hệ thống không cho kiểm duyệt viên xem và xử lý yêu cầu.\newline
+3a.~Khóa học chưa đạt yêu cầu: kiểm duyệt viên chọn Từ chối và nhập lý do. Hệ thống trả khóa học về trạng thái bản nháp và gửi lý do cho giảng viên qua thông báo và email. Giảng viên chỉnh sửa rồi gửi duyệt lại.\newline
+3b.~Yêu cầu đã được một người duyệt khác xử lý trước: hệ thống báo yêu cầu đã được xử lý và giữ nguyên kết quả trước đó. \\ \hline
+\textbf{Hậu điều kiện} & Yêu cầu duyệt ở trạng thái đã duyệt hoặc bị từ chối. Khóa học ở trạng thái đã xuất bản hoặc bản nháp tương ứng, giảng viên nhận được kết quả. \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/ad-duyet-khoa.png}
+    \caption{Biểu đồ hoạt động use case Duyệt khóa học}
+    \label{fig:ad-duyet-khoa}
+\end{figure}
+
+Hình \ref{fig:ad-duyet-khoa} thể hiện cả bước gửi duyệt của giảng viên để làm rõ toàn bộ vòng đời của một yêu cầu duyệt. Khóa học chưa đạt danh sách điều kiện bị chặn ngay ở bước gửi, nên kiểm duyệt viên chỉ nhận các khóa học đã đủ nội dung tối thiểu.
+
+\subsection{Đặc tả use case Gửi hồ sơ giảng viên cao cấp}
+\label{subsection:dt-gv-cao-cap}
+\begin{longtable}{|p{3.2cm}|p{10.9cm}|}
+\caption{Đặc tả use case Gửi hồ sơ giảng viên cao cấp}\label{tab:uc-gv-cao-cap}\\
+\hline
+\textbf{Tên use case} & Gửi hồ sơ giảng viên cao cấp \\ \hline
+\textbf{Tác nhân} & Giảng viên, Didit \\ \hline
+\textbf{Tiền điều kiện} & Người dùng đã đăng nhập với vai trò giảng viên và chưa là giảng viên cao cấp. \\ \hline
+\textbf{Luồng sự kiện chính} &
+1.~Giảng viên mở trang đăng ký giảng viên cao cấp. Hệ thống hiển thị các bước cần hoàn thành và trạng thái của từng bước.\newline
+2.~Giảng viên khai hồ sơ chuyên môn gồm chức danh, phần giới thiệu, ảnh hồ sơ và đồng ý điều khoản chia doanh thu.\newline
+3.~Giảng viên bắt đầu xác minh danh tính. Hệ thống tạo phiên xác minh với Didit và chuyển giảng viên sang trang của Didit.\newline
+4.~Giảng viên chụp giấy tờ tùy thân và khuôn mặt theo hướng dẫn của Didit.\newline
+5.~Didit báo thay đổi trạng thái qua webhook. Hệ thống truy vấn lại kết quả từ Didit, lưu trạng thái xác minh, họ tên trên giấy tờ và mã băm của giấy tờ.\newline
+6.~Giảng viên khai tài khoản ngân hàng nhận tiền.\newline
+7.~Giảng viên chọn Gửi hồ sơ. Hệ thống kiểm tra các bước đã hoàn thành và chuyển hồ sơ sang trạng thái chờ duyệt.\newline
+8.~Quản trị viên duyệt hồ sơ. Hệ thống tạo hồ sơ giảng viên cao cấp và thông báo cho giảng viên. \\ \hline
+\textbf{Luồng sự kiện phát sinh} &
+3a.~Không kết nối được Didit: hệ thống báo lỗi, các bước khác vẫn được lưu bình thường.\newline
+5a.~Didit từ chối giấy tờ, hoặc giấy tờ đã được dùng để xác minh cho một tài khoản khác: bước xác minh không đạt và giảng viên phải xác minh lại.\newline
+7a.~Hồ sơ còn thiếu bước: hệ thống chỉ ra các bước còn thiếu và không chuyển hồ sơ sang chờ duyệt.\newline
+8a.~Quản trị viên từ chối hồ sơ kèm lý do: giảng viên nhận lý do, chỉnh sửa hồ sơ và gửi lại. \\ \hline
+\textbf{Hậu điều kiện} & Hồ sơ ở trạng thái chờ duyệt. Khi hồ sơ được duyệt, giảng viên trở thành giảng viên cao cấp, được đặt giá cho khóa học và nhận doanh thu. \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/ad-gv-cao-cap.png}
+    \caption{Biểu đồ hoạt động use case Gửi hồ sơ giảng viên cao cấp}
+    \label{fig:ad-gv-cao-cap}
+\end{figure}
+
+Hình \ref{fig:ad-gv-cao-cap} cho thấy kết quả xác minh danh tính không được lấy trực tiếp từ nội dung webhook. Khi nhận webhook, hệ thống truy vấn lại kết quả từ Didit và đối chiếu mã băm của giấy tờ, nhờ đó một giấy tờ tùy thân chỉ dùng được cho một tài khoản.
+
+\subsection{Đặc tả use case Xử lý yêu cầu hoàn tiền}
+\label{subsection:dt-hoan-tien}
+\begin{longtable}{|p{3.2cm}|p{10.9cm}|}
+\caption{Đặc tả use case Xử lý yêu cầu hoàn tiền}\label{tab:uc-hoan-tien}\\
+\hline
+\textbf{Tên use case} & Xử lý yêu cầu hoàn tiền \\ \hline
+\textbf{Tác nhân} & Quản trị viên, Stripe \\ \hline
+\textbf{Tiền điều kiện} & Học viên đã gửi yêu cầu hoàn tiền kèm lý do cho một khóa học trong đơn hàng đã thanh toán, trong vòng 7 ngày kể từ lúc thanh toán. Quản trị viên đã đăng nhập. \\ \hline
+\textbf{Luồng sự kiện chính} &
+1.~Quản trị viên mở danh sách yêu cầu hoàn tiền đang chờ xử lý.\newline
+2.~Quản trị viên chọn một yêu cầu. Hệ thống hiển thị lý do của học viên, thông tin đơn hàng và khóa học.\newline
+3.~Quản trị viên chọn Duyệt.\newline
+4.~Hệ thống tạo lệnh hoàn tiền với số tiền bằng giá học viên đã trả cho khóa học và gửi yêu cầu hoàn tiền sang Stripe.\newline
+5.~Stripe hoàn tiền về thẻ của học viên và báo kết quả cho hệ thống.\newline
+6.~Hệ thống ghi nhận hoàn tiền thành công, cập nhật trạng thái đơn hàng thành hoàn tiền một phần hoặc toàn bộ, thu hồi quyền truy cập khóa học và chứng chỉ của học viên.\newline
+7.~Hệ thống loại phần doanh thu tương ứng của giảng viên. Nếu khoản này đã được chi trả, số tiền được trừ vào kỳ chi trả kế tiếp.\newline
+8.~Hệ thống gửi thông báo kết quả cho học viên và giảng viên. \\ \hline
+\textbf{Luồng sự kiện phát sinh} &
+3a.~Quản trị viên chọn Từ chối và nhập lý do: hệ thống lưu kết quả và gửi lý do cho học viên.\newline
+3b.~Yêu cầu đã được một quản trị viên khác xử lý: hệ thống báo yêu cầu đã được xử lý và không thực hiện lại.\newline
+5a.~Stripe từ chối hoàn tiền hoặc không phản hồi: lệnh hoàn tiền chuyển sang thất bại, yêu cầu trở về trạng thái chờ xử lý để quản trị viên thử lại. \\ \hline
+\textbf{Hậu điều kiện} & Học viên nhận lại tiền và không còn quyền truy cập khóa học, đơn hàng và doanh thu của giảng viên được cập nhật. Nếu yêu cầu bị từ chối, học viên nhận được lý do. \\ \hline
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/Chuong2/ad-hoan-tien.png}
+    \caption{Biểu đồ hoạt động use case Xử lý yêu cầu hoàn tiền}
+    \label{fig:ad-hoan-tien}
+\end{figure}
