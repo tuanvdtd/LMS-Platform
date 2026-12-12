@@ -22,11 +22,25 @@ type Props = {
   className?: string;
 };
 
-export function MessageButton({ userId, basePath = '/messages', canMessage, label = 'Nhắn tin', variant = 'outline', size = 'sm', className }: Props) {
+export function useOpenConversation(basePath = '/messages') {
   const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const open = async (userId: string) => {
+    setBusy(true);
+    try {
+      router.push(conversationHref(basePath, await openConversation(userId)));
+    } catch (e) {
+      toast.error((axios.isAxiosError(e) && (e.response?.data as { message?: string } | undefined)?.message) || 'Không mở được cuộc trò chuyện.');
+      setBusy(false);
+    }
+  };
+  return { open, busy };
+}
+
+export function MessageButton({ userId, basePath = '/messages', canMessage, label = 'Nhắn tin', variant = 'outline', size = 'sm', className }: Props) {
   const me = authClient.useSession().data?.user.id;
   const [fetched, setFetched] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { open, busy } = useOpenConversation(basePath);
   const allowed = canMessage ?? fetched;
 
   useEffect(() => {
@@ -42,18 +56,8 @@ export function MessageButton({ userId, basePath = '/messages', canMessage, labe
 
   if (!me || me === userId || !allowed) return null;
 
-  const open = async () => {
-    setBusy(true);
-    try {
-      router.push(conversationHref(basePath, await openConversation(userId)));
-    } catch (e) {
-      toast.error((axios.isAxiosError(e) && (e.response?.data as { message?: string } | undefined)?.message) || 'Không mở được cuộc trò chuyện.');
-      setBusy(false);
-    }
-  };
-
   return (
-    <Button variant={variant} size={size} disabled={busy} onClick={open} className={cn('h-11 sm:h-8', className)}>
+    <Button variant={variant} size={size} disabled={busy} onClick={() => open(userId)} className={cn('h-11 sm:h-8', className)}>
       <MessageCircle data-icon="inline-start" />
       {label}
     </Button>

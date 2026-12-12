@@ -1,3 +1,4 @@
+import { PAGE } from '@/components/layout/instructor-page';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Thân trang Chất lượng bài kiểm tra: bảng quiz + bảng bài code (dùng cả khi đổi khoá).
@@ -19,10 +20,10 @@ export function AnalyticsAssessmentsBody() {
 
 export function AnalyticsAssessmentsSkeleton() {
   return (
-    <div className="flex-1 flex flex-col gap-6 p-6">
+    <div className={PAGE}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-8 w-72" />
+          <Skeleton className="h-8 w-72 sm:h-9" />
           <Skeleton className="h-4 w-96 max-w-full" />
         </div>
         <Skeleton className="h-11 w-80 max-w-full" />

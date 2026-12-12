@@ -126,8 +126,9 @@
   --secondary-foreground: #334155;
   --muted: #f6f8fc;
   --muted-foreground: #586a82;
-  --accent: #f97316;
-  --accent-hover: #ea580c;
+  /* Nền nút cam có chữ trắng: #f97316 chỉ đạt 2,8:1 nên nút dùng cam đất (5,2:1) */
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
   --accent-foreground: #ffffff;
   /* Nền hover / mục đang trỏ trong menu, select, gợi ý tìm kiếm: xanh sương + chữ xanh đậm thay cho xám */
   --ui-accent: #eaf1fe;
@@ -220,8 +221,8 @@
   --secondary-foreground: #cbd5e1;
   --muted: #1e293b;
   --muted-foreground: #94a3b8;
-  --accent: #f97316;
-  --accent-hover: #ea580c;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
   --accent-foreground: #ffffff;
   --ui-accent: #1e3a5f;
   --ui-accent-foreground: #dbeafe;
@@ -302,6 +303,11 @@
    để nội dung căn giữa và footer nằm dưới mép màn, không bị kéo lên giữa trang. */
 @utility min-h-page {
   min-height: calc(100dvh - 4rem - 1px);
+}
+
+/* Khung trang giảng viên căn giữa: giữ chỗ thanh cuộn để trang ngắn và trang dài có tiêu đề cùng vị trí. */
+html:has([data-instructor-shell]) {
+  scrollbar-gutter: stable;
 }
 
 /* Thẻ bấm được (card khoá học, ô danh mục). Hover và focus bàn phím dùng cùng một phản hồi: nhấc 2px + bóng mềm.
@@ -413,7 +419,7 @@
   --color-canvas-default: var(--background);
   --color-canvas-subtle: var(--muted);
   --color-border-default: var(--border);
-  --color-neutral-muted: var(--accent);
+  --color-neutral-muted: var(--ui-accent);
   --md-editor-background-color: var(--background);
   --md-editor-box-shadow-color: var(--border);
   --md-editor-font-family: var(--font-sans);

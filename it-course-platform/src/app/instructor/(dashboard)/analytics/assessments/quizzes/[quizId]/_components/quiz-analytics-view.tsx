@@ -1,9 +1,9 @@
 'use client';
 
+import { PAGE, PAGE_TITLE } from '@/components/layout/instructor-page';
 import { AlertTriangle, ArrowLeft, Check, Hourglass, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { StatCard } from '@/components/shared/product-ui';
 import { AnalyticsQuizSkeleton } from '@/components/skeletons/analytics-quiz-skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -12,6 +12,7 @@ import { getQuizAnalytics } from '@/lib/api/analytics';
 import { cn } from '@/lib/utils';
 import type { QuestionAnalytics, QuizAnalytics } from '@/types/analytics';
 import { AnalyticsEmpty, Panel } from '../../../../_components/analytics-shell';
+import { Num, Scorecard } from '../../../../_components/scorecard';
 import { ItemStatusBadge } from '../../../../_components/status-badge';
 import { useKeyed } from '../../../../_components/use-keyed';
 import { ScoreHistogram } from './score-histogram';
@@ -19,12 +20,23 @@ import { ScoreHistogram } from './score-histogram';
 type Filter = 'all' | 'fix' | 'review';
 const FILTER_LABEL: Record<Filter, string> = { all: 'Tất cả', fix: 'Cần sửa', review: 'Nên xem' };
 
+function quizLead(s: QuizAnalytics['summary'], flagged: { fix: number; review: number } | null) {
+  if (s.n === 0) return <>Chưa có học viên nào làm quiz này.</>;
+  const parts = flagged ? [flagged.fix > 0 && `${flagged.fix} câu cần sửa`, flagged.review > 0 && `${flagged.review} câu nên xem`].filter(Boolean) : [];
+  return (
+    <>
+      <Num>{fmtPct(s.passRateFirstPct)}</Num> học viên đạt ngay lượt đầu, sau cùng <Num>{fmtPct(s.passRateFinalPct)}</Num> đạt.
+      {flagged && (parts.length ? ` Có ${parts.join(' và ')}.` : ' Chưa câu nào cần sửa.')}
+    </>
+  );
+}
+
 export function QuizAnalyticsView({ quizId }: { quizId: string }) {
   const { data, error } = useKeyed(quizId, getQuizAnalytics);
   const [filter, setFilter] = useState<Filter>('all');
   if (error) {
     return (
-      <div className="flex-1 p-6">
+      <div className={PAGE}>
         <AnalyticsEmpty icon={AlertTriangle} title="Không tìm thấy quiz">Quiz đã bị xoá hoặc không thuộc khoá của bạn.</AnalyticsEmpty>
       </div>
     );
@@ -34,7 +46,7 @@ export function QuizAnalyticsView({ quizId }: { quizId: string }) {
   const count = (f: Filter) => (f === 'all' ? data.questions.length : data.questions.filter((q) => q.status === f).length);
   const shown = data.questions.filter((q) => filter === 'all' || q.status === filter);
   return (
-    <div className="flex-1 flex flex-col gap-6 overflow-y-auto p-6">
+    <div className={PAGE}>
       <div className="flex flex-col gap-2">
         <Link
           href={`/instructor/analytics/assessments?course=${quiz.courseId}`}
@@ -43,7 +55,7 @@ export function QuizAnalyticsView({ quizId }: { quizId: string }) {
           <ArrowLeft className="size-4" aria-hidden />
           Chất lượng bài kiểm tra
         </Link>
-        <h1 className="text-2xl font-extrabold text-balance text-foreground">{quiz.title}</h1>
+        <h1 className={PAGE_TITLE}>{quiz.title}</h1>
         <p className="text-sm text-muted-foreground">
           Lượt làm đầu tiên của {fmtNum(summary.n)} học viên · điểm đạt {quiz.passScorePct}%
         </p>
@@ -59,13 +71,16 @@ export function QuizAnalyticsView({ quizId }: { quizId: string }) {
           </AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard label="Điểm TB lượt đầu" value={fmtPct(summary.meanPct)} sub={`Trung vị ${fmtPct(summary.medianPct)}`} />
-        <StatCard label="Đạt ngay lượt đầu" value={fmtPct(summary.passRateFirstPct)} />
-        <StatCard label="Đạt sau cùng" value={fmtPct(summary.passRateFinalPct)} />
-        <StatCard label="Số lượt TB đến khi đạt" value={summary.avgAttemptsToPass === null ? '—' : fmtNum(summary.avgAttemptsToPass)} />
-        <StatCard label="Câu cần sửa / nên xem" value={`${count('fix')} / ${count('review')}`} />
-      </div>
+      <Scorecard
+        lead={quizLead(summary, summary.n >= minSample ? { fix: count('fix'), review: count('review') } : null)}
+        main={{ label: 'Đạt ngay lượt đầu', value: fmtPct(summary.passRateFirstPct) }}
+        stats={[
+          { label: 'Đạt sau cùng', value: fmtPct(summary.passRateFinalPct) },
+          { label: 'Điểm TB lượt đầu', value: fmtPct(summary.meanPct), note: `Trung vị ${fmtPct(summary.medianPct)}` },
+          { label: 'Số lượt TB đến khi đạt', value: summary.avgAttemptsToPass === null ? '—' : fmtNum(summary.avgAttemptsToPass) },
+          { label: 'Câu cần sửa / nên xem', value: `${count('fix')} / ${count('review')}` },
+        ]}
+      />
       <Panel title="Phân bố điểm lượt đầu" description={`Cột xanh: khoảng điểm từ ${quiz.passScorePct}% trở lên (đạt).`}>
         <ScoreHistogram bins={data.histogram} passPct={quiz.passScorePct} />
       </Panel>

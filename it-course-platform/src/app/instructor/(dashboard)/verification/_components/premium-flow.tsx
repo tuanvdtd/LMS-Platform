@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/layout/instructor-page';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Clock, TriangleAlert, UserRound } from 'lucide-react';
 import { fmtDate } from '@/lib/date';
@@ -127,13 +128,11 @@ export function PremiumFlow() {
   if (view?.displayStatus === 'pending') return <PendingScreen view={view} />;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <div className="flex max-w-[72ch] flex-col gap-1.5">
-        <h1 className="text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">Đăng ký giảng viên cao cấp</h1>
-        <p className="text-sm text-muted-foreground text-pretty">
-          Giảng viên cao cấp đặt được giá trả phí cho khoá học và nhận doanh thu hằng tháng. Khoá miễn phí không cần đăng ký.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Đăng ký giảng viên cao cấp"
+        description="Giảng viên cao cấp đặt được giá trả phí cho khoá học và nhận doanh thu hằng tháng. Khoá miễn phí không cần đăng ký."
+      />
       {loadFailed ? (
         <Alert variant="destructive">
           <AlertTitle>Không tải được đơn đăng ký</AlertTitle>

@@ -27,6 +27,7 @@ describe('exerciseStats', () => {
       sub('u4', 1, 'internal_error', 'accepted', 'accepted'),
     ]);
     expect(s).toMatchObject({ learners: 2, passed: 1, passRatePct: 50, avgSubmissionsToPass: 2, stuck: 1, submissions: 5 });
+    expect(s.stuckLearners).toEqual([{ userId: 'u2', submissions: 3, lastSubmittedAt: at(3) }]);
     expect(s.verdicts).toEqual({ accepted: 1, wrong_answer: 1, time_limit_exceeded: 0, runtime_error: 3, compile_error: 0 });
     expect(s.tests).toEqual([
       { id: 't1', position: 0, isPublic: true, graded: 5, failed: 3, failRatePct: 60 },

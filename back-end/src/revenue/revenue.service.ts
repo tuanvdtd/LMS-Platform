@@ -96,7 +96,7 @@ export class RevenueService {
           type: 'payout_account',
           title: 'Tài khoản nhận tiền vừa được đổi',
           body: `Doanh thu sẽ chuyển vào ${input.bankAccountName} · ${masked}. Không phải bạn đổi? Đổi mật khẩu ngay.`,
-          link: '/instructor/profile',
+          link: '/instructor/payout',
           data: {},
         },
       });

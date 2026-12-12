@@ -162,6 +162,7 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
     const body = (await call('get', `${A}/exercises/${exerciseId}`, alice.cookie).expect(200)).body;
     expect(body.summary).toMatchObject({ learners: 1, passed: 1, submissions: 2 });
     expect(body.tests.map((t: { failRatePct: number }) => t.failRatePct)).toEqual([0, 50]);
+    expect(body.stuck).toEqual([]);
   }, SLOW);
 
   it('[students] mức nguy cơ + lý do; nguy cơ cao lên đầu', async () => {
@@ -184,6 +185,18 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
     expect(beyond.students).toHaveLength(3);
     await call('get', `${A}/courses/${courseId}/students?level=abc`, alice.cookie).expect(400);
     await call('get', `${A}/courses/${courseId}/students?page=0`, alice.cookie).expect(400);
+  }, SLOW);
+
+  it('[students] sắp xếp: tiến độ tăng dần, người chưa làm quiz xuống cuối', async () => {
+    const list = async (sort: string) =>
+      (await call('get', `${A}/courses/${courseId}/students?sort=${sort}`, alice.cookie).expect(200)).body.students as {
+        progressPct: number;
+        quiz: { avgFirstPct: number | null };
+      }[];
+    const progress = (await list('progress')).map((s) => s.progressPct);
+    expect(progress).toEqual([...progress].sort((a, b) => a - b));
+    expect((await list('quiz')).at(-1)!.quiz.avgFirstPct).toBeNull();
+    await call('get', `${A}/courses/${courseId}/students?sort=abc`, alice.cookie).expect(400);
   }, SLOW);
 
   it('[students] chi tiết: dòng thời gian trong khoá; người ngoài khoá → 404', async () => {

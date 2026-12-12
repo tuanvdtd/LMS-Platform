@@ -1,9 +1,10 @@
 // src/app/instructor/(dashboard)/_components/overview-numbers.tsx
-import { Minus, Star, TrendingDown, TrendingUp } from 'lucide-react';
+import { Star } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { deltaPct, fmtNum } from '@/lib/analytics';
+import { fmtNum } from '@/lib/analytics';
 import { formatVnd } from '@/types/revenue';
 import type { InstructorOverview } from '@/types/analytics';
+import { Delta } from '../analytics/_components/scorecard';
 
 const SELL_SUB = {
   not_premium: 'Chưa là giảng viên cao cấp',
@@ -11,18 +12,6 @@ const SELL_SUB = {
   no_paid_course: 'Chưa có khoá có phí',
   ready: undefined,
 };
-
-function Delta({ cur, prev, since }: { cur: number; prev: number; since: string }) {
-  const d = deltaPct(cur, prev);
-  if (d === undefined) return null;
-  const [Icon, tone, word] = d > 0 ? [TrendingUp, 'text-success', 'Tăng'] : d < 0 ? [TrendingDown, 'text-danger', 'Giảm'] : [Minus, 'text-muted-foreground', 'Không đổi'];
-  return (
-    <p className={`flex items-start gap-1 text-xs font-medium ${tone}`}>
-      <Icon className="mt-px size-3.5 shrink-0" aria-hidden />
-      {word}{d !== 0 && ` ${fmtNum(Math.abs(d))}%`} so với {since}
-    </p>
-  );
-}
 
 function Stat({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
   return (

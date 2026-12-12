@@ -253,12 +253,12 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
   }, SLOW);
 
   it('[funnel] phễu khoá có phí / miễn phí, tham số sai → 400', async () => {
-    const b = (await get(`${A}/courses/${courseB}/funnel?days=30`, alice.cookie).expect(200)).body;
+    const b = (await get(`${A}/courses/${courseB}/funnel?range=30d`, alice.cookie).expect(200)).body;
     expect(b.isFree).toBe(false);
     expect(b.steps.map((s: { people: number }) => s.people)).toEqual([72, 12, 12, 10]);
     expect(b.weakest.key).toBe('cart');
     expect(b.trackedSince).not.toBeNull();
-    await get(`${A}/courses/${courseB}/funnel?days=5`, alice.cookie).expect(400);
+    await get(`${A}/courses/${courseB}/funnel?range=7d`, alice.cookie).expect(400);
     const a = (await get(`${A}/courses/${courseA}/funnel`, alice.cookie).expect(200)).body;
     expect(a.isFree).toBe(true);
     expect(a.steps).toHaveLength(2);
@@ -286,7 +286,16 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
 
   it('[overview] giảng viên chưa có khoá → số 0, danh sách rỗng', async () => {
     const b = (await get(`${A}/overview`, bob.cookie).expect(200)).body;
-    expect(b).toEqual(expect.objectContaining({ sellStatus: 'not_premium', canSell: false, atRisk: [] }));
+    expect(b).toEqual(
+      expect.objectContaining({
+        sellStatus: 'not_premium',
+        canSell: false,
+        atRiskGroups: [
+          { key: 'gone', count: 0, rows: [] },
+          { key: 'struggling', count: 0, rows: [] },
+        ],
+      }),
+    );
     expect(b.kpis).toEqual({ earnedMonth: 0, earnedPrevMonth: 0, enrollments30d: 0, enrollmentsPrev30d: 0, active7d: 0, active7dPrev: 0, rating: null, reviewCount: 0 });
   }, SLOW);
 });

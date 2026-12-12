@@ -18,7 +18,7 @@ const buttonVariantsRaw = cva(
         destructive:
           "bg-destructive/10 text-danger hover:bg-destructive/15 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
-        accent: "bg-brand-accent text-white shadow-buy hover:bg-[var(--accent-hover)] active:shadow-none",
+        accent: "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-buy hover:bg-[var(--accent-hover)] active:shadow-none",
       },
       size: {
         default:

@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE, PageHeader } from '@/components/layout/instructor-page';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CircleX, ExternalLink, Eye, ImageIcon, MoreHorizontal, RotateCw, Search, Settings2, Star } from 'lucide-react';
@@ -161,13 +162,11 @@ export function MyCourses() {
 
   const all = data ? Object.values(data.counts).reduce((a, b) => a + b, 0) : 0;
   const header = (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Khoá học của tôi</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">Tạo khoá mới hoặc hoàn thiện các bản nháp trước khi gửi duyệt.</p>
-      </div>
-      {all > 0 && <CreateCourseDialog />}
-    </div>
+    <PageHeader
+      title="Khoá học của tôi"
+      description="Tạo khoá mới hoặc hoàn thiện các bản nháp trước khi gửi duyệt."
+      actions={all > 0 && <CreateCourseDialog />}
+    />
   );
 
   let body: React.ReactNode;
@@ -185,10 +184,8 @@ export function MyCourses() {
     );
   } else if (!data) {
     return (
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-          <ListPageSkeleton label="Đang tải khoá học" thumbClass="aspect-video" />
-        </div>
+      <div className={PAGE}>
+        <ListPageSkeleton label="Đang tải khoá học" thumbClass="aspect-video" />
       </div>
     );
   } else if (all === 0 && !q && !loading) {
@@ -249,11 +246,9 @@ export function MyCourses() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10">
-        {header}
-        {body}
-      </div>
+    <div className={PAGE}>
+      {header}
+      {body}
     </div>
   );
 }

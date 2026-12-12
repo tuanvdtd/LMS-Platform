@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE_TITLE } from '@/components/layout/instructor-page';
 import axios from 'axios';
 import { CircleAlert } from 'lucide-react';
 import type { FieldValues, Path, UseFormHandleSubmit, UseFormSetError } from 'react-hook-form';
@@ -10,7 +11,7 @@ export function PageHeader({ title, description }: { title: string; description:
   return (
     // pb-2: tiêu đề trang cách nội dung 32px, xa hơn khoảng cách giữa các card (20px) để đọc ra hai tầng
     <div className="flex flex-col gap-1.5 pb-2">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      <h1 className={PAGE_TITLE}>{title}</h1>
       <p className="max-w-2xl text-sm/relaxed text-muted-foreground">{description}</p>
     </div>
   );

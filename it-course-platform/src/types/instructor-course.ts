@@ -104,6 +104,7 @@ export interface CourseOption {
   id: string;
   title: string;
   status: CourseStatus;
+  publishedAt: string | null;
 }
 
 // PATCH: chỉ gửi trường muốn đổi. subtitle/description chuỗi rỗng → BE lưu null.

@@ -17,12 +17,13 @@ export function exerciseStats(tests: StatTest[], submissions: StatSubmission[]) 
     else byUser.set(s.userId, [s]);
   }
   const toPass: number[] = [];
-  let stuck = 0;
-  for (const list of byUser.values()) {
+  const stuckLearners: { userId: string; submissions: number; lastSubmittedAt: Date }[] = [];
+  for (const [userId, list] of byUser) {
     const i = list.findIndex((s) => s.status === 'accepted');
     if (i >= 0) toPass.push(i + 1);
-    else if (list.length >= STUCK_SUBMISSIONS) stuck++;
+    else if (list.length >= STUCK_SUBMISSIONS) stuckLearners.push({ userId, submissions: list.length, lastSubmittedAt: list[list.length - 1].submittedAt });
   }
+  stuckLearners.sort((a, b) => b.lastSubmittedAt.getTime() - a.lastSubmittedAt.getTime());
   const verdicts = Object.fromEntries(VERDICTS.map((v) => [v, graded.filter((s) => s.status === v).length])) as Record<Verdict, number>;
   const learners = byUser.size;
   return {
@@ -30,7 +31,8 @@ export function exerciseStats(tests: StatTest[], submissions: StatSubmission[]) 
     passed: toPass.length,
     passRatePct: learners ? (100 * toPass.length) / learners : null,
     avgSubmissionsToPass: toPass.length ? toPass.reduce((s, x) => s + x, 0) / toPass.length : null,
-    stuck,
+    stuck: stuckLearners.length,
+    stuckLearners,
     submissions: graded.length,
     verdicts,
     tests: [...tests]

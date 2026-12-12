@@ -159,6 +159,14 @@ export class AssessmentsAnalyticsService {
       : null;
     if (!ex) throw exerciseNotFound();
     const s = exerciseStats(ex.testCases, (await this.submissions({ exerciseId: ex.id, userId: { not: instructorId } })).get(ex.id) ?? []);
+    const stuckIds = s.stuckLearners.map((x) => x.userId);
+    const [users, enrollments] = await Promise.all([
+      this.prisma.user.findMany({ where: { id: { in: stuckIds } }, select: { id: true, name: true, image: true } }),
+      this.prisma.enrollment.findMany({ where: { courseId: ex.courseId, userId: { in: stuckIds } }, select: { userId: true, orderId: true } }),
+    ]);
+    const userById = new Map(users.map((u) => [u.id, u]));
+    // Cùng luật với danh sách học viên: chỉ nhắn được người đã mua khoá.
+    const paid = new Set(enrollments.filter((e) => e.orderId !== null).map((e) => e.userId));
     return {
       exercise: { id: ex.id, itemId: ex.itemId, courseId: ex.courseId, title: ex.item.title, difficulty: ex.difficulty },
       summary: {
@@ -171,6 +179,10 @@ export class AssessmentsAnalyticsService {
       },
       verdicts: s.verdicts,
       tests: s.tests.map((t) => ({ ...t, failRatePct: r1(t.failRatePct) })),
+      stuck: s.stuckLearners.flatMap((x) => {
+        const u = userById.get(x.userId);
+        return u ? [{ userId: x.userId, name: u.name, image: u.image, submissions: x.submissions, lastSubmittedAt: x.lastSubmittedAt, canMessage: paid.has(x.userId) }] : [];
+      }),
     };
   }
 

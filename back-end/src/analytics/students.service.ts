@@ -20,6 +20,16 @@ const DAY = 86_400_000;
 const TIMELINE_LIMIT = 50;
 const LEVEL_ORDER = { high: 0, watch: 1, ok: 2, new: 3, done: 4 } as const;
 
+type SortRow = { enrolledAt: Date; progressPct: number; quiz: { avgFirstPct: number | null }; risk: { inactiveDays: number } };
+// rows() đã xếp theo mức nguy cơ; sort ổn định nên các dòng bằng nhau vẫn giữ thứ tự đó.
+const STUDENT_ORDER: Record<StudentsQuery['sort'], (a: SortRow, b: SortRow) => number> = {
+  priority: () => 0,
+  inactive: (a, b) => b.risk.inactiveDays - a.risk.inactiveDays,
+  progress: (a, b) => a.progressPct - b.progressPct,
+  quiz: (a, b) => (a.quiz.avgFirstPct ?? Infinity) - (b.quiz.avgFirstPct ?? Infinity),
+  recent: (a, b) => b.enrolledAt.getTime() - a.enrolledAt.getTime(),
+};
+
 // Tên gọi = từ cuối của họ tên ("Nguyễn Thị Mai" → "Mai"); {ten} trong lời nhắn thay theo từng học viên.
 export const givenName = (name: string) => name.trim().split(/\s+/).at(-1) ?? name;
 export const personalize = (message: string, name: string) => message.replaceAll('{ten}', givenName(name));
@@ -44,12 +54,12 @@ export class StudentsAnalyticsService {
     private readonly notifications: NotificationsGateway,
   ) {}
 
-  async list(courseId: string, instructorId: string, { level, page }: StudentsQuery) {
+  async list(courseId: string, instructorId: string, { level, sort, page }: StudentsQuery) {
     const course = await this.courses.owned(courseId, instructorId);
     const { summary, students } = await this.rows(course.id, instructorId);
     const counts = { all: students.length, high: 0, watch: 0, ok: 0, new: 0, done: 0 };
     for (const s of students) counts[s.risk.level]++;
-    const filtered = level === 'all' ? students : students.filter((s) => s.risk.level === level);
+    const filtered = (level === 'all' ? [...students] : students.filter((s) => s.risk.level === level)).sort(STUDENT_ORDER[sort]);
     const pageCount = Math.max(1, Math.ceil(filtered.length / STUDENT_PAGE_SIZE));
     const current = Math.min(page, pageCount);
     return {

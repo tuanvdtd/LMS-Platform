@@ -358,7 +358,7 @@ export function payoutAccountChangedMail(feUrl: string, a: { accountName: string
     preheader: `Doanh thu sẽ chuyển vào tài khoản ${a.masked} từ kỳ chi trả tới.`,
     heading: 'Tài khoản nhận tiền vừa được đổi',
     body: `Lúc ${vnDateTime(a.at)}, tài khoản nhận doanh thu của bạn đã được đổi sang <b style="color:${C.ink}">${escapeHtml(a.accountName)}</b> · <span style="font-family:${MONO}">${a.masked}</span>. Doanh thu các kỳ chưa chi sẽ chuyển vào tài khoản này.`,
-    cta: ['Xem tài khoản nhận tiền', `${feUrl}/instructor/profile`],
+    cta: ['Xem tài khoản nhận tiền', `${feUrl}/instructor/payout`],
     note: 'Nếu không phải bạn đổi, hãy đổi mật khẩu ngay và liên hệ đội ngũ hỗ trợ của Aolumi trước kỳ chi trả.',
   });
 }

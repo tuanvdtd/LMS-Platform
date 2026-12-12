@@ -94,7 +94,7 @@ export function InstructorShell({ children }: { children: React.ReactNode }) {
   const [signOutOpen, setSignOutOpen] = useState(false);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div data-instructor-shell className="flex min-h-dvh flex-col bg-background">
       <TopBar onSignOut={() => setSignOutOpen(true)} />
       <div className="flex flex-1">
         <Suspense fallback={<SidebarFrame />}>
@@ -278,7 +278,7 @@ function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem render={<Link href="/instructor/profile" />}>
+          <DropdownMenuItem render={<Link href="/instructor/payout" />}>
             <User />
             Tài khoản nhận tiền
           </DropdownMenuItem>

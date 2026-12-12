@@ -38,6 +38,9 @@ const medianOf = (xs: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
+// Vắng từ 30 ngày thì cần nhắc quay lại; vắng 2–4 tuần kèm học chậm / quiz thấp thì cần hỗ trợ.
+export const highRiskGroup = (inactiveDays: number) => (inactiveDays >= RISK.severeInactive ? 'gone' : 'struggling');
+
 export function bandOf(ageDays: number): string | null {
   for (let i = AGE_BANDS.length - 1; i >= 0; i--) {
     if (ageDays >= AGE_BANDS[i]) return i === AGE_BANDS.length - 1 ? `${AGE_BANDS[i]}+` : `${AGE_BANDS[i]}–${AGE_BANDS[i + 1]}`;

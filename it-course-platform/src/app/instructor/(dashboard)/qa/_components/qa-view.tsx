@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE, PageHeader } from '@/components/layout/instructor-page';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { QaBoard, type QaApi } from '@/components/qa/qa-board';
@@ -49,9 +50,11 @@ export function QAView() {
   );
 
   return (
-    <div className="flex-1 space-y-5 overflow-y-auto p-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-2xl font-extrabold text-foreground">Hỏi đáp</h1>
+    <div className={PAGE}>
+      <PageHeader
+        title="Hỏi đáp"
+        actions={
+          <>
         <Select items={courses} value={courseId} onValueChange={(v) => v && setCourseId(v)}>
           <SelectTrigger className="h-11 w-full bg-card sm:w-64" aria-label="Lọc theo khoá học">
             <SelectValue />
@@ -81,7 +84,9 @@ export function QAView() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </div>
+          </>
+        }
+      />
       <QaBoard
         key={`${filter}-${courseId}`}
         api={api}

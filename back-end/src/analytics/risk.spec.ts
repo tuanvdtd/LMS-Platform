@@ -1,4 +1,4 @@
-import { assessRisk, bandOf, type RiskInput } from './risk.js';
+import { assessRisk, bandOf, highRiskGroup, type RiskInput } from './risk.js';
 
 const DAY = 86_400_000;
 const now = new Date('2026-11-21T12:00:00Z');
@@ -60,5 +60,11 @@ describe('assessRisk', () => {
   });
   it('bạn cùng lứa < 5 người (không tính chính mình) → không xét chậm', () => {
     expect(risk(st('j', { progressPct: 0 }), peers.slice(0, 4))).toMatchObject({ lagPts: null, peerMedianPct: null, level: 'ok' });
+  });
+});
+
+describe('highRiskGroup', () => {
+  it('từ 30 ngày vắng → gone, dưới 30 → struggling', () => {
+    expect([14, 29, 30, 211].map(highRiskGroup)).toEqual(['struggling', 'struggling', 'gone', 'gone']);
   });
 });

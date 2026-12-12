@@ -72,8 +72,14 @@ export type ExerciseAnalytics = {
   summary: { learners: number; passed: number; passRatePct: number | null; avgSubmissionsToPass: number | null; stuck: number; submissions: number };
   verdicts: Verdicts;
   tests: { id: string; position: number; isPublic: boolean; graded: number; failed: number; failRatePct: number | null }[];
+  // Nộp từ 3 lần vẫn chưa đạt, nộp gần nhất lên đầu.
+  stuck: { userId: string; name: string; image: string | null; submissions: number; lastSubmittedAt: string; canMessage: boolean }[];
 };
 
+export type AtRiskRow = {
+  userId: string; name: string; image: string | null; courseId: string; courseTitle: string; canMessage: boolean;
+  inactiveDays: number; progressPct: number; reasons: RiskReason[];
+};
 export type RiskLevel = 'high' | 'watch' | 'ok' | 'new' | 'done';
 export type RiskReason =
   | { code: 'inactive'; days: number }
@@ -96,6 +102,7 @@ export type StudentRow = {
   lastNudge: { at: string; kind: NudgeKind; returned: boolean } | null;
 };
 export type StudentFilter = 'all' | RiskLevel;
+export type StudentSort = 'priority' | 'inactive' | 'progress' | 'quiz' | 'recent';
 // Một trang học viên (20/trang) theo bộ lọc; counts đếm từng mức trên cả lớp.
 export type StudentsAnalytics = {
   summary: { enrolled: number; active7d: number; completed: number; high: number; watch: number };
@@ -146,9 +153,9 @@ export type Engagement = {
   defaultLecture: Retention | null;
 };
 export type FunnelStepKey = 'view' | 'cart' | 'checkout' | 'enroll';
-// GET /instructor/analytics/courses/:courseId/funnel?days=7|30|90
+// GET /instructor/analytics/courses/:courseId/funnel?range=30d|12m
 export type Funnel = {
-  courseId: string; isFree: boolean; days: number; minVisitors: number;
+  courseId: string; isFree: boolean; range: RevenueRange; from: string; minVisitors: number;
   steps: { key: FunnelStepKey; people: number }[];
   weakest: { key: FunnelStepKey; rate: number } | null; // bước có tỉ lệ giữ lại (so với bước trước) thấp nhất
   trackedSince: string | null; // ISO, lượt ghi sớm nhất của khoá
@@ -182,10 +189,7 @@ export type InstructorOverview = {
     lowReviews: number; unreadMessages: number;
   };
   revenue12m: RevenuePoint[];
-  atRisk: {
-    userId: string; name: string; image: string | null; courseId: string; courseTitle: string; canMessage: boolean;
-    inactiveDays: number; progressPct: number; reasons: RiskReason[];
-  }[];
+  atRiskGroups: { key: 'gone' | 'struggling'; count: number; rows: AtRiskRow[] }[];
   reviews: {
     distribution: { stars: 1 | 2 | 3 | 4 | 5; count: number }[]; // 5 → 1
     low: {

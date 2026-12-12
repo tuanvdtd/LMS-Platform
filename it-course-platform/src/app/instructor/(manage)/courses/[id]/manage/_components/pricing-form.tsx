@@ -15,8 +15,8 @@ import type { ApplicationDisplayStatus } from '@/types/instructor-application';
 import { setCoursePrice } from '@/lib/api/instructor-courses';
 import { getPayoutAccount } from '@/lib/api/revenue';
 import { formatPrice, PRICE_TIERS } from '@/types/instructor-course';
-import type { PayoutAccountState } from '@/types/revenue';
-import { useCourse } from './course-provider';
+import { formatVnd, type PayoutAccountState } from '@/types/revenue';
+import { useCourse, useDirtySync } from './course-provider';
 import { PageHeader } from './form-save';
 
 const ITEMS = Object.fromEntries(PRICE_TIERS.map((p) => [String(p), formatPrice(p)]));
@@ -37,10 +37,23 @@ const APP_CTA: Record<ApplicationDisplayStatus, string> = {
   approved: 'Xem',
 };
 
+// Làm tròn xuống giống lúc chia doanh thu ở BE.
+function EarnNote({ price, share }: { price: number; share: number | null }) {
+  if (!price || share === null) return null;
+  return (
+    <p className="text-sm text-muted-foreground">
+      Mỗi lượt bán đủ giá, bạn nhận{' '}
+      <span className="font-semibold text-foreground tabular-nums">{formatVnd(Math.floor((price * share) / 100))}</span> ({share}% số
+      tiền học viên trả).
+    </p>
+  );
+}
+
 export function PricingForm() {
   const { course, setCourse, patchCourse } = useCourse();
   const [account, setAccount] = useState<PayoutAccountState | null>(null);
   const [appStatus, setAppStatus] = useState<ApplicationDisplayStatus | null>(null);
+  const [share, setShare] = useState<number | null>(null);
   const [price, setPrice] = useState(course.priceAmount);
   const [saving, setSaving] = useState(false);
   const locked = course.status === 'in_review';
@@ -50,7 +63,13 @@ export function PricingForm() {
   useEffect(() => {
     getPayoutAccount().then(setAccount, () => toast.error('Không tải được thông tin giảng viên'));
     // Lỗi tải đơn bỏ qua: link vẫn hiện chữ mặc định.
-    getApplication().then((v) => setAppStatus(v.displayStatus), () => undefined);
+    getApplication().then(
+      (v) => {
+        setAppStatus(v.displayStatus);
+        setShare(v.revenueSharePct);
+      },
+      () => undefined,
+    );
   }, []);
 
   async function save() {
@@ -59,30 +78,52 @@ export function PricingForm() {
       const c = await setCoursePrice(course.id, price);
       setCourse(c);
       toast.success('Đã lưu giá');
+      return true;
     } catch (e) {
       const data = axios.isAxiosError(e) ? e.response?.data : undefined;
       if (data?.code === 'COURSE_LOCKED') patchCourse({ status: 'in_review' });
       toast.error(data?.message ?? 'Lưu thất bại, thử lại');
+      return false;
     } finally {
       setSaving(false);
     }
   }
 
+  useDirtySync(!priceLocked && price !== course.priceAmount, save, () => setPrice(course.priceAmount));
+
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Định giá" description="Chọn mức giá cho khoá học. Giá sẽ khoá sau lần xuất bản đầu tiên." />
+      <PageHeader
+        title="Định giá"
+        description={
+          priceLocked
+            ? 'Giá đã khoá từ lần xuất bản đầu tiên nên không đổi được nữa.'
+            : 'Chọn mức giá cho khoá học. Giá sẽ khoá sau lần xuất bản đầu tiên.'
+        }
+      />
       {priceLocked ? (
         <Card className="max-w-xl">
           <CardHeader>
             <CardTitle className="text-base">Giá bán</CardTitle>
-            <CardDescription>Giá đã khoá từ lần xuất bản đầu. Đổi giá bằng coupon ở mục Khuyến mại.</CardDescription>
           </CardHeader>
-          <CardContent className="flex items-center gap-3">
-            <span className="text-3xl font-extrabold tracking-tight tabular-nums">{formatPrice(course.priceAmount)}</span>
-            <span className="flex items-center gap-1 rounded-full border bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-              <Lock className="size-3" aria-hidden />
-              Đã khoá
-            </span>
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <span className="text-3xl font-extrabold tracking-tight tabular-nums">{formatPrice(course.priceAmount)}</span>
+              <span className="flex items-center gap-1 rounded-full border bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+                <Lock className="size-3" aria-hidden />
+                Đã khoá
+              </span>
+            </div>
+            <EarnNote price={course.priceAmount} share={share} />
+            {course.priceAmount > 0 && (
+              <p className="text-sm text-muted-foreground">
+                Muốn bán rẻ hơn thì tạo coupon ở mục{' '}
+                <Link href={`/instructor/courses/${course.id}/manage/promotions`} className="font-medium text-primary underline-offset-4 hover:underline">
+                  Khuyến mại
+                </Link>
+                .
+              </p>
+            )}
           </CardContent>
         </Card>
       ) : (
@@ -101,7 +142,7 @@ export function PricingForm() {
             <Alert>
               <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-foreground">
                 Khai tài khoản ngân hàng để nhận doanh thu trước khi bán khoá trả phí.
-                <Link href="/instructor/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                <Link href="/instructor/payout" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
                   Khai tài khoản ngân hàng
                 </Link>
               </AlertDescription>
@@ -128,6 +169,7 @@ export function PricingForm() {
                   </SelectGroup>
                 </SelectContent>
               </Select>
+              <EarnNote price={price} share={share} />
             </CardContent>
             <CardFooter className="justify-end border-t bg-muted/50 py-4">
               <Button onClick={save} isLoading={saving} disabled={locked || price === course.priceAmount}>

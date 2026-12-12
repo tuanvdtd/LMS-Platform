@@ -1,10 +1,17 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, Check, Hourglass, TriangleAlert } from 'lucide-react';
+import { BadgeCheck, Check, ChevronRight, Hourglass, TriangleAlert } from 'lucide-react';
 import { fmtDateTime } from '@/lib/date';
+import { listCourseOptions } from '@/lib/api/instructor-courses';
 import { buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { ApplicationView } from '@/types/instructor-application';
+import type { CourseOption } from '@/types/instructor-course';
+import { CreateCourseDialog } from '../../courses/_components/create-course-dialog';
 import { ApplicationChecklist } from './application-checklist';
 
 const SHELL = 'mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-2xl border bg-card p-6 sm:p-8';
@@ -72,6 +79,81 @@ export function PendingScreen({ view }: { view: ApplicationView }) {
   );
 }
 
+const SHOWN = 3;
+
+// Giá chỉ đổi được khi khoá đang nháp và chưa từng xuất bản.
+function PriceNext() {
+  const [courses, setCourses] = useState<CourseOption[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    listCourseOptions().then(setCourses, () => setFailed(true));
+  }, []);
+
+  if (failed) {
+    return (
+      <Link href="/instructor/courses" className={cn(buttonVariants(), 'w-fit')}>
+        Đặt giá cho khoá học
+      </Link>
+    );
+  }
+  if (!courses) {
+    return (
+      <div className="flex flex-col gap-2" aria-busy>
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full" />
+      </div>
+    );
+  }
+
+  const open = courses.filter((c) => c.status === 'draft' && !c.publishedAt);
+  const hasPublished = courses.some((c) => c.publishedAt);
+  const lockedNote = hasPublished && (
+    <p className="text-sm text-muted-foreground">Khoá đã xuất bản giữ nguyên giá, vì giá khoá lại từ lần xuất bản đầu tiên.</p>
+  );
+
+  if (open.length === 0) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-foreground/85">Bạn chưa có khoá nào đang soạn. Tạo khoá mới rồi đặt giá trước khi gửi duyệt.</p>
+          {lockedNote}
+        </div>
+        <CreateCourseDialog />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="text-sm font-semibold">Đặt giá cho khoá chưa xuất bản</h2>
+      <ul className="divide-y border-y">
+        {open.slice(0, SHOWN).map((c) => (
+          <li key={c.id}>
+            <Link
+              href={`/instructor/courses/${c.id}/manage/pricing`}
+              className="group flex min-h-11 items-center gap-3 rounded-sm py-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
+              <span className="flex shrink-0 items-center gap-0.5 font-semibold text-primary group-hover:underline underline-offset-4">
+                Đặt giá
+                <ChevronRight className="size-4" aria-hidden />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {open.length > SHOWN && (
+        <Link href="/instructor/courses" className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline">
+          Xem tất cả khoá học
+        </Link>
+      )}
+      {lockedNote}
+    </div>
+  );
+}
+
 export function ApprovedScreen({ view }: { view: ApplicationView }) {
   return (
     <section aria-labelledby="approved-title" className={SHELL}>
@@ -94,21 +176,19 @@ export function ApprovedScreen({ view }: { view: ApplicationView }) {
         </p>
       )}
       {view.payoutReady ? (
-        <div className="flex flex-wrap gap-2">
-          <Link href="/instructor/courses" className={buttonVariants()}>
-            Đặt giá cho khoá học
-          </Link>
-          <Link href="/instructor/profile" className={buttonVariants({ variant: 'outline' })}>
+        <>
+          <PriceNext />
+          <Link href="/instructor/payout" className={cn(buttonVariants({ variant: 'outline' }), 'w-fit')}>
             Tài khoản nhận tiền
           </Link>
-        </div>
+        </>
       ) : (
         <div className="flex flex-col gap-3">
           <p className="flex items-center gap-2 text-sm font-semibold text-warning">
             <TriangleAlert className="size-4 shrink-0" aria-hidden />
             Còn một bước: khai tài khoản nhận tiền để đặt được giá trả phí.
           </p>
-          <Link href="/instructor/profile" className={cn(buttonVariants(), 'w-fit')}>
+          <Link href="/instructor/payout" className={cn(buttonVariants(), 'w-fit')}>
             Khai tài khoản nhận tiền
           </Link>
         </div>

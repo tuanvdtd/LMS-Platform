@@ -119,7 +119,7 @@ export class InstructorCoursesService {
     return this.prisma.course.findMany({
       where: { instructorId },
       orderBy: { updatedAt: 'desc' },
-      select: { id: true, title: true, status: true },
+      select: { id: true, title: true, status: true, publishedAt: true },
     });
   }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE, PageHeader } from '@/components/layout/instructor-page';
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { ArrowDown, ArrowUp, FileText, FileVideo, RotateCw, Search, Upload, X } from 'lucide-react';
@@ -254,16 +255,11 @@ export function FileLibrary() {
   }));
 
   return (
-    <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-semibold text-balance">Thư viện file</h1>
-            <p className="mt-1 max-w-[55ch] text-sm text-pretty text-muted-foreground">
-              File đã tải lên dùng lại được ở mọi khoá học của bạn. Video tải lên ngay trong bài giảng, ở trang Khung
-              chương trình của khoá.
-            </p>
-          </div>
+    <div className={PAGE}>
+      <PageHeader
+        title="Thư viện file"
+        description="File đã tải lên dùng lại được ở mọi khoá học của bạn. Video tải lên ngay trong bài giảng, ở trang Khung chương trình của khoá."
+        actions={
           <label className={cn(buttonVariants(), 'cursor-pointer has-focus-visible:ring-3 has-focus-visible:ring-ring/50')}>
             <input
               type="file"
@@ -278,198 +274,198 @@ export function FileLibrary() {
             <Upload data-icon="inline-start" />
             Tải lên PDF
           </label>
-        </header>
+        }
+      />
 
-        {data && (
-          <section aria-label="Hạn mức của bạn" className="flex flex-col gap-5 rounded-xl bg-muted/60 p-4 sm:flex-row sm:gap-10">
+      {data && (
+        <section aria-label="Hạn mức của bạn" className="flex flex-col gap-5 rounded-xl bg-muted/60 p-4 sm:flex-row sm:gap-10">
+          <UsageMeter
+            label="Dung lượng đã dùng"
+            value={`${formatBytes(data.totalBytes)} / ${formatBytes(data.quotaBytes)}`}
+            used={data.totalBytes}
+            limit={data.quotaBytes}
+          />
+          {data.videoSecondsUsed !== null && data.videoSecondsLimit !== null && (
             <UsageMeter
-              label="Dung lượng đã dùng"
-              value={`${formatBytes(data.totalBytes)} / ${formatBytes(data.quotaBytes)}`}
-              used={data.totalBytes}
-              limit={data.quotaBytes}
+              label="Video tải lên tháng này"
+              value={`${Math.floor(data.videoSecondsUsed / 60)} / ${data.videoSecondsLimit / 60} phút`}
+              used={data.videoSecondsUsed}
+              limit={data.videoSecondsLimit}
             />
-            {data.videoSecondsUsed !== null && data.videoSecondsLimit !== null && (
-              <UsageMeter
-                label="Video tải lên tháng này"
-                value={`${Math.floor(data.videoSecondsUsed / 60)} / ${data.videoSecondsLimit / 60} phút`}
-                used={data.videoSecondsUsed}
-                limit={data.videoSecondsLimit}
-              />
-            )}
-          </section>
-        )}
+          )}
+        </section>
+      )}
 
-        {!libraryEmpty && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Select items={filterItems} value={query.filter} onValueChange={(v) => v && patchQuery({ filter: v as LibraryFilter })}>
-              <SelectTrigger className="h-9 bg-card sm:hidden" aria-label="Lọc file">
-                <span className="text-muted-foreground">Hiển thị:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {LIBRARY_FILTERS.map((f) => (
-                    <SelectItem key={f.key} value={f.key}>
-                      {filterItems[f.key]}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            <div role="tablist" aria-label="Lọc file" className="hidden gap-1 sm:flex">
-              {LIBRARY_FILTERS.map((f) => {
-                const selected = query.filter === f.key;
-                return (
-                  <button
-                    key={f.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => patchQuery({ filter: f.key })}
-                    className={cn(
-                      'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-transparent px-3 text-sm font-medium',
-                      selected ? 'bg-secondary text-foreground' : 'text-foreground/70 hover:bg-foreground/5 hover:text-foreground',
-                    )}
-                  >
-                    {f.label}
-                    {data && <span className="text-xs font-normal text-foreground/70 tabular-nums">{data.counts[f.key]}</span>}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="relative sm:w-64">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                ref={searchRef}
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm theo tên file"
-                aria-label="Tìm file"
-                className="bg-card pl-8"
-              />
-            </div>
+      {!libraryEmpty && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Select items={filterItems} value={query.filter} onValueChange={(v) => v && patchQuery({ filter: v as LibraryFilter })}>
+            <SelectTrigger className="h-9 bg-card sm:hidden" aria-label="Lọc file">
+              <span className="text-muted-foreground">Hiển thị:</span>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {LIBRARY_FILTERS.map((f) => (
+                  <SelectItem key={f.key} value={f.key}>
+                    {filterItems[f.key]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <div role="tablist" aria-label="Lọc file" className="hidden gap-1 sm:flex">
+            {LIBRARY_FILTERS.map((f) => {
+              const selected = query.filter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => patchQuery({ filter: f.key })}
+                  className={cn(
+                    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-transparent px-3 text-sm font-medium',
+                    selected ? 'bg-secondary text-foreground' : 'text-foreground/70 hover:bg-foreground/5 hover:text-foreground',
+                  )}
+                >
+                  {f.label}
+                  {data && <span className="text-xs font-normal text-foreground/70 tabular-nums">{data.counts[f.key]}</span>}
+                </button>
+              );
+            })}
           </div>
-        )}
+          <div className="relative sm:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              ref={searchRef}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm theo tên file"
+              aria-label="Tìm file"
+              className="bg-card pl-8"
+            />
+          </div>
+        </div>
+      )}
 
-        <div className="@container overflow-hidden rounded-xl border bg-card" aria-busy={busy}>
-          {body ?? (
-            <div className={cn('transition-opacity', busy && 'opacity-60')}>
-              <table className="hidden w-full sm:table">
-                <thead className="border-b bg-muted">
-                  <tr>
-                    <th className={cn(th, 'w-full')}>Tên file</th>
-                    <th className={cn(th, 'hidden w-px @3xl:table-cell')}>Loại</th>
-                    <th className={cn(th, 'w-px whitespace-nowrap')}>Dùng ở</th>
-                    <th className={cn(th, 'w-px text-right whitespace-nowrap')}>Dung lượng</th>
-                    <th className={cn(th, 'hidden w-px whitespace-nowrap @3xl:table-cell')} aria-sort={query.order === 'desc' ? 'descending' : 'ascending'}>
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-1 hover:text-foreground"
-                        onClick={() => patchQuery({ order: query.order === 'desc' ? 'asc' : 'desc' })}
-                      >
-                        Ngày tải
-                        <SortIcon className="size-3.5" />
-                      </button>
-                    </th>
-                    <th className="w-12">
-                      <span className="sr-only">Thao tác</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {uploadRows.map((u) => (
-                    <tr key={u.key}>
-                      <td className={cn(td, 'max-w-0')}>
-                        <div className="flex min-w-0 items-center gap-3">
-                          <KindIcon file={{ kind: 'document' }} />
-                          <div className="min-w-0 flex-1">
-                            <FileName name={u.name} />
-                            {u.status}
-                          </div>
-                        </div>
-                      </td>
-                      <td className={cn(td, 'hidden text-sm text-muted-foreground @3xl:table-cell')}>PDF</td>
-                      <td className={cn(td, 'text-sm text-muted-foreground')}>—</td>
-                      <td className={cn(td, 'text-right text-sm text-muted-foreground')}>—</td>
-                      <td className={cn(td, 'hidden text-sm text-muted-foreground @3xl:table-cell')}>—</td>
-                      <td className="py-3 pr-2 text-right">{u.cancel}</td>
-                    </tr>
-                  ))}
-                  {data?.items.map((f) => (
-                    <tr key={f.id} className="hover:bg-secondary has-aria-expanded:bg-secondary">
-                      <td className={cn(td, 'max-w-0')}>
-                        <div className="flex min-w-0 items-center gap-3">
-                          <KindIcon file={f} />
-                          <FileName name={f.fileName} className="flex-1" />
-                          <FileStatusBadge file={f} />
-                        </div>
-                      </td>
-                      <td className={cn(td, 'hidden text-sm text-muted-foreground @3xl:table-cell')}>{FILE_KIND_LABEL[f.kind]}</td>
-                      <td className={cn(td, 'text-sm whitespace-nowrap')}>
-                        {f.usageCount > 0 ? (
-                          <UsagePopover file={f} className="-mx-2 inline-flex h-8 items-center rounded-md px-2 hover:bg-foreground/8 aria-expanded:bg-foreground/8" />
-                        ) : (
-                          <span className="text-muted-foreground">Chưa dùng</span>
-                        )}
-                      </td>
-                      <td className={cn(td, 'text-right text-sm whitespace-nowrap tabular-nums')}>{formatBytes(f.sizeBytes)}</td>
-                      <td className={cn(td, 'hidden text-sm whitespace-nowrap text-muted-foreground tabular-nums @3xl:table-cell')}>
-                        {formatDate(f.createdAt)}
-                      </td>
-                      <td className="py-3 pr-2 text-right">
-                        <FileRowMenu file={f} onDelete={setToDelete} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {/* < sm: danh sách dòng, không cuộn ngang */}
-              <ul className="divide-y sm:hidden">
+      <div className="@container overflow-hidden rounded-xl border bg-card" aria-busy={busy}>
+        {body ?? (
+          <div className={cn('transition-opacity', busy && 'opacity-60')}>
+            <table className="hidden w-full sm:table">
+              <thead className="border-b bg-muted">
+                <tr>
+                  <th className={cn(th, 'w-full')}>Tên file</th>
+                  <th className={cn(th, 'hidden w-px @3xl:table-cell')}>Loại</th>
+                  <th className={cn(th, 'w-px whitespace-nowrap')}>Dùng ở</th>
+                  <th className={cn(th, 'w-px text-right whitespace-nowrap')}>Dung lượng</th>
+                  <th className={cn(th, 'hidden w-px whitespace-nowrap @3xl:table-cell')} aria-sort={query.order === 'desc' ? 'descending' : 'ascending'}>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 hover:text-foreground"
+                      onClick={() => patchQuery({ order: query.order === 'desc' ? 'asc' : 'desc' })}
+                    >
+                      Ngày tải
+                      <SortIcon className="size-3.5" />
+                    </button>
+                  </th>
+                  <th className="w-12">
+                    <span className="sr-only">Thao tác</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
                 {uploadRows.map((u) => (
-                  <li key={u.key} className="flex items-start gap-3 px-4 py-3">
-                    <KindIcon file={{ kind: 'document' }} className="mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <FileName name={u.name} />
-                      {u.status}
-                    </div>
-                    {u.cancel}
-                  </li>
+                  <tr key={u.key}>
+                    <td className={cn(td, 'max-w-0')}>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <KindIcon file={{ kind: 'document' }} />
+                        <div className="min-w-0 flex-1">
+                          <FileName name={u.name} />
+                          {u.status}
+                        </div>
+                      </div>
+                    </td>
+                    <td className={cn(td, 'hidden text-sm text-muted-foreground @3xl:table-cell')}>PDF</td>
+                    <td className={cn(td, 'text-sm text-muted-foreground')}>—</td>
+                    <td className={cn(td, 'text-right text-sm text-muted-foreground')}>—</td>
+                    <td className={cn(td, 'hidden text-sm text-muted-foreground @3xl:table-cell')}>—</td>
+                    <td className="py-3 pr-2 text-right">{u.cancel}</td>
+                  </tr>
                 ))}
                 {data?.items.map((f) => (
-                  <li key={f.id} className="flex items-start gap-3 px-4 py-3">
-                    <KindIcon file={f} className="mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <FileName name={f.fileName} />
-                      <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                  <tr key={f.id} className="hover:bg-secondary has-aria-expanded:bg-secondary">
+                    <td className={cn(td, 'max-w-0')}>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <KindIcon file={f} />
+                        <FileName name={f.fileName} className="flex-1" />
                         <FileStatusBadge file={f} />
-                        <span className="min-w-0 truncate tabular-nums">
-                          {FILE_KIND_LABEL[f.kind]} · {formatBytes(f.sizeBytes)} ·{' '}
-                          {f.usageCount > 0 ? (
-                            <UsagePopover file={f} className="relative before:absolute before:-inset-x-1.5 before:-inset-y-2" />
-                          ) : (
-                            'Chưa dùng'
-                          )}
-                        </span>
                       </div>
-                    </div>
-                    <FileRowMenu file={f} onDelete={setToDelete} />
-                  </li>
+                    </td>
+                    <td className={cn(td, 'hidden text-sm text-muted-foreground @3xl:table-cell')}>{FILE_KIND_LABEL[f.kind]}</td>
+                    <td className={cn(td, 'text-sm whitespace-nowrap')}>
+                      {f.usageCount > 0 ? (
+                        <UsagePopover file={f} className="-mx-2 inline-flex h-8 items-center rounded-md px-2 hover:bg-foreground/8 aria-expanded:bg-foreground/8" />
+                      ) : (
+                        <span className="text-muted-foreground">Chưa dùng</span>
+                      )}
+                    </td>
+                    <td className={cn(td, 'text-right text-sm whitespace-nowrap tabular-nums')}>{formatBytes(f.sizeBytes)}</td>
+                    <td className={cn(td, 'hidden text-sm whitespace-nowrap text-muted-foreground tabular-nums @3xl:table-cell')}>
+                      {formatDate(f.createdAt)}
+                    </td>
+                    <td className="py-3 pr-2 text-right">
+                      <FileRowMenu file={f} onDelete={setToDelete} />
+                    </td>
+                  </tr>
                 ))}
-              </ul>
+              </tbody>
+            </table>
 
-              {data && data.total > 0 && (
-                <Pagination
-                  page={query.page}
-                  pageSize={LIBRARY_PAGE_SIZE}
-                  total={data.total}
-                  onPageChange={(page) => setQuery((q) => ({ ...q, page }))}
-                />
-              )}
-            </div>
-          )}
-        </div>
+            {/* < sm: danh sách dòng, không cuộn ngang */}
+            <ul className="divide-y sm:hidden">
+              {uploadRows.map((u) => (
+                <li key={u.key} className="flex items-start gap-3 px-4 py-3">
+                  <KindIcon file={{ kind: 'document' }} className="mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <FileName name={u.name} />
+                    {u.status}
+                  </div>
+                  {u.cancel}
+                </li>
+              ))}
+              {data?.items.map((f) => (
+                <li key={f.id} className="flex items-start gap-3 px-4 py-3">
+                  <KindIcon file={f} className="mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <FileName name={f.fileName} />
+                    <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                      <FileStatusBadge file={f} />
+                      <span className="min-w-0 truncate tabular-nums">
+                        {FILE_KIND_LABEL[f.kind]} · {formatBytes(f.sizeBytes)} ·{' '}
+                        {f.usageCount > 0 ? (
+                          <UsagePopover file={f} className="relative before:absolute before:-inset-x-1.5 before:-inset-y-2" />
+                        ) : (
+                          'Chưa dùng'
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                  <FileRowMenu file={f} onDelete={setToDelete} />
+                </li>
+              ))}
+            </ul>
+
+            {data && data.total > 0 && (
+              <Pagination
+                page={query.page}
+                pageSize={LIBRARY_PAGE_SIZE}
+                total={data.total}
+                onPageChange={(page) => setQuery((q) => ({ ...q, page }))}
+              />
+            )}
+          </div>
+        )}
       </div>
 
       <AlertDialog open={!!toDelete} onOpenChange={(open) => !open && !deleting && setToDelete(null)}>

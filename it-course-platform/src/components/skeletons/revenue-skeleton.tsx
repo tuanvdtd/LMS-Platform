@@ -1,6 +1,8 @@
 // src/components/skeletons/revenue-skeleton.tsx
+import { PAGE } from '@/components/layout/instructor-page';
 import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScorecardSkeleton } from './scorecard-skeleton';
 
 function PanelSkeleton({ action, children }: { action?: ReactNode; children: ReactNode }) {
   return (
@@ -21,7 +23,7 @@ function PanelSkeleton({ action, children }: { action?: ReactNode; children: Rea
 export function RevenueBody() {
   return (
     <div className="flex flex-col gap-6" role="status" aria-busy="true" aria-label="Đang tải">
-      <PanelSkeleton action={<Skeleton className="h-9 w-44" />}>
+      <PanelSkeleton>
         <Skeleton className="h-60 w-full" />
       </PanelSkeleton>
       <PanelSkeleton>
@@ -29,14 +31,7 @@ export function RevenueBody() {
           <Skeleton key={i} className="h-10 w-full" />
         ))}
       </PanelSkeleton>
-      <PanelSkeleton
-        action={
-          <div className="flex flex-wrap gap-2">
-            <Skeleton className="h-9 w-full sm:w-64" />
-            <Skeleton className="h-9 w-48" />
-          </div>
-        }
-      >
+      <PanelSkeleton action={<Skeleton className="h-9 w-full sm:w-96" />}>
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-11 w-full" />
         ))}
@@ -48,15 +43,15 @@ export function RevenueBody() {
 
 export function RevenueSkeleton() {
   return (
-    <div className="flex-1 flex flex-col gap-6 p-6">
+    <div className={PAGE}>
       <div className="flex flex-col gap-2">
-        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-8 w-64 sm:h-9" />
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-xl" />
-        ))}
+      <ScorecardSkeleton stats={2} />
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="h-9 w-44" />
       </div>
       <RevenueBody />
       <Skeleton className="h-48 w-full rounded-xl" />
