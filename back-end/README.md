@@ -127,3 +127,120 @@ pnpm test:e2e    # cần .env trỏ tới DB + Redis + RabbitMQ dev; mail đư�
 
 Trình xem PDF (PDF.js) `fetch` thẳng link ký từ trình duyệt, nên bucket `private` phải cho phép **GET** từ origin FE:
 dev `http://localhost:3000`, prod là origin FE thật. Thiếu CORS thì PDF không tải được (lỗi chỉ hiện ở console trình duyệt).
+
+## Vận hành trên EC2
+
+Máy `skillpath-api` (`ap-southeast-1`) chạy app bằng Docker Compose ở `/opt/skillpath` (`compose.yaml`, `deploy.sh`, `.env`).
+Dựng máy lần đầu và luồng CI: `deploy/README.md`.
+
+### Vào máy
+
+EC2 console → instance `skillpath-api` → Connect → Session Manager → Connect, rồi:
+
+```bash
+sudo -i               # /opt/skillpath chỉ root đọc được
+cd /opt/skillpath
+```
+
+Các lệnh dưới chạy trong thư mục này bằng root. Không `sudo -i` thì thay `docker compose` bằng
+`sudo docker compose -f /opt/skillpath/compose.yaml`.
+
+Bật/tắt máy: EC2 console → Instance state → Start/Stop. Start xong ~1–2 phút, `skillpath.service` tự chạy `deploy.sh`
+(kéo image mới nhất, migrate, khởi động).
+
+### Kiểm tra nhanh
+
+```bash
+docker compose ps                       # api và cloudflared phải "Up"
+curl -fsS http://127.0.0.1:4000/api     # API trả lời trong máy
+uptime -s                               # máy bật từ lúc nào (UTC)
+docker stats --no-stream                # RAM từng container (api trần 1200 MB)
+free -h && df -h /                      # RAM + swap, ổ đĩa
+```
+
+Từ ngoài: `https://api-learn.tuandt.me/api`.
+
+### Log
+
+```bash
+docker compose logs -f --tail 100 api                      # theo dõi trực tiếp
+docker compose logs -t --since 2h api                      # 2 giờ gần nhất, kèm giờ
+docker compose logs -t --since 24h api | grep -E "ERROR|WARN"
+docker compose logs --tail 50 cloudflared                  # tunnel ổn: có "Registered tunnel connection"
+journalctl -u skillpath                                    # deploy lúc boot
+```
+
+- Giờ trong log là UTC, cộng 7 ra giờ VN.
+- Log nằm theo container: container bị tạo lại (deploy bản mới, đổi `.env`) là mất log cũ; mỗi container giữ tối đa 3 × 10 MB.
+  Cần giữ thì lưu trước: `docker compose logs -t api > /root/api-$(date +%F-%H%M).log`.
+
+### Đổi biến môi trường
+
+```bash
+cp .env .env.bak-$(date +%F)            # sao lưu
+nano .env                               # chưa có nano: dnf install -y nano
+docker compose up -d                    # tạo lại container với biến mới
+curl -fsS http://127.0.0.1:4000/api
+```
+
+- `docker compose restart` **không** đọc lại `.env`, phải dùng `up -d`.
+- Giá trị chứa `$` phải bọc nháy đơn: `KEY='abc$def'`.
+- Thiếu biến bắt buộc thì API không lên: `docker compose logs --tail 50 api` xem thiếu gì, sửa rồi `up -d` lại;
+  hỏng thì `cp .env.bak-<ngày> .env && docker compose up -d`.
+- Sửa xong cập nhật luôn bản sao `.env` ở Mac.
+
+### Khởi động lại, deploy lại
+
+```bash
+docker compose restart api              # giữ nguyên image và biến, API ngừng vài giây
+./deploy.sh                             # kéo image latest → migrate → up → chờ API trả lời
+```
+
+- Rollback: GitHub Actions → run của commit cũ → Re-run all jobs (đẩy lại `latest` về commit đó rồi deploy).
+- `deploy.sh` lỗi ở bước pull: PAT GHCR hết hạn → làm lại bước 8 trong `deploy/README.md`.
+- Lỗi ở bước migrate: container cũ vẫn chạy. Xem trạng thái migration:
+  ```bash
+  docker compose run --rm --no-deps api node_modules/.bin/prisma migrate status
+  ```
+
+### Chạy SQL
+
+DB là Supabase dùng chung dev/prod nên tiện nhất là Supabase → SQL Editor. Máy không có `psql`; cần chạy từ trong container thì:
+
+```bash
+docker compose exec -T api node -e '
+const { PrismaClient } = require("@prisma/client");
+const p = new PrismaClient();
+p.$queryRawUnsafe(process.argv[1]).then(console.log).finally(() => p.$disconnect());
+' "SELECT count(*)::int AS n FROM courses WHERE status = 'published'"
+```
+
+Mở shell trong container: `docker compose exec api sh`.
+
+### Job nền gợi ý khoá
+
+| Job | Lịch | Log khi chạy xong |
+|---|---|---|
+| CF (`CourseSimilarityService`) | 3h sáng giờ VN + mỗi lần API khởi động | `Độ giống khoá: X cặp từ Y ghi danh` |
+| Embedding (`CourseEmbeddingService`) | đầu mỗi giờ + mỗi lần API khởi động | `Đã tạo embedding cho N khoá`, **chỉ khi có khoá đổi nội dung**; không có gì đổi thì không ghi gì |
+
+```bash
+docker compose logs -t --since 48h api | grep -E "CourseSimilarityService|CourseEmbeddingService|Scheduler"
+```
+
+Lỗi của lượt cron 3h ghi dưới `[Scheduler]`. Kiểm khoá nào chưa có embedding:
+
+```sql
+SELECT count(*) FILTER (WHERE embedding IS NULL) AS chua_co, count(*) AS tong
+FROM courses WHERE status = 'published';
+```
+
+Thử cho embedding chạy: `UPDATE courses SET "embeddingHash" = NULL WHERE id = '<id khoá>';` rồi `docker compose restart api`,
+log phải có `Đã tạo embedding cho 1 khoá`. Tắt BE trên Mac khi thử: DB chung, máy nào chạy trước thì máy đó tạo.
+
+### Lưu ý khi EC2 đang bật
+
+- Không chạy `pnpm dev:tunnel` trên Mac (chung tunnel, Cloudflare chia request ngẫu nhiên giữa 2 máy); chạy dev với
+  `RABBITMQ_CONSUMERS=off` (chung RabbitMQ, không thì Mac ăn mất message mail).
+- DB dùng chung dev/prod: không tạo migration xoá/đổi tên cột trên nhánh chưa merge.
+- Lỗ hổng image: Actions → run → job `scan` → bước Trivy scan (bảng CRITICAL/HIGH, chỉ cảnh báo).

@@ -130,12 +130,5 @@ Lần đầu phải deploy lúc máy đang chạy: trước đó máy chưa có 
 
 ## Vận hành hằng ngày
 
-- Bật/tắt: EC2 console → Instance state → Start/Stop. Start xong ~1–2 phút app tự lên bản mới nhất.
-- **EC2 đang bật thì không chạy `pnpm dev:tunnel` trên Mac** (chung tunnel, Cloudflare chia request ngẫu nhiên giữa 2 máy), và chạy dev với `RABBITMQ_CONSUMERS=off` (chung RabbitMQ, không thì Mac ăn mất message mail).
-- DB dùng chung dev/prod: không tạo migration xoá/đổi tên cột trên nhánh chưa merge.
-- Rollback: Actions → chọn run của commit cũ → Re-run all jobs (đẩy lại `latest` về commit đó rồi deploy).
-- Log (qua Session Manager):
-  - app: `sudo docker compose -f /opt/skillpath/compose.yaml logs -f api`
-  - deploy lúc boot: `sudo journalctl -u skillpath`
-  - RAM: `sudo docker stats --no-stream`
-- Lỗ hổng image: Actions → run → job `scan` → bước Trivy scan (bảng CRITICAL/HIGH, chỉ cảnh báo).
+Lệnh trên máy (log, đổi `.env`, khởi động lại, chạy SQL, kiểm job nền) và lưu ý khi EC2 đang bật:
+mục **Vận hành trên EC2** trong [`../README.md`](../README.md#vận-hành-trên-ec2).
