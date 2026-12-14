@@ -5,11 +5,17 @@ import Link from 'next/link';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Lock } from 'lucide-react';
+import { Lock, TriangleAlert } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { getSales } from '@/lib/api/analytics';
+import { fmtNum, fmtPct } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
+import type { Sales } from '@/types/analytics';
 import { getApplication } from '@/lib/api/instructor-application';
 import type { ApplicationDisplayStatus } from '@/types/instructor-application';
 import { setCoursePrice } from '@/lib/api/instructor-courses';
@@ -46,6 +52,70 @@ function EarnNote({ price, share }: { price: number; share: number | null }) {
       <span className="font-semibold text-foreground tabular-nums">{formatVnd(Math.floor((price * share) / 100))}</span> ({share}% số
       tiền học viên trả).
     </p>
+  );
+}
+
+// Tiền giảng viên nhận ở từng bậc giá, để so trước khi chọn.
+function EarnTable({ current, share }: { current: number; share: number }) {
+  return (
+    <Table className="sm:max-w-md">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Học viên trả</TableHead>
+          <TableHead className="text-right">Bạn nhận ({share}%)</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {PRICE_TIERS.filter((p) => p > 0).map((p) => (
+          <TableRow key={p} className={cn(p === current && 'bg-primary-soft hover:bg-primary-soft')}>
+            <TableCell className="tabular-nums">
+              {formatVnd(p)}
+              {p === current && <span className="ml-2 text-xs font-semibold text-primary">Đang chọn</span>}
+            </TableCell>
+            <TableCell className="text-right font-semibold tabular-nums">{formatVnd(Math.floor((p * share) / 100))}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+// Khoá đã cố định giá: thay bảng giá bằng kết quả bán thật của khoá trong 12 tháng.
+function CourseSales({ courseId }: { courseId: string }) {
+  const [row, setRow] = useState<Sales['courses'][number] | null | undefined>(undefined);
+  useEffect(() => {
+    getSales('12m').then(
+      (s) => setRow(s.courses.find((c) => c.courseId === courseId) ?? null),
+      () => setRow(null),
+    );
+  }, [courseId]);
+  if (row === null) return null;
+  const stats = row && [
+    { label: 'Lượt bán', value: fmtNum(row.sales) },
+    { label: 'Bạn đã nhận', value: formatVnd(row.earned) },
+    { label: 'Người xem trang', value: fmtNum(row.visitors) },
+    { label: 'Tỉ lệ mua', value: fmtPct(row.conversion) },
+  ];
+  const body = !stats ? (
+    <Skeleton className="h-24 w-full" />
+  ) : (
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+      {stats.map((x) => (
+        <div key={x.label} className="flex flex-col gap-0.5">
+          <dt className="text-sm text-muted-foreground">{x.label}</dt>
+          <dd className="text-xl font-bold tabular-nums">{x.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  return (
+    <div className="mt-2 flex flex-col gap-3 border-t pt-4">
+      <p className="text-sm font-semibold">Kết quả bán 12 tháng qua</p>
+      {body}
+      <Link href="/instructor/analytics/revenue" className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline">
+        Xem doanh thu chi tiết
+      </Link>
+    </div>
   );
 }
 
@@ -102,7 +172,7 @@ export function PricingForm() {
         }
       />
       {priceLocked ? (
-        <Card className="max-w-xl">
+        <Card className="max-w-4xl">
           <CardHeader>
             <CardTitle className="text-base">Giá bán</CardTitle>
           </CardHeader>
@@ -124,6 +194,7 @@ export function PricingForm() {
                 .
               </p>
             )}
+            <CourseSales courseId={course.id} />
           </CardContent>
         </Card>
       ) : (
@@ -148,7 +219,7 @@ export function PricingForm() {
               </AlertDescription>
             </Alert>
           )}
-          <Card className="max-w-xl">
+          <Card className="max-w-4xl">
             <CardHeader>
               <CardTitle className="text-base">Giá bán</CardTitle>
               <CardDescription>Đơn vị VND. Giá trả phí cần giảng viên cao cấp và tài khoản ngân hàng.</CardDescription>
@@ -170,6 +241,18 @@ export function PricingForm() {
                 </SelectContent>
               </Select>
               <EarnNote price={price} share={share} />
+              {share !== null && (
+                <div className="mt-2 border-t pt-4">
+                  <p className="mb-2 text-sm font-semibold">Bạn nhận ở từng mức giá</p>
+                  <EarnTable current={price} share={share} />
+                </div>
+              )}
+              <Alert variant="warning" className="mt-2">
+                <TriangleAlert aria-hidden />
+                <AlertDescription>
+                  Sau khi khoá được duyệt, giá này cố định và không đổi lại được. Muốn bán rẻ hơn về sau thì dùng coupon.
+                </AlertDescription>
+              </Alert>
             </CardContent>
             <CardFooter className="justify-end border-t bg-muted/50 py-4">
               <Button onClick={save} isLoading={saving} disabled={locked || price === course.priceAmount}>

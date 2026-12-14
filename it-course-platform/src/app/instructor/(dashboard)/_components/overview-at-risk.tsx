@@ -1,9 +1,11 @@
 // src/app/instructor/(dashboard)/_components/overview-at-risk.tsx
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { MessageButton } from '@/components/messages/message-button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
 import { fmtNum, fmtPct, givenName } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
 import type { AtRiskRow, InstructorOverview } from '@/types/analytics';
 
 const GROUP_LABEL = {
@@ -41,28 +43,30 @@ function Row({ s }: { s: AtRiskRow }) {
   );
 }
 
+// Nhóm đang tụt (còn kéo lại được) đứng trước; nhóm vắng từ 30 ngày thu gọn thành một dòng.
+const ORDER = ['struggling', 'gone'] as const;
+
 export function OverviewAtRisk({ data }: { data: InstructorOverview }) {
-  const topCourseId = data.todo.highRisk.topCourseId;
+  const top = data.todo.highRisk.topCourse;
+  const topHref = top && `/instructor/analytics/students?course=${top.id}&level=high`;
+  const groups = ORDER.map((key) => data.atRiskGroups.find((g) => g.key === key)).filter((g): g is InstructorOverview['atRiskGroups'][number] => !!g && g.count > 0);
   return (
     <section aria-labelledby="overview-risk" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="overview-risk" className="text-lg font-bold text-foreground">
-          Học viên nguy cơ cao
-          {data.todo.highRisk.count > 0 && <span className="ml-2 font-semibold text-muted-foreground tabular-nums">{fmtNum(data.todo.highRisk.count)}</span>}
-        </h2>
-        {topCourseId && (
-          <Link href={`/instructor/analytics/students?course=${topCourseId}&level=high`} className={buttonVariants({ variant: 'link', size: 'sm' })}>
-            Xem tất cả
-          </Link>
-        )}
-      </div>
+      <h2 id="overview-risk" className="text-lg font-bold text-foreground">
+        Học viên nguy cơ cao
+        {data.todo.highRisk.count > 0 && <span className="ml-2 font-semibold text-muted-foreground tabular-nums">{fmtNum(data.todo.highRisk.count)}</span>}
+      </h2>
       {data.todo.highRisk.count === 0 ? (
         <p className="text-sm text-muted-foreground">Không có học viên nguy cơ cao</p>
       ) : (
         <div className="flex flex-col gap-5">
-          {data.atRiskGroups
-            .filter((g) => g.count > 0)
-            .map((g) => (
+          {groups.map((g) =>
+            g.key === 'gone' ? (
+              <p key={g.key} className="flex items-baseline justify-between gap-3 border-y py-3 text-sm">
+                <span className="font-semibold text-foreground">{GROUP_LABEL.gone}</span>
+                <span className="shrink-0 text-muted-foreground tabular-nums">{fmtNum(g.count)} người</span>
+              </p>
+            ) : (
               <section key={g.key} aria-labelledby={`risk-${g.key}`} className="flex flex-col gap-1">
                 <h3 id={`risk-${g.key}`} className="flex items-baseline justify-between gap-3 text-sm font-semibold text-foreground">
                   {GROUP_LABEL[g.key]}
@@ -77,7 +81,16 @@ export function OverviewAtRisk({ data }: { data: InstructorOverview }) {
                   <p className="pt-1 text-xs text-muted-foreground">và {fmtNum(g.count - g.rows.length)} người khác</p>
                 )}
               </section>
-            ))}
+            ),
+          )}
+          {top && topHref && (
+            <Link href={topHref} className={cn(buttonVariants({ variant: 'link', size: 'sm' }), 'h-auto min-w-0 justify-start px-0')} title={top.title}>
+              <span className="truncate">
+                Xem {fmtNum(top.count)} người ở khoá {top.title}
+              </span>
+              <ChevronRight data-icon="inline-end" />
+            </Link>
+          )}
         </div>
       )}
     </section>

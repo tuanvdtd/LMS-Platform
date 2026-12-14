@@ -16,6 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Progress } from '@/components/ui/progress';
 import { listMyCourses } from '@/lib/api/instructor-courses';
 import { fullTime, timeAgo } from '@/lib/time-ago';
+import { fmtNum } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { COURSE_STATUS_LABEL, type CourseListItem, type CourseStatus } from '@/types/instructor-course';
 import { AnalyticsEmpty } from '../../analytics/_components/analytics-shell';
@@ -59,7 +60,7 @@ function Numbers({ course }: { course: CourseListItem }) {
       <div className="flex items-center gap-2.5 md:col-span-2">
         <Progress value={(done / total) * 100} className="w-24" aria-label="Mức hoàn thiện" />
         <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-          {done}/{total} bước
+          {done}/{total} bước<span className="sr-only"> soạn khoá</span>
         </span>
       </div>
     );
@@ -67,22 +68,35 @@ function Numbers({ course }: { course: CourseListItem }) {
   if (course.status === 'in_review') {
     return (
       <>
-        <span className="text-muted-foreground">—</span>
-        <span className="text-muted-foreground">—</span>
+        <span className="text-muted-foreground">
+          —<span className="sr-only"> học viên</span>
+        </span>
+        <span className="text-muted-foreground">
+          —<span className="sr-only"> đánh giá</span>
+        </span>
       </>
     );
   }
   return (
     <>
-      <span className="text-sm font-semibold tabular-nums">{course.enrollmentCount.toLocaleString('vi-VN')}</span>
+      <span className="text-sm font-semibold tabular-nums">
+        {fmtNum(course.enrollmentCount)}
+        <span className="sr-only"> học viên</span>
+      </span>
       {course.ratingCount ? (
         <span className="inline-flex items-center gap-1 text-sm tabular-nums">
+          <span className="sr-only">Đánh giá</span>
           <Star className="size-3.5 fill-rating text-rating" aria-hidden />
           <span className="font-semibold">{course.ratingAvg.toFixed(1).replace('.', ',')}</span>
-          <span className="text-muted-foreground">({course.ratingCount.toLocaleString('vi-VN')})</span>
+          <span className="text-muted-foreground">
+            ({fmtNum(course.ratingCount)}
+            <span className="sr-only"> lượt</span>)
+          </span>
         </span>
       ) : (
-        <span className="text-sm text-muted-foreground">Chưa có</span>
+        <span className="text-sm text-muted-foreground">
+          <span className="sr-only">Đánh giá: </span>Chưa có
+        </span>
       )}
     </>
   );
@@ -143,6 +157,7 @@ function Row({ course }: { course: CourseListItem }) {
         <Numbers course={course} />
       </div>
       <time dateTime={course.updatedAt} title={fullTime(course.updatedAt)} className="hidden text-sm text-muted-foreground tabular-nums md:block">
+        <span className="sr-only">Cập nhật </span>
         {timeAgo(course.updatedAt)}
       </time>
       <RowMenu course={course} />

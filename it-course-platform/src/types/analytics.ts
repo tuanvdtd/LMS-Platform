@@ -68,6 +68,7 @@ export type QuizAnalytics = {
   questions: QuestionAnalytics[];
 };
 export type ExerciseAnalytics = {
+  minSample: number;
   exercise: { id: string; itemId: string; courseId: string; title: string; difficulty: 'easy' | 'medium' | 'hard' };
   summary: { learners: number; passed: number; passRatePct: number | null; avgSubmissionsToPass: number | null; stuck: number; submissions: number };
   verdicts: Verdicts;
@@ -185,7 +186,9 @@ export type InstructorOverview = {
   todo: {
     rejectedCourses: { count: number; firstTitle: string | null };
     unansweredQuestions: { count: number; oldestDays: number | null };
-    highRisk: { count: number; topCourseId: string | null };
+    highRisk: { count: number; topCourse: { id: string; title: string; count: number } | null };
+    // Nguy cơ cao mới trong 7 ngày và chưa được nhắc: việc làm xong được, khác tổng số nguy cơ cao.
+    toNudge: { count: number; topCourseId: string | null };
     lowReviews: number; unreadMessages: number;
   };
   revenue12m: RevenuePoint[];

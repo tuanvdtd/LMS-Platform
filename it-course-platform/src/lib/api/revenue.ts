@@ -25,7 +25,8 @@ let banksCache: Promise<VietQrBank[]> | null = null;
 export function getVietQrBanks() {
   banksCache ??= axios
     .get<{ data: VietQrBank[] }>('https://api.vietqr.io/v2/banks')
-    .then((r) => r.data.data)
+    // VietQR có vài mục trùng BIN (ví BaoKim/ViCasso cùng 971022) → giữ mục đầu.
+    .then(({ data: { data } }) => data.filter((b, i) => data.findIndex((x) => x.bin === b.bin) === i))
     .catch((e) => {
       banksCache = null; // lỗi thì lần sau tải lại
       throw e;

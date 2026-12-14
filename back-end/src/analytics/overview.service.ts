@@ -2,12 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../infra/prisma.service.js';
 import { MessagesService } from '../messages/messages.service.js';
 import { activeCounts } from './activity.js';
-import { highRiskGroup } from './risk.js';
+import { highRiskGroup, needsNudge } from './risk.js';
 import { revenueSeries, sellState } from './sales.service.js';
 import { StudentsAnalyticsService } from './students.service.js';
 import { vnMonthToDate, vnWindow } from './vn-time.js';
 
 const DAY = 86_400_000;
+const groupCount = (xs: { courseId: string }[]) => {
+  const m = new Map<string, number>();
+  for (const x of xs) m.set(x.courseId, (m.get(x.courseId) ?? 0) + 1);
+  return m;
+};
 const AT_RISK_GROUP_LIMIT = 3;
 const LOW_REVIEW_LIMIT = 5;
 
@@ -84,6 +89,8 @@ export class OverviewAnalyticsService {
     const highByCourse = [...risk].map(([courseId, v]) => ({ courseId, high: v.students.filter((s) => s.risk.level === 'high') }));
     const allHigh = highByCourse.flatMap((x) => x.high.map((s) => ({ ...s, courseId: x.courseId })));
     const top = [...highByCourse].sort((a, b) => b.high.length - a.high.length)[0];
+    const toNudge = allHigh.filter((s) => needsNudge(s.risk.inactiveDays, s.lastNudge?.at ?? null, s.lastActiveAt));
+    const nudgeTop = [...groupCount(toNudge)].sort((a, b) => b[1] - a[1])[0];
     const byInactive = [...allHigh].sort((a, b) => b.risk.inactiveDays - a.risk.inactiveDays);
     const row = (s: (typeof allHigh)[number]) => ({
       userId: s.userId, name: s.name, image: s.image, courseId: s.courseId, courseTitle: title.get(s.courseId)!,
@@ -107,7 +114,11 @@ export class OverviewAnalyticsService {
           count: kp.unanswered,
           oldestDays: kp.oldestQuestion ? Math.floor((now.getTime() - kp.oldestQuestion.getTime()) / DAY) : null,
         },
-        highRisk: { count: allHigh.length, topCourseId: top && top.high.length ? top.courseId : null },
+        highRisk: {
+          count: allHigh.length,
+          topCourse: top && top.high.length ? { id: top.courseId, title: title.get(top.courseId)!, count: top.high.length } : null,
+        },
+        toNudge: { count: toNudge.length, topCourseId: nudgeTop?.[0] ?? null },
         lowReviews: kp.lowReviews,
         unreadMessages: unread.count,
       },

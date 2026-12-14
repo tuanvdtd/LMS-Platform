@@ -2,20 +2,18 @@
 'use client';
 
 import { PAGE, PageHeader } from '@/components/layout/instructor-page';
-import { AlertTriangle, RotateCw } from 'lucide-react';
 import { cn } from 'cn';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
 import { RevenueBody as Loading } from '@/components/skeletons/revenue-skeleton';
 import { ScorecardSkeleton } from '@/components/skeletons/scorecard-skeleton';
-import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { getSales } from '@/lib/api/analytics';
 import { getEarningsSummary } from '@/lib/api/revenue';
 import { formatVnd } from '@/types/revenue';
 import type { EarningsSummary } from '@/types/revenue';
 import type { RevenueRange } from '@/types/analytics';
-import { AnalyticsEmpty } from '../../_components/analytics-shell';
+import { nextPayout, payoutSteps } from '../../../_components/next-payout';
+import { RetryEmpty } from '../../_components/analytics-shell';
 import { Num, Scorecard } from '../../_components/scorecard';
 import { useKeyed } from '../../_components/use-keyed';
 import { CourseComparison } from './course-comparison';
@@ -24,6 +22,7 @@ import { PayoutHistory } from './payout-history';
 import { SalesChart } from './sales-chart';
 
 const loadSales = (range: string) => getSales(range as RevenueRange);
+const loadSummary = () => getEarningsSummary();
 
 const RANGES: { value: RevenueRange; label: string }[] = [
   { value: '30d', label: '30 ngày' },
@@ -52,13 +51,10 @@ function revenueLead({ unsettled, pending, paid }: EarningsSummary) {
 }
 
 export function RevenueView() {
-  const [summary, setSummary] = useState<EarningsSummary | null>(null);
   const [range, setRange] = useState<RevenueRange>('12m');
   const { data: sales, error, reload } = useKeyed(range, loadSales, { keepPrevious: true });
-
-  useEffect(() => {
-    getEarningsSummary().then(setSummary, () => toast.error('Không tải được doanh thu'));
-  }, []);
+  const { data: summary, error: summaryError, reload: reloadSummary } = useKeyed('me', loadSummary);
+  const next = summary && nextPayout(summary);
 
   return (
     <div className={PAGE}>
@@ -71,26 +67,16 @@ export function RevenueView() {
         }
       />
 
-      {summary ? (
+      {summaryError ? (
+        <RetryEmpty title="Không tải được doanh thu" onRetry={reloadSummary} />
+      ) : summary && next ? (
         <Scorecard
           lead={revenueLead(summary)}
-          main={{
-            label: 'Chờ chốt',
-            value: formatVnd(summary.unsettled),
-            note:
-              summary.deductions > 0
-                ? `Đã trừ ${formatVnd(summary.deductions)} của khoá bị hoàn tiền sau khi đã vào kỳ trước`
-                : summary.unsettled > 0
-                  ? 'Sẽ vào kỳ thanh toán tới'
-                  : undefined,
-          }}
-          stats={[
-            { label: 'Chờ chuyển khoản', value: formatVnd(summary.pending) },
-            { label: 'Đã nhận', value: formatVnd(summary.paid) },
-          ]}
+          main={{ label: next.label, value: formatVnd(next.amount), note: next.note }}
+          stats={payoutSteps(summary)}
         />
       ) : (
-        <ScorecardSkeleton stats={2} />
+        <ScorecardSkeleton stats={3} />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -105,15 +91,7 @@ export function RevenueView() {
       </div>
 
       {error ? (
-        <AnalyticsEmpty
-          icon={AlertTriangle}
-          title="Không tải được số liệu bán hàng"
-          action={
-            <Button variant="outline" size="sm" onClick={reload}>
-              <RotateCw data-icon="inline-start" /> Thử lại
-            </Button>
-          }
-        />
+        <RetryEmpty title="Không tải được số liệu bán hàng" onRetry={reload} />
       ) : !sales ? (
         <Loading />
       ) : (

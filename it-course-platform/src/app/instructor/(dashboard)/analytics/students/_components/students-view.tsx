@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, BellRing, Check, History, MessageCircle, MoreHorizontal, Users } from 'lucide-react';
+import { BellRing, Check, History, MessageCircle, MoreHorizontal, Users } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useOpenConversation } from '@/components/messages/message-button';
@@ -18,7 +18,7 @@ import { fmtDate, fmtNum, fmtPct, lastActiveText, reasonText, RISK_META } from '
 import { getStudents } from '@/lib/api/analytics';
 import { cn } from '@/lib/utils';
 import type { StudentFilter, StudentRow, StudentsAnalytics, StudentSort } from '@/types/analytics';
-import { AnalyticsEmpty } from '../../_components/analytics-shell';
+import { AnalyticsEmpty, RetryEmpty } from '../../_components/analytics-shell';
 import { CourseScopedPage } from '../../_components/course-select';
 import { Num, Scorecard } from '../../_components/scorecard';
 import { RiskBadge } from '../../_components/status-badge';
@@ -108,7 +108,7 @@ function Students({ courseId }: { courseId: string }) {
   const [picked, setPicked] = useState<Map<string, StudentRow>>(() => new Map());
   const [nudging, setNudging] = useState<StudentRow[] | null>(null);
   const [viewing, setViewing] = useState<StudentRow | null>(null);
-  if (error) return <AnalyticsEmpty icon={AlertTriangle} title="Không tải được danh sách học viên">Tải lại trang để thử lại.</AnalyticsEmpty>;
+  if (error) return <RetryEmpty title="Không tải được danh sách học viên" onRetry={reload} />;
   if (!data) return <AnalyticsStudentsBody />;
 
   const { summary, counts, students: rows, total, pageSize } = data;
@@ -336,11 +336,14 @@ function StudentTable({ rows, picked, onPick, onView, onNudge }: { rows: Student
             <TableCell>
               <div className="flex flex-col gap-1">
                 <RiskBadge level={s.risk.level} />
-                {s.risk.reasons.length > 0 && (
+                {/* Số ngày vắng đã có ở cột Hoạt động cuối. */}
+                {s.risk.reasons.some((r) => r.code !== 'inactive') && (
                   <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-                    {s.risk.reasons.map((r) => (
-                      <li key={r.code}>{reasonText(r)}</li>
-                    ))}
+                    {s.risk.reasons
+                      .filter((r) => r.code !== 'inactive')
+                      .map((r) => (
+                        <li key={r.code}>{reasonText(r)}</li>
+                      ))}
                   </ul>
                 )}
               </div>

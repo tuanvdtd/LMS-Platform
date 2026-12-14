@@ -77,7 +77,8 @@ export function ExerciseAnalyticsView({ exerciseId }: { exerciseId: string }) {
     );
   }
   if (!data) return <AnalyticsExerciseSkeleton />;
-  const { exercise, summary, tests } = data;
+  const { exercise, summary, tests, minSample } = data;
+  const enough = summary.learners >= minSample;
   const worst = tests.reduce<TestStat | null>((w, t) => (t.failRatePct !== null && (!w || t.failRatePct > (w.failRatePct ?? -1)) ? t : w), null);
   return (
     <div className={PAGE}>
@@ -115,7 +116,16 @@ export function ExerciseAnalyticsView({ exerciseId }: { exerciseId: string }) {
       <Panel title="Kết quả các bài nộp">
         <VerdictBar verdicts={data.verdicts} legend />
       </Panel>
-      {worst && worst.failRatePct !== null && worst.failRatePct >= 30 && (
+      {!enough && (
+        <Alert variant="warning">
+          <AlertTriangle aria-hidden />
+          <AlertTitle>
+            Chưa đủ dữ liệu ({summary.learners}/{minSample} học viên đã nộp)
+          </AlertTitle>
+          <AlertDescription>Tỉ lệ từng test chỉ để tham khảo. Lớp nhỏ thì vài bài nộp sai cũng đủ đẩy tỉ lệ lên cao.</AlertDescription>
+        </Alert>
+      )}
+      {enough && worst && worst.failRatePct !== null && worst.failRatePct >= 30 && (
         <Alert variant="warning">
           <AlertTriangle aria-hidden />
           <AlertTitle>

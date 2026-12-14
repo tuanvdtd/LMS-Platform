@@ -70,9 +70,13 @@ export class RevenueService {
 
   // ---- Giảng viên ----
 
+  // identityName: họ tên trên giấy tờ đã xác minh, để FE cảnh báo khi chủ tài khoản khác tên.
   async getPayoutAccount(userId: string) {
-    const p = await this.prisma.instructorProfile.findUnique({ where: { userId }, select: BANK });
-    return { verified: !!p, account: p?.bankBin ? p : null };
+    const [p, app] = await Promise.all([
+      this.prisma.instructorProfile.findUnique({ where: { userId }, select: BANK }),
+      this.prisma.instructorApplication.findUnique({ where: { userId }, select: { identityName: true } }),
+    ]);
+    return { verified: !!p, account: p?.bankBin ? p : null, identityName: app?.identityName ?? null };
   }
 
   // Không có DELETE: khoá trả phí luôn cần TK. Đổi sang tài khoản khác → báo email + thông báo trong app.

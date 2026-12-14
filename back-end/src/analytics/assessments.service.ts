@@ -168,6 +168,7 @@ export class AssessmentsAnalyticsService {
     // Cùng luật với danh sách học viên: chỉ nhắn được người đã mua khoá.
     const paid = new Set(enrollments.filter((e) => e.orderId !== null).map((e) => e.userId));
     return {
+      minSample: ITEM_MIN_N,
       exercise: { id: ex.id, itemId: ex.itemId, courseId: ex.courseId, title: ex.item.title, difficulty: ex.difficulty },
       summary: {
         learners: s.learners,

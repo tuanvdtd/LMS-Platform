@@ -4,7 +4,7 @@ export type PayoutStatus = 'pending' | 'paid';
 export const PAYOUT_STATUS_LABEL: Record<PayoutStatus, string> = { pending: 'Chờ trả', paid: 'Đã trả' };
 
 export type BankAccount = { bankBin: string; bankAccountNo: string; bankAccountName: string };
-export type PayoutAccountState = { verified: boolean; account: BankAccount | null };
+export type PayoutAccountState = { verified: boolean; account: BankAccount | null; identityName: string | null };
 
 export type RevenueTerms = { sharePct: number; payoutMinVnd: number };
 

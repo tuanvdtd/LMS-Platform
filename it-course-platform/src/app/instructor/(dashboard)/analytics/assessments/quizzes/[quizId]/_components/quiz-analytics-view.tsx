@@ -109,7 +109,7 @@ export function QuizAnalyticsView({ quizId }: { quizId: string }) {
         {shown.length ? (
           <ol className="flex flex-col gap-3">
             {shown.map((q) => (
-              <QuestionCard key={q.id} q={q} quiz={quiz} />
+              <QuestionCard key={q.id} q={q} quiz={quiz} enough={summary.n >= minSample} />
             ))}
           </ol>
         ) : (
@@ -120,7 +120,8 @@ export function QuizAnalyticsView({ quizId }: { quizId: string }) {
   );
 }
 
-function QuestionCard({ q, quiz }: { q: QuestionAnalytics; quiz: QuizAnalytics['quiz'] }) {
+// enough: đủ lượt làm để độ phân biệt có nghĩa; thiếu thì hiện "—" thay vì con số như -1,00 ± 0,00.
+function QuestionCard({ q, quiz, enough }: { q: QuestionAnalytics; quiz: QuizAnalytics['quiz']; enough: boolean }) {
   const optionText = (id?: string) => q.options.find((o) => o.id === id)?.content;
   return (
     <li className="flex flex-col gap-3 rounded-lg border p-4">
@@ -148,10 +149,10 @@ function QuestionCard({ q, quiz }: { q: QuestionAnalytics; quiz: QuizAnalytics['
         <div className="flex flex-wrap gap-1.5">
           <dt className="text-muted-foreground">Độ phân biệt</dt>
           <dd className="font-mono">
-            {fmtRatio(q.d)}
-            {q.d !== null && q.dSe !== null && <span className="text-muted-foreground"> ± {fmtRatio(q.dSe)}</span>}
+            {enough ? fmtRatio(q.d) : '—'}
+            {enough && q.d !== null && q.dSe !== null && <span className="text-muted-foreground"> ± {fmtRatio(q.dSe)}</span>}
           </dd>
-          {q.pUpper !== null && q.pLower !== null && (
+          {enough && q.pUpper !== null && q.pLower !== null && (
             <dd className="text-muted-foreground">
               (nhóm cao đúng {fmtPct(q.pUpper * 100)} · nhóm thấp đúng {fmtPct(q.pLower * 100)})
             </dd>

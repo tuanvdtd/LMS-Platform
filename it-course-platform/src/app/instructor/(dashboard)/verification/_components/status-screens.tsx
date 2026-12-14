@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, Check, ChevronRight, Hourglass, TriangleAlert } from 'lucide-react';
+import { BadgeCheck, CalendarClock, Check, ChevronRight, CircleCheck, Hourglass, Percent, TriangleAlert } from 'lucide-react';
 import { fmtDateTime } from '@/lib/date';
 import { listCourseOptions } from '@/lib/api/instructor-courses';
 import { buttonVariants } from '@/components/ui/button';
+import { formatVnd, PAYOUT_MIN_VND } from '@/types/revenue';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -110,14 +111,19 @@ function PriceNext() {
   const open = courses.filter((c) => c.status === 'draft' && !c.publishedAt);
   const hasPublished = courses.some((c) => c.publishedAt);
   const lockedNote = hasPublished && (
-    <p className="text-sm text-muted-foreground">Khoá đã xuất bản giữ nguyên giá, vì giá khoá lại từ lần xuất bản đầu tiên.</p>
+    <p className="text-sm text-muted-foreground">Khoá đã xuất bản giữ nguyên giá, vì giá được cố định từ lần xuất bản đầu tiên.</p>
   );
 
   if (open.length === 0) {
+    const selling = courses.filter((c) => c.status === 'published').length;
     return (
       <div className="flex flex-col items-start gap-3">
         <div className="flex flex-col gap-1">
-          <p className="text-sm text-foreground/85">Bạn chưa có khoá nào đang soạn. Tạo khoá mới rồi đặt giá trước khi gửi duyệt.</p>
+          <p className="text-sm text-foreground/85">
+            {selling > 0
+              ? `Bạn có ${selling} khoá đang bán. Muốn bán thêm, hãy tạo khoá mới và đặt giá trước khi gửi duyệt.`
+              : 'Bạn chưa có khoá nào đang soạn. Tạo khoá mới rồi đặt giá trước khi gửi duyệt.'}
+          </p>
           {lockedNote}
         </div>
         <CreateCourseDialog />
@@ -155,44 +161,75 @@ function PriceNext() {
 }
 
 export function ApprovedScreen({ view }: { view: ApplicationView }) {
-  return (
-    <section aria-labelledby="approved-title" className={SHELL}>
-      <div className="flex items-start gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
-          <BadgeCheck className="size-6" aria-hidden />
-        </span>
-        <div className="flex flex-col gap-1">
-          <h1 id="approved-title" className="text-2xl font-extrabold text-balance">
-            Bạn là giảng viên cao cấp
-          </h1>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Từ giờ bạn đặt được giá trả phí cho khoá học và nhận {view.revenueSharePct}% doanh thu mỗi lượt bán.
-          </p>
-        </div>
-      </div>
-      {view.identity.name && (
-        <p className="text-sm text-foreground/85">
-          Danh tính đã xác minh: <span className="font-semibold text-foreground">{view.identity.name}</span>
+  const head = (
+    <div className="flex items-start gap-4">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+        <BadgeCheck className="size-6" aria-hidden />
+      </span>
+      <div className="flex flex-col gap-1">
+        <h1 id="approved-title" className="text-2xl font-extrabold text-balance">
+          Bạn là giảng viên cao cấp
+        </h1>
+        <p className="text-sm text-muted-foreground text-pretty">
+          Từ giờ bạn đặt được giá trả phí cho khoá học và nhận {view.revenueSharePct}% doanh thu mỗi lượt bán.
         </p>
-      )}
-      {view.payoutReady ? (
-        <>
-          <PriceNext />
-          <Link href="/instructor/payout" className={cn(buttonVariants({ variant: 'outline' }), 'w-fit')}>
-            Tài khoản nhận tiền
-          </Link>
-        </>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <p className="flex items-center gap-2 text-sm font-semibold text-warning">
-            <TriangleAlert className="size-4 shrink-0" aria-hidden />
-            Còn một bước: khai tài khoản nhận tiền để đặt được giá trả phí.
-          </p>
-          <Link href="/instructor/payout" className={cn(buttonVariants(), 'w-fit')}>
-            Khai tài khoản nhận tiền
-          </Link>
-        </div>
-      )}
+      </div>
+    </div>
+  );
+  const identity = view.identity.name && (
+    <p className="text-sm text-foreground/85">
+      Danh tính đã xác minh: <span className="font-semibold text-foreground">{view.identity.name}</span>
+    </p>
+  );
+  const next = view.payoutReady ? (
+    <PriceNext />
+  ) : (
+    <div className="flex flex-col gap-3">
+      <p className="flex items-center gap-2 text-sm font-semibold text-warning">
+        <TriangleAlert className="size-4 shrink-0" aria-hidden />
+        Còn một bước: khai tài khoản nhận tiền để đặt được giá trả phí.
+      </p>
+      <Link href="/instructor/payout" className={cn(buttonVariants(), 'w-fit')}>
+        Khai tài khoản nhận tiền
+      </Link>
+    </div>
+  );
+  const perks = [
+    { icon: Percent, tone: 'text-primary', title: `Nhận ${view.revenueSharePct}%`, sub: 'Trên số tiền học viên thực trả, sau mã giảm giá' },
+    {
+      icon: CalendarClock,
+      tone: 'text-primary',
+      title: 'Chốt kỳ ngày 1 hằng tháng',
+      sub: `Từ ${formatVnd(PAYOUT_MIN_VND)} mới chuyển khoản, dưới mức đó cộng dồn kỳ sau`,
+    },
+    view.payoutReady
+      ? { icon: CircleCheck, tone: 'text-success', title: 'Đã khai tài khoản nhận tiền', sub: 'Doanh thu chuyển vào tài khoản này', href: true }
+      : { icon: TriangleAlert, tone: 'text-warning', title: 'Chưa khai tài khoản nhận tiền', sub: 'Cần khai trước khi đặt giá trả phí' },
+  ];
+  return (
+    <section aria-labelledby="approved-title" className="flex flex-col gap-6 rounded-2xl border bg-card p-6 sm:p-8">
+      {head}
+      {identity}
+      <dl className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
+        {perks.map((x) => (
+          <div key={x.title} className="flex gap-3 bg-card p-4">
+            <x.icon className={cn('mt-0.5 size-5 shrink-0', x.tone)} aria-hidden />
+            <div className="flex flex-col gap-1">
+              <dt className="font-semibold">{x.title}</dt>
+              <dd className="text-sm text-muted-foreground">{x.sub}</dd>
+              {'href' in x && (
+                <dd>
+                  <Link href="/instructor/payout" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                    Xem tài khoản
+                  </Link>
+                </dd>
+              )}
+            </div>
+          </div>
+        ))}
+      </dl>
+      <Separator />
+      {next}
     </section>
   );
 }

@@ -2,9 +2,22 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { fmtDate, fmtDateTime } from '@/lib/date';
+import { startOfDay } from 'date-fns';
+import { vi } from 'react-day-picker/locale';
+import { fmt, fmtDate, fmtDateTime, nowVN } from '@/lib/date';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { TicketPercent } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { CalendarDays, TicketPercent } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -13,14 +26,21 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { apiMessage } from '@/lib/api/checkout';
 import { createCoupon, disableCoupon, listCoupons } from '@/lib/api/coupons';
-import { COUPON_TYPE_LABEL, type CouponList } from '@/types/checkout';
+import { COUPON_TYPE_LABEL, type Coupon, type CouponList } from '@/types/checkout';
 import { PRICE_TIERS } from '@/types/instructor-course';
 import { formatVnd } from '@/types/revenue';
 import { useCourse } from './course-provider';
 import { PageHeader } from './form-save';
 
 const DAY = 86_400_000;
-const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+// Ô ngày giờ của trình duyệt hiện theo locale máy (MM/dd, AM/PM) nên dùng lịch riêng và chỉ chọn ngày.
+// Chọn hôm nay thì coupon chạy ngay lúc tạo; ngày sau bắt đầu lúc 00:00 giờ VN.
+const isToday = (d: Date) => fmtDate(d) === fmtDate(new Date());
+const startOf = (d: Date) => (isToday(d) ? new Date() : startOfDay(d));
+const dayLabel = (d: Date) => {
+  const s = fmt(d, 'EEEE, dd/MM/yyyy');
+  return (isToday(d) ? 'Hôm nay, ' : '') + s[0].toUpperCase() + s.slice(1);
+};
 
 // Coupon giảng viên: 2 loại, tối đa 3/tháng, fixed ≤31 ngày, free ≤5 ngày.
 export function PromotionsView() {
@@ -29,11 +49,13 @@ export function PromotionsView() {
   const [type, setType] = useState<'fixed_price' | 'free'>('fixed_price');
   const [code, setCode] = useState('');
   const [price, setPrice] = useState<string>('');
-  const [startsAt, setStartsAt] = useState(() => toLocalInput(new Date()));
+  const [startDay, setStartDay] = useState<Date>(() => startOfDay(nowVN()));
+  const [pickOpen, setPickOpen] = useState(false);
   const [days, setDays] = useState('30');
   const [maxRedemptions, setMax] = useState('');
   const [saving, setSaving] = useState(false);
-  const [disabling, setDisabling] = useState<string | null>(null);
+  const [disabling, setDisabling] = useState(false);
+  const [toDisable, setToDisable] = useState<Coupon | null>(null);
 
   const load = useCallback(
     () => listCoupons(course.id).then(setData, () => toast.error('Không tải được coupon')),
@@ -45,16 +67,14 @@ export function PromotionsView() {
 
   const tiers = PRICE_TIERS.filter((p) => p > 0 && p < course.priceAmount);
   const maxDays = type === 'free' ? 5 : 31;
-  // Ô datetime-local hiện theo locale trình duyệt (có thể là MM/dd, 12 giờ) → đọc lại bằng định dạng VN.
-  const startMs = new Date(startsAt).getTime();
-  const validity =
-    Number.isFinite(startMs) && Number(days) > 0 ? [fmtDateTime(startMs), fmtDateTime(startMs + Number(days) * DAY)] : null;
+  const startMs = startOf(startDay).getTime();
+  const validity = Number(days) > 0 ? [fmtDateTime(startMs), fmtDateTime(startMs + Number(days) * DAY)] : null;
+  const outOfQuota = data?.monthlyLeft === 0;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    // Form mở lâu thì giờ bắt đầu đã qua → lấy max(input, bây giờ) để BE không báo "đã qua".
-    const start = new Date(Math.max(new Date(startsAt).getTime(), Date.now()));
+    const start = startOf(startDay);
     try {
       await createCoupon(course.id, {
         code: code.trim().toUpperCase(),
@@ -75,9 +95,16 @@ export function PromotionsView() {
   }
 
   async function disable(id: string) {
-    setDisabling(id);
-    await disableCoupon(course.id, id).then(load, (e) => toast.error(apiMessage(e)));
-    setDisabling(null);
+    setDisabling(true);
+    await disableCoupon(course.id, id).then(
+      () => {
+        setToDisable(null);
+        toast.success('Đã tắt coupon');
+        return load();
+      },
+      (e) => toast.error(apiMessage(e)),
+    );
+    setDisabling(false);
   }
 
   async function copyLink(c: string) {
@@ -165,7 +192,38 @@ export function PromotionsView() {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="start">Bắt đầu</Label>
-          <Input id="start" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
+          <Popover open={pickOpen} onOpenChange={setPickOpen}>
+            <PopoverTrigger
+              render={
+                <Button
+                  id="start"
+                  type="button"
+                  variant="outline"
+                  aria-label={`Bắt đầu: ${dayLabel(startDay)}`}
+                  className="w-full justify-start font-normal"
+                />
+              }
+            >
+              <CalendarDays data-icon="inline-start" className="text-muted-foreground" />
+              {dayLabel(startDay)}
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-auto p-0">
+              <Calendar
+                mode="single"
+                required
+                className="[--cell-size:--spacing(9)]"
+                locale={vi}
+                timeZone="Asia/Ho_Chi_Minh"
+                selected={startDay}
+                defaultMonth={startDay}
+                disabled={{ before: startOfDay(nowVN()) }}
+                onSelect={(d) => {
+                  setStartDay(d);
+                  setPickOpen(false);
+                }}
+              />
+            </PopoverContent>
+          </Popover>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="days">Số ngày (tối đa {maxDays})</Label>
@@ -178,8 +236,15 @@ export function PromotionsView() {
           </p>
         )}
         </CardContent>
-        <CardFooter className="justify-end border-t bg-muted/50 py-4">
-          <Button type="submit" isLoading={saving} disabled={type === 'fixed_price' && !price}>
+        <CardFooter className="flex-wrap justify-between gap-3 border-t bg-muted/50 py-4">
+          {data && (
+            <p className={outOfQuota ? 'text-sm font-medium text-warning' : 'text-sm text-muted-foreground'}>
+              {outOfQuota
+                ? `Đã dùng hết ${data.monthlyLimit} mã của tháng ${fmt(nowVN(), 'M')}. Tháng sau tạo tiếp được.`
+                : `Còn ${data.monthlyLeft}/${data.monthlyLimit} mã trong tháng ${fmt(nowVN(), 'M')}`}
+            </p>
+          )}
+          <Button type="submit" isLoading={saving} disabled={outOfQuota || (type === 'fixed_price' && !price)} className="ml-auto">
             Tạo coupon
           </Button>
         </CardFooter>
@@ -235,7 +300,7 @@ export function PromotionsView() {
                             <Button size="sm" variant="outline" onClick={() => copyLink(c.code)}>
                               Sao chép link
                             </Button>
-                            <Button size="sm" variant="ghost" disabled={disabling === c.id} onClick={() => disable(c.id)}>
+                            <Button size="sm" variant="ghost" onClick={() => setToDisable(c)}>
                               Tắt
                             </Button>
                           </>
@@ -251,6 +316,25 @@ export function PromotionsView() {
           </Table>
         )}
       </Card>
+
+      <AlertDialog open={!!toDisable} onOpenChange={(o) => !o && !disabling && setToDisable(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Tắt coupon {toDisable?.code}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Coupon đã có {toDisable?.redeemedCount ?? 0} lượt dùng. Sau khi tắt, link đã chia sẻ sẽ hết giảm giá và không bật lại được.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="ghost" disabled={disabling}>
+              Giữ coupon
+            </AlertDialogCancel>
+            <Button variant="destructive" isLoading={disabling} onClick={() => toDisable && void disable(toDisable.id)}>
+              Tắt coupon
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

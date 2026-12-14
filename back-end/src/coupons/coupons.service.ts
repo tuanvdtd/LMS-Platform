@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { Prisma } from '@prisma/client';
 import { isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { couponProblems, vnMonthStart } from './coupon-rules.js';
+import { couponProblems, MAX_PER_MONTH, vnMonthStart } from './coupon-rules.js';
 import type { CreateCouponInput } from './coupons.schemas.js';
 
 const courseNotFound = () =>
@@ -30,7 +30,9 @@ export class CouponsService {
   async list(courseId: string, instructorId: string) {
     const course = await this.ownCourse(courseId, instructorId);
     const items = await this.prisma.coupon.findMany({ where: { courseId }, select: SELECT, orderBy: { createdAt: 'desc' } });
-    return { courseSlug: course.slug, coursePriceAmount: course.priceAmount, items };
+    const monthStart = vnMonthStart(new Date());
+    const monthlyLeft = Math.max(0, MAX_PER_MONTH - items.filter((c) => c.createdAt >= monthStart).length);
+    return { courseSlug: course.slug, coursePriceAmount: course.priceAmount, monthlyLimit: MAX_PER_MONTH, monthlyLeft, items };
   }
 
   async create(courseId: string, instructorId: string, input: CreateCouponInput) {

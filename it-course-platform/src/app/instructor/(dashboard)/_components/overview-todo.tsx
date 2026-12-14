@@ -9,7 +9,7 @@ import type { InstructorOverview } from '@/types/analytics';
 export type TodoItem = { key: string; icon: LucideIcon; label: string; sub?: string; cta: string; href: string };
 
 export function todoItems(todo: InstructorOverview['todo']): TodoItem[] {
-  const { rejectedCourses: rej, unansweredQuestions: q, highRisk: risk } = todo;
+  const { rejectedCourses: rej, unansweredQuestions: q, toNudge: risk } = todo;
   const all: (TodoItem | false)[] = [
     rej.count > 0 && {
       key: 'rejected', icon: TriangleAlert, label: `${fmtNum(rej.count)} khoá bị từ chối`,
@@ -20,8 +20,8 @@ export function todoItems(todo: InstructorOverview['todo']): TodoItem[] {
       sub: q.oldestDays !== null ? `Câu cũ nhất ${q.oldestDays} ngày trước` : undefined, cta: 'Trả lời', href: '/instructor/qa',
     },
     risk.count > 0 && {
-      key: 'risk', icon: TrendingDown, label: `${fmtNum(risk.count)} học viên nguy cơ cao`,
-      sub: 'Lâu không vào học hoặc chậm hơn người cùng đợt', cta: 'Xem',
+      key: 'risk', icon: TrendingDown, label: `${fmtNum(risk.count)} học viên mới vào nhóm nguy cơ cao`,
+      sub: 'Trong 7 ngày qua, chưa được nhắc', cta: 'Nhắc học',
       href: `/instructor/analytics/students?${risk.topCourseId ? `course=${risk.topCourseId}&` : ''}level=high`,
     },
     todo.lowReviews > 0 && {

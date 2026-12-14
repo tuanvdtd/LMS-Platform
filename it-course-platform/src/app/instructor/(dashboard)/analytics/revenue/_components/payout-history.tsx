@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
+import { CircleCheck, Hourglass } from 'lucide-react';
 import { fmtDate } from '@/lib/date';
 import { Badge } from '@/components/ui/badge';
 import { ClientPagination } from '@/components/shared/client-pagination';
@@ -9,35 +9,25 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { listMyPayouts } from '@/lib/api/revenue';
 import { formatPeriod, formatVnd, PAYOUT_STATUS_LABEL } from '@/types/revenue';
-import type { MyPayout, Paged, PayoutStatus } from '@/types/revenue';
+import type { PayoutStatus } from '@/types/revenue';
+import { RetryEmpty } from '../../_components/analytics-shell';
+import { useKeyed } from '../../_components/use-keyed';
 
+const loadPage = (page: string) => listMyPayouts(Number(page));
 
 function StatusBadge({ status }: { status: PayoutStatus }) {
-  return status === 'paid' ? (
-    <Badge variant="secondary" className="bg-success-soft text-success">{PAYOUT_STATUS_LABEL[status]}</Badge>
-  ) : (
-    <Badge variant="secondary" className="bg-warning-soft text-warning">{PAYOUT_STATUS_LABEL[status]}</Badge>
+  const Icon = status === 'paid' ? CircleCheck : Hourglass;
+  return (
+    <Badge variant={status === 'paid' ? 'success' : 'warning'}>
+      <Icon data-icon="inline-start" aria-hidden />
+      {PAYOUT_STATUS_LABEL[status]}
+    </Badge>
   );
 }
 
 export function PayoutHistory() {
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<Paged<MyPayout> | null>(null);
-
-  useEffect(() => {
-    let stale = false;
-    listMyPayouts(page).then(
-      (d) => {
-        if (!stale) setData(d);
-      },
-      () => {
-        if (!stale) toast.error('Không tải được lịch sử thanh toán');
-      },
-    );
-    return () => {
-      stale = true;
-    };
-  }, [page]);
+  const { data, error, reload } = useKeyed(String(page), loadPage, { keepPrevious: true });
 
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
@@ -45,12 +35,16 @@ export function PayoutHistory() {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <section className="overflow-hidden rounded-2xl border bg-card" aria-labelledby="payout-history-title">
+    <section id="lich-su-thanh-toan" className="scroll-mt-20 overflow-hidden rounded-2xl border bg-card" aria-labelledby="payout-history-title">
       <div className="border-b px-5 py-4">
         <h2 id="payout-history-title" className="font-bold">Lịch sử thanh toán</h2>
         <p className="mt-1 text-sm text-muted-foreground">Chuyển khoản theo tháng dương lịch</p>
       </div>
-      {!data ? (
+      {error ? (
+        <div className="p-5">
+          <RetryEmpty title="Không tải được lịch sử thanh toán" onRetry={reload} />
+        </div>
+      ) : !data ? (
         <div className="p-5"><Skeleton className="h-32 w-full" /></div>
       ) : items.length === 0 ? (
         <p className="px-5 py-6 text-sm text-muted-foreground">Chưa có kỳ thanh toán nào.</p>

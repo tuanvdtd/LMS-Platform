@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { Lock } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,7 +18,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { getCourse, submitCourse } from '@/lib/api/instructor-courses';
+import { formatPrice } from '@/types/instructor-course';
 import { useCourse } from './course-provider';
+import { GuardedLink } from './guarded-link';
 
 const NOTE_MAX = 1000;
 
@@ -66,6 +69,22 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col gap-4">
+          {!course.publishedAt && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-soft p-3 text-sm">
+              <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              <p>
+                Giá <span className="font-semibold tabular-nums">{formatPrice(course.priceAmount)}</span> sẽ cố định sau khi khoá được
+                duyệt, không đổi lại được.{' '}
+                <GuardedLink
+                  href={`/instructor/courses/${course.id}/manage/pricing`}
+                  onClick={() => changeOpen(false)}
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Xem lại giá
+                </GuardedLink>
+              </p>
+            </div>
+          )}
           <div className="flex items-start gap-2.5">
             <Checkbox id="copyright" checked={agree} onCheckedChange={(v) => setAgree(v === true)} />
             <Label htmlFor="copyright" className="text-sm/snug font-normal">
@@ -82,7 +101,7 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           <AlertDialogCancel variant="ghost" disabled={sending}>
             Huỷ
           </AlertDialogCancel>
-          <Button variant="accent" disabled={!agree || sending} onClick={() => void send()}>
+          <Button disabled={!agree || sending} onClick={() => void send()}>
             {sending ? 'Đang gửi…' : 'Gửi duyệt'}
           </Button>
         </AlertDialogFooter>

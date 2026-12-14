@@ -48,7 +48,7 @@ export function RevenueSkeleton() {
         <Skeleton className="h-8 w-64 sm:h-9" />
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>
-      <ScorecardSkeleton stats={2} />
+      <ScorecardSkeleton stats={3} />
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <Skeleton className="h-7 w-32" />
         <Skeleton className="h-9 w-44" />

@@ -1,5 +1,6 @@
-import type { LucideIcon } from 'lucide-react';
+import { AlertTriangle, RotateCw, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 
 export function AnalyticsEmpty({ icon: Icon, title, children, action }: { icon: LucideIcon; title: string; children?: ReactNode; action?: ReactNode }) {
@@ -14,6 +15,20 @@ export function AnalyticsEmpty({ icon: Icon, title, children, action }: { icon: 
       </EmptyHeader>
       {action && <EmptyContent>{action}</EmptyContent>}
     </Empty>
+  );
+}
+
+export function RetryEmpty({ title, onRetry }: { title: string; onRetry: () => void }) {
+  return (
+    <AnalyticsEmpty
+      icon={AlertTriangle}
+      title={title}
+      action={
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          <RotateCw data-icon="inline-start" /> Thử lại
+        </Button>
+      }
+    />
   );
 }
 
