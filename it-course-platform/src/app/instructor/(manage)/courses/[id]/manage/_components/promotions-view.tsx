@@ -15,7 +15,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { CalendarDays, TicketPercent } from 'lucide-react';
+import { Ban, CalendarDays, CalendarX, TicketPercent } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
@@ -305,7 +306,10 @@ export function PromotionsView() {
                             </Button>
                           </>
                         ) : (
-                          <span className="text-muted-foreground">{c.disabledAt ? 'Đã tắt' : 'Đã kết thúc'}</span>
+                          <Badge variant="secondary">
+                            {c.disabledAt ? <Ban aria-hidden /> : <CalendarX aria-hidden />}
+                            {c.disabledAt ? 'Đã tắt' : 'Đã kết thúc'}
+                          </Badge>
                         )}
                       </div>
                     </TableCell>

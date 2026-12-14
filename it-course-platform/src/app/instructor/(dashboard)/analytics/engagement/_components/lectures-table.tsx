@@ -75,8 +75,11 @@ export function LecturesTable({ lectures, selectedId, enrolled, defaultLecture }
                     </button>
                   </TableCell>
                   <TableCell className="text-right font-mono">{fmtClock(l.durationSec)}</TableCell>
-                  <TableCell className="text-right font-mono">
-                    {fmtNum(l.viewers)} <span className="text-xs text-muted-foreground">· {fmtShare(l.started)} đã bắt đầu</span>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <span className="font-mono">{fmtNum(l.viewers)}</span>{' '}
+                    <span className="text-xs text-muted-foreground">
+                      · <span className="font-mono">{fmtShare(l.started)}</span> đã bắt đầu
+                    </span>
                   </TableCell>
                   <TableCell className="text-right font-mono">{fmtShare(l.finished)}</TableCell>
                   <TableCell className="text-right font-mono">{fmtShare(l.avgWatched)}</TableCell>

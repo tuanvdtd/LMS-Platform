@@ -15,11 +15,13 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { Progress, ProgressLabel } from '@/components/ui/progress';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { deleteLibraryFile, listLibraryFiles, uploadToLibrary } from '@/lib/api/library';
 import { uploadErrorMessage } from '@/lib/upload';
+import { fmtNum } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { formatBytes, PDF_MAX_BYTES } from '@/types/curriculum';
 import {
@@ -187,9 +189,15 @@ export function FileLibrary() {
     );
   } else if (libraryEmpty) {
     body = (
-      <p className="px-4 py-6 text-center text-sm text-pretty text-muted-foreground">
-        Chưa có file nào. Tải PDF lên ở đây hoặc ngay trong khung chương trình của khoá học.
-      </p>
+      <Empty className="border-0 py-10">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FileText aria-hidden />
+          </EmptyMedia>
+          <EmptyTitle className="text-base">Chưa có file nào</EmptyTitle>
+          <EmptyDescription>Tải PDF lên ở đây hoặc ngay trong khung chương trình của khoá học.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   } else if (data.items.length === 0 && uploads.length === 0) {
     body = (
@@ -288,7 +296,7 @@ export function FileLibrary() {
           {data.videoSecondsUsed !== null && data.videoSecondsLimit !== null && (
             <UsageMeter
               label="Video tải lên tháng này"
-              value={`${Math.floor(data.videoSecondsUsed / 60)} / ${data.videoSecondsLimit / 60} phút`}
+              value={`${fmtNum(Math.floor(data.videoSecondsUsed / 60))} / ${fmtNum(data.videoSecondsLimit / 60)} phút`}
               used={data.videoSecondsUsed}
               limit={data.videoSecondsLimit}
             />

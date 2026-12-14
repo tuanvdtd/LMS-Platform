@@ -63,8 +63,8 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
   {
     label: 'Trao đổi',
     links: [
-      { icon: MessageCircle, label: 'Hỏi đáp (Q&A)', to: '/instructor/qa' },
-      { icon: MessagesSquare, label: 'Tin nhắn riêng', to: '/instructor/messages', unread: true },
+      { icon: MessageCircle, label: 'Hỏi đáp', to: '/instructor/qa' },
+      { icon: MessagesSquare, label: 'Tin nhắn', to: '/instructor/messages', unread: true },
     ],
   },
   {

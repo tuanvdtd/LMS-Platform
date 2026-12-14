@@ -35,10 +35,13 @@ function Row({ s }: { s: AtRiskRow }) {
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-sm font-semibold text-foreground">{s.name}</p>
         <p className="truncate text-xs text-muted-foreground">{s.courseTitle}</p>
-        <p className="text-xs text-foreground">{detail(s)}</p>
+        <p className="text-xs text-foreground">
+          <span className="font-semibold tabular-nums sm:hidden">Vắng {fmtNum(s.inactiveDays)} ngày · </span>
+          {detail(s)}
+        </p>
       </div>
-      <p className="shrink-0 pt-0.5 text-sm font-semibold whitespace-nowrap tabular-nums text-foreground">Vắng {fmtNum(s.inactiveDays)} ngày</p>
-      <MessageButton userId={s.userId} basePath="/instructor/messages" canMessage={s.canMessage} size="sm" />
+      <p className="hidden shrink-0 pt-0.5 text-sm font-semibold whitespace-nowrap tabular-nums text-foreground sm:block">Vắng {fmtNum(s.inactiveDays)} ngày</p>
+      <MessageButton userId={s.userId} basePath="/instructor/messages" canMessage={s.canMessage} size="sm" compact />
     </li>
   );
 }

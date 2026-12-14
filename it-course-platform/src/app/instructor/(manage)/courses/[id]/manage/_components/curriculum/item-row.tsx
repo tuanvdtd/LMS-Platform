@@ -2,7 +2,7 @@
 
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, CircleHelp, ClipboardCheck, CodeXml, FileText, Play, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleDashed, CircleHelp, ClipboardCheck, CodeXml, FileText, Play, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { deleteItem, updateItem } from '@/lib/api/curriculum';
 import { cn } from '@/lib/utils';
@@ -22,19 +22,19 @@ export const TYPE_ICON: Record<ItemType, { icon: typeof Play; className: string 
   coding_exercise: { icon: CodeXml, className: 'bg-brand-accent-soft text-brand-accent-strong' },
 };
 
-const DONE = 'border-success-border bg-success-soft text-success';
-const TODO = 'border-warning-border bg-warning-soft text-warning';
-const IDLE = 'border-transparent bg-muted text-muted-foreground';
+const DONE = { className: 'border-success-border bg-success-soft text-success', icon: CircleCheck };
+const TODO = { className: 'border-warning-border bg-warning-soft text-warning', icon: TriangleAlert };
+const IDLE = { className: 'border-transparent bg-muted text-muted-foreground', icon: CircleDashed };
 
-function chipOf(item: CurriculumItem): { text: string; className: string } {
-  if (item.type === 'quiz') return item.isPublished ? { text: 'Đã có câu hỏi', className: DONE } : { text: 'Chưa có câu hỏi', className: TODO };
+function chipOf(item: CurriculumItem): { text: string } & typeof DONE {
+  if (item.type === 'quiz') return item.isPublished ? { text: 'Đã có câu hỏi', ...DONE } : { text: 'Chưa có câu hỏi', ...TODO };
   if (item.type === 'coding_exercise') {
-    return item.isPublished ? { text: 'Đã kiểm lời giải', className: DONE } : { text: 'Chưa kiểm lời giải', className: TODO };
+    return item.isPublished ? { text: 'Đã kiểm lời giải', ...DONE } : { text: 'Chưa kiểm lời giải', ...TODO };
   }
-  if (item.type !== 'lecture') return { text: 'Chưa xuất bản', className: IDLE };
-  if (item.lectureKind === 'video') return { text: `Video · ${formatDuration(item.durationSec)}`, className: DONE };
-  if (item.lectureKind === 'document') return { text: 'PDF', className: DONE };
-  return { text: 'Chưa có nội dung', className: TODO };
+  if (item.type !== 'lecture') return { text: 'Chưa xuất bản', ...IDLE };
+  if (item.lectureKind === 'video') return { text: `Video · ${formatDuration(item.durationSec)}`, ...DONE };
+  if (item.lectureKind === 'document') return { text: 'PDF', ...DONE };
+  return { text: 'Chưa có nội dung', ...TODO };
 }
 
 // label: "Bài giảng 3" — đánh số theo loại trên cả khoá, tính ở CurriculumEditor.
@@ -87,7 +87,8 @@ export function ItemRow({ item, label }: { item: CurriculumItem; label: string }
             onSave={(title) => run(() => updateItem(courseId, item.id, { title }))}
           />
         </div>
-        <span className={cn('shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold', chip.className)}>
+        <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold', chip.className)}>
+          <chip.icon className="size-3.5" aria-hidden />
           {chip.text}
         </span>
         {item.type === 'lecture' ? (

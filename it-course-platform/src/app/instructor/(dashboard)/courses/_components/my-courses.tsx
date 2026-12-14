@@ -146,6 +146,20 @@ function Row({ course }: { course: CourseListItem }) {
           {rejected?.reason && <p className="truncate text-sm text-danger">Lý do: {rejected.reason}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground md:hidden">
             <Status course={course} />
+            {course.status === 'draft' && <span className="tabular-nums">{course.progress.done}/{course.progress.total} bước</span>}
+            {course.status !== 'draft' && course.status !== 'in_review' && (
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                {fmtNum(course.enrollmentCount)} học viên
+                {course.ratingCount > 0 && (
+                  <>
+                    {' · '}
+                    <Star className="size-3.5 fill-rating text-rating" aria-hidden />
+                    <span className="sr-only">Đánh giá</span>
+                    {course.ratingAvg.toFixed(1).replace('.', ',')}
+                  </>
+                )}
+              </span>
+            )}
             <time dateTime={course.updatedAt}>{timeAgo(course.updatedAt)}</time>
           </div>
         </div>

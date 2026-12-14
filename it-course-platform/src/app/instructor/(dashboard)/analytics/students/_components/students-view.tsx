@@ -1,6 +1,6 @@
 'use client';
 
-import { BellRing, Check, History, MessageCircle, MoreHorizontal, Users } from 'lucide-react';
+import { BellRing, Check, History, Hourglass, MessageCircle, MoreHorizontal, Users } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useOpenConversation } from '@/components/messages/message-button';
@@ -179,7 +179,7 @@ function Students({ courseId }: { courseId: string }) {
           )}
           <Button size="sm" className="h-11 sm:h-8" disabled={!picked.size} onClick={() => setNudging([...picked.values()])}>
             <BellRing data-icon="inline-start" />
-            {picked.size ? `Nhắc ${picked.size} học viên` : 'Nhắc học viên'}
+            {picked.size ? `Nhắc ${picked.size} học viên` : 'Chọn học viên để nhắc'}
           </Button>
         </div>
       </div>
@@ -260,7 +260,7 @@ function PickBox({ s, picked, onPick, className }: { s: StudentRow; className?: 
       disabled={!nudgeable(s)}
       onCheckedChange={(v) => onPick([s], v === true)}
       aria-label={`Chọn ${s.name}`}
-      className={className}
+      className={cn('after:-inset-3.5', className)}
     />
   );
 }
@@ -268,7 +268,7 @@ function PickBox({ s, picked, onPick, className }: { s: StudentRow; className?: 
 function PickAll({ rows, picked, onPick }: { rows: StudentRow[] } & Pick<RowProps, 'picked' | 'onPick'>) {
   const list = rows.filter(nudgeable);
   const all = list.length > 0 && list.every((s) => picked.has(s.userId));
-  return <Checkbox checked={all} disabled={!list.length} onCheckedChange={(v) => onPick(list, v === true)} aria-label="Chọn tất cả học viên ở trang này" />;
+  return <Checkbox checked={all} disabled={!list.length} onCheckedChange={(v) => onPick(list, v === true)} aria-label="Chọn tất cả học viên ở trang này" className="after:-inset-3.5" />;
 }
 
 function NudgeResult({ returned }: { returned: boolean }) {
@@ -278,7 +278,10 @@ function NudgeResult({ returned }: { returned: boolean }) {
       Đã quay lại học
     </Badge>
   ) : (
-    <Badge variant="secondary">Chưa quay lại</Badge>
+    <Badge variant="secondary">
+      <Hourglass aria-hidden />
+      Chưa quay lại
+    </Badge>
   );
 }
 

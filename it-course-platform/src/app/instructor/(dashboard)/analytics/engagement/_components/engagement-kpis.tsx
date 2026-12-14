@@ -6,7 +6,7 @@ export function EngagementKpis({ data }: { data: Engagement }) {
   const { kpis, enrolled } = data;
   const lead =
     kpis.active7d === 0 ? (
-      <>Chưa học viên nào vào học trong 7 ngày qua.</>
+      <>Chưa có học viên nào vào học trong 7 ngày qua.</>
     ) : (
       <>
         <Num>{fmtNum(kpis.active7d)}</Num> trong <Num>{fmtNum(enrolled)}</Num> học viên đã vào học trong 7 ngày qua.

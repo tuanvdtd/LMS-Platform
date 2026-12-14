@@ -39,7 +39,7 @@ export function ProgressList({ courseId, progress, videoIds }: { courseId: strin
               <li
                 key={it.itemId}
                 className={cn(
-                  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-lg border border-transparent px-3 py-2 sm:grid-cols-[minmax(0,20rem)_1fr_4rem]',
+                  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-lg border border-transparent px-3 py-2 sm:grid-cols-[minmax(0,1fr)_15rem_4rem]',
                   isHot && 'border-warning-border bg-warning-soft',
                 )}
               >

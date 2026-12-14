@@ -19,6 +19,8 @@ type Props = {
   label?: string;
   variant?: React.ComponentProps<typeof Button>['variant'];
   size?: React.ComponentProps<typeof Button>['size'];
+  /** Dưới sm chỉ còn icon 44px. */
+  compact?: boolean;
   className?: string;
 };
 
@@ -37,7 +39,7 @@ export function useOpenConversation(basePath = '/messages') {
   return { open, busy };
 }
 
-export function MessageButton({ userId, basePath = '/messages', canMessage, label = 'Nhắn tin', variant = 'outline', size = 'sm', className }: Props) {
+export function MessageButton({ userId, basePath = '/messages', canMessage, label = 'Nhắn tin', variant = 'outline', size = 'sm', compact, className }: Props) {
   const me = authClient.useSession().data?.user.id;
   const [fetched, setFetched] = useState<boolean | null>(null);
   const { open, busy } = useOpenConversation(basePath);
@@ -57,9 +59,9 @@ export function MessageButton({ userId, basePath = '/messages', canMessage, labe
   if (!me || me === userId || !allowed) return null;
 
   return (
-    <Button variant={variant} size={size} disabled={busy} onClick={() => open(userId)} className={cn('h-11 sm:h-8', className)}>
+    <Button variant={variant} size={size} disabled={busy} onClick={() => open(userId)} className={cn('h-11 sm:h-8', compact && 'w-11 px-0 sm:w-auto sm:px-2.5', className)}>
       <MessageCircle data-icon="inline-start" />
-      {label}
+      <span className={cn(compact && 'sr-only sm:not-sr-only')}>{label}</span>
     </Button>
   );
 }

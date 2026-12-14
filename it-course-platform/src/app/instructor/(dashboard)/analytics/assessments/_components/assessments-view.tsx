@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, ChevronRight, ClipboardCheck, OctagonAlert } from 'lucide-react';
+import { AlertTriangle, ChevronRight, ClipboardCheck, Hourglass, OctagonAlert } from 'lucide-react';
 import Link from 'next/link';
 import { AnalyticsAssessmentsBody, AnalyticsAssessmentsSkeleton } from '@/components/skeletons/analytics-assessments-skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -9,8 +9,9 @@ import { fmtNum, fmtPct } from '@/lib/analytics';
 import { getAssessments } from '@/lib/api/analytics';
 import { AnalyticsEmpty, Panel, RetryEmpty } from '../../_components/analytics-shell';
 import { CourseScopedPage } from '../../_components/course-select';
+import { ItemStatusBadge } from '../../_components/status-badge';
 import { useKeyed } from '../../_components/use-keyed';
-import { VerdictBar } from '../../_components/verdict-bar';
+import { VerdictBar, VerdictKey } from '../../_components/verdict-bar';
 
 export function AssessmentsView() {
   return (
@@ -25,8 +26,15 @@ export function AssessmentsView() {
 }
 
 function FlagSummary({ n, min, fix, review }: { n: number; min: number; fix: number; review: number }) {
-  if (n < min) return <Badge variant="secondary">Chưa đủ dữ liệu ({n}/{min})</Badge>;
-  if (!fix && !review) return <Badge variant="success">Tốt</Badge>;
+  if (n < min) {
+    return (
+      <Badge variant="secondary">
+        <Hourglass aria-hidden />
+        Chưa đủ dữ liệu ({n}/{min})
+      </Badge>
+    );
+  }
+  if (!fix && !review) return <ItemStatusBadge status="good" />;
   return (
     <span className="flex flex-wrap gap-1.5">
       {fix > 0 && (
@@ -141,6 +149,7 @@ function Overview({ courseId }: { courseId: string }) {
               ))}
             </TableBody>
           </Table>
+          <VerdictKey />
         </Panel>
       )}
     </div>

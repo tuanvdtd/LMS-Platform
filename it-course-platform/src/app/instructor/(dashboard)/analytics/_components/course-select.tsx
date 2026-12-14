@@ -2,8 +2,10 @@
 
 import { PAGE, PageHeader } from '@/components/layout/instructor-page';
 import { BookOpen, Users } from 'lucide-react';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { buttonVariants } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { listAnalyticsCourses } from '@/lib/api/analytics';
 import type { AnalyticsCourse } from '@/types/analytics';
@@ -90,7 +92,15 @@ export function CourseScopedPage({
         }
       />
       {!course ? (
-        <AnalyticsEmpty icon={BookOpen} title="Chưa có khoá học nào được xuất bản">Số liệu xuất hiện khi khoá được duyệt và có học viên ghi danh.</AnalyticsEmpty>
+        <AnalyticsEmpty
+          icon={BookOpen}
+          title="Chưa có khoá học nào được xuất bản"
+          action={
+            <Link href="/instructor/courses" className={buttonVariants({ variant: 'outline' })}>
+              Tới khoá học của tôi
+            </Link>
+          }
+        >Số liệu xuất hiện khi khoá được duyệt và có học viên ghi danh.</AnalyticsEmpty>
       ) : course.enrolled === 0 ? (
         <AnalyticsEmpty icon={Users} title="Khoá này chưa có học viên">Số liệu xuất hiện khi có học viên ghi danh và làm bài.</AnalyticsEmpty>
       ) : (

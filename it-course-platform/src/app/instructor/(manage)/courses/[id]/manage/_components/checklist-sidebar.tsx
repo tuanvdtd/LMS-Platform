@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Check, ChevronDown, CircleCheck } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, CircleCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -162,7 +162,8 @@ export function ChecklistSidebar() {
                       <span className="flex-1">{entry.label}</span>
                       {entry.optional && <span className="text-xs font-normal text-muted-foreground">Tuỳ chọn</span>}
                       {missing.length > 0 && !active && (
-                        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-warning">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
+                          <TriangleAlert className="size-3" aria-hidden />
                           còn {missing.length}
                         </span>
                       )}

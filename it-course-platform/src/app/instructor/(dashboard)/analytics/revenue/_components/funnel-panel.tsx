@@ -4,7 +4,6 @@
 import { AlertTriangle, Info, RotateCw } from 'lucide-react';
 import { cn } from 'cn';
 import { useState } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -109,13 +108,15 @@ function FunnelBody({ funnel, busy }: { funnel: Funnel; busy: boolean }) {
       ) : (
         weakest &&
         weakIdx > 0 && (
-          <Alert variant="warning">
-            <AlertTriangle aria-hidden />
-            <AlertTitle>
-              Bước rơi nhiều nhất: {FUNNEL_STEP_META[steps[weakIdx - 1].key].label} → {FUNNEL_STEP_META[weakest.key].label}: chỉ {fmtShare(weakest.rate)} đi tiếp.
-            </AlertTitle>
-            <AlertDescription>{advice}</AlertDescription>
-          </Alert>
+          <div className="flex items-start gap-2 text-sm">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+            <div className="flex flex-col gap-0.5">
+              <p className="font-semibold text-foreground">
+                Bước rơi nhiều nhất: {FUNNEL_STEP_META[steps[weakIdx - 1].key].label} → {FUNNEL_STEP_META[weakest.key].label}: chỉ {fmtShare(weakest.rate)} đi tiếp.
+              </p>
+              <p className="text-muted-foreground">{advice}</p>
+            </div>
+          </div>
         )
       )}
       <p className="text-xs text-muted-foreground">

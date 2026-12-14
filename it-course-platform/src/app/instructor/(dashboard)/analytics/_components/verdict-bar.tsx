@@ -18,6 +18,14 @@ const SHORT: Record<Verdict, string> = {
   compile_error: 'CE',
 };
 
+export function VerdictKey() {
+  return (
+    <p className="text-xs text-muted-foreground">
+      {(Object.keys(SHORT) as Verdict[]).map((v) => `${SHORT[v]}: ${VERDICT_META[v].label}`).join(' · ')}
+    </p>
+  );
+}
+
 // Thanh chồng tỉ lệ kết quả bài nộp; aria-label đọc đủ số liệu, legend có chữ để không phụ thuộc màu.
 // legend="short": mã AC/WA… cho ô bảng hẹp, tên đầy đủ ở title.
 export function VerdictBar({ verdicts, legend = false }: { verdicts: Verdicts; legend?: boolean | 'short' }) {

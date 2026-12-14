@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ImageIcon } from 'lucide-react';
+import { Check, ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
@@ -129,8 +129,9 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
                 htmlFor="description"
                 error={errors.description?.message}
                 counter={
-                  <span className={cn('font-sans font-medium', words >= MIN_WORDS ? 'text-success' : 'text-warning')}>
-                    {words}/{MIN_WORDS} từ
+                  <span className={cn('inline-flex items-center gap-1 font-sans font-medium', words >= MIN_WORDS ? 'text-success' : 'text-warning')}>
+                    {words >= MIN_WORDS && <Check className="size-3.5" aria-hidden />}
+                    {words} từ · cần ≥ {MIN_WORDS}
                   </span>
                 }
               >

@@ -2,6 +2,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { MessageCircleQuestion } from 'lucide-react';
 import { toast } from 'sonner';
 import { QaListSkeleton } from '@/components/skeletons/qa-list-skeleton';
 import {
@@ -14,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { apiMessage } from '@/lib/api/checkout';
 import { apiErrorCode } from '@/lib/api/learn-quiz';
 import { authClient } from '@/lib/auth-client';
@@ -321,7 +323,14 @@ export function QaBoard({
       ) : !items ? (
         <QaListSkeleton />
       ) : items.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">{empty}</p>
+        <Empty className="border-0 py-10">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <MessageCircleQuestion aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle className="text-base font-medium">{empty}</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <div className={bubble ? 'flex flex-col gap-3' : 'divide-y divide-border'}>
           {items.map((q) => (
