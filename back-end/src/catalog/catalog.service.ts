@@ -111,33 +111,39 @@ export class CatalogService {
     const ids = q.level || q.price || q.category || q.topic
       ? (await this.prisma.course.findMany({ where, select: { id: true } })).map((r) => r.id).sort(byRank)
       : ranked;
-    const rows = await this.prisma.course.findMany({
-      where: { status: 'published', id: { in: ids.slice(skip, skip + q.limit) } },
-      select: CARD_SELECT,
-    });
-    rows.sort((a, b) => byRank(a.id, b.id));
-    return { items: await this.toCards(rows), total: ids.length, ...meta };
+    return { items: await this.cardsByIds(ids.slice(skip, skip + q.limit)), total: ids.length, ...meta };
   }
 
   // Card theo danh sách id, giữ đúng thứ tự truyền vào; khoá không còn published thì bỏ.
   async cardsByIds(ids: string[]): Promise<CourseCard[]> {
     if (!ids.length) return [];
-    const rows = await this.prisma.course.findMany({ where: { status: 'published', id: { in: ids } }, select: CARD_SELECT });
+    // Thống kê chỉ cần id → hỏi song song với card, đỡ một lượt qua mạng tới DB.
+    const [rows, stats] = await Promise.all([
+      this.prisma.course.findMany({ where: { status: 'published', id: { in: ids } }, select: CARD_SELECT }),
+      this.cardStats(ids),
+    ]);
     const rank = new Map(ids.map((id, i) => [id, i]));
     rows.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
-    return this.toCards(rows);
+    return this.withStats(rows, stats);
+  }
+
+  async toCards(rows: CardRow[]): Promise<CourseCard[]> {
+    if (!rows.length) return [];
+    return this.withStats(rows, await this.cardStats(rows.map((r) => r.id)));
   }
 
   // lectureCount/totalDurationSec trên bảng courses chưa ai ghi → tính lúc đọc.
-  // quizCount gộp quiz + practice_test: cả hai đều chấm tự động.
-  async toCards(rows: CardRow[]): Promise<CourseCard[]> {
-    if (!rows.length) return [];
-    const stats = await this.prisma.curriculumItem.groupBy({
+  private cardStats(ids: string[]) {
+    return this.prisma.curriculumItem.groupBy({
       by: ['courseId', 'type'],
-      where: { courseId: { in: rows.map((r) => r.id) }, isPublished: true },
+      where: { courseId: { in: ids }, isPublished: true },
       _count: { _all: true },
       _sum: { durationSec: true },
     });
+  }
+
+  // quizCount gộp quiz + practice_test: cả hai đều chấm tự động.
+  private withStats(rows: CardRow[], stats: Awaited<ReturnType<CatalogService['cardStats']>>): CourseCard[] {
     const count = (id: string, ...types: string[]) =>
       stats.filter((s) => s.courseId === id && types.includes(s.type)).reduce((n, s) => n + s._count._all, 0);
     return rows.map((r) => ({

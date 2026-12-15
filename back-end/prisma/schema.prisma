@@ -13,7 +13,10 @@
 // ============================================================================
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Query có quan hệ lồng thành một câu SQL (LATERAL JOIN) thay vì nhiều câu bọc trong giao dịch:
+  // qua pgbouncer mỗi câu là một lượt mạng tới DB.
+  previewFeatures = ["relationJoins"]
 }
 
 // Không dùng preview feature postgresqlExtensions: Supabase luôn cài sẵn

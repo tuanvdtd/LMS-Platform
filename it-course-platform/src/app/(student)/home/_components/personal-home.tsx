@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { RecommendationCourseCard } from '@/components/shared/recommendation-course-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getMyEnrollments } from '@/lib/api/checkout';
+import { authClient } from '@/lib/auth-client';
+import { isStaff } from '@/lib/instructor-role';
 import { getPreferences } from '@/lib/api/preferences';
 import { getRecommendations } from '@/lib/api/recommendations';
 import { unmeasuredTopics } from '@/lib/recommendations';
@@ -24,13 +26,18 @@ export function PersonalHome() {
   const [enrollments, setEnrollments] = useState<MyEnrollment[]>([]);
   const [groups, setGroups] = useState<RecommendationGroup[] | null>(null);
   const [prefs, setPrefs] = useState<Preferences | null>(null);
+  const { data: session, isPending } = authClient.useSession();
+  const staff = isStaff(session?.user); // BE chặn tài khoản nghiệp vụ ở mọi API /me bên dưới
 
   useEffect(() => {
+    if (isPending || staff) return;
     getMyEnrollments().then(setEnrollments, () => undefined);
     // Lỗi → coi như rỗng để bỏ khung giữ chỗ.
     getRecommendations().then(setGroups, () => setGroups([]));
     getPreferences().then(setPrefs, () => undefined);
-  }, []);
+  }, [isPending, staff]);
+
+  if (staff) return null;
 
   const continuing = enrollments
     .filter((e) => !e.completedAt)
