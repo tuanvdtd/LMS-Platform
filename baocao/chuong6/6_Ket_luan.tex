@@ -1,0 +1,20 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chapter:SolutionAndContribution} đã trình bày các giải pháp và đóng góp nổi bật của đồ án. Chương này tổng kết kết quả đạt được, so sánh với các nền tảng tương tự, nêu các hạn chế và bài học kinh nghiệm trong phần~\ref{section:6.1}, sau đó đề xuất hướng phát triển trong phần~\ref{section:6.2}.
+
+\section{Kết luận}
+\label{section:6.1}
+Đồ án đã xây dựng Aolumi, một nền tảng chia sẻ và học tập các khóa học công nghệ thông tin, đáp ứng các nhóm chức năng đã đặt ra ở phần~\ref{section:1.2}. So với các nền tảng học trực tuyến đang được sử dụng rộng rãi, hệ thống chưa có quy mô nội dung, lượng người dùng và mức độ hoàn thiện tương đương. Khác biệt của đồ án nằm ở việc kết hợp học lý thuyết qua khóa học, thực hành lập trình được chấm tự động và đánh giá năng lực theo chủ đề trên cùng một hệ thống, trong đó kết quả đánh giá được dùng để gợi ý khóa học kèm lý do cụ thể.
+
+Trong quá trình thực hiện, các luồng nghiệp vụ chính gồm xuất bản và kiểm duyệt khóa học, thanh toán và hoàn tiền, chia và chi trả doanh thu, xác minh danh tính giảng viên cao cấp đã vận hành được từ đầu đến cuối. Các đóng góp nổi bật gồm (i) chấm bài lập trình bất đồng bộ trong môi trường sandbox kèm thông báo kết quả theo thời gian thực, (ii) bài đánh giá kỹ năng thích ứng dựa trên hệ thống xếp hạng Elo, (iii) dashboard phân tích học tập cho giảng viên, và (iv) gợi ý khóa học kèm lý do dựa trên kết quả đánh giá kỹ năng. Bên cạnh đó, hệ thống còn một số hạn chế như việc chi trả doanh thu cho giảng viên vẫn thực hiện thủ công, các phương pháp đánh giá và gợi ý mới được kiểm chứng trên học viên giả lập, ngân hàng câu hỏi của mỗi chủ đề còn nhỏ, và hệ thống chưa được kiểm thử tải với số lượng lớn người dùng đồng thời.
+
+Thông qua đồ án, sinh viên tích lũy được kinh nghiệm về phân tích và thiết kế hệ thống, xử lý bất đồng bộ cho các tác vụ kéo dài, đo lường trước khi tối ưu hiệu năng, và kiểm chứng các phương pháp đo lường bằng dữ liệu mô phỏng trước khi đưa vào sản phẩm.
+
+\section{Hướng phát triển}
+\label{section:6.2}
+Trong thời gian tới, hệ thống cần được hoàn thiện bằng việc tích hợp thêm các cổng thanh toán trong nước, tự động hóa việc chi trả doanh thu cho giảng viên và mở rộng ngân hàng câu hỏi đánh giá kỹ năng. Chức năng chấm bài cần hỗ trợ thêm ngôn ngữ lập trình và tăng số máy chủ sandbox theo tải. Hệ thống cũng cần được kiểm thử tải và hiệu chỉnh các tham số của bài đánh giá cũng như của chức năng gợi ý trên dữ liệu người dùng thực tế.
+
+Về các hướng phát triển mới, khi dữ liệu trả lời đủ lớn, bài đánh giá kỹ năng có thể chuyển sang mô hình lý thuyết ứng đáp câu hỏi để ước lượng độ khó của câu hỏi chính xác hơn, còn chức năng gợi ý có thể đề xuất cả lộ trình học thay vì từng khóa học riêng lẻ. Hệ thống cũng có thể ứng dụng mô hình ngôn ngữ lớn để gợi ý sửa lỗi khi bài nộp chưa đạt mà không cung cấp lời giải, hoặc soạn bản nháp câu hỏi trắc nghiệm từ nội dung bài giảng cho giảng viên. Ngoài ra, ứng dụng di động và lớp học livestream là các hướng mở rộng nằm ngoài phạm vi hiện tại của đồ án.
+
+\end{document}

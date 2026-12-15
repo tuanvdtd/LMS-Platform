@@ -1,19 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dayLabel, deltaPct, dropText, fmtClock, fmtShare, monthLabel, peakText, weekLabel, flagText, fmtPct, fmtRatio, givenName, lastActiveText, personalize, reasonText, withinDays } from './analytics.ts';
+import { dayLabel, deltaPct, dropText, fmtClock, fmtShare, monthLabel, peakText, weekLabel, fmtPct, givenName, lastActiveText, personalize, reasonText, withinDays } from './analytics.ts';
 
 test('định dạng số kiểu Việt Nam', () => {
   assert.equal(fmtPct(34.5), '34,5%');
   assert.equal(fmtPct(null), '—');
-  assert.equal(fmtRatio(-0.312), '-0,31');
-});
-
-test('lời khuyên của cờ có tên phương án', () => {
-  assert.match(flagText('dead_distractor', 'print total = 0'), /"print total = 0" gần như không ai chọn/);
-  assert.match(flagText('negative_d'), /kiểm tra lại đáp án đúng/);
-  assert.match(flagText('uncertain_d'), /có thể chỉ do ngẫu nhiên/);
-  // Phương án đã có ngoặc kép thì không bọc thêm lớp nữa.
-  assert.match(flagText('attractive_distractor', '"object"'), /^Phương án sai "object" được chọn/);
 });
 
 test('lý do nguy cơ nói bằng con số của chính học viên', () => {

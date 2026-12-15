@@ -1,0 +1,152 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+Chương này trình bày các công nghệ và nền tảng lý thuyết được sử dụng để hiện thực các yêu cầu đã phân tích ở Chương~\ref{chapter:Related_works}, gồm công nghệ phía backend (phần~\ref{section:3.1}), phía frontend (phần~\ref{section:3.2}), các dịch vụ hỗ trợ (phần~\ref{section:3.3}) và cơ sở lý thuyết của các phương pháp đánh giá, phân tích và gợi ý (phần~\ref{section:3.4}). Với mỗi công nghệ, chương nêu yêu cầu mà công nghệ đó giải quyết, các phương án thay thế và lý do lựa chọn.
+
+\section{Công nghệ sử dụng phía backend}
+\label{section:3.1}
+
+\subsection{NestJS và TypeScript}
+\label{subsection:3.1.1}
+TypeScript~\cite{typescript} là ngôn ngữ mở rộng từ JavaScript, bổ sung hệ thống kiểu tĩnh để phát hiện lỗi về kiểu dữ liệu ngay khi biên dịch. NestJS~\cite{nestjs} là framework xây dựng ứng dụng phía máy chủ trên nền Node.js, viết bằng TypeScript. NestJS tổ chức mã nguồn thành các module, mỗi module gồm controller tiếp nhận yêu cầu HTTP và service chứa logic nghiệp vụ, liên kết với nhau qua cơ chế tiêm phụ thuộc (dependency injection).
+
+Trong hệ thống, NestJS được dùng để xây dựng toàn bộ backend và cung cấp API theo kiến trúc REST~\cite{fielding2000rest} cho frontend. Mỗi phân hệ ở Chương~\ref{chapter:Related_works} tương ứng với một hoặc vài module, ví dụ phân hệ Tra cứu khóa học có module tra cứu, use case Làm bài tập lập trình có module bài tập. Cách tổ chức này đáp ứng định hướng xây dựng hệ thống thành các module độc lập, dễ mở rộng và bảo trì ở phần~\ref{section:1.3}.
+
+Các lựa chọn thay thế gồm Express.js, Spring Boot (Java) và Django (Python). Express.js gọn nhẹ nhưng không quy định cấu trúc dự án, nên khi số module tăng lên, tính nhất quán của mã nguồn phụ thuộc vào kỷ luật của người phát triển. Spring Boot và Django có kiến trúc chặt chẽ nhưng dùng ngôn ngữ khác với frontend. Đồ án chọn NestJS vì framework này có cấu trúc module rõ ràng, có sẵn module tích hợp WebSocket, hàng đợi thông điệp và tác vụ định kỳ, đồng thời dùng chung TypeScript với frontend.
+
+\subsection{PostgreSQL, pgvector và Prisma}
+\label{subsection:3.1.2}
+PostgreSQL~\cite{postgresql} là hệ quản trị cơ sở dữ liệu quan hệ mã nguồn mở, hỗ trợ giao dịch, ràng buộc toàn vẹn và cơ chế mở rộng (extension). pgvector~\cite{pgvector} là extension bổ sung kiểu dữ liệu vector và các phép đo khoảng cách giữa vector cho PostgreSQL. Prisma~\cite{prisma} là bộ công cụ ORM (Object-Relational Mapping) cho Node.js, cho phép khai báo lược đồ dữ liệu trong một tệp, sinh mã truy vấn có kiểu và quản lý thay đổi lược đồ bằng migration.
+
+Dữ liệu của hệ thống có quan hệ chặt chẽ, ví dụ một đơn hàng gắn với học viên, khóa học và yêu cầu hoàn tiền. Các use case Thanh toán khóa học (mục~\ref{subsection:dt-thanh-toan}) và Xử lý yêu cầu hoàn tiền (mục~\ref{subsection:dt-hoan-tien}) cập nhật nhiều bảng cùng lúc, trong đó mọi thay đổi phải cùng thành công hoặc cùng bị hủy, và PostgreSQL bảo đảm điều này bằng giao dịch. pgvector lưu vector biểu diễn nội dung khóa học để tìm các khóa học có nội dung gần nhau (mục~\ref{subsection:3.4.3}). Prisma là tầng truy cập dữ liệu của backend.
+
+Các lựa chọn thay thế cho PostgreSQL gồm MySQL và MongoDB. MongoDB lưu dữ liệu dạng tài liệu, phù hợp với dữ liệu ít quan hệ hơn dữ liệu của đồ án. MySQL đáp ứng tương đương ở phần dữ liệu nghiệp vụ, nhưng nếu hệ quản trị không hỗ trợ vector thì hệ thống phải vận hành thêm một cơ sở dữ liệu vector riêng như Pinecone hoặc Milvus. Các lựa chọn thay thế cho Prisma gồm TypeORM và Drizzle. Đồ án chọn PostgreSQL vì lưu được cả dữ liệu nghiệp vụ và vector trong một hệ thống, và chọn Prisma vì lược đồ được khai báo tập trung, kết quả truy vấn được TypeScript kiểm tra kiểu và migration được lưu cùng mã nguồn.
+
+\subsection{Redis}
+\label{subsection:3.1.3}
+Redis~\cite{redis} là hệ lưu trữ dữ liệu dạng khóa và giá trị (key-value) trong bộ nhớ, có thời gian truy xuất thấp và cho phép đặt thời hạn tự hết hạn cho từng khóa.
+
+Hệ thống dùng Redis để lưu phiên đăng nhập và các bộ đếm giới hạn tần suất yêu cầu. Phiên đăng nhập được kiểm tra ở hầu hết các yêu cầu, nên đọc phiên từ Redis giảm tải cho cơ sở dữ liệu chính và phục vụ use case Quản lý phiên đăng nhập (mục~\ref{subsection:2.2.2}). Bộ đếm giới hạn tần suất áp dụng cho các thao tác như đăng ký tài khoản và khôi phục mật khẩu để chặn việc gửi yêu cầu hàng loạt.
+
+Các lựa chọn thay thế gồm Memcached và lưu trực tiếp trong PostgreSQL. Memcached không có các cấu trúc dữ liệu như Redis và không lưu bền dữ liệu, còn lưu trong PostgreSQL thì mỗi lần kiểm tra phiên phát sinh thêm một truy vấn đến cơ sở dữ liệu chính. Đồ án chọn Redis vì tốc độ truy xuất cao và có sẵn cơ chế hết hạn theo khóa, phù hợp với dữ liệu ngắn hạn như phiên đăng nhập và bộ đếm.
+
+\subsection{RabbitMQ}
+\label{subsection:3.1.4}
+RabbitMQ~\cite{rabbitmq} là message broker mã nguồn mở triển khai giao thức AMQP (Advanced Message Queuing Protocol). Bên gửi đưa thông điệp vào hàng đợi, bên nhận lấy ra xử lý theo khả năng của mình, và thông điệp chỉ bị xóa khi bên nhận xác nhận đã xử lý xong.
+
+Use case Làm bài tập lập trình (mục~\ref{subsection:dt-bai-tap}) yêu cầu chấm mã nguồn trên nhiều test case, mỗi lượt chấm có thể kéo dài vài chục giây. Nếu backend chờ chấm xong mới phản hồi, yêu cầu HTTP dễ quá hạn và tài nguyên máy chủ bị giữ trong suốt thời gian chấm. Vì vậy, khi học viên nộp bài, backend lưu bài nộp, đưa một thông điệp vào hàng đợi chấm bài rồi phản hồi ngay. Tiến trình chấm lấy thông điệp ra, gửi mã nguồn đến sandbox (mục~\ref{subsection:3.3.2}) và ghi kết quả. Lượt chấm gặp lỗi tạm thời được đưa vào hàng đợi thử lại, lượt thất bại nhiều lần được chuyển sang hàng đợi lỗi (dead-letter queue).
+
+Các lựa chọn thay thế gồm Apache Kafka và BullMQ. Kafka được thiết kế cho luồng sự kiện thông lượng lớn cần lưu lại lịch sử, vượt quá nhu cầu của bài toán chấm bài. BullMQ xây dựng trên Redis, nên độ bền của hàng đợi phụ thuộc vào cấu hình lưu bền của Redis. Đồ án chọn RabbitMQ vì mô hình hàng đợi tác vụ có xác nhận khớp với bài toán chấm bài và hỗ trợ sẵn việc định tuyến thông điệp giữa các hàng đợi chấm, thử lại và lỗi.
+
+\subsection{Socket.IO}
+\label{subsection:3.1.5}
+WebSocket~\cite{rfc6455} là giao thức truyền thông hai chiều trên một kết nối được duy trì liên tục giữa trình duyệt và máy chủ. Socket.IO~\cite{socketio} là thư viện xây dựng trên WebSocket, bổ sung cơ chế tự kết nối lại, chuyển sang HTTP long-polling khi WebSocket không khả dụng và gom kết nối theo phòng (room).
+
+Các use case Xem thông báo và Nhắn tin trao đổi (mục~\ref{subsection:2.2.7}) yêu cầu người dùng nhận được kết quả chấm bài, kết quả duyệt khóa học và tin nhắn mới mà không phải tải lại trang. Khi có sự kiện, backend lưu bản ghi thông báo vào cơ sở dữ liệu rồi phát sự kiện qua Socket.IO đến phòng của người nhận, nên người dùng đang ngoại tuyến vẫn xem được thông báo ở lần truy cập sau.
+
+Các lựa chọn thay thế gồm polling định kỳ, Server-Sent Events (SSE) và WebSocket thuần. Polling định kỳ phát sinh nhiều yêu cầu không mang dữ liệu mới, SSE đáp ứng được việc đẩy dữ liệu một chiều nhưng phải tự xây dựng việc gom kết nối theo người nhận, còn WebSocket thuần đòi hỏi tự xây dựng cơ chế kết nối lại và phân phòng. Đồ án chọn Socket.IO vì thư viện có sẵn các cơ chế này và được NestJS hỗ trợ tích hợp.
+
+\section{Công nghệ sử dụng phía frontend}
+\label{section:3.2}
+
+\subsection{Next.js và React}
+\label{subsection:3.2.1}
+React~\cite{react} là thư viện JavaScript xây dựng giao diện theo mô hình component. Next.js~\cite{nextjs} là framework xây dựng trên React, hỗ trợ kết xuất phía máy chủ (Server-Side Rendering, SSR), định tuyến theo cấu trúc thư mục và tối ưu việc tải tài nguyên.
+
+Giao diện của tất cả tác nhân được xây dựng bằng Next.js. Các trang công khai như danh mục khóa học, chi tiết khóa học và bài viết (mục~\ref{subsection:2.2.3} và mục~\ref{subsection:2.2.7}) được kết xuất phía máy chủ, nên nội dung hiển thị ngay ở lần tải đầu và công cụ tìm kiếm đọc được. Các trang có nhiều tương tác như trang học bài, trình soạn mã nguồn và dashboard giảng viên được xử lý phía trình duyệt bằng component React, kết hợp các thư viện Video.js và hls.js để phát video, CodeMirror để soạn mã nguồn, Tiptap để soạn bài viết và Recharts để vẽ biểu đồ.
+
+Các lựa chọn thay thế gồm Nuxt (Vue.js), Angular và ứng dụng React thuần đóng gói bằng Vite. Nuxt có khả năng tương tự Next.js nhưng hệ sinh thái thư viện nhỏ hơn, Angular phức tạp hơn so với quy mô giao diện của đồ án, còn ứng dụng React thuần chỉ kết xuất ở trình duyệt nên trang công khai hiển thị chậm ở lần tải đầu và khó được công cụ tìm kiếm lập chỉ mục. Đồ án chọn Next.js vì framework này kết hợp được kết xuất phía máy chủ cho trang công khai với component tương tác cho trang học tập, và dùng chung TypeScript với backend.
+
+\subsection{Tailwind CSS và shadcn/ui}
+\label{subsection:3.2.2}
+Tailwind CSS~\cite{tailwindcss} là framework CSS theo hướng utility-first, định kiểu giao diện bằng các lớp tiện ích nhỏ gắn trực tiếp vào phần tử. shadcn/ui~\cite{shadcn} là bộ component xây dựng trên Tailwind CSS và các component nền có hỗ trợ trợ năng (accessibility), với mã nguồn được chép vào dự án thay vì cài như một thư viện đóng.
+
+Phạm vi đề tài ở phần~\ref{section:1.2} yêu cầu giao diện học viên dùng được trên cả máy tính và thiết bị di động. Tailwind CSS đáp ứng yêu cầu này qua các tiền tố định kiểu theo kích thước màn hình, còn shadcn/ui cung cấp các thành phần như hộp thoại, bảng, biểu mẫu và ngăn kéo (drawer) đã xử lý sẵn điều hướng bằng bàn phím.
+
+Các lựa chọn thay thế gồm Bootstrap, Material UI và Ant Design. Các thư viện này có phong cách giao diện định sẵn, muốn tùy biến theo nhận diện riêng phải ghi đè nhiều quy tắc CSS. Đồ án chọn Tailwind CSS và shadcn/ui vì mã nguồn component nằm trong dự án nên tùy biến trực tiếp được mà vẫn giữ các hành vi trợ năng.
+
+\section{Các dịch vụ hỗ trợ}
+\label{section:3.3}
+
+\subsection{Amazon S3, AWS Elemental MediaConvert và Amazon CloudFront}
+\label{subsection:3.3.1}
+HLS (HTTP Live Streaming)~\cite{rfc8216} là giao thức truyền video qua HTTP, chia video thành các đoạn ngắn ở nhiều mức chất lượng kèm một tệp danh sách phát (playlist) mô tả các đoạn đó. Trình phát chọn mức chất lượng theo băng thông hiện tại và tự đổi mức khi băng thông thay đổi. Amazon S3~\cite{awss3} là dịch vụ lưu trữ đối tượng, AWS Elemental MediaConvert~\cite{mediaconvert} là dịch vụ chuyển mã (transcode) video, còn Amazon CloudFront~\cite{cloudfront} là mạng phân phối nội dung (CDN) lưu đệm nội dung tại các máy chủ biên gần người dùng.
+
+Use case Xem bài giảng video (mục~\ref{subsection:2.2.5}) yêu cầu phát video với nhiều mức chất lượng, và chỉ học viên đã ghi danh mới xem được. Giảng viên tải video lên S3 trực tiếp từ trình duyệt bằng URL có chữ ký. Backend sau đó tạo tác vụ MediaConvert để chuyển video sang HLS ở nhiều mức chất lượng. Học viên xem video qua CloudFront bằng URL có chữ ký và thời hạn, chỉ được cấp khi có quyền truy cập bài học. Tài liệu bài học và ảnh cũng được lưu trên S3.
+
+Các lựa chọn thay thế gồm nhúng video từ YouTube, dùng dịch vụ video trọn gói như Mux, hoặc tự chuyển mã bằng FFmpeg. Nhúng YouTube không kiểm soát được quyền xem theo ghi danh, Mux thêm một nhà cung cấp ngoài hạ tầng AWS mà hệ thống đang dùng, còn tự chuyển mã chiếm nhiều CPU của máy chủ backend. Ở cấp giao thức, MPEG-DASH không được Safari trên iOS hỗ trợ trực tiếp. Đồ án chọn bộ dịch vụ trên vì lưu trữ, chuyển mã và phân phối video được tách khỏi máy chủ backend, chi phí tính theo mức sử dụng, và URL có chữ ký đáp ứng yêu cầu kiểm soát quyền xem.
+
+\subsection{Piston}
+\label{subsection:3.3.2}
+Online judge là hệ thống tự động biên dịch, chạy mã nguồn trên tập test case và so sánh kết quả với đáp án~\cite{wasik2018survey}, trong đó mã nguồn được chạy trong sandbox để không ảnh hưởng đến máy chủ. Piston~\cite{piston} là công cụ thực thi mã nguồn mở, cung cấp API nhận mã nguồn và dữ liệu vào, chạy mã trong môi trường cô lập có giới hạn thời gian, bộ nhớ và số tiến trình, rồi trả về kết quả.
+
+Piston là sandbox của use case Làm bài tập lập trình (mục~\ref{subsection:dt-bai-tap}) và Chạy thử mã nguồn. Hệ thống tự triển khai Piston trên máy chủ riêng, hỗ trợ JavaScript, Python và C++. Tiến trình chấm bài (mục~\ref{subsection:3.1.4}) gửi mã nguồn kèm dữ liệu vào của từng test case đến Piston, so sánh đầu ra với kết quả mong đợi rồi tổng hợp điểm.
+
+Các lựa chọn thay thế gồm Judge0, dịch vụ trả phí như Sphere Engine và tự xây dựng sandbox bằng container. Judge0 đi kèm cơ sở dữ liệu và hàng đợi riêng nên nặng hơn trên máy chủ cấu hình nhỏ, dịch vụ trả phí tính tiền theo lượt chạy, còn tự xây dựng sandbox đòi hỏi xử lý nhiều vấn đề bảo mật ở mức hệ điều hành. Đồ án chọn Piston vì công cụ gọn nhẹ, chỉ đảm nhiệm việc chạy mã, còn hàng đợi và logic chấm điểm do backend kiểm soát.
+
+\subsection{Stripe}
+\label{subsection:3.3.3}
+Stripe~\cite{stripe} là nền tảng xử lý thanh toán trực tuyến. Stripe Checkout cung cấp trang thanh toán do Stripe lưu trữ, kết quả giao dịch được gửi về hệ thống qua webhook có chữ ký.
+
+Stripe đáp ứng use case Thanh toán khóa học (mục~\ref{subsection:dt-thanh-toan}) và Xử lý yêu cầu hoàn tiền (mục~\ref{subsection:dt-hoan-tien}). Backend tạo phiên Checkout cho các khóa học trong giỏ và chỉ ghi danh học viên khi nhận được webhook xác nhận thanh toán thành công. Khi quản trị viên chấp nhận yêu cầu hoàn tiền, backend gọi API hoàn tiền của Stripe và cập nhật trạng thái đơn hàng theo webhook.
+
+Các lựa chọn thay thế gồm các cổng thanh toán trong nước như VNPay, MoMo và cổng quốc tế PayPal. Cổng trong nước phù hợp với người dùng Việt Nam nhưng việc cấp tài khoản tích hợp gắn với hồ sơ doanh nghiệp, còn PayPal ít được người học tại Việt Nam sử dụng. Đồ án chọn Stripe vì API thanh toán và hoàn tiền rõ ràng, có sẵn công cụ kiểm thử webhook, và hệ thống không phải xử lý thông tin thẻ của người dùng.
+
+\subsection{Didit}
+\label{subsection:3.3.4}
+eKYC (electronic Know Your Customer) là quy trình xác minh danh tính trực tuyến, thường gồm đọc giấy tờ tùy thân và đối chiếu khuôn mặt người dùng với ảnh trên giấy tờ. Didit~\cite{didit} là dịch vụ eKYC cung cấp luồng xác minh có giao diện sẵn và gửi kết quả qua webhook.
+
+Use case Gửi hồ sơ giảng viên cao cấp (mục~\ref{subsection:dt-gv-cao-cap}) yêu cầu xác minh người gửi hồ sơ là chủ thật của giấy tờ tùy thân. Giảng viên xác minh trên giao diện của Didit, backend nhận kết quả qua webhook và lưu số giấy tờ dưới dạng giá trị băm, đủ để phát hiện một giấy tờ dùng cho nhiều tài khoản mà không phải lưu số gốc.
+
+Các lựa chọn thay thế gồm tự xây dựng chức năng nhận dạng giấy tờ và so khớp khuôn mặt, hoặc dùng dịch vụ eKYC trong nước. Tự xây dựng cần mô hình nhận dạng và dữ liệu huấn luyện lớn, còn dịch vụ trong nước thường yêu cầu hợp đồng doanh nghiệp. Đồ án chọn Didit vì dịch vụ có gói miễn phí cho các bước xác minh cơ bản và hỗ trợ giấy tờ của Việt Nam.
+
+\section{Nền tảng lý thuyết}
+\label{section:3.4}
+
+\subsection{Kiểm tra thích ứng và hệ thống xếp hạng Elo}
+\label{subsection:3.4.1}
+Kiểm tra thích ứng (adaptive testing) chọn câu hỏi tiếp theo dựa trên kết quả các câu trước, sao cho độ khó phù hợp với năng lực ước lượng hiện tại của người làm bài, nhờ đó đo năng lực với ít câu hơn đề cố định~\cite{wainer2000cat}. Hướng tiếp cận kinh điển là lý thuyết ứng đáp câu hỏi (Item Response Theory, IRT)~\cite{lord1980irt}, trong đó độ khó của câu hỏi được ước lượng trước từ dữ liệu trả lời của một mẫu lớn người làm bài.
+
+Hệ thống xếp hạng Elo, ban đầu dùng để xếp hạng kỳ thủ cờ vua~\cite{elo1978rating}, là hướng tiếp cận nhẹ hơn và đã được áp dụng trong các hệ thống giáo dục thích ứng~\cite{klinkenberg2011adaptive, pelanek2016elo}. Mỗi lần học viên có điểm năng lực $R_u$ trả lời một câu hỏi có điểm độ khó $R_q$, xác suất trả lời đúng được ước lượng theo công thức~\eqref{eq:elo-expected}.
+\begin{equation}
+P = \frac{1}{1 + 10^{(R_q - R_u)/400}}
+\label{eq:elo-expected}
+\end{equation}
+Với kết quả $S = 1$ khi trả lời đúng và $S = 0$ khi trả lời sai, điểm của học viên và của câu hỏi được cập nhật theo công thức~\eqref{eq:elo-update}, trong đó $K_u$ và $K_q$ là các hệ số điều chỉnh.
+\begin{equation}
+R_u' = R_u + K_u (S - P), \qquad R_q' = R_q - K_q (S - P)
+\label{eq:elo-update}
+\end{equation}
+Pelánek~\cite{pelanek2016elo} đề xuất cho hệ số điều chỉnh giảm dần theo số lần trả lời $n$, dạng $K(n) = \alpha / (1 + \beta n)$, để điểm thay đổi nhanh khi còn ít dữ liệu và ổn định dần về sau.
+
+Phương pháp này là cơ sở của use case Làm bài đánh giá kỹ năng (mục~\ref{subsection:dt-ky-nang}). Trong mỗi lượt làm bài, hệ thống chọn câu hỏi có độ khó gần với điểm hiện tại của học viên, tức câu có xác suất trả lời đúng xấp xỉ 50\%, vì đây là câu cho nhiều thông tin nhất về năng lực. Điểm năng lực sau đó được quy đổi thành mức độ thành thạo theo từng chủ đề.
+
+Các lựa chọn thay thế là đề cố định chấm theo tỷ lệ câu đúng và kiểm tra thích ứng theo IRT. Đề cố định không phân biệt trả lời đúng câu dễ với trả lời đúng câu khó. IRT cần ngân hàng câu hỏi đã được hiệu chỉnh trên lượng lớn dữ liệu trả lời mà một nền tảng mới chưa có. Đồ án chọn Elo vì độ khó câu hỏi được khởi tạo theo mức khó do người soạn gán rồi tự hiệu chỉnh từ các lượt trả lời của học viên, và công thức đủ đơn giản để tính ngay sau mỗi câu. Cách áp dụng cụ thể được trình bày ở Chương~\ref{chapter:SolutionAndContribution}.
+
+\subsection{Phân tích câu hỏi bằng chỉ số phân biệt}
+\label{subsection:3.4.2}
+Phân tích câu hỏi (item analysis) là nhóm phương pháp trong đo lường giáo dục dùng để đánh giá chất lượng từng câu hỏi của bài kiểm tra~\cite{ebel1991essentials}. Chỉ số phân biệt $D$ cho biết câu hỏi phân biệt được người học khá với người học yếu ở mức nào. Theo Kelley~\cite{kelley1939selection}, người làm bài được xếp theo tổng điểm, lấy nhóm 27\% điểm cao nhất và nhóm 27\% điểm thấp nhất, rồi tính $D$ theo công thức~\eqref{eq:item-d}, trong đó $p_H$ và $p_L$ là tỷ lệ trả lời đúng của nhóm cao và nhóm thấp.
+\begin{equation}
+D = p_H - p_L
+\label{eq:item-d}
+\end{equation}
+Chỉ số $D$ nhận giá trị từ $-1$ đến $1$. Theo thang phân loại của Ebel và Frisbie~\cite{ebel1991essentials}, câu có $D \geq 0{,}4$ phân biệt rất tốt, câu có $D < 0{,}2$ cần được xem lại, còn câu có $D$ âm thường do đáp án bị đặt sai hoặc câu hỏi gây hiểu nhầm.
+
+Phương pháp này phục vụ phân hệ Xem phân tích giảng dạy (mục~\ref{subsection:2.2.10}). Từ kết quả các lượt làm bài trắc nghiệm, dashboard giảng viên tính tỷ lệ trả lời đúng và chỉ số $D$ của từng câu, rồi đánh dấu các câu có dấu hiệu bất thường để giảng viên xem lại. Lựa chọn thay thế là chỉ thống kê tỷ lệ trả lời đúng, cách này cho biết câu dễ hay khó nhưng không phát hiện được câu mà học viên khá trả lời sai nhiều hơn học viên yếu. Đồ án chọn chỉ số $D$ vì cách tính đơn giản, dễ giải thích cho giảng viên và được dùng rộng rãi trong khảo thí.
+
+\subsection{Biểu diễn nội dung bằng embedding và độ tương đồng cosine}
+\label{subsection:3.4.3}
+Hệ gợi ý dựa trên nội dung (content-based recommender) đề xuất các đối tượng có nội dung gần với những đối tượng người dùng đã quan tâm~\cite{lops2011content}. Để so sánh nội dung, mỗi văn bản được biểu diễn bằng một vector. Mô hình embedding văn bản dùng mạng nơ-ron ánh xạ văn bản thành vector sao cho các văn bản gần nghĩa có vector gần nhau, kể cả khi dùng từ ngữ khác nhau~\cite{reimers2019sbert}. Độ tương đồng giữa hai vector $\mathbf{a}$ và $\mathbf{b}$ thường được đo bằng cosine của góc giữa chúng theo công thức~\eqref{eq:cosine}.
+\begin{equation}
+\cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}
+\label{eq:cosine}
+\end{equation}
+
+Trong hệ thống, tiêu đề, mục tiêu, chủ đề và chương trình học của mỗi khóa học được ghép thành một văn bản, chuyển thành vector bằng mô hình gemini-embedding-001~\cite{geminiembedding} và lưu trong PostgreSQL qua pgvector. Khi gợi ý, hệ thống tìm các khóa học có vector gần với khóa học học viên vừa học. Đây là nguồn bổ sung bên cạnh gợi ý dựa trên kết quả đánh giá kỹ năng và lộ trình học mà học viên thiết lập (mục~\ref{subsection:2.2.2}).
+
+Các lựa chọn thay thế gồm biểu diễn TF-IDF và lọc cộng tác (collaborative filtering). TF-IDF dựa trên tần suất từ nên không nhận ra các cách diễn đạt khác nhau của cùng một nội dung. Lọc cộng tác gợi ý theo hành vi của những người dùng tương tự~\cite{schafer2007collaborative}, nên cần nhiều dữ liệu tương tác và không gợi ý được khóa học mới chưa có người học. Đồ án chọn embedding vì phương pháp này chỉ cần nội dung khóa học và mô hình được sử dụng hỗ trợ tiếng Việt.
+
+\section*{Kết chương}
+Chương này đã trình bày các công nghệ và nền tảng lý thuyết của đồ án. Backend dùng NestJS, PostgreSQL cùng pgvector và Prisma, kết hợp Redis, RabbitMQ và Socket.IO. Frontend dùng Next.js, React, Tailwind CSS và shadcn/ui. Các dịch vụ AWS, Piston, Stripe và Didit lần lượt đảm nhận phát video, chấm bài lập trình, thanh toán và xác minh danh tính. Hệ thống Elo, chỉ số phân biệt và độ tương đồng embedding lần lượt là cơ sở của bài đánh giá kỹ năng thích ứng, phân tích câu hỏi và tìm khóa học có nội dung gần nhau. Chương tiếp theo trình bày việc thiết kế, triển khai và đánh giá hệ thống dựa trên các công nghệ này.
+
+\end{document}

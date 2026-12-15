@@ -11,7 +11,7 @@ export function AnalyticsQuizSkeleton() {
         <Skeleton className="h-8 w-80 max-w-full sm:h-9" />
         <Skeleton className="h-4 w-64" />
       </div>
-      <ScorecardSkeleton stats={4} />
+      <ScorecardSkeleton stats={3} />
       <Skeleton className="h-72 w-full rounded-xl" />
       <div className="flex flex-col gap-3">
         {Array.from({ length: 4 }, (_, i) => (

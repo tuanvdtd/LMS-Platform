@@ -58,11 +58,9 @@ export class AssessmentsAnalyticsService {
     ]);
     const [attempts, submissions] = await Promise.all([this.attempts(quizzes.map((q) => q.id), instructorId), this.submissions({ exercise: { courseId }, userId: { not: instructorId } })]);
     return {
-      minSample: ITEM_MIN_N,
       quizzes: quizzes.sort(byCurriculum).map((q) => {
         const list = attempts.get(q.id) ?? [];
         const s = summarizeAttempts(list);
-        const items = analyzeItems(q.questions, firstAttempts(list).map((a) => a.answers));
         return {
           quizId: q.id,
           itemId: q.itemId,
@@ -73,7 +71,6 @@ export class AssessmentsAnalyticsService {
           firstAttempt: { n: s.n, meanPct: r1(s.meanPct), medianPct: r1(s.medianPct), passRatePct: r1(s.passRateFirstPct) },
           finalPassRatePct: r1(s.passRateFinalPct),
           avgAttemptsToPass: r1(s.avgAttemptsToPass),
-          flagged: { fix: items.filter((i) => i.status === 'fix').length, review: items.filter((i) => i.status === 'review').length },
         };
       }),
       exercises: exercises.sort(byCurriculum).map((e) => {
@@ -104,7 +101,6 @@ export class AssessmentsAnalyticsService {
     const s = summarizeAttempts(list);
     const stats = analyzeItems(quiz.questions, firstAttempts(list).map((a) => a.answers));
     return {
-      minSample: ITEM_MIN_N,
       quiz: { id: quiz.id, itemId: quiz.itemId, courseId: quiz.courseId, title: quiz.item.title, passScorePct: quiz.passScorePct },
       summary: {
         n: s.n,
@@ -125,10 +121,6 @@ export class AssessmentsAnalyticsService {
           relatedItem: q.relatedItem,
           n: st.n,
           p: r3(st.p),
-          d: r3(st.d),
-          dSe: r3(st.dSe),
-          pUpper: r3(st.pUpper),
-          pLower: r3(st.pLower),
           options: q.options.map((o, k) => ({
             id: o.id,
             content: o.content,
@@ -136,8 +128,6 @@ export class AssessmentsAnalyticsService {
             pickedCount: st.options[k].pickedCount,
             pickedPct: r1(100 * st.options[k].pickedRate),
           })),
-          status: st.status,
-          flags: st.flags,
         };
       }),
     };
