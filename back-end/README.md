@@ -238,6 +238,84 @@ FROM courses WHERE status = 'published';
 Thử cho embedding chạy: `UPDATE courses SET "embeddingHash" = NULL WHERE id = '<id khoá>';` rồi `docker compose restart api`,
 log phải có `Đã tạo embedding cho 1 khoá`. Tắt BE trên Mac khi thử: DB chung, máy nào chạy trước thì máy đó tạo.
 
+### Supabase sập: chạy DB tạm trên EC2
+
+Phương án dự phòng (ví dụ đúng buổi bảo vệ): dựng Postgres ngay trên EC2 từ bản dump gần nhất, trỏ API sang đó.
+Chỉ cứu được dữ liệu **tới lúc dump** — không có dump thì DB mới trống. Nên phần A phải làm trước, lúc Supabase còn sống.
+
+Máy là `t3.small` (2 GB + swap 1 GB): api 1200 MB + DB 400 MB + cloudflared 128 MB, vừa đủ cho buổi demo, không để chạy lâu.
+
+#### A. Chuẩn bị (làm trước, khi Supabase còn chạy)
+
+1. Supabase → SQL Editor, ghi lại extension nằm ở schema nào (thường là `public` hoặc `extensions`), dùng ở bước B3:
+   ```sql
+   SELECT e.extname, n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace
+   WHERE e.extname IN ('vector', 'pg_trgm', 'unaccent');
+   ```
+2. Vào máy (`sudo -i`, `cd /opt/skillpath`), kéo sẵn image để lúc sự cố khỏi tải:
+   ```bash
+   docker pull postgres:17-alpine && docker pull pgvector/pgvector:pg17
+   ```
+3. Dump schema `public` (gồm cả bảng `_prisma_migrations`). Làm lại **tối hôm trước buổi bảo vệ** để dữ liệu mới nhất:
+   ```bash
+   mkdir -p backup
+   export $(grep '^DIRECT_URL=' .env | tr -d "'\"")
+   docker run --rm -v /opt/skillpath/backup:/backup postgres:17-alpine \
+     pg_dump "$DIRECT_URL" -n public --no-owner --no-privileges -Fc -f /backup/skillpath-$(date +%F).dump
+   ls -lh backup/                          # file phải nặng vài MB trở lên, không phải 0
+   ```
+   Muốn có thêm bản ở laptop: chạy đúng lệnh `docker run … pg_dump` trên laptop (Docker Desktop, `DIRECT_URL` lấy từ `.env` dev).
+4. Nên diễn tập một lần: làm B2 → B3 → B4 rồi dừng (không làm B5), kiểm số liệu, xong xoá bằng lệnh ở phần C bước 3.
+
+#### B. Khi Supabase sập
+
+1. Xác nhận đúng là DB: `docker compose logs --tail 50 api` có `P1001` / `Can't reach database server`, và
+   [status.supabase.com](https://status.supabase.com) báo sự cố. Chỉ mạng máy mình lỗi thì không cần làm gì trên EC2.
+2. Vào máy (`sudo -i`, `cd /opt/skillpath`), bật Postgres chung network với api:
+   ```bash
+   PGPASS=$(openssl rand -hex 16); echo "$PGPASS" > /root/pg-pass.txt
+   docker run -d --name skillpath-db --network skillpath_default --restart unless-stopped --memory 400m \
+     -e POSTGRES_USER=skillpath -e POSTGRES_PASSWORD="$PGPASS" -e POSTGRES_DB=skillpath \
+     -v skillpath-pgdata:/var/lib/postgresql/data \
+     pgvector/pgvector:pg17 -c shared_buffers=64MB -c max_connections=30
+   until docker exec skillpath-db pg_isready -U skillpath; do sleep 1; done
+   ```
+   Container này chạy ngoài compose nên CI deploy (ghi đè `compose.yaml`, `--remove-orphans`) không xoá nó.
+3. Tạo extension **đúng schema đã ghi ở A1** (dưới là trường hợp `extensions`; nếu là `public` thì bỏ dòng `CREATE SCHEMA` và đổi `WITH SCHEMA public`):
+   ```bash
+   docker exec -i skillpath-db psql -U skillpath -d skillpath <<'SQL'
+   CREATE SCHEMA IF NOT EXISTS extensions;
+   CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions;
+   CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
+   CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions;
+   ALTER DATABASE skillpath SET search_path = public, extensions;
+   SQL
+   ```
+4. Nạp dump mới nhất rồi kiểm số liệu:
+   ```bash
+   docker cp backup/$(ls -t backup | head -1) skillpath-db:/tmp/db.dump
+   docker exec skillpath-db pg_restore -U skillpath -d skillpath --no-owner --no-privileges /tmp/db.dump
+   docker exec skillpath-db psql -U skillpath -d skillpath \
+     -c 'SELECT (SELECT count(*) FROM courses) AS khoa, (SELECT count(*) FROM "user") AS nguoi_dung'
+   ```
+   Lỗi `schema "public" already exists` bỏ qua được. Số khoá / người dùng phải khớp lúc dump; ra 0 là nạp hỏng.
+5. Trỏ API sang DB mới:
+   ```bash
+   cp .env .env.bak-supabase
+   URL="postgresql://skillpath:$PGPASS@skillpath-db:5432/skillpath"
+   sed -i -e "s#^DATABASE_URL=.*#DATABASE_URL='$URL'#" -e "s#^DIRECT_URL=.*#DIRECT_URL='$URL'#" .env
+   docker compose up -d
+   curl -fsS http://127.0.0.1:4000/api     # rồi mở https://api-learn.tuandt.me/api và thử đăng nhập trên web
+   ```
+
+Trong lúc chạy DB tạm: tắt BE trên laptop (laptop vẫn trỏ Supabase); job xoá user chưa xác minh (`pg_cron`) không chạy, không ảnh hưởng demo.
+
+#### C. Supabase sống lại: quay về
+
+1. `cp .env.bak-supabase .env && docker compose up -d`, kiểm `curl -fsS http://127.0.0.1:4000/api`.
+2. Dữ liệu tạo ra trong lúc chạy DB tạm **không** tự về Supabase (buổi demo thì bỏ được).
+3. Gỡ DB tạm: `docker rm -f skillpath-db && docker volume rm skillpath-pgdata && rm /root/pg-pass.txt`.
+
 ### Lưu ý khi EC2 đang bật
 
 - Không chạy `pnpm dev:tunnel` trên Mac (chung tunnel, Cloudflare chia request ngẫu nhiên giữa 2 máy); chạy dev với
