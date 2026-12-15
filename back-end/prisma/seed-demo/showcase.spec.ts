@@ -1,5 +1,5 @@
 import { exerciseStats } from '../../src/analytics/exercise-stats.ts';
-import { analyzeItems, firstAttempts } from '../../src/analytics/item-analysis.ts';
+import { firstAttempts } from '../../src/analytics/item-analysis.ts';
 import { assessRisk } from '../../src/analytics/risk.ts';
 import { SHOWCASE } from './data/analytics-demo.ts';
 import { SEED_DATA } from './data/index.ts';
@@ -39,15 +39,6 @@ describe('khoá trình diễn: dashboard phát hiện đúng lỗi cài sẵn', 
   it('đủ cỡ mẫu: ≥ 30 lượt đầu ở quiz, ≥ 20 người nộp bài code', () => {
     expect(firsts.length).toBeGreaterThanOrEqual(30);
     expect(new Set(plan.submissions.map((s) => s.userId)).size).toBeGreaterThanOrEqual(20);
-  });
-
-  it('câu cài lỗi được gắn đúng cờ kỳ vọng; không câu thường nào bị "Cần sửa"', () => {
-    const stats = analyzeItems(quiz.questions, firsts.map((a) => a.answers));
-    SHOWCASE.questions.forEach((p, i) => {
-      const codes = stats[i].flags.map((f) => f.code);
-      for (const code of p.expect ?? []) expect(codes, `câu ${i + 1}`).toContain(code);
-      if (!p.expect) expect(stats[i].status, `câu ${i + 1}`).not.toBe('fix');
-    });
   });
 
   it('test rớt nhiều nhất là test ẩn cài sẵn', () => {

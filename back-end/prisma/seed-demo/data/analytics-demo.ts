@@ -1,4 +1,3 @@
-import type { FlagCode } from '../../../src/analytics/item-analysis.ts';
 import type { ItemParam, SimBug } from '../assessment-sim.ts';
 import type { Persona } from '../showcase.ts';
 
@@ -8,7 +7,7 @@ export const SHOWCASE: {
   courseTitle: string;
   learners: number;
   publishedDaysAgo: number;
-  questions: (ItemParam & { expect?: FlagCode[] })[];
+  questions: ItemParam[];
   exerciseB: number;
   bugs: SimBug[];
   hardestTestPosition: number;
@@ -23,14 +22,14 @@ export const SHOWCASE: {
   // Theo đúng thứ tự câu trong quiz (data/courses/web.ts). a = độ phân biệt, b = độ khó trên thang θ ~ N(0, 1).
   questions: [
     { a: 2.0, b: 0.2 }, // "5" === 5
-    { a: 1.0, b: -3.2, expect: ['too_easy'] }, // console.log — câu khởi động
+    { a: 1.0, b: -3.2 }, // console.log — câu khởi động
     { a: 2.0, b: 0.4 }, // const + push
     // typeof null — key đặt nhầm "null", đúng thật là "object"; người không biết hay đoán "null" (đáp án "trực giác").
-    { a: 2.0, b: 0.3, truth: [0], weights: [0.5, 3, 1], expect: ['negative_d'] },
+    { a: 2.0, b: 0.3, truth: [0], weights: [0.5, 3, 1] },
     { a: 2.0, b: 0.0 }, // for...of
-    { a: 2.0, b: -0.2, weights: [1, 1, 1, 0.02], expect: ['dead_distractor'] }, // khai báo const — phương án "print" vô lý
+    { a: 2.0, b: -0.2, weights: [1, 1, 1, 0.02] }, // khai báo const — phương án "print" vô lý
     { a: 2.0, b: 0.8 }, // map / filter (nhiều đáp án)
-    { a: 1.8, b: 1.3, weights: [8, 1, 1], expect: ['attractive_distractor'] }, // 0.1 + 0.2 — hiểu lầm phổ biến
+    { a: 1.8, b: 1.3, weights: [8, 1, 1] }, // 0.1 + 0.2 — hiểu lầm phổ biến
     { a: 2.0, b: 0.6 }, // event loop
     { a: 2.0, b: -0.4 }, // map(double)
   ],

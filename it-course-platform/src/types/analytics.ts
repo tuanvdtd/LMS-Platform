@@ -1,15 +1,6 @@
 // Kiểu dữ liệu API dashboard phân tích giảng viên (BE: src/analytics). Ngày giờ là chuỗi ISO.
 export type AnalyticsCourse = { id: string; title: string; status: string; enrolled: number };
 
-export type FlagCode =
-  | 'negative_d'
-  | 'low_d'
-  | 'uncertain_d'
-  | 'too_easy'
-  | 'too_hard'
-  | 'dead_distractor'
-  | 'attractive_distractor';
-export type ItemStatus = 'good' | 'review' | 'fix' | 'insufficient';
 export type Verdict = 'accepted' | 'wrong_answer' | 'time_limit_exceeded' | 'runtime_error' | 'compile_error';
 export type Verdicts = Record<Verdict, number>;
 
@@ -23,7 +14,6 @@ export type QuizOverview = {
   firstAttempt: { n: number; meanPct: number | null; medianPct: number | null; passRatePct: number | null };
   finalPassRatePct: number | null;
   avgAttemptsToPass: number | null;
-  flagged: { fix: number; review: number };
 };
 export type ExerciseOverview = {
   exerciseId: string;
@@ -35,7 +25,7 @@ export type ExerciseOverview = {
   stuck: number;
   verdicts: Verdicts;
 };
-export type AssessmentsOverview = { minSample: number; quizzes: QuizOverview[]; exercises: ExerciseOverview[] };
+export type AssessmentsOverview = { quizzes: QuizOverview[]; exercises: ExerciseOverview[] };
 
 export type QuestionAnalytics = {
   id: string;
@@ -45,16 +35,9 @@ export type QuestionAnalytics = {
   relatedItem: { id: string; title: string } | null;
   n: number;
   p: number | null;
-  d: number | null;
-  dSe: number | null; // sai số chuẩn của D
-  pUpper: number | null;
-  pLower: number | null;
   options: { id: string; content: string; isCorrect: boolean; pickedCount: number; pickedPct: number }[];
-  status: ItemStatus;
-  flags: { code: FlagCode; optionId?: string }[];
 };
 export type QuizAnalytics = {
-  minSample: number;
   quiz: { id: string; itemId: string; courseId: string; title: string; passScorePct: number };
   summary: {
     n: number;

@@ -8,7 +8,7 @@ export function AnalyticsAssessmentsBody() {
       {[4, 2].map((rows, k) => (
         <div key={k} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
           <Skeleton className="h-6 w-28" />
-          <Skeleton className="h-4 w-72 max-w-full" />
+          {k === 1 && <Skeleton className="h-4 w-72 max-w-full" />}
           {Array.from({ length: rows }, (_, i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}

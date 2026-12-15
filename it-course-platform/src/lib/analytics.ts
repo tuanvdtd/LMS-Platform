@@ -1,16 +1,9 @@
-import type { FlagCode, FunnelStepKey, ItemStatus, NudgeKind, RiskLevel, RiskReason, SkipReason, Verdict } from '@/types/analytics';
+import type { FunnelStepKey, NudgeKind, RiskLevel, RiskReason, SkipReason, Verdict } from '@/types/analytics';
 import { formatDuration } from '../types/curriculum.ts';
 
 // Nhãn + định dạng cho dashboard phân tích. Thuần (chỉ import type) để chạy node --test.
 // Mỗi trạng thái có tông (variant của Badge) + chữ, không truyền tin chỉ bằng màu.
 export type Tone = 'success' | 'warning' | 'danger' | 'secondary' | 'info' | 'tertiary';
-
-export const STATUS_META: Record<ItemStatus, { label: string; tone: Tone }> = {
-  good: { label: 'Tốt', tone: 'success' },
-  review: { label: 'Nên xem', tone: 'warning' },
-  fix: { label: 'Cần sửa', tone: 'danger' },
-  insufficient: { label: 'Chưa đủ dữ liệu', tone: 'secondary' },
-};
 
 export const RISK_META: Record<RiskLevel, { label: string; tone: Tone }> = {
   high: { label: 'Nguy cơ cao', tone: 'danger' },
@@ -34,7 +27,6 @@ const DAY = 86_400_000;
 
 export const fmtNum = (x: number) => nf.format(x);
 export const fmtPct = (x: number | null) => (x === null ? '—' : `${nf.format(x)}%`);
-export const fmtRatio = (x: number | null) => (x === null ? '—' : x.toFixed(2).replace('.', ','));
 export { fmtDate } from './date.ts';
 
 export function lastActiveText(iso: string | null, now = new Date()): string {
@@ -43,29 +35,6 @@ export function lastActiveText(iso: string | null, now = new Date()): string {
   return d <= 0 ? 'Hôm nay' : `${d} ngày trước`;
 }
 export const withinDays = (iso: string, days: number, now = new Date()) => now.getTime() - new Date(iso).getTime() < days * DAY;
-
-// Bọc phương án trong ngoặc kép, trừ khi nội dung đã có sẵn ngoặc (vd "object").
-const quoted = (s = '') => (/^["“'].*["”']$/.test(s.trim()) ? s.trim() : `"${s}"`);
-
-// Lời khuyên cho giảng viên theo từng cờ.
-export function flagText(code: FlagCode, option?: string): string {
-  switch (code) {
-    case 'negative_d':
-      return 'Nhóm điểm cao sai nhiều hơn nhóm điểm thấp: kiểm tra lại đáp án đúng hoặc câu chữ mơ hồ.';
-    case 'low_d':
-      return 'Câu không tách được người đã nắm bài và người chưa nắm.';
-    case 'uncertain_d':
-      return 'Độ phân biệt còn thấp, nhưng với số lượt hiện có thì chênh lệch này có thể chỉ do ngẫu nhiên. Xem lại khi có thêm lượt làm.';
-    case 'too_easy':
-      return 'Gần như ai cũng đúng. Có thể giữ nếu đây là câu khởi động.';
-    case 'too_hard':
-      return 'Đa số trả lời sai: xem lại bài giảng liên quan hoặc đề bài.';
-    case 'dead_distractor':
-      return `Phương án ${quoted(option)} gần như không ai chọn: thay bằng phương án hợp lý hơn.`;
-    case 'attractive_distractor':
-      return `Phương án sai ${quoted(option)} được chọn nhiều hơn đáp án đúng: có thể là hiểu lầm phổ biến, hoặc đáp án đúng bị đặt sai.`;
-  }
-}
 
 export function reasonText(r: RiskReason): string {
   switch (r.code) {
