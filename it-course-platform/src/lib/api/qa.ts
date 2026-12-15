@@ -22,8 +22,9 @@ export const deleteAnswer = (slug: string, answerId: string) =>
   api.delete(`${learn(slug)}/answers/${answerId}`).then(() => undefined);
 
 // Giảng viên
-export const listInstructorQuestions = (params: { courseId?: string; unanswered?: '1'; cursor?: string }) =>
-  data<QuestionPage>(api.get('/instructor/questions', { params }));
+export type InstructorQuestionPage = Omit<QuestionPage, 'nextCursor'> & { page: number; pageSize: number };
+export const listInstructorQuestions = (params: { courseId?: string; unanswered?: '1'; page?: number }) =>
+  data<InstructorQuestionPage>(api.get('/instructor/questions', { params }));
 export const postInstructorAnswer = (questionId: string, body: AnswerBody) =>
   data<Answer>(api.post(`/instructor/questions/${questionId}/answers`, body));
 export const deleteInstructorQuestion = (questionId: string) =>

@@ -28,6 +28,6 @@ export type LearnQuestionsQuery = z.output<typeof learnQuestionsQuery>;
 export const instructorQuestionsQuery = z.object({
   courseId: z.guid().optional(),
   unanswered: z.enum(['1']).optional(),
-  cursor: z.guid().optional(),
+  page: z.coerce.number().int().min(1).default(1), // bảng có phân trang số (không dùng cursor như phía học viên)
 });
 export type InstructorQuestionsQuery = z.output<typeof instructorQuestionsQuery>;

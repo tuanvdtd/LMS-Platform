@@ -20,6 +20,7 @@ import { apiMessage } from '@/lib/api/checkout';
 import { apiErrorCode } from '@/lib/api/learn-quiz';
 import { authClient } from '@/lib/auth-client';
 import type { Answer, QaAuthor, Question, QuestionPage } from '@/types/qa';
+import { QuestionSheet, QuestionTable, type QaLayout } from './qa-layouts';
 import { Composer, Thread, type LocalAnswer, type LocalQuestion, type RoleOf, type ThreadHandlers } from './qa-thread';
 
 // Chữ khác nhau giữa Hỏi đáp và bình luận bài viết.
@@ -85,6 +86,7 @@ export function QaBoard({
   guestPrompt,
   autoLoadMore = false,
   bubble = false,
+  layout = 'list',
 }: {
   api: QaApi;
   title: string;
@@ -98,6 +100,7 @@ export function QaBoard({
   guestPrompt?: ReactNode; // chưa đăng nhập: hiện ở chỗ ô viết
   autoLoadMore?: boolean; // cuộn tới cuối danh sách là tự tải tiếp (bình luận trong drawer); mặc định là nút "Xem thêm"
   bubble?: boolean; // bình luận dạng bong bóng, không kẻ ngang; ô viết thu một dòng (bình luận ngắn, nhiều)
+  layout?: QaLayout; // table: trang giảng viên, bấm dòng mở drawer (xem qa-layouts)
 }) {
   const t = { ...QA_COPY, ...copy };
   const { data: session, isPending } = authClient.useSession();
@@ -117,6 +120,7 @@ export function QaBoard({
   const handled = useRef<string | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const [moreFailed, setMoreFailed] = useState(false); // lỗi khi tự tải → chờ người dùng bấm "Thử lại", không tự gọi lại liên tục
+  const [openKey, setOpenKey] = useState<string>();
 
   const loadError = t.loadError; // chuỗi: ổn định giữa các lần render, khác object t
   useEffect(() => {
@@ -306,11 +310,26 @@ export function QaBoard({
   }, [autoLoadMore, cursor, moreFailed, items]);
 
   // Chỉ cho viết khi danh sách đã tải xong (không bị lần tải đầu ghi đè bài vừa gửi) và đã có session (tên + avatar).
+  const thread = (q: LocalQuestion) => (
+    <Thread
+      key={pin?.questionId === q.id ? pin.token : 'thread'}
+      root={q}
+      me={me}
+      handlers={handlers}
+      focus={pin?.questionId === q.id ? pin : undefined}
+      roleOf={roleOf}
+      // Lúc session đang tải vẫn hiện "Trả lời" như trước; chỉ khách thật mới ẩn.
+      canReply={!!session || isPending}
+      bubble={bubble}
+    />
+  );
+  const open = items?.find((q) => q.key === openKey);
+
   const askBox =
     api.ask && items && (session ? <Composer me={me} placeholder={t.askPlaceholder} submitLabel={t.askSubmit} collapsible={bubble} onSubmit={ask} /> : guestPrompt);
 
   return (
-    <section className="max-w-2xl">
+    <section className={layout === 'list' ? 'max-w-2xl' : undefined}>
       <h2 className="mb-3 text-base font-semibold text-foreground">
         {title} {items && <span className="font-normal text-muted-foreground">{total}</span>}
       </h2>
@@ -331,22 +350,14 @@ export function QaBoard({
             <EmptyTitle className="text-base font-medium">{empty}</EmptyTitle>
           </EmptyHeader>
         </Empty>
+      ) : layout === 'table' ? (
+        <QuestionTable items={items} onOpen={setOpenKey} />
       ) : (
         <div className={bubble ? 'flex flex-col gap-3' : 'divide-y divide-border'}>
           {items.map((q) => (
             <div key={q.key} id={q.key}>
               {context?.(q)}
-              <Thread
-                key={pin?.questionId === q.id ? pin.token : 'thread'}
-                root={q}
-                me={me}
-                handlers={handlers}
-                focus={pin?.questionId === q.id ? pin : undefined}
-                roleOf={roleOf}
-                // Lúc session đang tải vẫn hiện "Trả lời" như trước; chỉ khách thật mới ẩn.
-                canReply={!!session || isPending}
-                bubble={bubble}
-              />
+              {thread(q)}
             </div>
           ))}
         </div>
@@ -366,6 +377,9 @@ export function QaBoard({
         <Button variant="ghost" size="sm" className="mt-2 w-full text-muted-foreground" disabled={loadingMore} onClick={() => void more()}>
           {loadingMore ? 'Đang tải…' : t.more}
         </Button>
+      )}
+      {layout === 'table' && (
+        <QuestionSheet q={open} onClose={() => setOpenKey(undefined)}>{open && thread(open)}</QuestionSheet>
       )}
       {!composerOnTop && askBox && <div className="mt-5 border-t border-border pt-5">{askBox}</div>}
 

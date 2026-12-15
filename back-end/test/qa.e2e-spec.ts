@@ -286,6 +286,8 @@ describe('Hỏi đáp khoá học (e2e)', () => {
       expect(unanswered.total).toBe(1);
       const mine = (await inst('get', `?courseId=${courseA}`).expect(200)).body.items;
       expect(mine.map((q: { id: string }) => q.id)).toEqual([q2, q1]);
+      expect((await inst('get', `?courseId=${courseA}&page=2`).expect(200)).body).toMatchObject({ items: [], total: 2, page: 2, pageSize: 10 });
+      await inst('get', '?page=0').expect(400);
       expect(mine[0]).toMatchObject({ canDelete: true, course: { id: courseA, title: 'Khoá e2e hỏi đáp A', slug } });
       expect(mine[1].answers.map((x: AnswerDto) => x.canDelete)).toEqual([true, true, true, true]);
       expect((await inst('get', '', bob).expect(200)).body).toMatchObject({ items: [], total: 0 });
