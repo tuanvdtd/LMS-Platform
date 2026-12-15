@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE } from '@/components/layout/instructor-page';
 import { useEffect } from 'react';
 import { useRouter, useSelectedLayoutSegment } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -41,8 +42,8 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
         </div>
         <div className="flex min-h-[calc(100dvh-3.5rem)]">
           <div className="hidden w-60 shrink-0 border-r bg-secondary lg:block" />
-          <div className="flex flex-1 flex-col gap-4 p-6">
-            <Skeleton className="h-8 w-56" />
+          <div className={PAGE}>
+            <Skeleton className="h-8 w-56 sm:h-9" />
             <Skeleton className="h-40 w-full" />
           </div>
         </div>

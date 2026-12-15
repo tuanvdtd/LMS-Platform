@@ -102,7 +102,7 @@ components:
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
   button-accent:
-    backgroundColor: "{colors.brand-accent}"
+    backgroundColor: "{colors.brand-accent-strong}"
     textColor: "#ffffff"
     rounded: "{rounded.md}"
     padding: "0 16px"

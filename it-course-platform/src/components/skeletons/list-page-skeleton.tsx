@@ -1,16 +1,11 @@
+import { PageHeaderSkeleton } from '@/components/layout/instructor-page';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Trang danh sách dạng bảng (bài viết, khoá học): tiêu đề + nút tạo, hàng lọc + ô tìm, các dòng ảnh nhỏ + cột.
 export function ListPageSkeleton({ label, thumbClass }: { label: string; thumbClass: string }) {
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="flex flex-col gap-7">
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-9 w-56" />
-          <Skeleton className="h-5 w-80 max-w-full" />
-        </div>
-        <Skeleton className="h-9 w-32" />
-      </div>
+    <div role="status" aria-busy="true" aria-label={label} className="flex flex-col gap-6">
+      <PageHeaderSkeleton action />
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <Skeleton className="h-7 w-64" />

@@ -36,6 +36,7 @@
     "seed:learners:clean": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed-learners/index.ts clean",
     "seed:learners:report": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed-learners/index.ts report",
     "seed:messages": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed-demo/messages.ts",
+    "seed:qa": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed-demo/qa.ts",
     "seed:blog": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed-demo/blog.ts",
     "seed:skills": "node --env-file-if-exists=.env --experimental-strip-types prisma/skill-bank/index.ts",
     "eval:recs": "node --env-file-if-exists=.env --experimental-strip-types prisma/rec-eval/index.ts",

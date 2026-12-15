@@ -13,11 +13,13 @@ export const nudgeSchema = z
   .strict();
 export type NudgeInput = z.infer<typeof nudgeSchema>;
 
-// Danh sách học viên: lọc theo mức nguy cơ + phân trang (trang vượt quá → về trang cuối, ở service).
+// Danh sách học viên: lọc theo mức nguy cơ + sắp xếp + phân trang (trang vượt quá → về trang cuối, ở service).
 export const STUDENT_PAGE_SIZE = 20;
+export const STUDENT_SORTS = ['priority', 'inactive', 'progress', 'quiz', 'recent'] as const;
 export const studentsQuery = z
   .object({
     level: z.enum(['all', 'high', 'watch', 'ok', 'new', 'done']).default('all'),
+    sort: z.enum(STUDENT_SORTS).default('priority'),
     page: z.coerce.number().int().min(1).default(1),
   })
   .strict();
@@ -28,5 +30,5 @@ export type CourseViewInput = z.output<typeof courseViewSchema>;
 
 export const revenueQuery = z.object({ range: z.enum(['30d', '12m']).default('12m') });
 export type RevenueQuery = z.output<typeof revenueQuery>;
-export const funnelQuery = z.object({ days: z.coerce.number().pipe(z.union([z.literal(7), z.literal(30), z.literal(90)])).default(30) });
+export const funnelQuery = z.object({ range: z.enum(['30d', '12m']).default('30d') });
 export type FunnelQuery = z.output<typeof funnelQuery>;

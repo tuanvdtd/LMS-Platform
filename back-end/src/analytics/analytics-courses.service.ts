@@ -15,9 +15,10 @@ export class AnalyticsCoursesService {
   constructor(private readonly prisma: PrismaService) {}
 
   // courses.enrollmentCount app chưa ghi (chỉ seed tính lại) → đếm thẳng từ enrollments.
+  // Khoá chưa từng xuất bản không có học viên nên không có số liệu để xem.
   async list(instructorId: string) {
     const rows = await this.prisma.course.findMany({
-      where: { instructorId },
+      where: { instructorId, publishedAt: { not: null } },
       select: { id: true, title: true, status: true, _count: { select: { enrollments: { where: { userId: { not: instructorId } } } } } },
     });
     return rows

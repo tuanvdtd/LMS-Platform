@@ -35,7 +35,7 @@ export function CourseComparison({ courses, range }: { courses: Sales['courses']
                 <TableRow key={c.courseId}>
                   <TableCell className="max-w-72 whitespace-normal">
                     <span className="font-semibold text-foreground">{c.title}</span>
-                    {c.priceAmount === 0 && <Badge variant="secondary" className="ml-2 align-middle">Free</Badge>}
+                    {c.priceAmount === 0 && <Badge variant="secondary" className="ml-2 align-middle">Miễn phí</Badge>}
                   </TableCell>
                   <TableCell className={NUM}>{formatVnd(c.earned)}</TableCell>
                   <TableCell className={NUM}>{fmtNum(c.sales)}</TableCell>

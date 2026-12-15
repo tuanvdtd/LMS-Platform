@@ -4,35 +4,28 @@
 import { AlertTriangle, Info, RotateCw } from 'lucide-react';
 import { cn } from 'cn';
 import { useState } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { getFunnel } from '@/lib/api/analytics';
 import { fmtDate, fmtNum, fmtShare, FUNNEL_STEP_META } from '@/lib/analytics';
-import type { Funnel, Sales } from '@/types/analytics';
+import type { Funnel, RevenueRange, Sales } from '@/types/analytics';
 import { AnalyticsEmpty, Panel } from '../../_components/analytics-shell';
 import { useKeyed } from '../../_components/use-keyed';
 
-const DAYS = [7, 30, 90] as const;
-type Days = (typeof DAYS)[number];
-const DAY_MS = 86_400_000;
-
 const loadFunnel = (key: string) => {
-  const [courseId, days] = key.split('|');
-  return getFunnel(courseId, Number(days) as Days);
+  const [courseId, range] = key.split('|');
+  return getFunnel(courseId, range as RevenueRange);
 };
 
 // Mặc định: khoá có phí nhiều lượt bán nhất; không có thì khoá đầu.
 const defaultCourse = (courses: Sales['courses']) =>
   courses.filter((c) => c.priceAmount > 0).sort((a, b) => b.sales - a.sales)[0] ?? courses[0];
 
-export function FunnelPanel({ courses }: { courses: Sales['courses'] }) {
+export function FunnelPanel({ courses, range }: { courses: Sales['courses']; range: RevenueRange }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const [days, setDays] = useState<Days>(30);
   const courseId = courses.find((c) => c.courseId === picked)?.courseId ?? defaultCourse(courses)?.courseId ?? null;
-  const { data, error, reload } = useKeyed(courseId && `${courseId}|${days}`, loadFunnel, { keepPrevious: true });
+  const { data, error, reload } = useKeyed(courseId && `${courseId}|${range}`, loadFunnel, { keepPrevious: true });
   const items = Object.fromEntries(courses.map((c) => [c.courseId, c.title]));
 
   return (
@@ -41,27 +34,18 @@ export function FunnelPanel({ courses }: { courses: Sales['courses'] }) {
       description="Người xem trang khoá đi tiếp tới từng bước cho đến khi ghi danh."
       action={
         courseId && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Select items={items} value={courseId} onValueChange={(v) => v && setPicked(v)}>
-              <SelectTrigger className="h-11 w-full bg-card sm:h-9 sm:w-64" aria-label="Chọn khoá cho phễu" title={items[courseId]}>
-                <SelectValue className="truncate" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {courses.map((c) => (
-                    <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            <ToggleGroup variant="outline" aria-label="Chọn số ngày" value={[String(days)]} onValueChange={(v) => v[0] && setDays(Number(v[0]) as Days)}>
-              {DAYS.map((d) => (
-                <ToggleGroupItem key={d} value={String(d)} className="min-h-11 px-3 sm:min-h-9 aria-pressed:bg-(--primary-light) aria-pressed:text-primary">
-                  {d} ngày
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
+          <Select items={items} value={courseId} onValueChange={(v) => v && setPicked(v)}>
+            <SelectTrigger className="h-11 w-full bg-card sm:h-9 sm:w-96" aria-label="Chọn khoá cho phễu" title={items[courseId]}>
+              <SelectValue className="truncate" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {courses.map((c) => (
+                  <SelectItem key={c.courseId} value={c.courseId}>{c.title}</SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         )
       }
     >
@@ -84,7 +68,7 @@ export function FunnelPanel({ courses }: { courses: Sales['courses'] }) {
           ))}
         </div>
       ) : (
-        <FunnelBody funnel={data} busy={data.days !== days} />
+        <FunnelBody funnel={data} busy={data.range !== range} />
       )}
     </Panel>
   );
@@ -92,11 +76,10 @@ export function FunnelPanel({ courses }: { courses: Sales['courses'] }) {
 
 function FunnelBody({ funnel, busy }: { funnel: Funnel; busy: boolean }) {
   const { steps, weakest, minVisitors, isFree } = funnel;
-  const [now] = useState(() => Date.now());
   const first = steps[0]?.people ?? 0;
   const weakIdx = weakest ? steps.findIndex((s) => s.key === weakest.key) : -1;
   const advice = weakest ? FUNNEL_STEP_META[isFree ? 'cart' : weakest.key].advice : '';
-  const showSince = funnel.trackedSince && new Date(funnel.trackedSince).getTime() > now - funnel.days * DAY_MS;
+  const showSince = funnel.trackedSince && funnel.trackedSince > funnel.from;
 
   return (
     <div className={cn('flex flex-col gap-4 transition-opacity', busy && 'opacity-50')} aria-busy={busy}>
@@ -125,13 +108,15 @@ function FunnelBody({ funnel, busy }: { funnel: Funnel; busy: boolean }) {
       ) : (
         weakest &&
         weakIdx > 0 && (
-          <Alert variant="warning">
-            <AlertTriangle aria-hidden />
-            <AlertTitle>
-              Bước rơi nhiều nhất: {FUNNEL_STEP_META[steps[weakIdx - 1].key].label} → {FUNNEL_STEP_META[weakest.key].label}: chỉ {fmtShare(weakest.rate)} đi tiếp.
-            </AlertTitle>
-            <AlertDescription>{advice}</AlertDescription>
-          </Alert>
+          <div className="flex items-start gap-2 text-sm">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+            <div className="flex flex-col gap-0.5">
+              <p className="font-semibold text-foreground">
+                Bước rơi nhiều nhất: {FUNNEL_STEP_META[steps[weakIdx - 1].key].label} → {FUNNEL_STEP_META[weakest.key].label}: chỉ {fmtShare(weakest.rate)} đi tiếp.
+              </p>
+              <p className="text-muted-foreground">{advice}</p>
+            </div>
+          </div>
         )
       )}
       <p className="text-xs text-muted-foreground">

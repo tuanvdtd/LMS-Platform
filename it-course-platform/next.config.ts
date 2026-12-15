@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/instructor/dashboard", destination: "/instructor", permanent: false },
+      // Email và thông báo cũ còn link trang tài khoản nhận tiền theo tên cũ.
+      { source: "/instructor/profile", destination: "/instructor/payout", permanent: true },
       // Hồ sơ giảng viên đã gộp vào trang cá nhân chung; giữ link cũ sống.
       { source: "/instructors/:id", destination: "/u/:id", permanent: false },
       // Trang quản lý khoá không có nội dung riêng, mở thẳng mục đầu tiên (Mục tiêu)

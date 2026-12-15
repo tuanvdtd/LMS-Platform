@@ -5,7 +5,7 @@ import { isPriceTier } from '../revenue/price-guard.js';
 export const COUPON_CODE_RE = /^[A-Z0-9._-]{6,20}$/;
 const DAY = 86_400_000;
 const MAX_DAYS = { fixed_price: 31, free: 5 } as const;
-const MAX_PER_MONTH = 3;
+export const MAX_PER_MONTH = 3;
 const START_SKEW_MS = 5 * 60_000; // form gửi "bây giờ" có thể trễ vài giây–phút
 
 export type CouponInput = {

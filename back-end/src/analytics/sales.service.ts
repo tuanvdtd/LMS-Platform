@@ -130,9 +130,10 @@ export class SalesAnalyticsService {
     return { sellStatus: sell.sellStatus, canSell: sell.canSell, range, series, totals, courses: rows };
   }
 
-  async funnel(courseId: string, instructorId: string, { days }: FunnelQuery) {
+  // Cùng khoảng với biểu đồ doanh thu để trang chỉ có một bộ chọn kỳ.
+  async funnel(courseId: string, instructorId: string, { range }: FunnelQuery) {
     const owned = await this.courses.owned(courseId, instructorId);
-    const { from } = vnWindow(days, new Date());
+    const { from } = revenueRange(range, new Date());
     const [course, data, first] = await Promise.all([
       this.prisma.course.findUniqueOrThrow({ where: { id: owned.id }, select: { priceAmount: true } }),
       this.funnelData([owned.id], from),
@@ -141,7 +142,7 @@ export class SalesAnalyticsService {
     const isFree = course.priceAmount === 0;
     const f = funnel({ isFree, ...data.get(owned.id)! });
     return {
-      courseId: owned.id, isFree, days, minVisitors: FUNNEL.minVisitors, steps: f.steps,
+      courseId: owned.id, isFree, range, from: from.toISOString(), minVisitors: FUNNEL.minVisitors, steps: f.steps,
       weakest: f.weakest && { key: f.weakest.key, rate: r3(f.weakest.rate)! },
       trackedSince: first?.createdAt.toISOString() ?? null,
     };

@@ -1,6 +1,8 @@
 // src/components/skeletons/engagement-skeleton.tsx
+import { PAGE } from '@/components/layout/instructor-page';
 import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScorecardSkeleton } from './scorecard-skeleton';
 
 function PanelSkeleton({ children }: { children: ReactNode }) {
   return (
@@ -22,15 +24,11 @@ export function RetentionSkeleton() {
   );
 }
 
-// Thân trang Hành vi học: 3 thẻ chỉ số, biểu đồ 12 tuần, danh sách 6 dòng, bảng video mở sẵn đường giữ chân bài đầu.
+// Thân trang Hành vi học: bảng điểm, biểu đồ 12 tuần, danh sách 6 dòng, bảng video mở sẵn đường giữ chân bài đầu.
 export function EngagementBody() {
   return (
     <div className="flex flex-col gap-6" role="status" aria-busy="true" aria-label="Đang tải">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-xl" />
-        ))}
-      </div>
+      <ScorecardSkeleton stats={2} />
       <PanelSkeleton>
         <Skeleton className="h-60 w-full" />
       </PanelSkeleton>
@@ -52,10 +50,10 @@ export function EngagementBody() {
 
 export function EngagementSkeleton() {
   return (
-    <div className="flex-1 flex flex-col gap-6 p-6">
+    <div className={PAGE}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-8 w-56 sm:h-9" />
           <Skeleton className="h-4 w-96 max-w-full" />
         </div>
         <Skeleton className="h-11 w-80 max-w-full" />

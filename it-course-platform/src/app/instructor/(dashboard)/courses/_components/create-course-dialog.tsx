@@ -73,7 +73,7 @@ export function CreateCourseDialog() {
         if (!next) reset();
       }}
     >
-      <DialogTrigger render={<Button variant="accent" />}>
+      <DialogTrigger render={<Button />}>
         <Plus data-icon="inline-start" /> Tạo khoá học
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
@@ -81,7 +81,7 @@ export function CreateCourseDialog() {
           <DialogHeader>
             <DialogTitle className="text-xl">Đặt tên cho khoá học</DialogTitle>
             <DialogDescription>
-              Chưa nghĩ ra tên hay? Cứ đặt tạm, bạn đổi được bất cứ lúc nào trong Trang tổng quan.
+              Chưa nghĩ ra tên hay? Cứ đặt tạm, bạn đổi được bất cứ lúc nào trong Trang giới thiệu khoá.
             </DialogDescription>
           </DialogHeader>
           <Field data-invalid={!!errors.title || undefined}>

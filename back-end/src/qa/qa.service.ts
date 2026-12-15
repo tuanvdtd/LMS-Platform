@@ -8,6 +8,7 @@ import { courseNotFound, itemNotFound, notEnrolled } from '../learn/learn.servic
 import type { AnswerInput, CreateQuestionInput, InstructorQuestionsQuery, LearnQuestionsQuery } from './qa.schemas.js';
 
 const PAGE = 20;
+const INSTRUCTOR_PAGE = 10; // bảng có phân trang số ở trang giảng viên
 const AUTHOR = { select: { id: true, name: true, image: true } } as const;
 const ANSWER_SELECT = {
   id: true,
@@ -165,16 +166,18 @@ export class QaService {
     return presentQuestion(q, userId);
   }
 
-  listForInstructor(userId: string, q: InstructorQuestionsQuery) {
-    return this.page(
-      {
-        course: { instructorId: userId },
-        ...(q.courseId && { courseId: q.courseId }),
-        ...(q.unanswered && { instructorAnsweredAt: null }),
-      },
-      q.cursor,
-      userId,
-    );
+  // Trang số: bảng câu hỏi của giảng viên có thanh phân trang, nhảy thẳng tới trang N.
+  async listForInstructor(userId: string, q: InstructorQuestionsQuery) {
+    const where: Prisma.CourseQuestionWhereInput = {
+      course: { instructorId: userId },
+      ...(q.courseId && { courseId: q.courseId }),
+      ...(q.unanswered && { instructorAnsweredAt: null }),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.courseQuestion.findMany({ where, orderBy: { id: 'desc' }, skip: (q.page - 1) * INSTRUCTOR_PAGE, take: INSTRUCTOR_PAGE, select: QUESTION_SELECT }),
+      this.prisma.courseQuestion.count({ where }),
+    ]);
+    return { items: rows.map((r) => presentQuestion(r, userId)), total, page: q.page, pageSize: INSTRUCTOR_PAGE };
   }
 
   // uuid7 tăng theo thời gian → id desc = mới nhất trước, cursor = id cuối trang.

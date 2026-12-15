@@ -1,18 +1,7 @@
-import type { LucideIcon } from 'lucide-react';
+import { AlertTriangle, RotateCw, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-
-export function AnalyticsHeader({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div className="max-w-2xl flex flex-col gap-1">
-        <h1 className="text-2xl font-extrabold text-balance text-foreground">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
 
 export function AnalyticsEmpty({ icon: Icon, title, children, action }: { icon: LucideIcon; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
@@ -26,6 +15,20 @@ export function AnalyticsEmpty({ icon: Icon, title, children, action }: { icon: 
       </EmptyHeader>
       {action && <EmptyContent>{action}</EmptyContent>}
     </Empty>
+  );
+}
+
+export function RetryEmpty({ title, onRetry }: { title: string; onRetry: () => void }) {
+  return (
+    <AnalyticsEmpty
+      icon={AlertTriangle}
+      title={title}
+      action={
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          <RotateCw data-icon="inline-start" /> Thử lại
+        </Button>
+      }
+    />
   );
 }
 

@@ -16,7 +16,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -27,6 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -353,8 +354,9 @@ function Meter({ label, value, goal, unit }: { label: string; value: number; goa
         <span className="font-semibold">
           {label} · cần ≥ {goal}
         </span>
-        <span className="shrink-0 text-muted-foreground">
-          {value}/{goal} {unit}
+        <span className={cn('flex shrink-0 items-center gap-1', value >= goal ? 'text-success' : 'text-muted-foreground')}>
+          {value >= goal && <Check className="size-3.5" aria-hidden />}
+          {value} {unit}
         </span>
       </div>
       <Progress

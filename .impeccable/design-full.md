@@ -102,7 +102,7 @@ components:
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
   button-accent:
-    backgroundColor: "{colors.brand-accent}"
+    backgroundColor: "{colors.brand-accent-strong}"
     textColor: "#ffffff"
     rounded: "{rounded.md}"
     padding: "0 16px"
@@ -173,8 +173,8 @@ Bảng màu tiết chế: neutral slate hơi ngả xanh, một màu chính, mộ
 - **Xanh sương** (primary-soft): nền nhạt cho mục đang chọn, tin chưa đọc, chip topic, icon bài giảng.
 
 ### Secondary
-- **Cam lộ trình** (brand-accent): CTA mua ("Thêm vào giỏ", "Mua ngay"), badge giảm giá, chấm "vừa chấm bài". Làm nền thì dùng chữ trắng ở cỡ đậm. Không dùng làm màu chữ thường.
-- **Cam đất** (brand-accent-strong): khi màu cam phải làm chữ hoặc icon trên nền sáng (icon bài code, cảnh báo khoá).
+- **Cam lộ trình** (brand-accent): chấm "vừa chấm bài", chấm "chưa lưu", hoạ tiết. Chữ trắng trên nền này chỉ đạt 2,8:1 nên không làm nền nút hay huy hiệu có chữ. Không dùng làm màu chữ.
+- **Cam đất** (brand-accent-strong): khi màu cam phải làm chữ hoặc icon trên nền sáng (icon bài code, cảnh báo khoá), và làm nền CTA mua ("Thêm vào giỏ", "Mua ngay") cùng huy hiệu đếm có chữ trắng (5,2:1). Ở code, nút và huy hiệu đọc biến `--accent` / `--accent-hover`, giữ #c2410c ở cả nền sáng lẫn tối.
 - **Cam sữa** (brand-accent-soft): nền chip của nhóm cam.
 
 ### Tertiary

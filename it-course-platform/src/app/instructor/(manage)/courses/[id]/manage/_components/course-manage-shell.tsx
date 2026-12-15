@@ -25,6 +25,7 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-20 flex h-15 items-center gap-3.5 bg-ink pr-4 pl-3 text-ink-foreground">
         <GuardedLink
           href="/instructor/courses"
+          aria-label="Về danh sách khoá học"
           className="flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold text-ink-foreground hover:bg-ink-hover hover:text-white"
         >
           <ChevronLeft className="size-4" />

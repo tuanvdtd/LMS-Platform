@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main><NotFoundContent /></main>
+      <main className="flex min-h-page flex-col justify-center"><NotFoundContent /></main>
     </>
   );
 }

@@ -25,7 +25,7 @@ export function SellEmpty({ status }: { status: SellStatus }) {
       <AnalyticsEmpty icon={Landmark}
         title="Chưa có tài khoản nhận tiền"
         action={
-          <Link href="/instructor/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <Link href="/instructor/payout" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             Khai tài khoản nhận tiền
           </Link>
         }
@@ -54,7 +54,7 @@ export function PayoutMissingNote() {
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
       <TriangleAlert className="size-4 shrink-0" aria-hidden />
       <span>Chưa có tài khoản nhận tiền nên doanh thu chưa chuyển được cho bạn.</span>
-      <Link href="/instructor/profile" className="font-semibold underline underline-offset-2">
+      <Link href="/instructor/payout" className="font-semibold underline underline-offset-2">
         Khai tài khoản
       </Link>
     </p>

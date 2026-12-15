@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE_TITLE } from '@/components/layout/instructor-page';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import axios from 'axios';
@@ -102,7 +103,7 @@ export function QuizEditor({ courseId, itemId }: { courseId: string; itemId: str
   if (error === 'not_found') {
     return (
       <div className="flex flex-col items-start gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">Không tìm thấy quiz</h1>
+        <h1 className={PAGE_TITLE}>Không tìm thấy quiz</h1>
         <p className="text-sm text-muted-foreground">Quiz không tồn tại hoặc đã bị xoá khỏi khung chương trình.</p>
         <GuardedLink href={back} className={buttonVariants({ variant: 'outline' })}>
           Về khung chương trình
@@ -272,7 +273,7 @@ function Editor({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <p className="text-sm font-medium text-muted-foreground">{ITEM_TYPE_LABEL.quiz}</p>
-            <h1 className="text-2xl font-bold tracking-tight break-words">{title}</h1>
+            <h1 className={cn(PAGE_TITLE, 'break-words')}>{title}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {count > 0 ? (
                 <Badge className="bg-(--skill-strong-bg) text-foreground">

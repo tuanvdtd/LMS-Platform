@@ -2,10 +2,12 @@
 
 import { Fragment, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Check, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight, Check, ChevronDown, CircleCheck, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { fmtNum } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import type { ChecklistKey } from "@/types/instructor-course";
 import { useCourse } from "./course-provider";
@@ -27,7 +29,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
   {
     title: "Xuất bản",
     entries: [
-      { label: "Trang tổng quan", key: "basics", page: "basics" },
+      { label: "Trang giới thiệu khoá", key: "basics", page: "basics" },
       { label: "Định giá", page: "pricing", optional: true },
       { label: "Khuyến mại", page: "promotions", optional: true },
     ],
@@ -65,21 +67,42 @@ export function ChecklistSidebar() {
     setStepsOpen(false);
   }
   const canSubmit = left === 0 && (course.status === "draft" || course.status === "unpublished");
+  // Khoá đang bán không còn gì để gửi duyệt: thay tiến độ bằng tình trạng bán.
+  const live = course.status === "published";
 
   return (
     <aside className="flex flex-col gap-5 border-b bg-background px-4 py-5 md:sticky md:top-15 md:h-[calc(100vh-3.75rem)] md:overflow-y-auto md:border-r md:border-b-0">
       <div className="flex flex-col gap-2 px-2.5">
-        <div className="flex justify-between text-sm">
-          <span className="font-semibold">Tiến độ gửi duyệt</span>
-          <span className="text-muted-foreground">
-            {done}/{total} bước
-          </span>
-        </div>
-        <Progress
-          value={(done / total) * 100}
-          className="[&_[data-slot=progress-indicator]]:bg-success"
-          aria-label="Tiến độ gửi duyệt"
-        />
+        {live ? (
+          <>
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
+              <CircleCheck className="size-4" aria-hidden />
+              Đang bán · {fmtNum(course.enrollmentCount)} học viên
+            </p>
+            <Link
+              href={`/course/${course.slug}`}
+              target="_blank"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-fit")}
+            >
+              Xem trang bán
+              <ArrowUpRight data-icon="inline-end" />
+            </Link>
+          </>
+        ) : (
+          <>
+            <div className="flex justify-between text-sm">
+              <span className="font-semibold">Tiến độ gửi duyệt</span>
+              <span className="text-muted-foreground">
+                {done}/{total} bước
+              </span>
+            </div>
+            <Progress
+              value={(done / total) * 100}
+              className="[&_[data-slot=progress-indicator]]:bg-success"
+              aria-label="Tiến độ gửi duyệt"
+            />
+          </>
+        )}
         <Button
           variant="ghost"
           size="sm"
@@ -139,7 +162,8 @@ export function ChecklistSidebar() {
                       <span className="flex-1">{entry.label}</span>
                       {entry.optional && <span className="text-xs font-normal text-muted-foreground">Tuỳ chọn</span>}
                       {missing.length > 0 && !active && (
-                        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-warning">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
+                          <TriangleAlert className="size-3" aria-hidden />
                           còn {missing.length}
                         </span>
                       )}
@@ -166,16 +190,14 @@ export function ChecklistSidebar() {
         ))}
       </nav>
 
-      <div className="mt-auto flex flex-col gap-2 border-t px-2.5 pt-4">
-        <Button variant="accent" className="w-full" disabled={!canSubmit} onClick={() => setSubmitOpen(true)}>
+      <div className={cn("mt-auto flex flex-col gap-2 border-t px-2.5 pt-4", live && "hidden")}>
+        <Button className="w-full" disabled={!canSubmit} onClick={() => setSubmitOpen(true)}>
           Gửi duyệt
         </Button>
         <p className="text-[12.5px]/normal text-muted-foreground">
           {course.status === "in_review"
             ? "Khoá học đang chờ duyệt."
-            : course.status === "published"
-              ? "Khoá học đang được bán."
-              : left > 0
+            : left > 0
                 ? `Hoàn thành ${left} bước còn lại để gửi duyệt.`
                 : "Mọi bước đã xong, sẵn sàng gửi duyệt."}
         </p>

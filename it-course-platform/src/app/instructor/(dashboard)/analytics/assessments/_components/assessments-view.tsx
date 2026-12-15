@@ -1,16 +1,17 @@
 'use client';
 
-import { AlertTriangle, ChevronRight, ClipboardCheck, OctagonAlert } from 'lucide-react';
+import { AlertTriangle, ChevronRight, ClipboardCheck, Hourglass, OctagonAlert } from 'lucide-react';
 import Link from 'next/link';
 import { AnalyticsAssessmentsBody, AnalyticsAssessmentsSkeleton } from '@/components/skeletons/analytics-assessments-skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtNum, fmtPct } from '@/lib/analytics';
 import { getAssessments } from '@/lib/api/analytics';
-import { AnalyticsEmpty, Panel } from '../../_components/analytics-shell';
+import { AnalyticsEmpty, Panel, RetryEmpty } from '../../_components/analytics-shell';
 import { CourseScopedPage } from '../../_components/course-select';
+import { ItemStatusBadge } from '../../_components/status-badge';
 import { useKeyed } from '../../_components/use-keyed';
-import { VerdictBar } from '../../_components/verdict-bar';
+import { VerdictBar, VerdictKey } from '../../_components/verdict-bar';
 
 export function AssessmentsView() {
   return (
@@ -25,8 +26,15 @@ export function AssessmentsView() {
 }
 
 function FlagSummary({ n, min, fix, review }: { n: number; min: number; fix: number; review: number }) {
-  if (n < min) return <Badge variant="secondary">Chưa đủ dữ liệu ({n}/{min})</Badge>;
-  if (!fix && !review) return <Badge variant="success">Tốt</Badge>;
+  if (n < min) {
+    return (
+      <Badge variant="secondary">
+        <Hourglass aria-hidden />
+        Chưa đủ dữ liệu ({n}/{min})
+      </Badge>
+    );
+  }
+  if (!fix && !review) return <ItemStatusBadge status="good" />;
   return (
     <span className="flex flex-wrap gap-1.5">
       {fix > 0 && (
@@ -48,8 +56,8 @@ function FlagSummary({ n, min, fix, review }: { n: number; min: number; fix: num
 const detail = 'inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline';
 
 function Overview({ courseId }: { courseId: string }) {
-  const { data, error } = useKeyed(courseId, getAssessments);
-  if (error) return <AnalyticsEmpty icon={AlertTriangle} title="Không tải được số liệu">Tải lại trang để thử lại.</AnalyticsEmpty>;
+  const { data, error, reload } = useKeyed(courseId, getAssessments);
+  if (error) return <RetryEmpty title="Không tải được số liệu" onRetry={reload} />;
   if (!data) return <AnalyticsAssessmentsBody />;
   if (!data.quizzes.length && !data.exercises.length) {
     return (
@@ -141,6 +149,7 @@ function Overview({ courseId }: { courseId: string }) {
               ))}
             </TableBody>
           </Table>
+          <VerdictKey />
         </Panel>
       )}
     </div>

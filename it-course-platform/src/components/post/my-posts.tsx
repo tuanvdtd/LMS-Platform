@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/layout/instructor-page';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -274,23 +275,23 @@ export function MyPosts() {
   }
 
   const header = (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Bài viết của tôi</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">Bài đã xuất bản hiện trên Blog. Bản nháp chỉ mình bạn thấy.</p>
-      </div>
-      {canWrite && (
-        <Button onClick={() => void create()} disabled={creating}>
-          {creating ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Plus data-icon="inline-start" />}
-          Viết bài mới
-        </Button>
-      )}
-    </div>
+    <PageHeader
+      title="Bài viết của tôi"
+      description="Bài đã xuất bản hiện trên Blog. Bản nháp chỉ mình bạn thấy."
+      actions={
+        canWrite && (
+          <Button onClick={() => void create()} disabled={creating}>
+            {creating ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Plus data-icon="inline-start" />}
+            Viết bài mới
+          </Button>
+        )
+      }
+    />
   );
 
   if (all === 0 && !q && !loading) {
     return (
-      <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-6">
         {header}
         {canWrite ? (
           <EmptyState
@@ -317,7 +318,7 @@ export function MyPosts() {
   const rowProps = { onUnpublish: (p: MyPostListItem) => void unpublish(p), onDelete: setTarget };
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       {header}
 
       <div className="flex flex-col gap-4">

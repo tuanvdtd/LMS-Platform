@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE, PageHeader } from '@/components/layout/instructor-page';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CircleX, ExternalLink, Eye, ImageIcon, MoreHorizontal, RotateCw, Search, Settings2, Star } from 'lucide-react';
@@ -15,6 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Progress } from '@/components/ui/progress';
 import { listMyCourses } from '@/lib/api/instructor-courses';
 import { fullTime, timeAgo } from '@/lib/time-ago';
+import { fmtNum } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { COURSE_STATUS_LABEL, type CourseListItem, type CourseStatus } from '@/types/instructor-course';
 import { AnalyticsEmpty } from '../../analytics/_components/analytics-shell';
@@ -58,7 +60,7 @@ function Numbers({ course }: { course: CourseListItem }) {
       <div className="flex items-center gap-2.5 md:col-span-2">
         <Progress value={(done / total) * 100} className="w-24" aria-label="Mức hoàn thiện" />
         <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-          {done}/{total} bước
+          {done}/{total} bước<span className="sr-only"> soạn khoá</span>
         </span>
       </div>
     );
@@ -66,22 +68,35 @@ function Numbers({ course }: { course: CourseListItem }) {
   if (course.status === 'in_review') {
     return (
       <>
-        <span className="text-muted-foreground">—</span>
-        <span className="text-muted-foreground">—</span>
+        <span className="text-muted-foreground">
+          —<span className="sr-only"> học viên</span>
+        </span>
+        <span className="text-muted-foreground">
+          —<span className="sr-only"> đánh giá</span>
+        </span>
       </>
     );
   }
   return (
     <>
-      <span className="text-sm font-semibold tabular-nums">{course.enrollmentCount.toLocaleString('vi-VN')}</span>
+      <span className="text-sm font-semibold tabular-nums">
+        {fmtNum(course.enrollmentCount)}
+        <span className="sr-only"> học viên</span>
+      </span>
       {course.ratingCount ? (
         <span className="inline-flex items-center gap-1 text-sm tabular-nums">
+          <span className="sr-only">Đánh giá</span>
           <Star className="size-3.5 fill-rating text-rating" aria-hidden />
           <span className="font-semibold">{course.ratingAvg.toFixed(1).replace('.', ',')}</span>
-          <span className="text-muted-foreground">({course.ratingCount.toLocaleString('vi-VN')})</span>
+          <span className="text-muted-foreground">
+            ({fmtNum(course.ratingCount)}
+            <span className="sr-only"> lượt</span>)
+          </span>
         </span>
       ) : (
-        <span className="text-sm text-muted-foreground">Chưa có</span>
+        <span className="text-sm text-muted-foreground">
+          <span className="sr-only">Đánh giá: </span>Chưa có
+        </span>
       )}
     </>
   );
@@ -131,6 +146,20 @@ function Row({ course }: { course: CourseListItem }) {
           {rejected?.reason && <p className="truncate text-sm text-danger">Lý do: {rejected.reason}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground md:hidden">
             <Status course={course} />
+            {course.status === 'draft' && <span className="tabular-nums">{course.progress.done}/{course.progress.total} bước</span>}
+            {course.status !== 'draft' && course.status !== 'in_review' && (
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                {fmtNum(course.enrollmentCount)} học viên
+                {course.ratingCount > 0 && (
+                  <>
+                    {' · '}
+                    <Star className="size-3.5 fill-rating text-rating" aria-hidden />
+                    <span className="sr-only">Đánh giá</span>
+                    {course.ratingAvg.toFixed(1).replace('.', ',')}
+                  </>
+                )}
+              </span>
+            )}
             <time dateTime={course.updatedAt}>{timeAgo(course.updatedAt)}</time>
           </div>
         </div>
@@ -142,6 +171,7 @@ function Row({ course }: { course: CourseListItem }) {
         <Numbers course={course} />
       </div>
       <time dateTime={course.updatedAt} title={fullTime(course.updatedAt)} className="hidden text-sm text-muted-foreground tabular-nums md:block">
+        <span className="sr-only">Cập nhật </span>
         {timeAgo(course.updatedAt)}
       </time>
       <RowMenu course={course} />
@@ -161,13 +191,11 @@ export function MyCourses() {
 
   const all = data ? Object.values(data.counts).reduce((a, b) => a + b, 0) : 0;
   const header = (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Khoá học của tôi</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">Tạo khoá mới hoặc hoàn thiện các bản nháp trước khi gửi duyệt.</p>
-      </div>
-      {all > 0 && <CreateCourseDialog />}
-    </div>
+    <PageHeader
+      title="Khoá học của tôi"
+      description="Tạo khoá mới hoặc hoàn thiện các bản nháp trước khi gửi duyệt."
+      actions={all > 0 && <CreateCourseDialog />}
+    />
   );
 
   let body: React.ReactNode;
@@ -185,10 +213,8 @@ export function MyCourses() {
     );
   } else if (!data) {
     return (
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-          <ListPageSkeleton label="Đang tải khoá học" thumbClass="aspect-video" />
-        </div>
+      <div className={PAGE}>
+        <ListPageSkeleton label="Đang tải khoá học" thumbClass="aspect-video" />
       </div>
     );
   } else if (all === 0 && !q && !loading) {
@@ -249,11 +275,9 @@ export function MyCourses() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10">
-        {header}
-        {body}
-      </div>
+    <div className={PAGE}>
+      {header}
+      {body}
     </div>
   );
 }

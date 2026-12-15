@@ -1,6 +1,8 @@
 // src/app/instructor/(dashboard)/_components/overview-view.tsx
 'use client';
 
+import { PAGE, PAGE_TITLE } from '@/components/layout/instructor-page';
+import { cn } from '@/lib/utils';
 import { AlertTriangle, CheckCircle2, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -40,7 +42,7 @@ export function OverviewView() {
 
   if (failed) {
     return (
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className={PAGE}>
         <AnalyticsEmpty
           icon={AlertTriangle}
           title="Không tải được tổng quan"
@@ -57,10 +59,10 @@ export function OverviewView() {
 
   const items = todoItems(data.todo);
   return (
-    <div className="flex flex-1 flex-col gap-8 overflow-y-auto p-6">
+    <div className={cn(PAGE, 'gap-8')}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-extrabold text-balance text-foreground">Xin chào, {data.name}</h1>
+          <h1 className={PAGE_TITLE}>Xin chào, {data.name}</h1>
           <p className="flex items-center gap-2 text-lg text-foreground">
             {items.length > 0 ? (
               `Có ${items.length} việc đang chờ bạn.`
@@ -98,7 +100,7 @@ export function OverviewView() {
       </section>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <OverviewAtRisk rows={data.atRisk} topCourseId={data.todo.highRisk.topCourseId} />
+        <OverviewAtRisk data={data} />
         <OverviewReviews reviews={data.reviews} />
       </div>
     </div>

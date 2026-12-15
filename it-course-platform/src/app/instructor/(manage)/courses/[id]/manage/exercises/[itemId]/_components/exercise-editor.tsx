@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE_TITLE } from '@/components/layout/instructor-page';
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { type FieldValues, type Path, useForm, type UseFormSetError } from 'react-hook-form';
@@ -76,7 +77,7 @@ export function ExerciseEditor({ courseId, itemId }: { courseId: string; itemId:
   if (error === 'not_found') {
     return (
       <div className="flex flex-col items-start gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">Không tìm thấy bài tập</h1>
+        <h1 className={PAGE_TITLE}>Không tìm thấy bài tập</h1>
         <p className="text-sm text-muted-foreground">Bài tập không tồn tại hoặc đã bị xoá khỏi khung chương trình.</p>
         <GuardedLink href={back} className={buttonVariants({ variant: 'outline' })}>
           Về khung chương trình
@@ -233,7 +234,7 @@ function Editor({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <p className="text-sm font-medium text-muted-foreground">{ITEM_TYPE_LABEL.coding_exercise}</p>
-            <h1 className="text-2xl font-bold tracking-tight break-words">{exercise.title}</h1>
+            <h1 className={cn(PAGE_TITLE, 'break-words')}>{exercise.title}</h1>
             {exercise.isPublished ? (
               <Badge variant="success">
                 <CircleCheck data-icon="inline-start" />

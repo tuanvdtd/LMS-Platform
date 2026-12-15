@@ -131,7 +131,7 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
             >
               <ShoppingCart size={18} className="text-foreground" />
               {user && cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-brand-accent text-[10px] font-bold text-white ring-2 ring-card">
+                <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-[var(--accent)] text-[10px] font-bold text-[var(--accent-foreground)] ring-2 ring-card">
                   {cartCount}
                 </span>
               )}
@@ -144,7 +144,7 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
                 <Link href="/messages" className={iconLink} aria-label={msgUnread > 0 ? `Tin nhắn, ${msgUnread} cuộc chưa đọc` : 'Tin nhắn'}>
                   <MessageCircle size={18} className="text-foreground" />
                   {msgBadge && (
-                    <span aria-hidden className="absolute top-0.5 right-0.5 flex min-w-4 items-center justify-center rounded-full bg-brand-accent px-1 text-[10px] leading-4 font-bold text-white ring-2 ring-card">
+                    <span aria-hidden className="absolute top-0.5 right-0.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] leading-4 font-bold text-[var(--accent-foreground)] ring-2 ring-card">
                       {msgBadge}
                     </span>
                   )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { BellRing, BookCheck, ClipboardCheck, Code2, Send, UserPlus } from 'lucide-react';
+import { MessageButton } from '@/components/messages/message-button';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,6 +28,9 @@ function eventText(e: TimelineEvent): string {
   }
 }
 
+// BE chặn nhắc lại cùng học viên trong 7 ngày.
+export const nudgedRecently = (s: StudentRow) => !!s.lastNudge && withinDays(s.lastNudge.at, 7);
+
 // Chỉ dữ liệu trong khoá: tiến độ, quiz, bài code, lần nhắc. Không có email, không có điểm kỹ năng Elo cá nhân.
 export function StudentSheet({
   courseId,
@@ -40,7 +44,7 @@ export function StudentSheet({
   onNudge: (s: StudentRow) => void;
 }) {
   const { data } = useKeyed(student ? `${courseId}/${student.userId}` : null, getStudentDetail);
-  const nudgedRecently = !!student?.lastNudge && withinDays(student.lastNudge.at, 7);
+  const recent = !!student && nudgedRecently(student);
   return (
     <Sheet open={!!student} onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="right" className="w-full sm:max-w-md">
@@ -108,11 +112,14 @@ export function StudentSheet({
               </section>
             </div>
             <SheetFooter className="border-t">
-              <Button disabled={student.risk.level === 'done' || nudgedRecently} onClick={() => onNudge(student)}>
-                <BellRing data-icon="inline-start" />
-                Nhắc học viên này
-              </Button>
-              {nudgedRecently && <p className="text-xs text-muted-foreground">Đã nhắc trong 7 ngày qua.</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button disabled={student.risk.level === 'done' || recent} onClick={() => onNudge(student)}>
+                  <BellRing data-icon="inline-start" />
+                  Nhắc học viên này
+                </Button>
+                <MessageButton userId={student.userId} canMessage={student.canMessage} basePath="/instructor/messages" size="default" className="sm:h-9" />
+              </div>
+              {recent && <p className="text-xs text-muted-foreground">Đã nhắc trong 7 ngày qua.</p>}
             </SheetFooter>
           </>
         )}

@@ -1,6 +1,6 @@
 import { api } from '@/lib/api/client';
 import type {
-  AnalyticsCourse, AssessmentsOverview, Engagement, ExerciseAnalytics, Funnel, InstructorOverview, NudgeKind, NudgeResult, QuizAnalytics, RevenueRange, Retention, Sales, StudentDetail, StudentFilter, StudentsAnalytics,
+  AnalyticsCourse, AssessmentsOverview, Engagement, ExerciseAnalytics, Funnel, InstructorOverview, NudgeKind, NudgeResult, QuizAnalytics, RevenueRange, Retention, Sales, StudentDetail, StudentFilter, StudentSort, StudentsAnalytics,
 } from '@/types/analytics';
 
 // API dashboard phân tích của giảng viên. Chỉ gọi từ client component.
@@ -10,7 +10,7 @@ export const listAnalyticsCourses = () => api.get<AnalyticsCourse[]>(`${base}/co
 export const getAssessments = (courseId: string) => api.get<AssessmentsOverview>(`${base}/courses/${courseId}/assessments`).then((r) => r.data);
 export const getQuizAnalytics = (quizId: string) => api.get<QuizAnalytics>(`${base}/quizzes/${quizId}`).then((r) => r.data);
 export const getExerciseAnalytics = (exerciseId: string) => api.get<ExerciseAnalytics>(`${base}/exercises/${exerciseId}`).then((r) => r.data);
-export const getStudents = (courseId: string, params: { level: StudentFilter; page: number }) =>
+export const getStudents = (courseId: string, params: { level: StudentFilter; sort: StudentSort; page: number }) =>
   api.get<StudentsAnalytics>(`${base}/courses/${courseId}/students`, { params }).then((r) => r.data);
 
 // key = "<courseId>/<userId>" để dùng chung với useKeyed (một tham số).
@@ -24,7 +24,7 @@ export const sendNudges = (courseId: string, body: { userIds: string[]; kind: Nu
 
 export const getOverview = () => api.get<InstructorOverview>(`${base}/overview`).then((r) => r.data);
 export const getSales = (range: RevenueRange) => api.get<Sales>(`${base}/revenue`, { params: { range } }).then((r) => r.data);
-export const getFunnel = (courseId: string, days: 7 | 30 | 90) =>
-  api.get<Funnel>(`${base}/courses/${courseId}/funnel`, { params: { days } }).then((r) => r.data);
+export const getFunnel = (courseId: string, range: RevenueRange) =>
+  api.get<Funnel>(`${base}/courses/${courseId}/funnel`, { params: { range } }).then((r) => r.data);
 export const getEngagement = (courseId: string) => api.get<Engagement>(`${base}/courses/${courseId}/engagement`).then((r) => r.data);
 export const getRetention = (itemId: string) => api.get<Retention>(`${base}/lectures/${itemId}/retention`).then((r) => r.data);

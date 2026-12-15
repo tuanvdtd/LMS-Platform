@@ -19,7 +19,7 @@ export function MessagesLayout({
 }) {
   const activeId = useSelectedLayoutSegment();
   return (
-    <main className={cn('flex h-[calc(100dvh-4rem-1px)] overflow-hidden bg-background', className)}>
+    <main className={cn('group/inbox flex h-[calc(100dvh-4rem-1px)] overflow-hidden bg-background', className)}>
       <aside
         aria-label="Danh sách cuộc trò chuyện"
         className={cn('w-full shrink-0 flex-col border-r bg-card md:w-[360px]', activeId ? 'hidden md:flex' : 'flex', listClassName)}

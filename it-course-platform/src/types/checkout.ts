@@ -73,7 +73,7 @@ export interface Coupon {
   disabledAt: string | null;
   createdAt: string;
 }
-export interface CouponList { courseSlug: string; coursePriceAmount: number; items: Coupon[] }
+export interface CouponList { courseSlug: string; coursePriceAmount: number; monthlyLimit: number; monthlyLeft: number; items: Coupon[] }
 export interface CreateCouponPayload {
   code: string;
   type: 'fixed_price' | 'free';

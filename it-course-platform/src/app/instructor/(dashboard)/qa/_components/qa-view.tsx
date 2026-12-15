@@ -1,8 +1,10 @@
 'use client';
 
+import { PAGE, PageHeader } from '@/components/layout/instructor-page';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { QaBoard, type QaApi } from '@/components/qa/qa-board';
+import { ListFooter } from '@/components/shared/list-controls';
 import type { LocalQuestion } from '@/components/qa/qa-thread';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -18,6 +20,7 @@ const context = (q: LocalQuestion) => (
 );
 
 const ALL = 'all';
+
 type Filter = 'unanswered' | 'all';
 
 // Hỏi đáp của giảng viên: mặc định câu chưa có giảng viên trả lời, lọc theo khoá.
@@ -25,6 +28,8 @@ export function QAView() {
   const [filter, setFilter] = useState<Filter>('unanswered');
   const [courseId, setCourseId] = useState(ALL);
   const [courses, setCourses] = useState<Record<string, string>>({ [ALL]: 'Tất cả khoá học' });
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState<{ total: number; pageSize: number }>();
 
   useEffect(() => {
     listCourseOptions().then(
@@ -35,24 +40,30 @@ export function QAView() {
 
   const api = useMemo<QaApi>(
     () => ({
-      list: (cursor) =>
+      // Mỗi trang một lần tải (board remount theo key), không có "Xem thêm".
+      list: () =>
         listInstructorQuestions({
           courseId: courseId === ALL ? undefined : courseId,
           unanswered: filter === 'unanswered' ? '1' : undefined,
-          cursor,
+          page,
+        }).then((p) => {
+          setMeta({ total: p.total, pageSize: p.pageSize });
+          return { ...p, nextCursor: null };
         }),
       answer: (qid, body, replyToAnswerId) => postInstructorAnswer(qid, { body, replyToAnswerId }),
       removeQuestion: deleteInstructorQuestion,
       removeAnswer: deleteInstructorAnswer,
     }),
-    [courseId, filter],
+    [courseId, filter, page],
   );
 
   return (
-    <div className="flex-1 space-y-5 overflow-y-auto p-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-2xl font-extrabold text-foreground">Hỏi đáp</h1>
-        <Select items={courses} value={courseId} onValueChange={(v) => v && setCourseId(v)}>
+    <div className={PAGE}>
+      <PageHeader
+        title="Hỏi đáp"
+        actions={
+          <>
+        <Select items={courses} value={courseId} onValueChange={(v) => { if (v) { setCourseId(v); setPage(1); } }}>
           <SelectTrigger className="h-11 w-full bg-card sm:w-64" aria-label="Lọc theo khoá học">
             <SelectValue />
           </SelectTrigger>
@@ -72,7 +83,7 @@ export function QAView() {
           value={[filter]}
           onValueChange={(v) => {
             const f = v[0] as Filter | undefined;
-            if (f) setFilter(f);
+            if (f) { setFilter(f); setPage(1); }
           }}
         >
           {(['unanswered', 'all'] as const).map((f) => (
@@ -81,14 +92,18 @@ export function QAView() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </div>
+          </>
+        }
+      />
       <QaBoard
-        key={`${filter}-${courseId}`}
+        key={`${filter}-${courseId}-${page}`}
         api={api}
         title="Câu hỏi"
         context={context}
+        layout="table"
         empty={filter === 'unanswered' ? 'Không còn câu hỏi nào chờ bạn trả lời.' : 'Chưa có câu hỏi nào.'}
       />
+      {meta && <ListFooter page={page} pageSize={meta.pageSize} total={meta.total} unit="câu hỏi" onPage={setPage} />}
     </div>
   );
 }

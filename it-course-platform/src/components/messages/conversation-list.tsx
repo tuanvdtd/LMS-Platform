@@ -141,7 +141,13 @@ export function ConversationList({ basePath, activeId }: { basePath: string; act
           </div>
         )}
         {status === 'ready' && items.length === 0 &&
-          (q ? <p className="p-6 text-center text-sm text-muted-foreground">Không có cuộc trò chuyện nào khớp “{q}”.</p> : <MessagesEmpty variant="none" />)}
+          (q ? (
+            <p className="p-6 text-center text-sm text-muted-foreground">Không có cuộc trò chuyện nào khớp “{q}”.</p>
+          ) : (
+            <div data-inbox-empty className="md:hidden">
+              <MessagesEmpty variant="none" audience={basePath.startsWith('/instructor') ? 'instructor' : 'student'} />
+            </div>
+          ))}
         {status === 'ready' && items.length > 0 && (
           <ul>
             {items.map((c) => {

@@ -111,7 +111,7 @@ describe('Revenue & payouts (e2e)', () => {
   describe('payout-account', () => {
     it('chưa xác minh → GET verified=false; PUT → 403', async () => {
       const res = await call('get', '/api/instructor/payout-account', unverified.cookie).expect(200);
-      expect(res.body).toEqual({ verified: false, account: null });
+      expect(res.body).toEqual({ verified: false, account: null, identityName: null });
       const put = await call('put', '/api/instructor/payout-account', unverified.cookie).send(BANK).expect(403);
       expect(put.body.code).toBe('INSTRUCTOR_NOT_VERIFIED');
     });
@@ -120,7 +120,7 @@ describe('Revenue & payouts (e2e)', () => {
       const res = await call('put', '/api/instructor/payout-account', rich.cookie)
         .send({ ...BANK, bankAccountName: '  Nguyễn  Văn Đức ' })
         .expect(200);
-      expect(res.body).toEqual({ verified: true, account: { ...BANK, bankAccountName: 'NGUYEN VAN DUC' } });
+      expect(res.body).toMatchObject({ verified: true, account: { ...BANK, bankAccountName: 'NGUYEN VAN DUC' } });
     });
 
     it('đổi sang TK khác → thông báo + email; gửi lại y hệt → không báo', async () => {
