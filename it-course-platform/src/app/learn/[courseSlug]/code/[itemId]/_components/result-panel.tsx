@@ -34,7 +34,7 @@ export function IoBlock({ label, value, tone }: { label: string; value: string; 
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <pre
         className={cn(
-          'max-h-40 overflow-auto rounded-md bg-muted px-2.5 py-1.5 font-mono text-xs break-all whitespace-pre-wrap text-foreground',
+          'max-h-40 overflow-auto rounded-md bg-muted px-2.5 py-1.5 font-mono text-xs wrap-anywhere whitespace-pre-wrap text-foreground',
           tone === 'error' && 'text-destructive',
         )}
       >

@@ -1,15 +1,16 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Check, ChevronDown, CircleHelp, Code, ExternalLink, FileText, Paperclip, PlayCircle, type LucideIcon } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleHelp, Code, ExternalLink, Eye, FileText, Paperclip, PlayCircle, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { VideoPreviewDialog } from '@/app/instructor/(manage)/courses/[id]/manage/_components/curriculum/video-preview-dialog';
-import { Markdown } from '@/components/markdown';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getApprovalAssetUrl } from '@/lib/api/course-approvals';
 import { cn } from '@/lib/utils';
 import { type AssetRef, type CurriculumItem, type CurriculumSection, formatDuration, ITEM_TYPE_LABEL, type QuizDetail } from '@/types/curriculum';
 import { Panel } from '../../../_components/review-ui';
+import { ItemReviewSheet, type ReviewEntry } from './item-review-sheet';
 
 // Màu chỉ để phân loại nội dung (DESIGN: bài giảng primary, quiz tertiary, bài code cam đất).
 function kindOf(item: CurriculumItem): { icon: LucideIcon; className: string } {
@@ -24,22 +25,40 @@ const totalTime = (sec: number) => {
   return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ${m % 60 ? ` ${m % 60} phút` : ''}`;
 };
 
+// Quiz và bài code mở được trong ngăn kéo; viewed ở ReviewActions đếm theo cùng danh sách này.
+export const isReviewable = (item: CurriculumItem, quizzes: Record<string, QuizDetail>) => item.type === 'coding_exercise' || !!quizzes[item.id];
+
 // Giáo trình để người duyệt xem trước. Asset lấy qua URL ký của admin.
 export function CurriculumReview({
   approvalId,
   sections,
   quizzes,
+  viewed,
+  onView,
 }: {
   approvalId: string;
   sections: CurriculumSection[];
   quizzes: Record<string, QuizDetail>;
+  viewed: ReadonlySet<string>;
+  onView: (itemId: string) => void;
 }) {
   const [video, setVideo] = useState<AssetRef | null>(null);
   // useCallback: loadUrl nằm trong deps effect của Player, đổi tham chiếu sẽ tải lại video.
   const loadUrl = useCallback((assetId: string) => getApprovalAssetUrl(approvalId, assetId), [approvalId]);
-  const [openQuiz, setOpenQuiz] = useState<string | null>(null);
+  // Tách id khỏi open: lúc ngăn kéo trượt ra vẫn còn nội dung.
+  const [current, setCurrent] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  function view(itemId: string) {
+    setCurrent(itemId);
+    setSheetOpen(true);
+    onView(itemId);
+  }
 
   const items = sections.flatMap((s) => s.items);
+  const entries: ReviewEntry[] = sections
+    .flatMap((s) => s.items.map((item) => ({ item, section: s.title })))
+    .map((e, i) => ({ ...e, no: i + 1 }))
+    .filter((e) => isReviewable(e.item, quizzes));
   const videoSec = items.reduce((t, i) => t + (i.video ? i.durationSec : 0), 0);
   const count = (type: CurriculumItem['type']) => items.filter((i) => i.type === type).length;
   const summary = [
@@ -70,10 +89,15 @@ export function CurriculumReview({
   function renderItem(item: CurriculumItem, n: number) {
     const { icon: Icon, className } = kindOf(item);
     const quiz = quizzes[item.id];
-    const open = openQuiz === item.id;
+    const reviewable = isReviewable(item, quizzes);
+    const exercise = item.type === 'coding_exercise';
     const empty = item.type === 'lecture' && !item.video && !item.document;
     return (
-      <li key={item.id} className="flex flex-col gap-3 px-5 py-3">
+      <li
+        key={item.id}
+        className={cn('flex flex-col gap-3 px-5 py-3', reviewable && 'cursor-pointer transition-colors hover:bg-muted/60')}
+        onClick={reviewable ? () => view(item.id) : undefined}
+      >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className={cn('grid size-8 shrink-0 place-items-center rounded-md', className)}>
             <Icon className="size-4" aria-hidden />
@@ -82,17 +106,31 @@ export function CurriculumReview({
             <p className="text-sm font-medium text-pretty text-foreground">
               <span className="text-muted-foreground tabular-nums">{n}.</span> {item.title}
             </p>
-            <p className="text-xs text-muted-foreground">
-              {ITEM_TYPE_LABEL[item.type]}
-              {item.video && item.durationSec > 0 && (
-                <>
-                  {' · '}
-                  <span className="font-mono tabular-nums">{formatDuration(item.durationSec)}</span>
-                </>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="text-xs text-muted-foreground">
+                {ITEM_TYPE_LABEL[item.type]}
+                {item.video && item.durationSec > 0 && (
+                  <>
+                    {' · '}
+                    <span className="font-mono tabular-nums">{formatDuration(item.durationSec)}</span>
+                  </>
+                )}
+                {quiz && ` · ${quiz.questions.length} câu hỏi`}
+                {empty && <span className="font-medium text-warning"> · Chưa có nội dung</span>}
+              </p>
+              {exercise && (
+                <span className={cn('flex items-center gap-1 text-xs font-medium whitespace-nowrap', item.isPublished ? 'text-success' : 'text-warning')}>
+                  {item.isPublished ? <CircleCheck className="size-3.5" aria-hidden /> : <TriangleAlert className="size-3.5" aria-hidden />}
+                  {item.isPublished ? 'Đã kiểm lời giải' : 'Chưa kiểm lời giải'}
+                </span>
               )}
-              {quiz && ` · ${quiz.questions.length} câu hỏi`}
-              {empty && <span className="font-medium text-warning"> · Chưa có nội dung</span>}
-            </p>
+              {viewed.has(item.id) && (
+                <Badge variant="info">
+                  <Eye aria-hidden />
+                  Đã xem
+                </Badge>
+              )}
+            </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {item.video && (
@@ -107,10 +145,10 @@ export function CurriculumReview({
                 Mở PDF
               </Button>
             )}
-            {quiz && (
-              <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpenQuiz(open ? null : item.id)}>
-                <ChevronDown data-icon="inline-start" className={cn('transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
-                {open ? 'Ẩn câu hỏi' : 'Xem câu hỏi'}
+            {reviewable && (
+              // Không gắn onClick: cú bấm nổi lên <li>, cả hàng là vùng mở.
+              <Button size="sm" variant="outline" className="max-sm:h-11">
+                {quiz ? 'Xem câu hỏi' : 'Xem đề và test'}
               </Button>
             )}
           </div>
@@ -132,35 +170,6 @@ export function CurriculumReview({
               </li>
             ))}
           </ul>
-        )}
-
-        {quiz && open && (
-          <ol className="ml-11 flex flex-col gap-4 border-l py-1 pl-4">
-            {quiz.questions.length === 0 && <li className="text-sm text-muted-foreground">Quiz chưa có câu hỏi.</li>}
-            {quiz.questions.map((q, qi) => (
-              <li key={q.id} className="flex flex-col gap-2">
-                <div className="flex gap-2 text-sm">
-                  <span className="font-semibold text-foreground tabular-nums">{qi + 1}.</span>
-                  <Markdown className="min-w-0 flex-1">{q.stem}</Markdown>
-                </div>
-                <ul className="flex flex-col gap-1 pl-5">
-                  {q.options.map((o) => (
-                    <li key={o.id} className="flex flex-col gap-0.5 text-sm">
-                      <span className={cn('flex items-start gap-2', o.isCorrect ? 'font-medium text-success' : 'text-foreground')}>
-                        {o.isCorrect ? (
-                          <Check className="mt-0.5 size-4 shrink-0" aria-label="Đáp án đúng" />
-                        ) : (
-                          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden />
-                        )}
-                        <span className="min-w-0">{o.content}</span>
-                      </span>
-                      {o.explanation && <p className="pl-6 text-xs text-muted-foreground">{o.explanation}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
         )}
       </li>
     );
@@ -192,6 +201,15 @@ export function CurriculumReview({
           ))
         )}
       </Panel>
+      <ItemReviewSheet
+        approvalId={approvalId}
+        entries={entries}
+        quizzes={quizzes}
+        itemId={current}
+        open={sheetOpen}
+        onSelect={view}
+        onClose={() => setSheetOpen(false)}
+      />
       <VideoPreviewDialog asset={video} onClose={() => setVideo(null)} loadUrl={loadUrl} />
     </>
   );
