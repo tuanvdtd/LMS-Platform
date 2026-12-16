@@ -11,6 +11,15 @@ export const SKILL_BANK_TOPICS = [
   'html', 'css', 'javascript', 'typescript', 'react', 'nextjs', 'nodejs', 'sql', 'python', 'docker', 'git',
   'postgresql', 'java', 'kubernetes',
   'linux', 'data-structures', 'machine-learning',
+  'amazon-aws', 'pandas', 'software-architecture',
+  'automation-testing', 'data-analysis',
+  'devops', 'data-engineering', 'large-language-models',
+  'algorithms', 'c-plus-plus', 'deep-learning',
+  'react-native', 'kotlin', 'playwright',
+  'spring-framework', 'system-design-interview', 'pytest',
+  'pytorch', 'fastapi', 'dart-programming-language',
+  'google-flutter', 'apache-kafka', 'retrieval-augmented-generation',
+  'c-sharp', 'unity',
 ] as const;
 export const PER_TOPIC = 40;
 
@@ -38,6 +47,83 @@ export const SKILL_DOMAINS: Partial<Record<string, readonly string[]>> = {
   'data-structures': ['Complexity analysis', 'Linear structures', 'Hash tables', 'Trees & heaps', 'Graphs', 'Sorting & searching'],
   'machine-learning': [
     'Fundamentals & generalization', 'Data preparation & features', 'Supervised algorithms', 'Model evaluation', 'Unsupervised learning',
+  ],
+  'amazon-aws': ['IAM & security', 'Compute & scaling', 'Storage', 'VPC & networking', 'Databases & messaging'],
+  pandas: [
+    'Selection & indexing', 'Missing data & dtypes', 'Alignment & transformation', 'GroupBy & aggregation', 'Merging & reshaping', 'Time series',
+  ],
+  'software-architecture': [
+    'Coupling & design principles', 'Architectural styles', 'Data & consistency', 'Communication & integration', 'Quality attributes & trade-offs',
+  ],
+  'automation-testing': ['Test strategy & levels', 'Test design techniques', 'Isolation & test doubles', 'UI & API automation', 'Reliability & CI'],
+  'data-analysis': [
+    'Descriptive statistics', 'Data quality & preparation', 'Metrics & segmentation', 'Experiments & inference', 'Visualization & communication',
+  ],
+  devops: ['CI/CD pipelines', 'Deployment & release strategies', 'Infrastructure as code & configuration', 'Monitoring & observability', 'Reliability & security'],
+  'data-engineering': ['Data modeling & warehousing', 'Batch pipelines & orchestration', 'Streaming & CDC', 'Storage formats & performance', 'Data quality & governance'],
+  'large-language-models': ['Tokens & transformer basics', 'Inference & sampling', 'Prompting & tool use', 'RAG & embeddings', 'Evaluation, fine-tuning & safety'],
+  algorithms: ['Divide & conquer', 'Greedy', 'Dynamic programming', 'Graph algorithms', 'Backtracking & intractability'],
+  'c-plus-plus': [
+    'Types & references', 'Memory & undefined behavior', 'Classes & polymorphism',
+    'RAII & smart pointers', 'Move semantics & value categories', 'Templates & standard library',
+  ],
+  'deep-learning': [
+    'Neural networks & backpropagation', 'Optimization & initialization', 'Regularization & normalization',
+    'Convolutional networks', 'Sequence models & transfer learning',
+  ],
+  'react-native': [
+    'Core components & styling', 'Flexbox layout', 'Lists & rendering performance', 'Navigation & app lifecycle', 'Platform, storage & release',
+  ],
+  kotlin: [
+    'Null safety & types', 'Functions & lambdas', 'Classes & objects', 'Collections & sequences', 'Generics & delegation', 'Coroutines & Flow',
+  ],
+  playwright: [
+    'Locators & strictness', 'Actions & auto-waiting', 'Assertions',
+    'Fixtures, hooks & isolation', 'Network & authentication', 'Configuration, parallelism & debugging',
+  ],
+  'spring-framework': [
+    'IoC container & beans', 'Configuration & profiles', 'Spring MVC & REST',
+    'Data access & transactions', 'AOP & proxies', 'Testing',
+  ],
+  'system-design-interview': [
+    'Requirements & estimation', 'Load balancing & caching', 'Data partitioning & replication',
+    'Async processing & real-time delivery', 'Common designs',
+  ],
+  pytest: [
+    'Discovery & running', 'Assertions & exceptions', 'Fixtures', 'Parametrization',
+    'Markers & configuration', 'Monkeypatching & built-in fixtures',
+  ],
+  pytorch: [
+    'Tensors & broadcasting', 'Autograd', 'nn.Module & layers',
+    'Training loop & optimizers', 'Data loading', 'Saving, devices & inference',
+  ],
+  fastapi: [
+    'Path operations & parameters', 'Request bodies & validation', 'Responses & errors',
+    'Dependencies', 'Async & background work', 'Security, middleware & testing',
+  ],
+  'dart-programming-language': [
+    'Null safety & types', 'Functions & collections', 'Classes & constructors',
+    'Mixins, generics & extensions', 'Records, patterns & enums', 'Async & streams',
+  ],
+  'google-flutter': [
+    'Widgets & composition', 'Layout & constraints', 'State & lifecycle',
+    'Lists, navigation & input', 'Async UI', 'Testing & performance',
+  ],
+  'apache-kafka': [
+    'Topics, partitions & logs', 'Producers', 'Consumers & groups',
+    'Replication & durability', 'Delivery semantics & operations',
+  ],
+  'retrieval-augmented-generation': [
+    'Ingestion & chunking', 'Embeddings & vector search', 'Hybrid search & reranking',
+    'Prompting & grounding', 'Evaluation & operations',
+  ],
+  'c-sharp': [
+    'Types & null safety', 'Methods & delegates', 'Classes, records & interfaces',
+    'Collections & LINQ', 'Exceptions & resource management', 'Async & concurrency',
+  ],
+  unity: [
+    'GameObjects & components', 'Script lifecycle & timing', 'Physics & collisions',
+    'Transforms, input & coordinates', 'Coroutines, assets & performance',
   ],
 };
 // Strict: mỗi domain đủ câu để sau này ước lượng được từng phần.
