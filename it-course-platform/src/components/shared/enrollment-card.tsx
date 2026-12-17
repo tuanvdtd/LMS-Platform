@@ -44,7 +44,7 @@ export function EnrollmentCard({ enrollment: e }: { enrollment: MyEnrollment }) 
                 <span className="font-mono text-sm font-semibold text-foreground tabular-nums">{pct}%</span>
                 {e.itemsTotal > 0 && <> · Bài <Num>{e.itemsDone}</Num>/<Num>{e.itemsTotal}</Num></>}
               </span>
-              <span>{e.lastAccessedAt ? `Học ${timeAgo(e.lastAccessedAt).toLowerCase()}` : 'Chưa bắt đầu'}</span>
+              <span>{pct > 0 && e.lastAccessedAt ? `Học ${timeAgo(e.lastAccessedAt).toLowerCase()}` : 'Chưa học bài nào'}</span>
             </div>
             <div
               role="progressbar"
@@ -52,7 +52,7 @@ export function EnrollmentCard({ enrollment: e }: { enrollment: MyEnrollment }) 
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label={`Đã học ${pct}%`}
-              className="h-2 overflow-hidden rounded-full bg-secondary"
+              className="h-2 overflow-hidden rounded-full bg-secondary dark:bg-border"
             >
               <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
             </div>

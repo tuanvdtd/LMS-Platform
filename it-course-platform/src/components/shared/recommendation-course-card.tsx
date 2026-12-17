@@ -36,7 +36,7 @@ function ReasonBody({ reason }: { reason: Reason }) {
     return (
       <>
         <p className="text-xs text-secondary-foreground">
-          {reason.blockedTopic ? <>Nên vững trước khi học <B>{topicShortName(reason.blockedTopic.name)}</B></> : 'Gợi ý vì kỹ năng này của bạn còn thấp'}
+          {reason.blockedTopic ? <>Nên vững trước khi học <B>{topicShortName(reason.blockedTopic.name)}</B></> : 'Bạn chưa vững kỹ năng này'}
         </p>
         <SkillMeter topic={topicShortName(reason.topic.name)} pct={reason.pct} />
       </>

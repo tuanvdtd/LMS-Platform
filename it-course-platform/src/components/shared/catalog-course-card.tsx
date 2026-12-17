@@ -16,7 +16,7 @@ const Num = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function CourseRating({ course }: { course: CourseCard }) {
-  if (course.ratingCount === 0) return <span className="text-xs text-muted-foreground">Chưa có đánh giá</span>;
+  if (course.ratingCount === 0) return <span className="text-xs/5 text-muted-foreground">Chưa có đánh giá</span>;
   return (
     <span className="flex items-center gap-1 text-sm">
       <Star className="size-3.5 fill-rating text-rating" aria-hidden />

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { unmeasuredTopics } from './recommendations.ts';
+import { continueLearning, unmeasuredTopics, withoutSeen } from './recommendations.ts';
 
 const t = (name: string) => ({ id: name, slug: name, name });
 
@@ -14,4 +14,16 @@ test('unmeasuredTopics: gom tên không trùng, bỏ qua lý do khác gap', () =
     ]),
     ['JavaScript', 'HTML'],
   );
+});
+
+test('continueLearning: bỏ khoá đã xong, khoá có tiến độ đứng trước khoá 0%, giữ thứ tự API', () => {
+  const e = (id: string, progressPct: string, completedAt: string | null = null) => ({ id, progressPct, completedAt });
+  assert.deepEqual(
+    continueLearning([e('a', '58.33'), e('b', '0'), e('c', '30'), e('d', '100', '2026-08-02'), e('e', '0.00'), e('f', '0.4')]).map((x) => x.id),
+    ['a', 'c', 'f', 'b', 'e'],
+  );
+});
+
+test('withoutSeen: bỏ khoá đã ghi danh hoặc đã gợi ý, giữ thứ tự', () => {
+  assert.deepEqual(withoutSeen([{ id: 'a' }, { id: 'b' }, { id: 'c' }], ['b', 'x']), [{ id: 'a' }, { id: 'c' }]);
 });
