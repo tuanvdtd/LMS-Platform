@@ -1,64 +1,63 @@
 import Link from 'next/link';
 import { MASTERY_COLOR, MASTERY_LABEL, layoutSkillGraph, masteryLevel } from '@/lib/skills';
-import type { SkillsOverview } from '@/types/skills';
+import { cn } from '@/lib/utils';
+import type { SkillEdge, SkillTopic } from '@/types/skills';
 
-const W = 136, H = 60, GX = 56, GY = 16;
+const H = 68, GY = 16, GAP = 0.4;
 
-export function SkillGraph({ topics, edges }: Pick<SkillsOverview, 'topics' | 'edges'>) {
-  const sorted = [...topics].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-  const pos = new Map(layoutSkillGraph(sorted.map((t) => t.id), edges).map((p) => [p.id, p]));
+// Toạ độ ngang tính theo % để sơ đồ giãn hết bề ngang khung; đường nối vẽ trong cùng hệ 0–100.
+export function SkillGraph({ topics, edges, nextId }: { topics: SkillTopic[]; edges: SkillEdge[]; nextId?: string }) {
+  const pos = new Map(layoutSkillGraph(topics.map((t) => t.id), edges).map((p) => [p.id, p]));
   const layers = Math.max(...[...pos.values()].map((p) => p.layer)) + 1;
   const rows = Math.max(...[...pos.values()].map((p) => p.row)) + 1;
-  const width = layers * (W + GX) - GX;
+  const w = 100 / (layers * (1 + GAP) - GAP);
   const height = rows * (H + GY) - GY;
-  const at = (id: string) => ({ x: pos.get(id)!.layer * (W + GX), y: pos.get(id)!.row * (H + GY) });
+  const at = (id: string) => ({ x: pos.get(id)!.layer * w * (1 + GAP), y: pos.get(id)!.row * (H + GY) });
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5" aria-labelledby="graph-title">
-      <h2 id="graph-title" className="mb-4 font-bold text-foreground">Sơ đồ lộ trình kỹ năng</h2>
-      <div className="overflow-x-auto p-1">
-        <div className="relative" style={{ width, height, minWidth: width }}>
-          <svg width={width} height={height} className="absolute inset-0" aria-hidden>
-            {edges.filter((e) => pos.has(e.topicId) && pos.has(e.requiresId)).map((e) => {
-              const a = at(e.requiresId), b = at(e.topicId);
-              const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mx = (x1 + x2) / 2;
-              return (
-                <path key={`${e.requiresId}-${e.topicId}`} d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`}
-                  fill="none" stroke="var(--border)" strokeWidth={2} />
-              );
-            })}
-          </svg>
-          {sorted.map((t) => {
-            const { x, y } = at(t.id);
-            const level = t.pct === null ? null : masteryLevel(t.pct);
-            const status = level ? `${t.pct}% ${MASTERY_LABEL[level]}` : 'Chưa đo';
+    <div className="-m-1 overflow-x-auto p-1">
+      <div className="relative" style={{ height, minWidth: layers * 246 }}>
+        <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
+          {edges.filter((e) => pos.has(e.topicId) && pos.has(e.requiresId)).map((e) => {
+            const a = at(e.requiresId), b = at(e.topicId);
+            const x1 = a.x + w, y1 = a.y + H / 2, y2 = b.y + H / 2, mx = (x1 + b.x) / 2;
             return (
-              <Link
-                key={t.id}
-                href={`/skills/${t.slug}`}
-                aria-label={`${t.name} — ${status}`}
-                className="absolute flex flex-col justify-center rounded-xl border-2 bg-card px-3 outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50"
-                style={{ left: x, top: y, width: W, height: H, borderColor: level ? MASTERY_COLOR[level] : 'var(--border)' }}
-              >
-                <span className="line-clamp-2 text-xs font-semibold leading-tight text-foreground">{t.name}</span>
-                <span className={level ? 'font-mono text-xs font-bold text-foreground' : 'text-xs text-muted-foreground'}>
-                  {level ? `${t.pct}%` : 'Chưa đo'}
-                </span>
-              </Link>
+              <path key={`${e.requiresId}-${e.topicId}`} d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${b.x} ${y2}`}
+                fill="none" stroke="var(--input)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
             );
           })}
-        </div>
+        </svg>
+        {topics.map((t) => {
+          const { x, y } = at(t.id);
+          const level = t.pct === null ? null : masteryLevel(t.pct);
+          const isNext = t.id === nextId;
+          const status = level
+            ? <>{t.pct}%<span className="max-xl:sr-only"> · {MASTERY_LABEL[level]}</span></>
+            : isNext ? 'Nên đo tiếp' : 'Chưa đo';
+          return (
+            <Link
+              key={t.id}
+              href={`/skills/${t.slug}`}
+              className={cn(
+                'absolute flex flex-col justify-center gap-2 rounded-xl border bg-card px-4 outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50',
+                isNext && 'border-primary bg-primary-soft',
+                !level && !isNext && 'border-dashed border-input',
+              )}
+              style={{ left: `${x}%`, top: y, width: `${w}%`, height: H }}
+            >
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="truncate text-sm font-semibold text-foreground">{t.name}</span>
+                <span className={cn('shrink-0 text-xs', isNext ? 'font-semibold text-primary' : 'text-muted-foreground')}>{status}</span>
+              </span>
+              {level && (
+                <span className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
+                  <span className="block h-full rounded-full" style={{ width: `${t.pct}%`, background: MASTERY_COLOR[level] }} />
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        {([['strong', 'Vững (≥ 70%)'], ['mid', 'Trung bình (40–69%)'], ['weak', 'Yếu (< 40%)']] as const).map(([k, label]) => (
-          <li key={k} className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full" style={{ background: MASTERY_COLOR[k] }} aria-hidden />{label}
-          </li>
-        ))}
-        <li className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full border-2 border-border" aria-hidden />Chưa đo
-        </li>
-      </ul>
-    </section>
+    </div>
   );
 }

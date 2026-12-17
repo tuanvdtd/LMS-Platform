@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 import { isStaff } from '@/lib/instructor-role';
 import { useCartStore } from '@/lib/cart-store';
+import { useEnrollmentStore } from '@/lib/enrollment-store';
 import { loginUrlFor, parseAction, withoutAction, type ResumeAction } from '@/lib/resume-action';
 import { apiMessage, enroll, getBuyStatus, previewCoupon, startCheckout } from '@/lib/api/checkout';
 import type { CouponPreview, CourseBuyStatus } from '@/types/checkout';
@@ -75,6 +76,7 @@ export function BuyBox({ course }: Props) {
   const doEnroll = () =>
     run('enroll', async () => {
       await enroll(course.id, coupon?.type === 'free' ? code : undefined);
+      useEnrollmentStore.getState().load().catch(() => {});
       toast.success('Đã ghi danh');
       router.push('/my-learning');
     });

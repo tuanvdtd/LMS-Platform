@@ -8,13 +8,12 @@ import { CourseCardSkeleton } from '@/components/skeletons/course-card-skeleton'
 import { Skeleton } from '@/components/ui/skeleton';
 import { RecommendationCourseCard } from '@/components/shared/recommendation-course-card';
 import { buttonVariants } from '@/components/ui/button';
-import { getMyEnrollments } from '@/lib/api/checkout';
 import { authClient } from '@/lib/auth-client';
+import { useEnrollmentStore } from '@/lib/enrollment-store';
 import { isStaff } from '@/lib/instructor-role';
 import { getPreferences } from '@/lib/api/preferences';
 import { getRecommendations } from '@/lib/api/recommendations';
 import { unmeasuredTopics } from '@/lib/recommendations';
-import type { MyEnrollment } from '@/types/checkout';
 import { OCCUPATION_LABEL, type Preferences } from '@/types/preferences';
 import type { RecommendationGroup } from '@/types/recommendations';
 import { COURSE_GRID } from '@/components/shared/catalog-course-card';
@@ -23,7 +22,7 @@ const CONTINUE_LIMIT = 4;
 
 // Mỗi khối tự ẩn khi lỗi / rỗng: trang chủ vẫn còn "Khoá nổi bật".
 export function PersonalHome() {
-  const [enrollments, setEnrollments] = useState<MyEnrollment[]>([]);
+  const enrollments = useEnrollmentStore((s) => s.enrollments);
   const [groups, setGroups] = useState<RecommendationGroup[] | null>(null);
   const [prefs, setPrefs] = useState<Preferences | null>(null);
   const { data: session, isPending } = authClient.useSession();
@@ -31,7 +30,7 @@ export function PersonalHome() {
 
   useEffect(() => {
     if (isPending || staff) return;
-    getMyEnrollments().then(setEnrollments, () => undefined);
+    useEnrollmentStore.getState().load().catch(() => {});
     // Lỗi → coi như rỗng để bỏ khung giữ chỗ.
     getRecommendations().then(setGroups, () => setGroups([]));
     getPreferences().then(setPrefs, () => undefined);
@@ -39,10 +38,7 @@ export function PersonalHome() {
 
   if (staff) return null;
 
-  const continuing = enrollments
-    .filter((e) => !e.completedAt)
-    .sort((a, b) => (b.lastAccessedAt ?? '').localeCompare(a.lastAccessedAt ?? ''))
-    .slice(0, CONTINUE_LIMIT);
+  const continuing = (enrollments ?? []).filter((e) => !e.completedAt).slice(0, CONTINUE_LIMIT);
   // Chỉ mời khi chắc chắn chưa có mục tiêu (đã tải xong preferences), tránh nháy lúc đang tải.
   // Nhóm "học viên như bạn cũng học" và "gần giống khoá vừa học" chỉ dựa vào khoá đã học: vẫn mời chọn mục tiêu để có gợi ý theo nghề/kỹ năng.
   const askGoal =

@@ -49,6 +49,7 @@ export function CatalogListing({
   stats,
   nav,
   intro,
+  heroAside,
   resultsTitle,
 }: Scope & {
   title: string;
@@ -57,6 +58,7 @@ export function CatalogListing({
   stats?: { label: string; value: string }[];
   nav?: React.ReactNode;
   intro?: React.ReactNode;
+  heroAside?: React.ReactNode;
   resultsTitle: string;
 }) {
   // Ô số liệu bằng 0 ("Khoá học 0") không nói gì, chỉ làm trang trông trống hơn.
@@ -91,22 +93,27 @@ export function CatalogListing({
             </ol>
           </nav>
 
-          <h1 className="mt-4 max-w-3xl text-2xl font-bold tracking-tight break-words text-balance text-foreground md:text-[2rem]">
-            {title}
-          </h1>
-          {/* Mô tả ẩn trên điện thoại: tiêu đề + số liệu đủ ngữ cảnh, danh sách khoá lên sớm hơn. */}
-          {description && <p className="mt-2 hidden max-w-2xl text-base text-pretty text-muted-foreground sm:block">{description}</p>}
+          <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0">
+              <h1 className="max-w-3xl text-2xl font-bold tracking-tight break-words text-balance text-foreground md:text-[2rem]">
+                {title}
+              </h1>
+              {/* Mô tả ẩn trên điện thoại: tiêu đề + số liệu đủ ngữ cảnh, danh sách khoá lên sớm hơn. */}
+              {description && <p className="mt-2 hidden max-w-2xl text-base text-pretty text-muted-foreground sm:block">{description}</p>}
 
-          {/* Số liệu là một dòng chữ dưới tiêu đề, không phải ô thẻ: vài con số không đáng chiếm một hàng tile. */}
-          {shownStats && shownStats.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-              {shownStats.map((s) => (
-                <li key={s.label}>
-                  <span className="font-semibold text-foreground tabular-nums">{s.value}</span> {s.label.toLowerCase()}
-                </li>
-              ))}
-            </ul>
-          )}
+              {/* Số liệu là một dòng chữ dưới tiêu đề, không phải ô thẻ: vài con số không đáng chiếm một hàng tile. */}
+              {shownStats && shownStats.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+                  {shownStats.map((s) => (
+                    <li key={s.label}>
+                      <span className="font-semibold text-foreground tabular-nums">{s.value}</span> {s.label.toLowerCase()}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {heroAside}
+          </div>
         </div>
       </section>
 

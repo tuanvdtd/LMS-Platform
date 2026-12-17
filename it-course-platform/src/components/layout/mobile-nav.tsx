@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { Bell, ChevronLeft, ChevronRight, CircleUser, LogOut, Menu, MessageCircle, Moon, PenLine, ShieldCheck, Sun, User, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { categoryHref, topicHref } from '@/lib/category-links';
+import { categoryHref, topicHref, topicShortName } from '@/lib/category-links';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useNotificationStore } from '@/lib/notification-store';
@@ -219,7 +219,7 @@ export function MobileNav({
                 <SectionTitle>Các chủ đề phổ biến</SectionTitle>
                 {l2.topics.map((t) => (
                   <Link key={t.slug} href={topicHref(t.slug)} onClick={close} className="block px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
-                    {t.name}
+                    {topicShortName(t.name)}
                   </Link>
                 ))}
               </>

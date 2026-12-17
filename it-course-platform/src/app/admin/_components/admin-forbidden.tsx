@@ -1,38 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { ClipboardCheck, Home } from 'lucide-react';
-import { toast } from 'sonner';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import { AccountLine } from '@/components/shared/account-line';
 import { ErrorScreen } from '@/components/shared/error-screen';
-import { authClient } from '@/lib/auth-client';
-
-function AccountLine({ email }: { email: string }) {
-  const [pending, setPending] = useState(false);
-
-  async function switchAccount() {
-    setPending(true);
-    const { error } = await authClient.signOut().catch(() => ({ error: true }));
-    if (error) {
-      setPending(false);
-      toast.error('Đăng xuất thất bại, thử lại');
-      return;
-    }
-    window.location.replace(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
-  }
-
-  return (
-    <>
-      <p>
-        Bạn đang đăng nhập bằng <span className="inline-block max-w-full font-medium break-all text-foreground">{email}.</span>
-      </p>
-      <Button variant="link" size="sm" isLoading={pending} onClick={switchAccount} className="mx-auto mt-1 flex text-sm">
-        Đổi tài khoản
-      </Button>
-    </>
-  );
-}
 
 export function OutsiderForbidden({ user }: { user: { email: string } }) {
   return (

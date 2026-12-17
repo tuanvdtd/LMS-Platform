@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { categoryHref, topicHref } from '@/lib/category-links';
+import { categoryHref, topicHref, topicShortName } from '@/lib/category-links';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { CategoryNode } from '@/types';
@@ -83,7 +83,7 @@ export function ExploreMenu({ categories }: { categories: CategoryNode[] }) {
               <MenuColumn level={3} title="Các chủ đề phổ biến">
                 {l2.topics.map((t) => (
                   <MenuRow key={t.slug} href={topicHref(t.slug)} onNavigate={close} parentLevel={2}>
-                    {t.name}
+                    {topicShortName(t.name)}
                   </MenuRow>
                 ))}
               </MenuColumn>

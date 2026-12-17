@@ -8,6 +8,7 @@ export interface SkillTopic {
   id: string;
   slug: string;
   name: string;
+  category: string | null;
   pct: number | null;
   answerCount: number;
   nextAvailableAt: string | null;
@@ -17,6 +18,7 @@ export interface SkillEdge { topicId: string; requiresId: string }
 export interface SkillsOverview {
   profile: { occupation: Occupation | null; level: LearnerLevel | null };
   topics: SkillTopic[];
+  suggestedTopicIds: string[];
   history: { topicId: string; at: string; pct: number }[];
   edges: SkillEdge[];
 }

@@ -7,6 +7,7 @@ import { CircleX, Loader2 } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { getOrderBySession } from '@/lib/api/checkout';
 import { useCartStore } from '@/lib/cart-store';
+import { useEnrollmentStore } from '@/lib/enrollment-store';
 import { cn } from '@/lib/utils';
 import type { SessionOrder } from '@/types/checkout';
 import { Receipt } from './receipt';
@@ -36,7 +37,10 @@ export function SuccessView() {
           setOrder(o);
           if (o.status === 'pending') retry();
           // Thanh toán xong BE đã xoá các khoá khỏi giỏ, badge trên header phải tải lại
-          if (o.status === 'paid') useCartStore.getState().refresh().catch(() => {});
+          if (o.status === 'paid') {
+            useCartStore.getState().refresh().catch(() => {});
+            useEnrollmentStore.getState().load().catch(() => {});
+          }
         },
         () => { if (!cancelled) retry(); }, // lỗi mạng/tạm thời ≠ thanh toán thất bại
       );

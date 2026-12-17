@@ -1,7 +1,7 @@
 // File thuần, không import alias → test bằng node:test.
 
 // Gộp dấu giống chỉ mục ở back-end để gõ "hoc" vẫn tô được "Học".
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd');
+export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd');
 
 export type Piece = { text: string; hit: boolean };
 

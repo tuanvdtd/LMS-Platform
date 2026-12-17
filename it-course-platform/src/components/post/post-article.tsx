@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, MessageCircle } from 'lucide-react';
+import { topicShortName } from '@/lib/category-links';
 import { CatalogCourseCard } from '@/components/shared/catalog-course-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
@@ -78,7 +79,7 @@ function Topics({ post }: { post: PostDetail }) {
             href={`/blog?topic=${t.slug}`}
             className="inline-flex h-7 items-center rounded-full bg-primary-soft px-3 text-xs font-semibold text-primary outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            {t.name}
+            {topicShortName(t.name)}
           </Link>
         </li>
       ))}

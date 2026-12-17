@@ -12,13 +12,14 @@ import {
 import { CatalogListingSkeleton } from '@/components/skeletons/catalog-listing-skeleton';
 import { listCourses } from '@/lib/api/catalog';
 import { getCategoryTree } from '@/lib/api/categories';
-import { categoryHref, topicHref } from '@/lib/category-links';
+import { categoryHref, topicHref, topicShortName } from '@/lib/category-links';
 import { parseCatalogParams } from '@/types/catalog';
+import { TopicSkill } from './_components/topic-skill';
 
 export async function generateMetadata({ params }: PageProps<'/topic/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const head = await listCourses({ page: 1, topic: slug, limit: 20 });
-  return { title: `${head?.topic?.name ?? 'Chủ đề'} | Aolumi` };
+  return { title: `${head?.topic ? topicShortName(head.topic.name) : 'Chủ đề'} | Aolumi` };
 }
 
 // Suspense ngoài: params/searchParams là runtime data, đọc bên trong boundary để điều hướng (đổi bộ lọc) không bị chặn.
@@ -37,7 +38,7 @@ async function Body({ params, searchParams }: PageProps<'/topic/[slug]'>) {
   const p = parseCatalogParams(sp);
   const head = await listCourses({ ...p, topic: slug, limit: 20 });
   if (head && !head.topic) notFound();
-  const name = head?.topic?.name ?? slug;
+  const name = head?.topic ? topicShortName(head.topic.name) : slug;
   const all = await listCourses(starterArgs({ topic: slug }));
 
   // Vị trí topic trong cây danh mục → breadcrumb đầy đủ + chủ đề liên quan (cùng danh mục con).
@@ -50,6 +51,7 @@ async function Body({ params, searchParams }: PageProps<'/topic/[slug]'>) {
       params={p}
       topic={slug}
       title={`Khoá học ${name}`}
+      heroAside={<TopicSkill slug={slug} />}
       stats={all ? [{ label: 'Khoá học', value: all.total.toLocaleString('vi-VN') }] : undefined}
       breadcrumb={[
         ...(parent && sub

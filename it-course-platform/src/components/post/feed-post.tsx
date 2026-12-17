@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
+import { topicShortName } from '@/lib/category-links';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
 import { fullTime, timeAgo } from '@/lib/time-ago';
@@ -11,7 +12,7 @@ import { ShareButton } from './share-button';
 const initial = (name: string) => name.trim().charAt(0).toUpperCase() || '?';
 
 // Hashtag chủ đề: bỏ phần giải nghĩa trong ngoặc ("DevOps (Phát triển và vận hành)" → "#DevOps").
-export const topicTag = (name: string) => `#${name.replace(/\s*\(.*\)\s*$/, '')}`;
+export const topicTag = (name: string) => `#${topicShortName(name)}`;
 
 // Một bài trong luồng /blog (kiểu bảng tin, không đóng khung thẻ): tác giả + thời gian, tiêu đề, mô tả, chủ đề, ảnh, hàng tương tác.
 // Server component; chỉ nút tim và nút chia sẻ chạy ở client.

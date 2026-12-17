@@ -39,12 +39,18 @@ export class SkillsService {
     await this.closeExpired(this.prisma, userId);
     const counts = await this.prisma.skillQuestion.groupBy({ by: ['topicId'], where: { archivedAt: null }, _count: { _all: true } });
     const open = counts.filter((c) => c._count._all >= elo.MIN_ACTIVE_QUESTIONS).map((c) => c.topicId);
-    const [profile, topics, skills, attempts] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { occupation: true, level: true } }),
+    const [user, topics, skills, attempts, occupationRows] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { occupation: true, level: true, targetTopics: { orderBy: { createdAt: 'asc' }, select: { topicId: true } } },
+      }),
       this.prisma.topic.findMany({
         where: { id: { in: open } },
         orderBy: { name: 'asc' },
-        select: { id: true, slug: true, name: true, prerequisites: { where: { id: { in: open } }, select: { id: true } } },
+        select: {
+          id: true, slug: true, name: true, prerequisites: { where: { id: { in: open } }, select: { id: true } },
+          categories: { orderBy: { position: 'asc' }, take: 1, select: { category: { select: { name: true } } } },
+        },
       }),
       this.prisma.userTopicSkill.findMany({ where: { userId, topicId: { in: open } } }),
       this.prisma.skillAttempt.findMany({
@@ -55,11 +61,22 @@ export class SkillsService {
           _count: { select: { answers: { where: { answeredAt: { not: null } } } } },
         },
       }),
+      this.prisma.occupationTopic.findMany({
+        where: { topicId: { in: open } }, orderBy: { position: 'asc' }, select: { occupation: true, topicId: true },
+      }),
     ]);
+    const { targetTopics, ...profile } = user;
+    const isOpen = new Set(open);
+    const suggested = [
+      ...occupationRows.filter((r) => r.occupation === profile.occupation).map((r) => r.topicId),
+      ...targetTopics.map((t) => t.topicId).filter((id) => isOpen.has(id)),
+    ];
     const now = Date.now();
     const skillOf = new Map(skills.map((s) => [s.topicId, s]));
     return {
       profile,
+      // Topic theo nghề (đúng thứ tự học của nghề) rồi tới topic tự chọn lúc khai sở thích.
+      suggestedTopicIds: [...new Set(suggested)],
       topics: topics.map((t) => {
         const s = skillOf.get(t.id);
         const next = s ? elo.nextAvailableAt(s.lastStartedAt) : null;
@@ -68,7 +85,7 @@ export class SkillsService {
         const answerCount = s ? s.answerCount - (cur?._count.answers ?? 0) : 0;
         const rating = cur ? cur.ratingBefore : s?.rating;
         return {
-          id: t.id, slug: t.slug, name: t.name,
+          id: t.id, slug: t.slug, name: t.name, category: t.categories[0]?.category.name ?? null,
           pct: rating !== undefined && answerCount > 0 ? elo.masteryPct(rating) : null,
           answerCount,
           nextAvailableAt: next && next.getTime() > now ? next.toISOString() : null,
