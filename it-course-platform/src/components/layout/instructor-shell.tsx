@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { authClient } from '@/lib/auth-client';
+import { initials } from '@/lib/initials';
 import { useMessageStore } from '@/lib/message-store';
 import { badgeText } from '@/lib/messages';
 import { cn } from '@/lib/utils';
@@ -266,7 +267,7 @@ function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
       <DropdownMenuTrigger render={<button type="button" aria-label="Menu tài khoản" className={cn('ml-1 shrink-0 rounded-full', FOCUS)} />}>
         <Avatar className="size-8">
           {user.image && <AvatarImage src={user.image} alt="" />}
-          <AvatarFallback className="text-xs">{user.name.slice(0, 2)}</AvatarFallback>
+          <AvatarFallback className="text-xs">{initials(user.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60">

@@ -203,7 +203,7 @@ export function TopicPicker({ value, onChange, error }: { value: Topic[]; onChan
                 <p className="px-1 text-xs text-muted-foreground">
                   {q.trim() && results && shown.length === 0
                     ? 'Không thấy chủ đề phù hợp.'
-                    : `Còn chọn được ${TOPICS_MAX - value.length} chủ đề. Dùng để lọc bài ở trang Blog.`}
+                    : `Còn chọn được ${TOPICS_MAX - value.length} chủ đề. Dùng để lọc bài ở trang Bài viết.`}
                 </p>
               </PopoverContent>
             </Popover>

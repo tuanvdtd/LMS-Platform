@@ -3,6 +3,15 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Khung học viên đã đăng nhập (data-member đặt trước lần vẽ đầu, xem lib/member-flag.ts) */
+@custom-variant member (html[data-member] &);
+/* Thanh dọc đang bung: chuột ở trong (chỉ thiết bị có chuột) hoặc focus bằng bàn phím */
+@custom-variant rail-open {
+  @media (hover: hover) {
+    &:is(.group\/rail:hover:not([data-shut]), .group\/rail:hover:not([data-shut]) *) { @slot; }
+  }
+  &:is(.group\/rail:has(:focus-visible), .group\/rail:has(:focus-visible) *) { @slot; }
+}
 
 /* Bóng mềm, có offset, ngả màu mực slate thay cho đen thuần: card nổi nhẹ khi hover, không thành viền mờ */
 @theme {
@@ -299,10 +308,49 @@
 [data-cover] ::selection { background: var(--cover-fg); color: var(--cover-bg); }
 
 
-/* Trang trạng thái toàn trang (404, không tìm thấy, không có quyền): chiếm trọn màn dưới header sticky (h-16 + viền 1px)
+/* Trang trạng thái toàn trang (404, không tìm thấy, không có quyền): chiếm trọn màn dưới header dính
    để nội dung căn giữa và footer nằm dưới mép màn, không bị kéo lên giữa trang. */
 @utility min-h-page {
-  min-height: calc(100dvh - 4rem - 1px);
+  min-height: calc(100dvh - var(--header-h) - var(--tabs-h));
+}
+
+/* Dính dưới header: header ẩn khi cuộn thì phần tử dính trượt lên cùng nhịp. */
+@utility top-header-* {
+  top: calc(var(--header-offset) + var(--spacing) * --value(integer));
+  transition: top 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* --header-h: chỗ header chiếm ở đầu trang. --header-offset: phần header đang che mép trên lúc này. --tabs-h: thanh tab dưới. */
+:root {
+  --header-h: calc(4rem + 1px);
+  --header-offset: 4rem;
+  --tabs-h: 0px;
+}
+html[data-member]:has([data-member-bar]) {
+  --header-h: 3.5rem;
+  --header-offset: 3.5rem;
+}
+@media (width < 64rem) {
+  html[data-member]:has([data-bottom-tabs]) {
+    --tabs-h: calc(3.75rem + env(safe-area-inset-bottom));
+    & body { padding-bottom: var(--tabs-h); }
+  }
+}
+@media (width >= 64rem) {
+  html[data-member]:has([data-member-bar]) {
+    --header-h: 4rem;
+    --header-offset: 4rem;
+    scrollbar-gutter: stable; /* trang ngắn không có thanh cuộn: giữ chỗ để thanh trên không xê dịch */
+    & body { padding-left: 4rem; }
+  }
+  /* Đang gõ tìm kiếm hoặc mở menu trên thanh thì không giấu. */
+  html[data-member][data-bar-hidden]:not(:has([data-member-bar] :is(:focus-visible, [aria-expanded='true']))) {
+    --header-offset: 0rem;
+    & [data-member-bar] { translate: 0 -100%; }
+  }
 }
 
 /* Khung trang giảng viên căn giữa: giữ chỗ thanh cuộn để trang ngắn và trang dài có tiêu đề cùng vị trí. */

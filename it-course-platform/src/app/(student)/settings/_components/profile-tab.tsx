@@ -17,6 +17,7 @@ import { apiMessage } from '@/lib/api/checkout';
 import { getMyProfile, updateMyProfile } from '@/lib/api/profile';
 import { authClient } from '@/lib/auth-client';
 import { COVER_TONE_LABEL, COVER_TONES, type MyProfile } from '@/types/profile';
+import { initials } from '@/lib/initials';
 
 const HEADLINE_MAX = 60;
 const BIO_MAX = 2000;
@@ -74,7 +75,7 @@ export function ProfileTab() {
           <Avatar className="-mt-8 size-20 ring-4 ring-background">
             {user.image && <AvatarImage src={user.image} alt="" />}
             <AvatarFallback className="bg-secondary text-2xl font-extrabold text-secondary-foreground">
-              {user.name.trim().charAt(0).toUpperCase() || '?'}
+              {initials(user.name)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1 basis-40">
@@ -196,7 +197,7 @@ export function ProfileTab() {
         </Row>
       </div>
 
-      <div className="sticky bottom-0 flex justify-end bg-background py-4">
+      <div className="sticky bottom-(--tabs-h) flex justify-end bg-background py-4">
         <Button type="submit" disabled={saving} aria-busy={saving}>
           {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
         </Button>

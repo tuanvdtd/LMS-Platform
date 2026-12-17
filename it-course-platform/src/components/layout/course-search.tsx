@@ -33,9 +33,11 @@ function Highlighted({ text, q }: { text: string; q: string }) {
 export function CourseSearch({
   className = 'flex',
   autoFocus,
+  leading,
   onSubmitted,
 }: {
   className?: string;
+  leading?: React.ReactNode; // nút gắn trong ô, trước icon kính lúp
   autoFocus?: boolean;
   onSubmitted?: () => void;
 }) {
@@ -128,7 +130,13 @@ export function CourseSearch({
       className={cn('relative', className)}
       role="search"
     >
-      <div className="flex h-11 w-full items-center gap-2.5 rounded-full border bg-muted/70 px-4 transition-colors focus-within:border-primary focus-within:bg-card focus-within:ring-3 focus-within:ring-ring/20 hover:bg-muted">
+      <div
+        className={cn(
+          'flex h-11 w-full items-center gap-2.5 rounded-full border bg-muted/70 transition-colors hover:bg-muted has-[input:focus]:border-primary has-[input:focus]:bg-card has-[input:focus]:ring-3 has-[input:focus]:ring-ring/20',
+          leading ? 'pr-4 pl-1' : 'px-4',
+        )}
+      >
+        {leading}
         <Search size={18} className="shrink-0 text-muted-foreground" aria-hidden />
         <Input
           ref={inputRef}

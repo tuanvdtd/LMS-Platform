@@ -55,7 +55,7 @@ export type ReportTargetDetail = {
 
 export const REPORT_PAGE_SIZE = 20;
 
-export const REPORT_TARGET_LABEL: Record<ReportTarget, string> = { course: 'Khoá học', post: 'Bài blog' };
+export const REPORT_TARGET_LABEL: Record<ReportTarget, string> = { course: 'Khoá học', post: 'Bài viết' };
 
 export const REPORT_HISTORY_LABEL: Record<string, string> = {
   course_remove: 'Gỡ khoá',

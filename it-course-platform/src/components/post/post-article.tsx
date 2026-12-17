@@ -8,6 +8,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { renderPostHtml } from '@/lib/post-html';
 import { cn } from '@/lib/utils';
 import type { PostDetail } from '@/types/post';
+import { initials } from '@/lib/initials';
 import { PostTree } from './post-body';
 import { EngagementCounts, postDate, PostRow } from './post-card';
 import { PostComments } from './post-comments';
@@ -17,7 +18,6 @@ import { PostToc } from './post-toc';
 // Trang đọc bài: đầu bài canh trái, ảnh bìa dải ngang 21:9,
 // cột chữ 68ch + mục lục chỉ mục lớn bên phải; cuối bài là tác giả kèm bài khác của họ, khoá liên quan, bài cùng chủ đề.
 const DAY = 24 * 3600 * 1000;
-const initial = (name: string) => name.trim().charAt(0).toUpperCase() || '?';
 
 function AuthorLine({ post }: { post: PostDetail }) {
   const a = post.author;
@@ -26,7 +26,7 @@ function AuthorLine({ post }: { post: PostDetail }) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
       <Avatar className="size-9">
         {a.image && <AvatarImage src={a.image} alt="" />}
-        <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initial(a.name)}</AvatarFallback>
+        <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
       </Avatar>
       {a.id ? (
         <Link
@@ -106,7 +106,7 @@ function Ending({ post, preview }: { post: PostDetail; preview: boolean }) {
         <div className="flex items-start gap-4">
           <Avatar className="size-14">
             {a.image && <AvatarImage src={a.image} alt="" />}
-            <AvatarFallback className="bg-secondary text-xl font-extrabold text-secondary-foreground">{initial(a.name)}</AvatarFallback>
+            <AvatarFallback className="bg-secondary text-xl font-extrabold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <h2 id="about-author" className="text-base font-bold text-foreground">
@@ -193,7 +193,7 @@ export function PostArticle({ post, actions, footer, preview = false }: { post: 
           <Ending post={post} preview={preview} />
           {footer && <div className="mt-10">{footer}</div>}
         </div>
-        <PostToc headings={headings.filter((h) => h.level === 2)} className="sticky top-24 hidden self-start lg:block" />
+        <PostToc headings={headings.filter((h) => h.level === 2)} className="sticky top-header-8 hidden self-start lg:block" />
       </div>
       {/* Drawer, mở bằng link "#comments": nằm ngoài luồng nội dung. */}
       {!preview && <PostComments slug={post.slug} postAuthorId={post.author.id} />}

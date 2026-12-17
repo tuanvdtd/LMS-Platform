@@ -8,6 +8,7 @@ import { MarkdownInput } from '@/components/markdown-input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { initials } from '@/lib/initials';
 import { fullTime, timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import { QA_BODY_MAX, type Answer, type QaAuthor, type Question } from '@/types/qa';
@@ -17,15 +18,6 @@ export type QaStatus = 'sent' | 'sending' | 'failed';
 export type LocalAnswer = Answer & { key: string; status: QaStatus; replyToAnswerId?: string };
 export type LocalQuestion = Omit<Question, 'answers'> & { key: string; status: QaStatus; answers: LocalAnswer[] };
 type Comment = { id: string; body: string; createdAt: string; author: QaAuthor; status: QaStatus; canDelete: boolean };
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((w) => w.match(/\p{L}/u)?.[0] ?? '')
-    .filter(Boolean)
-    .slice(-2)
-    .join('')
-    .toUpperCase();
 
 const DOM_ID = (key: string) => `qa-${key}`;
 

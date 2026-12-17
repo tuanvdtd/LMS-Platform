@@ -267,7 +267,7 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
         description={
           isCourse
             ? 'Khoá sẽ ngừng bán và ẩn khỏi catalog. Học viên đã ghi danh vẫn học bình thường. Giảng viên thấy lý do và có thể sửa rồi gửi duyệt lại.'
-            : 'Bài sẽ ẩn khỏi Blog. Tác giả thấy lý do và không tự xuất bản lại được; quản trị viên có thể mở lại về nháp.'
+            : 'Bài sẽ ẩn khỏi trang Bài viết. Tác giả thấy lý do và không tự xuất bản lại được; quản trị viên có thể mở lại về nháp.'
         }
         presets={isCourse ? COURSE_REMOVE_PRESETS : POST_REMOVE_PRESETS}
         max={500}
@@ -278,7 +278,7 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
         onConfirm={(reason) =>
           isCourse
             ? run(() => adminRemoveCourse(id, reason), 'Đã gỡ khoá học', 'Khoá biến khỏi catalog sau tối đa 1 phút.')
-            : run(() => adminRemovePost(id, reason), 'Đã gỡ bài', 'Bài biến khỏi Blog sau tối đa 1 phút.')
+            : run(() => adminRemovePost(id, reason), 'Đã gỡ bài', 'Bài biến khỏi trang Bài viết sau tối đa 1 phút.')
         }
       />
       <LockDialog

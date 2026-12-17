@@ -14,6 +14,7 @@ import { ratingSummary, STARS } from '@/lib/reviews';
 import { fullTime, timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import type { CourseReview, CourseReviewPage, MyReview, Stars } from '@/types/reviews';
+import { initials } from '@/lib/initials';
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 
@@ -200,7 +201,7 @@ function ReviewRow({ review, canMessage }: { review: CourseReview; canMessage: b
     <li className="flex gap-3 py-4">
       <Avatar>
         {review.author.image && <AvatarImage src={review.author.image} alt="" />}
-        <AvatarFallback>{review.author.name.trim().charAt(0).toUpperCase()}</AvatarFallback>
+        <AvatarFallback>{initials(review.author.name)}</AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-sm font-semibold text-foreground">{review.author.name}</p>

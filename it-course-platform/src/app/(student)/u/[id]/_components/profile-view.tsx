@@ -5,6 +5,7 @@ import { MessageButton } from '@/components/messages/message-button';
 import { buttonVariants } from '@/components/ui/button';
 import type { PostCard } from '@/types/post';
 import type { PublicProfile } from '@/types/profile';
+import { initials } from '@/lib/initials';
 import { OwnerBar } from './owner-bar';
 import { ProfileSections, sectionsOf } from './profile-sections';
 
@@ -58,7 +59,7 @@ export function ProfileView({ p, posts }: { p: PublicProfile; posts: PostCard[] 
           <Avatar className="-mt-12 size-24 ring-4 ring-background md:-mt-16 md:size-36">
             {p.image && <AvatarImage src={p.image} alt="" />}
             <AvatarFallback className="bg-secondary text-4xl font-extrabold text-secondary-foreground md:text-5xl">
-              {p.name.trim().charAt(0).toUpperCase() || '?'}
+              {initials(p.name)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1 md:pb-1">
@@ -97,9 +98,9 @@ export function ProfileView({ p, posts }: { p: PublicProfile; posts: PostCard[] 
           <li>Tham gia từ tháng {fmt(p.joinedAt, 'M/yyyy')}</li>
         </ul>
 
-        {/* Thanh mục dính dưới header (h-16): link neo thường, không cần JS. Chỉ hiện khi có từ 2 mục. */}
+        {/* Thanh mục dính dưới header: link neo thường, không cần JS. Chỉ hiện khi có từ 2 mục. */}
         {sections.length > 1 ? (
-          <nav aria-label="Trên trang này" className="sticky top-16 z-10 mt-6 border-b bg-background">
+          <nav aria-label="Trên trang này" className="sticky top-header-0 z-10 mt-6 border-b bg-background">
             <ul className="flex gap-6 overflow-x-auto text-sm font-medium">
               {sections.map((s) => (
                 <li key={s.id}>

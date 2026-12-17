@@ -15,7 +15,7 @@ import type { CategoryNode } from '@/types';
 // Chuột: hover mở cột kế. Bàn phím: Tab đi trong cột, → mở cột kế và focus dòng đầu,
 // ← quay về dòng cha. Không mở cột theo onFocus: Base UI focus dòng đầu khi mở bằng
 // click/Enter, và Tab qua cả cột 1 sẽ liên tục đổi cột 2.
-export function ExploreMenu({ categories }: { categories: CategoryNode[] }) {
+export function ExploreMenu({ categories, label = 'Khám phá', triggerClassName }: { categories: CategoryNode[]; label?: string; triggerClassName?: string }) {
   const [open, setOpen] = useState(false);
   const [l1Slug, setL1Slug] = useState<string | null>(null);
   const [l2Slug, setL2Slug] = useState<string | null>(null);
@@ -35,9 +35,9 @@ export function ExploreMenu({ categories }: { categories: CategoryNode[] }) {
         }
       }}
     >
-      <PopoverTrigger openOnHover delay={150} render={<Button variant="ghost" className="px-3 font-semibold" />}>
+      <PopoverTrigger openOnHover delay={150} render={<Button variant="ghost" className={cn('px-3 font-semibold', triggerClassName)} />}>
         <LayoutGrid data-icon="inline-start" aria-hidden />
-        Khám phá
+        {label}
         <ChevronDown data-icon="inline-end" aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={8} positionMethod="fixed" aria-label="Danh mục khoá học" className="flex w-auto flex-row gap-0 overflow-hidden p-0">

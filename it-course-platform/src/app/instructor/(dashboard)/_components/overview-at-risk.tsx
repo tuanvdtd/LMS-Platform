@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { MessageButton } from '@/components/messages/message-button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
-import { fmtNum, fmtPct, givenName } from '@/lib/analytics';
+import { fmtNum, fmtPct } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import type { AtRiskRow, InstructorOverview } from '@/types/analytics';
+import { initials } from '@/lib/initials';
 
 const GROUP_LABEL = {
   gone: 'Vắng từ 30 ngày',
@@ -30,7 +31,7 @@ function Row({ s }: { s: AtRiskRow }) {
     <li className="flex items-start gap-3 py-3">
       <Avatar className="size-9">
         {s.image && <AvatarImage src={s.image} alt="" />}
-        <AvatarFallback>{givenName(s.name).charAt(0).toUpperCase()}</AvatarFallback>
+        <AvatarFallback>{initials(s.name)}</AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-sm font-semibold text-foreground">{s.name}</p>

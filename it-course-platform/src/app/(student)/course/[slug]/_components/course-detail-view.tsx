@@ -31,6 +31,7 @@ import { AdminCourseActions } from './admin-course-actions';
 import { ReportButton } from '@/components/shared/report-button';
 import { AlsoEnrolledSection } from '@/components/shared/also-enrolled-section';
 import { PausingVideo } from '@/components/shared/pausing-video';
+import { initials } from '@/lib/initials';
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 
@@ -107,7 +108,7 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
             <span className="flex items-center gap-2">
               <Avatar className="size-6">
                 {course.instructor.image && <AvatarImage src={course.instructor.image} alt="" />}
-                <AvatarFallback className="text-xs">{course.instructor.name.charAt(0).toUpperCase()}</AvatarFallback>
+                <AvatarFallback className="text-[10px]">{initials(course.instructor.name)}</AvatarFallback>
               </Avatar>
               <span>
                 Giảng viên{' '}
@@ -145,8 +146,7 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
       <div className="px-4 pt-6 lg:pointer-events-none lg:absolute lg:inset-0 lg:p-0">
         <div className="mx-auto flex h-full max-w-screen-xl justify-end lg:px-4 lg:pt-10">
           <aside aria-label="Mua khoá học" className="w-full lg:pointer-events-auto lg:w-[340px]">
-            {/* top-20: chừa header site (sticky, cao 57px) + 23px */}
-            <div className="overflow-hidden rounded-2xl border bg-card shadow-lg lg:sticky lg:top-20">
+            <div className="overflow-hidden rounded-2xl border bg-card shadow-lg lg:sticky lg:top-header-4">
               {course.promoVideoUrl ? (
                 <PausingVideo
                   src={course.promoVideoUrl}
@@ -261,7 +261,7 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
           <div className="flex items-center gap-4">
             <Avatar className="size-16">
               {course.instructor.image && <AvatarImage src={course.instructor.image} alt={course.instructor.name} />}
-              <AvatarFallback className="text-lg">{course.instructor.name.charAt(0).toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="text-lg">{initials(course.instructor.name)}</AvatarFallback>
             </Avatar>
             <div className="flex min-w-0 flex-col items-start">
               <Link href={`/u/${course.instructor.id}`} className={cn('rounded-sm font-semibold text-primary hover:underline', focusRing)}>

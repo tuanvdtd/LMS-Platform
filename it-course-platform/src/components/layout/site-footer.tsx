@@ -18,7 +18,7 @@ const links = (items: { label: string; href: string }[]) => (
 // Footer chung, gắn ở layout (student): trang công khai và trang học viên. Không gắn ở khu học, dạy, quản trị, thanh toán.
 export function SiteFooter({ categories }: { categories: CategoryNode[] }) {
   const cols: [string, React.ReactNode][] = [
-    ['Khám phá', links([...categories.map((c) => ({ label: c.name, href: categoryHref(c.slug) })), { label: 'Tất cả khoá học', href: '/courses' }, { label: 'Blog', href: '/blog' }])],
+    ['Khám phá', links([...categories.map((c) => ({ label: c.name, href: categoryHref(c.slug) })), { label: 'Tất cả khoá học', href: '/courses' }, { label: 'Bài viết', href: '/blog' }])],
     ['Học viên', <FooterAccountLinks key="hv" className={link} />],
     ['Giảng viên', links([{ label: 'Dạy học trên Aolumi', href: '/teach' }])],
   ];

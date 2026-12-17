@@ -102,7 +102,7 @@ function Facts({ items }: { items: string[] }) {
 function OrderProgress({ active, visible }: { active: number; visible: boolean }) {
   const s = STATIONS[Math.max(active, 0)];
   return (
-    <div className="pointer-events-none sticky top-16 z-30 h-0">
+    <div className="pointer-events-none sticky top-header-0 z-30 h-0">
       <div className="mx-auto flex max-w-screen-xl px-4 pt-3 lg:justify-end">
         <div
           aria-hidden

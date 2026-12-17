@@ -17,8 +17,8 @@ export function FooterAccountLinks({ className }: { className: string }) {
     : isStaff(user)
       ? [{ label: 'Khu quản trị', href: '/admin' }]
       : [
-          { label: 'Khoá học của tôi', href: '/my-learning' },
-          { label: 'Kỹ năng của tôi', href: '/skills' },
+          { label: 'Học tập của tôi', href: '/my-learning' },
+          { label: 'Hồ sơ năng lực', href: '/skills' },
           { label: 'Chứng chỉ', href: '/certificates' },
         ];
   return (
