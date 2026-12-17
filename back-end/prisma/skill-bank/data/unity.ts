@@ -1,0 +1,458 @@
+import type { SkillSeedQuestion } from '../types.ts';
+
+// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. Unity 6, script C#; ngôn ngữ C# nằm ở topic c-sharp.
+export const UNITY: SkillSeedQuestion[] = [
+  // GameObjects & components
+  {
+    domain: "GameObjects & components",
+    difficulty: "easy", type: "single_choice",
+    stem: "Script sau gắn trên một GameObject không có `Rigidbody`. Điều gì xảy ra khi chạy?\n\n```csharp\nvoid Start()\n{\n    var rb = GetComponent<Rigidbody>();\n    rb.AddForce(Vector3.up * 5f);\n}\n```",
+    options: [
+      { content: "Báo lỗi ở dòng `AddForce`, vì không có component để gọi", correct: true },
+      { content: "Unity tự thêm `Rigidbody` rồi đẩy vật lên" },
+      { content: "Lệnh `AddForce` bị bỏ qua, Console không có thông báo nào" },
+      { content: "Script không biên dịch được" },
+    ],
+  },
+  {
+    domain: "GameObjects & components",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chọn các trường của một `MonoBehaviour` hiện ra để chỉnh trong cửa sổ Inspector (chế độ Normal).",
+    options: [
+      { content: "`public static int total;`" },
+      { content: "`[SerializeField] private int lives;`", correct: true },
+      { content: "`private int hp;`" },
+      { content: "`public float speed;`", correct: true },
+      { content: "`public float Power { get; set; }`" },
+    ],
+  },
+  {
+    domain: "GameObjects & components",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Gọi `enemy.SetActive(false)` lên một GameObject đang hoạt động. Chọn các phát biểu đúng.",
+    options: [
+      { content: "Biến `enemy` ở các script khác trở thành `null`" },
+      { content: "Kẻ địch bị huỷ, muốn dùng lại phải `Instantiate`" },
+      { content: "Các GameObject con của nó cũng ngừng hoạt động", correct: true },
+      { content: "Kẻ địch không còn được vẽ lên màn hình", correct: true },
+      { content: "`Update` của các script trên nó ngừng được gọi", correct: true },
+    ],
+  },
+  {
+    domain: "GameObjects & components",
+    difficulty: "medium", type: "single_choice",
+    stem: "Script có `public float speed = 5f;`. Trong Inspector của nhân vật, giá trị được sửa thành `8` và đã lưu scene. Sau đó sửa code thành `public float speed = 10f;`. Khi chạy scene, `speed` của nhân vật này bằng bao nhiêu?",
+    options: [
+      { content: "`10`" },
+      { content: "`8`", correct: true },
+      { content: "`5`" },
+      { content: "`0`" },
+    ],
+  },
+  {
+    domain: "GameObjects & components",
+    difficulty: "medium", type: "single_choice",
+    stem: "Prefab `Enemy` có `hp = 50`. Trong scene có hai instance: A giữ nguyên, B đã sửa `hp` thành `30` ngay trên instance. Giờ sửa `hp` của prefab thành `90`. Giá trị `hp` của A và B là bao nhiêu?",
+    options: [
+      { content: "A `90`, B `90`" },
+      { content: "A `90`, B `30`", correct: true },
+      { content: "A `50`, B `30`" },
+      { content: "A `90`, B `70`" },
+    ],
+  },
+  {
+    domain: "GameObjects & components",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`Panel` là GameObject đang tắt (inactive), nằm ngay dưới `canvas` đang bật. Script `PanelView` gắn trên `Panel`. Chọn các cách tìm được `Panel` hoặc component trên nó lúc chạy.",
+    options: [
+      { content: "Kéo sẵn `Panel` vào một trường `[SerializeField]`", correct: true },
+      { content: "`canvas.transform.Find(\"Panel\")`", correct: true },
+      { content: "`canvas.GetComponentInChildren<PanelView>(true)`", correct: true },
+      { content: "`GameObject.FindWithTag(\"Panel\")`, với tag đã đặt đúng" },
+      { content: "`GameObject.Find(\"Panel\")`" },
+    ],
+  },
+  {
+    domain: "GameObjects & components",
+    difficulty: "hard", type: "single_choice",
+    stem: "`enemy` là trường kiểu `GameObject`, vật nó trỏ tới đã bị `Destroy` từ các frame trước. Đoạn sau chạy trong Editor cho kết quả gì?\n\n```csharp\nDebug.Log(enemy == null);\nvar t = enemy?.transform;\nDebug.Log(\"xong\");\n```",
+    options: [
+      { content: "In `True` rồi ném `MissingReferenceException`", correct: true },
+      { content: "In `False` rồi ném `MissingReferenceException`" },
+      { content: "In `False` rồi in `xong`, `t` vẫn dùng được" },
+      { content: "In `True` rồi in `xong`, `t` là `null`" },
+    ],
+  },
+  {
+    domain: "GameObjects & components",
+    difficulty: "hard", type: "single_choice",
+    stem: "`config` là asset kiểu `ScriptableObject` có `hp = 100`. Trong lúc chơi, script chạy `config.hp -= 10;` một lần. Phát biểu nào đúng?",
+    options: [
+      { content: "Cả Editor lẫn bản build đều trở về `100` ở lần chơi sau" },
+      { content: "Editor giữ `90` sau khi thoát Play Mode, bản build mở lại thì về `100`", correct: true },
+      { content: "Cả Editor lẫn bản build đều giữ `90` ở lần chơi sau" },
+      { content: "Editor trở về `100` sau khi thoát Play Mode, bản build mở lại thì giữ `90`" },
+    ],
+  },
+  // Script lifecycle & timing
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nhân vật cần đi 5 đơn vị mỗi giây, dù máy chạy 30 hay 144 khung hình mỗi giây. Trong `Update` nên viết dòng nào?",
+    options: [
+      { content: "`transform.Translate(Vector3.forward * 5f);`" },
+      { content: "`transform.Translate(Vector3.forward * 5f / Time.deltaTime);`" },
+      { content: "`transform.Translate(Vector3.forward * 5f * Time.time);`" },
+      { content: "`transform.Translate(Vector3.forward * 5f * Time.deltaTime);`", correct: true },
+    ],
+  },
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một GameObject và script của nó đều đang bật khi scene được tải. Các hàm sau được gọi theo thứ tự nào?",
+    options: [
+      { content: "`Awake`, `Start`, `OnEnable`, `Update`" },
+      { content: "`Start`, `Awake`, `OnEnable`, `Update`" },
+      { content: "`OnEnable`, `Awake`, `Start`, `Update`" },
+      { content: "`Awake`, `OnEnable`, `Start`, `Update`", correct: true },
+    ],
+  },
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đoạn sau in ra gì?\n\n```csharp\nvoid OnTriggerEnter(Collider other)\n{\n    Destroy(other.gameObject);\n    Debug.Log(other == null);\n}\n```",
+    options: [
+      { content: "Không in gì, vì `Destroy` kết thúc hàm" },
+      { content: "Ném `MissingReferenceException` ở dòng `Debug.Log`" },
+      { content: "`True`, vì `Destroy` huỷ vật ngay lập tức" },
+      { content: "`False`, vì vật chỉ bị huỷ ở cuối frame", correct: true },
+    ],
+  },
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "medium", type: "single_choice",
+    stem: "Dự án dùng Input Manager (lớp `Input`). Đoạn sau đôi lúc không nhảy dù người chơi đã nhấn phím. Nguyên nhân là gì?\n\n```csharp\nvoid FixedUpdate()\n{\n    if (Input.GetKeyDown(KeyCode.Space))\n        rb.AddForce(Vector3.up * 5f, ForceMode.Impulse);\n}\n```",
+    options: [
+      { content: "`AddForce` kiểu `Impulse` chỉ có tác dụng trong `Update`" },
+      { content: "`GetKeyDown` chỉ là `true` trong một frame, mà có frame `FixedUpdate` không chạy", correct: true },
+      { content: "Lực phải nhân với `Time.fixedDeltaTime` thì mới đủ mạnh" },
+      { content: "`FixedUpdate` chạy trước `Awake`, nên ở các frame đầu biến `rb` có lúc chưa được gán" },
+    ],
+  },
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Game tạm dừng bằng `Time.timeScale = 0`. Chọn các phát biểu đúng.",
+    options: [
+      { content: "`Update` vẫn được gọi mỗi frame", correct: true },
+      { content: "`Time.unscaledDeltaTime` vẫn đo thời gian thật", correct: true },
+      { content: "`Time.deltaTime` bằng `0`", correct: true },
+      { content: "`Time.time` vẫn tăng đều" },
+      { content: "`FixedUpdate` vẫn được gọi đều đặn" },
+    ],
+  },
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Scene được tải với một GameObject đang bật, có collider, nhưng script trên nó bị bỏ chọn (`enabled = false`) và không ai bật lại. Chọn các hàm của script vẫn được gọi khi có sự kiện tương ứng.",
+    options: [
+      { content: "`OnEnable`" },
+      { content: "`Awake`", correct: true },
+      { content: "`Update`" },
+      { content: "`OnCollisionEnter`", correct: true },
+      { content: "`Start`" },
+    ],
+  },
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Fixed Timestep là `0.02` giây, các thiết lập thời gian khác giữ mặc định. Trung bình `FixedUpdate` chạy bao nhiêu lần trong mỗi frame khi game đạt 10 fps và khi đạt 100 fps?",
+    options: [
+      { content: "0,5 lần ở 10 fps, 5 lần ở 100 fps" },
+      { content: "1 lần ở cả hai trường hợp" },
+      { content: "50 lần ở cả hai trường hợp" },
+      { content: "5 lần ở 10 fps, 0,5 lần ở 100 fps", correct: true },
+    ],
+  },
+  {
+    domain: "Script lifecycle & timing",
+    difficulty: "hard", type: "single_choice",
+    stem: "`bulletPrefab` là trường kiểu `Bullet`, trỏ tới một prefab đang bật. Trong Inspector của prefab, `damage` bằng `0`. Đoạn sau in ra gì?\n\n```csharp\npublic class Bullet : MonoBehaviour\n{\n    public int damage;\n    void Awake() { damage = 1; }\n    void Start() { Debug.Log(damage); }\n}\n```\n\nTrong hàm bắn của một script khác:\n\n```csharp\nBullet b = Instantiate(bulletPrefab);\nb.damage = 10;\n```",
+    options: [
+      { content: "`1` hoặc `10`, tuỳ thứ tự chạy của hai script" },
+      { content: "`0`" },
+      { content: "`10`", correct: true },
+      { content: "`1`" },
+    ],
+  },
+  // Physics & collisions
+  {
+    domain: "Physics & collisions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Đồng xu cần để nhân vật đi xuyên qua và được nhặt khi chạm vào. Nên thiết lập collider của đồng xu thế nào?",
+    options: [
+      { content: "Bật `Is Trigger`, xử lý trong `OnCollisionEnter`" },
+      { content: "Xoá collider, xử lý trong `OnTriggerEnter`" },
+      { content: "Bật `Is Trigger`, xử lý trong `OnTriggerEnter`", correct: true },
+      { content: "Tắt `Is Trigger`, xử lý trong `OnCollisionEnter`" },
+    ],
+  },
+  {
+    domain: "Physics & collisions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hai quả cầu có `Rigidbody`, khối lượng `1` và `10`, damping đều bằng `0`. Thả cùng lúc từ cùng độ cao, quả nào chạm đất trước?",
+    options: [
+      { content: "Quả khối lượng `1`" },
+      { content: "Quả `10` nhanh gấp 10 lần quả `1`" },
+      { content: "Hai quả chạm đất cùng lúc", correct: true },
+      { content: "Quả khối lượng `10`" },
+    ],
+  },
+  {
+    domain: "Physics & collisions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Game 2D dùng `BoxCollider2D` và `Rigidbody2D`. Hai vật chạm nhau và bật ra, nhưng hàm sau không bao giờ được gọi. Cần sửa gì?\n\n```csharp\nvoid OnCollisionEnter(Collision col)\n{\n    Debug.Log(\"chạm\");\n}\n```",
+    options: [
+      { content: "Đổi thành `OnCollisionEnter2D(Collision2D col)`", correct: true },
+      { content: "Thêm một component `Rigidbody` bên cạnh `Rigidbody2D`" },
+      { content: "Bật `Is Trigger` trên cả hai collider" },
+      { content: "Khai báo hàm là `public` để Unity gọi được" },
+    ],
+  },
+  {
+    domain: "Physics & collisions",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Vùng `Zone` có collider bật `Is Trigger` và không có `Rigidbody`. Trừ khi nói khác, các layer được phép va chạm với nhau. Chọn các vật khi đi vào `Zone` sẽ kích hoạt `OnTriggerEnter`.",
+    options: [
+      { content: "Vật có collider và `Rigidbody`, nhưng cặp layer bị bỏ chọn trong Layer Collision Matrix" },
+      { content: "Vật chỉ có collider, di chuyển bằng cách gán `transform.position`" },
+      { content: "Vật có `Rigidbody` nhưng không có collider" },
+      { content: "Vật có collider và `Rigidbody` thường", correct: true },
+      { content: "Vật có collider và `Rigidbody` bật `Is Kinematic`", correct: true },
+    ],
+  },
+  {
+    domain: "Physics & collisions",
+    difficulty: "medium", type: "single_choice",
+    stem: "Nhân vật có `Rigidbody` và collider, di chuyển bằng `transform.position += dir * speed * Time.deltaTime` trong `Update`. Khi đi vào tường thì bị rung và đôi lúc lọt qua. Cách sửa phù hợp nhất là gì?",
+    options: [
+      { content: "Di chuyển qua `Rigidbody`, ví dụ gán `linearVelocity`", correct: true },
+      { content: "Chuyển đoạn di chuyển sang `LateUpdate`" },
+      { content: "Tăng `mass` của nhân vật để tường khó đẩy ra" },
+      { content: "Bật `Is Trigger` trên collider của tường" },
+    ],
+  },
+  {
+    domain: "Physics & collisions",
+    difficulty: "medium", type: "single_choice",
+    stem: "Viên đạn nhỏ có `Rigidbody` bay rất nhanh, nhiều lúc xuyên qua tường mỏng mà không có va chạm. Nên đổi thiết lập nào của viên đạn?",
+    options: [
+      { content: "Interpolate sang `Interpolate` để làm mượt chuyển động" },
+      { content: "Bật `Is Kinematic`" },
+      { content: "Tăng Linear Damping" },
+      { content: "Collision Detection sang `Continuous Dynamic`", correct: true },
+    ],
+  },
+  {
+    domain: "Physics & collisions",
+    difficulty: "hard", type: "single_choice",
+    stem: "Vật đứng yên, `mass = 2`, không có trọng lực và damping. Fixed Timestep là `0.02`. Script gọi đúng một lần `rb.AddForce(Vector3.right * 10f);`. Tốc độ của vật sau bước vật lý kế tiếp là bao nhiêu?",
+    options: [
+      { content: "`0.2`" },
+      { content: "`0.1`", correct: true },
+      { content: "`10`" },
+      { content: "`5`" },
+    ],
+  },
+  {
+    domain: "Physics & collisions",
+    difficulty: "hard", type: "single_choice",
+    stem: "Layer `Enemy` có số thứ tự 8. Người viết muốn tia chỉ trúng kẻ địch. Đoạn sau thực tế làm gì?\n\n```csharp\nint mask = LayerMask.GetMask(\"Enemy\");\nbool hit = Physics.Raycast(transform.position, transform.forward, mask);\n```",
+    options: [
+      { content: "Không biên dịch được, vì tham số thứ ba phải là `float`" },
+      { content: "Trúng vật thuộc mọi layer raycast mặc định, trong khoảng cách 256", correct: true },
+      { content: "Trúng mọi vật trừ layer `Enemy`, không giới hạn khoảng cách" },
+      { content: "Chỉ trúng vật thuộc layer `Enemy`, không giới hạn khoảng cách" },
+    ],
+  },
+  // Transforms, input & coordinates
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "easy", type: "single_choice",
+    stem: "Vật cha ở vị trí `(5, 0, 0)`, không xoay, scale bằng 1. Vật con có `localPosition` là `(1, 0, 0)`. `transform.position` của vật con là gì?",
+    options: [
+      { content: "`(4, 0, 0)`" },
+      { content: "`(1, 0, 0)`" },
+      { content: "`(6, 0, 0)`", correct: true },
+      { content: "`(5, 0, 0)`" },
+    ],
+  },
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nhân vật đi chéo nhanh hơn đi thẳng. Nên sửa đoạn sau thế nào?\n\n```csharp\nVector3 dir = new Vector3(x, 0, z); // x và z nhận -1, 0 hoặc 1\ntransform.position += dir * speed * Time.deltaTime;\n```",
+    options: [
+      { content: "Thay `Time.deltaTime` bằng `Time.fixedDeltaTime`" },
+      { content: "Nhân thêm `dir.magnitude`" },
+      { content: "Dùng `dir.normalized` thay cho `dir`", correct: true },
+      { content: "Gán `transform.localPosition` thay cho `transform.position`" },
+    ],
+  },
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Dự án dùng Input Manager (lớp `Input`). Người chơi nhấn giữ phím Space qua nhiều frame rồi thả. Chọn các phát biểu đúng khi kiểm tra trong `Update`.",
+    options: [
+      { content: "`Input.GetKeyDown` chỉ trả về `true` ở frame bắt đầu nhấn", correct: true },
+      { content: "`Input.GetKey` trả về `true` trong mọi frame phím đang giữ", correct: true },
+      { content: "`Input.GetKeyUp` chỉ trả về `true` ở frame phím được thả", correct: true },
+      { content: "`Input.GetKey` chỉ trả về `true` sau khi phím được thả" },
+      { content: "`Input.GetKeyDown` trả về `true` trong mọi frame phím đang giữ" },
+    ],
+  },
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "medium", type: "single_choice",
+    stem: "Vật ở gốc toạ độ, góc xoay `(0, 90, 0)`, không có cha. Sau `transform.Translate(Vector3.forward);` thì `transform.position` xấp xỉ bằng gì?",
+    options: [
+      { content: "`(1, 0, 0)`", correct: true },
+      { content: "`(0, 0, -1)`" },
+      { content: "`(-1, 0, 0)`" },
+      { content: "`(0, 0, 1)`" },
+    ],
+  },
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "medium", type: "single_choice",
+    stem: "Điều gì xảy ra với dòng `transform.position.x = 3f;`?",
+    options: [
+      { content: "Chạy được nhưng vật đứng yên, vì chỉ sửa trên bản sao" },
+      { content: "Lỗi biên dịch, vì `position` trả về bản sao của một struct", correct: true },
+      { content: "Lỗi biên dịch, vì `x` của `Vector3` là trường chỉ đọc" },
+      { content: "Vật chuyển tới vị trí có `x` bằng 3" },
+    ],
+  },
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau nằm trong `Update`. Vật di chuyển thế nào?\n\n```csharp\ntransform.position = Vector3.Lerp(transform.position, target.position, 0.1f);\n```",
+    options: [
+      { content: "Chạy đều và tới đích sau đúng 10 frame" },
+      { content: "Chạy đều và tới đích sau 0,1 giây, không phụ thuộc fps" },
+      { content: "Đi được 10% quãng đường rồi dừng lại" },
+      { content: "Chậm dần khi gần đích, nhanh hay chậm tuỳ theo fps", correct: true },
+    ],
+  },
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "hard", type: "single_choice",
+    stem: "Nòng súng ban đầu có góc xoay `(0, 0, 0)` và không có cha. Đoạn sau muốn chặn góc quay trái ở 30 độ. Người chơi giữ phím trái mãi thì điều gì xảy ra?\n\n```csharp\nvoid Update()\n{\n    if (leftHeld) transform.Rotate(0f, -60f * Time.deltaTime, 0f);\n\n    if (transform.eulerAngles.y < -30f)\n        transform.rotation = Quaternion.Euler(0f, -30f, 0f);\n}\n```",
+    options: [
+      { content: "Nòng súng quay mãi, vì `eulerAngles.y` không bao giờ âm", correct: true },
+      { content: "Nòng súng bị giữ ở góc 30 độ bên trái ngay từ frame đầu" },
+      { content: "Nòng súng dừng ở góc 30 độ bên trái" },
+      { content: "Nòng súng đứng yên, vì `Rotate` không nhận góc âm" },
+    ],
+  },
+  {
+    domain: "Transforms, input & coordinates",
+    difficulty: "hard", type: "single_choice",
+    stem: "Camera dùng chế độ Perspective, dự án dùng Input Manager (lớp `Input`). Đoạn sau muốn đặt vật tại chỗ con trỏ chuột, nhưng kết quả là gì?\n\n```csharp\ntransform.position = Camera.main.ScreenToWorldPoint(Input.mousePosition);\n```",
+    options: [
+      { content: "Vật theo con trỏ, nằm trên mặt phẳng xa của camera" },
+      { content: "Vật theo con trỏ, nằm trên mặt phẳng `z = 0` của thế giới" },
+      { content: "Vật nằm ở tâm màn hình, cách camera 1 đơn vị" },
+      { content: "Vật luôn nằm tại vị trí camera, dù con trỏ ở đâu", correct: true },
+    ],
+  },
+  // Coroutines, assets & performance
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nhấn nút nhưng màn hình không mờ đi, cũng không có lỗi. Nguyên nhân là gì?\n\n```csharp\nIEnumerator Fade()\n{\n    for (float a = 1f; a > 0f; a -= Time.deltaTime)\n    {\n        group.alpha = a;\n        yield return null;\n    }\n}\n\npublic void OnClick()\n{\n    Fade();\n}\n```",
+    options: [
+      { content: "`Time.deltaTime` luôn bằng `0` bên ngoài `Update`" },
+      { content: "`Fade` phải là `public` thì nút mới gọi được" },
+      { content: "`yield return null` kết thúc vòng lặp ngay lần đầu" },
+      { content: "Chưa gọi qua `StartCoroutine` nên thân hàm không chạy", correct: true },
+    ],
+  },
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "easy", type: "single_choice",
+    stem: "Game bắn hàng chục viên đạn mỗi giây bằng `Instantiate` và `Destroy`, thỉnh thoảng bị khựng khi bộ gom rác chạy. Cách cải thiện phù hợp nhất là gì?",
+    options: [
+      { content: "Tắt viên đạn đã dùng rồi bật lại từ một object pool", correct: true },
+      { content: "Thay `Destroy` bằng `DestroyImmediate` để giải phóng ngay" },
+      { content: "Chuyển `Instantiate` sang `FixedUpdate`" },
+      { content: "Gọi `GC.Collect()` sau mỗi lần bắn" },
+    ],
+  },
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đối tượng phát nhạc nằm trong scene `Menu` và gọi `DontDestroyOnLoad(gameObject)` trong `Awake`. Người chơi vào màn chơi rồi quay lại `Menu` thì nghe hai bản nhạc chồng nhau. Nên sửa thế nào?",
+    options: [
+      { content: "Trong `Awake`, nếu đã có một bản đang tồn tại thì huỷ bản mới", correct: true },
+      { content: "Đặt `AudioSource.loop` thành `false`" },
+      { content: "Tải scene `Menu` bằng `LoadSceneAsync` với chế độ `Additive`" },
+      { content: "Gọi `DontDestroyOnLoad` trong `Start` thay cho `Awake`" },
+    ],
+  },
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "medium", type: "single_choice",
+    stem: "Bảng tạm dừng đặt `Time.timeScale = 0`, rồi chạy coroutine có `yield return new WaitForSeconds(1f);` để hiện nút Tiếp tục. Nút không bao giờ hiện. Cách sửa đúng là gì?",
+    options: [
+      { content: "Bắt đầu coroutine trong `LateUpdate`" },
+      { content: "Giảm thời gian chờ xuống `0.01f`" },
+      { content: "Dùng `WaitForSecondsRealtime(1f)`", correct: true },
+      { content: "Dùng `WaitForFixedUpdate()`" },
+    ],
+  },
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các dòng cấp phát bộ nhớ trên heap mỗi lần chạy khi đặt trong `Update` (`score` thay đổi liên tục, `enemies` là `List<Enemy>`).",
+    options: [
+      { content: "`label.text = \"Điểm: \" + score;`", correct: true },
+      { content: "`transform.position += dir * Time.deltaTime;`" },
+      { content: "`var alive = enemies.Where(e => e.hp > 0).ToList();`", correct: true },
+      { content: "`var up = new Vector3(0f, 1f, 0f);`" },
+      { content: "`var found = GameObject.FindGameObjectsWithTag(\"Enemy\");`", correct: true },
+    ],
+  },
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một script đang chạy coroutine đếm giờ. Phát biểu nào đúng?",
+    options: [
+      { content: "`enabled = false` làm coroutine dừng, `SetActive(false)` thì không" },
+      { content: "Cả hai đều chỉ tạm dừng coroutine, bật lại thì đếm tiếp" },
+      { content: "`SetActive(false)` làm coroutine dừng hẳn, `enabled = false` thì không", correct: true },
+      { content: "Cả hai đều không ảnh hưởng tới coroutine đang chạy" },
+    ],
+  },
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "hard", type: "single_choice",
+    stem: "100 kẻ địch dùng chung một material. Kẻ địch bị trúng đạn chạy `GetComponent<Renderer>().material.color = Color.red;`. Kết quả là gì?",
+    options: [
+      { content: "Chỉ nó chuyển đỏ, cả 100 kẻ địch vẫn dùng chung một material" },
+      { content: "Chỉ nó chuyển đỏ, và Unity tạo thêm một bản sao material cho nó", correct: true },
+      { content: "Không đổi màu, vì material của asset chỉ đọc khi đang chạy" },
+      { content: "Cả 100 kẻ địch chuyển đỏ, vì chúng dùng chung material" },
+    ],
+  },
+  {
+    domain: "Coroutines, assets & performance",
+    difficulty: "hard", type: "single_choice",
+    stem: "Console in các chữ theo thứ tự nào?\n\n```csharp\nvoid Start()\n{\n    StartCoroutine(Outer());\n    Debug.Log(\"E\");\n}\n\nIEnumerator Outer()\n{\n    Debug.Log(\"A\");\n    yield return StartCoroutine(Inner());\n    Debug.Log(\"D\");\n}\n\nIEnumerator Inner()\n{\n    Debug.Log(\"B\");\n    yield return new WaitForSeconds(1f);\n    Debug.Log(\"C\");\n}\n```",
+    options: [
+      { content: "E, A, B, C, D" },
+      { content: "A, E, B, C, D" },
+      { content: "A, B, E, C, D", correct: true },
+      { content: "A, B, C, D, E" },
+    ],
+  },
+];
