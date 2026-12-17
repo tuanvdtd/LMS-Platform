@@ -4,6 +4,7 @@ import { FileText, Heart, MessageCircle } from 'lucide-react';
 import { fmtDate } from '@/lib/date';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { PostCard } from '@/types/post';
+import { initials } from '@/lib/initials';
 
 export const postDate = (iso: string) => fmtDate(iso);
 
@@ -55,8 +56,8 @@ export function PostRow({ post, showAuthor = true }: { post: PostCard; showAutho
             <span className="flex min-w-0 items-center gap-1.5">
               <Avatar className="size-5">
                 {a.image && <AvatarImage src={a.image} alt="" />}
-                <AvatarFallback className="bg-secondary text-[0.625rem] font-bold text-secondary-foreground">
-                  {a.name.trim().charAt(0).toUpperCase() || '?'}
+                <AvatarFallback className="bg-secondary text-[9px] font-bold text-secondary-foreground">
+                  {initials(a.name)}
                 </AvatarFallback>
               </Avatar>
               <span className="truncate font-medium text-foreground">{a.name}</span>

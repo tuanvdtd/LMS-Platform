@@ -17,6 +17,7 @@ import { formatDate, parseUsersFilter, rememberUsersQuery, ROLE_FILTER_LABEL, ST
 import { listUsers } from '@/lib/api/admin';
 import type { AdminUserRow, RoleFilter, StatusFilter, UsersFilter } from '@/types/admin';
 import type { Paged } from '@/types/revenue';
+import { initials } from '@/lib/initials';
 
 const SELECT = 'rounded-lg border bg-card px-3 py-1.5 text-sm';
 
@@ -199,7 +200,7 @@ export function UsersView() {
                         <div className="flex items-center gap-3">
                           <Avatar className="size-8">
                             {u.image && <AvatarImage src={u.image} alt="" />}
-                            <AvatarFallback>{u.name.trim().charAt(0).toUpperCase()}</AvatarFallback>
+                            <AvatarFallback>{initials(u.name)}</AvatarFallback>
                           </Avatar>
                           <div className="min-w-0">
                             <Link

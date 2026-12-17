@@ -3,16 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
-import { Bell, ChevronLeft, ChevronRight, CircleUser, LogOut, Menu, MessageCircle, Moon, PenLine, ShieldCheck, Sun, User, X } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, Moon, PenLine, ShieldCheck, Sun, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { categoryHref, topicHref, topicShortName } from '@/lib/category-links';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useNotificationStore } from '@/lib/notification-store';
-import { accountLinks } from '@/components/layout/account-links';
-import { useMessageStore } from '@/lib/message-store';
-import { badgeText } from '@/lib/messages';
-import { isStaff, myPostsHref, teachHref } from '@/lib/instructor-role';
+import { myPostsHref } from '@/lib/instructor-role';
 import type { CategoryNode } from '@/types';
 
 type NavUser = { id: string; name: string; email: string; role?: string | null };
@@ -20,6 +17,7 @@ type NavUser = { id: string; name: string; email: string; role?: string | null }
 // 3 màn nằm ngang trong một dải rộng 300%, trượt theo độ sâu của stack.
 const SLIDE = ['translate-x-0', '-translate-x-1/3', '-translate-x-2/3'] as const;
 
+// Menu của khách và tài khoản nghiệp vụ; học viên dùng thanh tab dưới (member-nav).
 export function MobileNav({
   categories,
   user,
@@ -34,8 +32,6 @@ export function MobileNav({
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const msgUnread = useMessageStore((s) => s.unreadCount);
-  const msgBadge = badgeText(msgUnread);
   const unread = useNotificationStore((s) => s.unreadCount);
   const [stack, setStack] = useState<string[]>([]);
   const { resolvedTheme, setTheme } = useTheme();
@@ -44,8 +40,6 @@ export function MobileNav({
   const close = () => setOpen(false);
   const stripRef = useRef<HTMLElement>(null);
   const prevDepth = useRef(0);
-  // Tài khoản nghiệp vụ không học/dạy → ẩn link học viên, "Dạy học"; thay bằng "Khu quản trị".
-  const staff = isStaff(user);
 
   // Chuyển màn (drill/back) → đưa focus vào màn mới; lần mở đầu để Sheet tự focus.
   useEffect(() => {
@@ -102,23 +96,10 @@ export function MobileNav({
               ),
             )}
             <div className="mt-2 border-t py-2">
-              <Link href="/blog" onClick={close} className="block px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">Blog</Link>
+              <Link href="/blog" onClick={close} className="block px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">Bài viết</Link>
             </div>
             {user && (
               <div className="mt-2 border-t py-2">
-                {/* Header mobile ẩn 💬 🔔 → đưa vào drawer */}
-                {!staff && (
-                  <Link href="/messages" onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
-                    <MessageCircle size={15} className="text-muted-foreground" />
-                    Tin nhắn
-                    {msgBadge && (
-                      <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs leading-none font-semibold text-primary-foreground">
-                        <span aria-hidden>{msgBadge}</span>
-                        <span className="sr-only">{msgUnread} chưa đọc</span>
-                      </span>
-                    )}
-                  </Link>
-                )}
                 <Link href="/notifications" onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
                   <Bell size={15} className="text-muted-foreground" />
                   Thông báo
@@ -129,29 +110,10 @@ export function MobileNav({
                     </span>
                   )}
                 </Link>
-                {staff ? (
-                  <Link href="/admin" onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm text-primary hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
-                    <ShieldCheck size={15} />
-                    Khu quản trị
-                  </Link>
-                ) : (
-                  <>
-                    <Link href={`/u/${user.id}`} onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
-                      <CircleUser size={15} className="text-muted-foreground" />
-                      Trang cá nhân
-                    </Link>
-                    {accountLinks.map(({ icon: Icon, label, to }) => (
-                      <Link key={to} href={to} onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
-                        <Icon size={15} className="text-muted-foreground" />
-                        {label}
-                      </Link>
-                    ))}
-                    <Link href={teachHref(user)} onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm text-primary hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
-                      <User size={15} />
-                      Chuyển sang Giảng viên
-                    </Link>
-                  </>
-                )}
+                <Link href="/admin" onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm text-primary hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
+                  <ShieldCheck size={15} />
+                  Khu quản trị
+                </Link>
                 {canWritePosts && (
                   <Link href={myPostsHref(user)} onClick={close} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">
                     <PenLine size={15} className="text-muted-foreground" />
@@ -172,8 +134,8 @@ export function MobileNav({
               </div>
             )}
             <div className="mt-2 border-t py-2">
-              {!staff && (
-                <Link href={teachHref(user)} onClick={close} className="block px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">Dạy học</Link>
+              {!user && (
+                <Link href="/teach" onClick={close} className="block px-4 py-2 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring outline-none">Dạy học</Link>
               )}
               <button
                 type="button"

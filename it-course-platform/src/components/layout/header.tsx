@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
-import { CircleUser, LogOut, MessageCircle, Moon, PenLine, Search, ShieldCheck, ShoppingCart, Sun, User, X } from 'lucide-react';
+import { LogOut, Moon, PenLine, Search, ShieldCheck, ShoppingCart, Sun, X } from 'lucide-react';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { authClient } from '@/lib/auth-client';
+import { initials } from '@/lib/initials';
+import { isStaff, myPostsHref } from '@/lib/instructor-role';
+import { setMemberFlag } from '@/lib/member-flag';
 import { useCanWritePosts } from '@/lib/use-can-write-posts';
-import { isInstructor, isStaff, myPostsHref, teachHref } from '@/lib/instructor-role';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -21,51 +23,63 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCartStore } from '@/lib/cart-store';
-import { useEnrollmentStore } from '@/lib/enrollment-store';
-import { useMessageStore } from '@/lib/message-store';
-import { badgeText } from '@/lib/messages';
-import { accountLinks } from '@/components/layout/account-links';
 import { CourseSearch } from '@/components/layout/course-search';
 import { ExploreMenu } from '@/components/layout/explore-menu';
-import { NotificationPanel } from '@/components/layout/notification-panel';
+import { MemberNav } from '@/components/layout/member-nav';
 import { MobileNav } from '@/components/layout/mobile-nav';
+import { NotificationPanel } from '@/components/layout/notification-panel';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 import type { CategoryNode } from '@/types';
 
+// Học viên đã đăng nhập dùng MemberNav; khách và tài khoản nghiệp vụ dùng header ngang.
+// Chưa biết là ai (SSR, đang tải phiên) thì dựng cả hai, CSS theo data-member chọn một.
 export default function Header({ categories }: { categories: CategoryNode[] }) {
-  const [searchOpen, setSearchOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
-  const userId = user?.id;
-  // Tài khoản nghiệp vụ không mua/học/dạy (BE trả 403) → ẩn giỏ, link học viên, "Dạy học"; thay bằng "Khu quản trị".
-  const staff = isStaff(user);
+  const unknown = !user && isPending;
+  const member = !!user && !isStaff(user);
   // Giảng viên thật và admin viết blog được (BE quyết định); moderator thì không.
-  const canWritePosts = useCanWritePosts(userId);
+  const canWritePosts = useCanWritePosts(user?.id);
 
-  const msgUnread = useMessageStore((s) => s.unreadCount);
-  const msgBadge = badgeText(msgUnread);
-  const cartCount = useCartStore((s) => s.cart?.items.length ?? 0);
+  useLayoutEffect(() => {
+    if (!unknown) setMemberFlag(member);
+  }, [unknown, member]);
 
-  // Badge giỏ: chỉ tải khi có session (khách không gọi → không dính interceptor 401). Đăng xuất/đổi tài khoản → xoá giỏ và danh sách ghi danh cũ.
-  useEffect(() => {
-    if (!userId || staff) return;
-    useCartStore.getState().load().catch(() => {});
-    return () => {
-      useCartStore.getState().reset();
-      useEnrollmentStore.getState().reset();
-    };
-  }, [userId, staff]);
-
-  const iconLink = 'relative flex size-10 items-center justify-center rounded-full transition-colors hover:bg-muted';
+  const onSignOut = () => setSignOutOpen(true);
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-card/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85">
+    <>
+      {(unknown || member) && <MemberNav categories={categories} user={user} canWritePosts={canWritePosts} onSignOut={onSignOut} />}
+      {!member && <PublicHeader categories={categories} user={user} isPending={isPending} canWritePosts={canWritePosts} onSignOut={onSignOut} />}
+      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
+    </>
+  );
+}
+
+type StaffUser = { id: string; name: string; email: string; image?: string | null; role?: string | null };
+
+function PublicHeader({
+  categories,
+  user,
+  isPending,
+  canWritePosts,
+  onSignOut,
+}: {
+  categories: CategoryNode[];
+  user: StaffUser | undefined;
+  isPending: boolean;
+  canWritePosts: boolean;
+  onSignOut: () => void;
+}) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+
+  return (
+    <header className="sticky top-0 z-50 border-b bg-card/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85 member:hidden">
       <div className="relative mx-auto flex h-16 max-w-screen-2xl items-center gap-3 px-4">
         <div className="lg:hidden">
-          <MobileNav categories={categories} user={user} isPending={isPending} canWritePosts={canWritePosts} onSignOut={() => setSignOutOpen(true)} />
+          <MobileNav categories={categories} user={user} isPending={isPending} canWritePosts={canWritePosts} onSignOut={onSignOut} />
         </div>
 
         {/* Logo: giữa trên mobile, trái trên desktop */}
@@ -79,11 +93,10 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
           </span>
         </Link>
 
-        {/* Nhóm xem nội dung (Khám phá, Blog) bên trái; bên phải chỉ còn việc của riêng mình. */}
         <div className="hidden items-center gap-1 lg:flex">
           <ExploreMenu categories={categories} />
           <Link href="/blog" className={buttonVariants({ variant: 'ghost', className: 'px-3 font-semibold' })}>
-            Blog
+            Bài viết
           </Link>
         </div>
 
@@ -91,10 +104,10 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
 
         <div className="ml-auto flex items-center gap-1">
           <Link
-            href={staff ? '/admin' : teachHref(user)}
+            href={user ? '/admin' : '/teach'}
             className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:text-primary lg:block"
           >
-            {staff ? 'Khu quản trị' : 'Dạy học'}
+            {user ? 'Khu quản trị' : 'Dạy học'}
           </Link>
 
           <Button
@@ -127,35 +140,12 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
               Đăng nhập
             </Link>
           )}
-          {!staff && (
-            <Link
-              href="/cart"
-              className={!user ? `${iconLink} max-lg:hidden` : iconLink}
-              aria-label={user ? `Giỏ hàng (${cartCount} khoá)` : 'Giỏ hàng'}
-            >
+          {user ? (
+            <NotificationPanel />
+          ) : (
+            <Link href="/cart" className="relative hidden size-10 items-center justify-center rounded-full transition-colors hover:bg-muted lg:flex" aria-label="Giỏ hàng">
               <ShoppingCart size={18} className="text-foreground" />
-              {user && cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-[var(--accent)] text-[10px] font-bold text-[var(--accent-foreground)] ring-2 ring-card">
-                  {cartCount}
-                </span>
-              )}
             </Link>
-          )}
-
-          {user && (
-            <>
-              {!staff && (
-                <Link href="/messages" className={iconLink} aria-label={msgUnread > 0 ? `Tin nhắn, ${msgUnread} cuộc chưa đọc` : 'Tin nhắn'}>
-                  <MessageCircle size={18} className="text-foreground" />
-                  {msgBadge && (
-                    <span aria-hidden className="absolute top-0.5 right-0.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] leading-4 font-bold text-[var(--accent-foreground)] ring-2 ring-card">
-                      {msgBadge}
-                    </span>
-                  )}
-                </Link>
-              )}
-              <NotificationPanel isInstructor={isInstructor(user)} />
-            </>
           )}
 
           <div className="hidden lg:block">
@@ -175,7 +165,7 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
                 >
                   <Avatar className="size-8 ring-2 ring-primary/20">
                     {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                    <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
+                    <AvatarFallback>{initials(user.name)}</AvatarFallback>
                   </Avatar>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" positionMethod="fixed" className="w-56">
@@ -186,37 +176,17 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
                     </DropdownMenuLabel>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
-                  {staff ? (
-                    <DropdownMenuItem className="text-primary focus:text-primary" render={<Link href="/admin" />}>
-                      <ShieldCheck size={15} />
-                      Khu quản trị
-                    </DropdownMenuItem>
-                  ) : (
-                    <>
-                      <DropdownMenuItem render={<Link href={`/u/${user.id}`} />}>
-                        <CircleUser size={15} className="text-muted-foreground" />
-                        Trang cá nhân
-                      </DropdownMenuItem>
-                      {accountLinks.map(({ icon: Icon, label, to }) => (
-                        <DropdownMenuItem key={to} render={<Link href={to} />}>
-                          <Icon size={15} className="text-muted-foreground" />
-                          {label}
-                        </DropdownMenuItem>
-                      ))}
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="text-primary focus:text-primary" render={<Link href={teachHref(user)} />}>
-                        <User size={15} />
-                        Chuyển sang Giảng viên
-                      </DropdownMenuItem>
-                    </>
-                  )}
+                  <DropdownMenuItem className="text-primary focus:text-primary" render={<Link href="/admin" />}>
+                    <ShieldCheck size={15} />
+                    Khu quản trị
+                  </DropdownMenuItem>
                   {canWritePosts && (
                     <DropdownMenuItem render={<Link href={myPostsHref(user)} />}>
                       <PenLine size={15} className="text-muted-foreground" />
                       Bài viết của tôi
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setSignOutOpen(true)}>
+                  <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onSignOut}>
                     <LogOut size={15} />
                     Đăng xuất
                   </DropdownMenuItem>
@@ -232,8 +202,6 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
           <CourseSearch autoFocus onSubmitted={() => setSearchOpen(false)} />
         </div>
       )}
-
-      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
     </header>
   );
 }

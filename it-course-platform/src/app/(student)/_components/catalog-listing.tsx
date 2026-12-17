@@ -234,7 +234,7 @@ async function CatalogResults({ base, params, category, topic }: Scope) {
         {showControls && (
           <aside
             aria-label="Bộ lọc"
-            className="hidden w-56 shrink-0 self-start lg:sticky lg:top-24 lg:block"
+            className="hidden w-56 shrink-0 self-start lg:sticky lg:top-header-8 lg:block"
           >
             {filters}
           </aside>

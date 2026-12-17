@@ -3,6 +3,7 @@ import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { cn } from "@/lib/utils";
+import { MEMBER_FLAG_SCRIPT } from "@/lib/member-flag";
 import { SentryUser } from "@/components/sentry-user";
 import { NotificationSocket } from "@/components/layout/notification-socket";
 import { StaffGate } from "@/components/layout/staff-gate";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full bg-background antialiased font-sans", fontVariables)}
     >
       <body className="min-h-full bg-background text-foreground">
+        <script dangerouslySetInnerHTML={{ __html: MEMBER_FLAG_SCRIPT }} />
         <SentryUser />
         <NotificationSocket />
         <MessagesSocket />

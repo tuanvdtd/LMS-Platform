@@ -122,7 +122,7 @@ function RowMenu({ post, onUnpublish, onDelete }: { post: MyPostListItem; onUnpu
           <>
             <DropdownMenuItem render={<a href={`/blog/${post.slug}`} target="_blank" rel="noopener" />}>
               <ExternalLink />
-              Xem trên Blog
+              Xem bài đã đăng
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onUnpublish(post)}>
               <Undo2 />
@@ -252,7 +252,7 @@ export function MyPosts() {
   async function unpublish(p: MyPostListItem) {
     try {
       await unpublishPost(p.id);
-      toast.success('Đã gỡ bài về nháp', { description: 'Bài biến khỏi Blog sau tối đa 1 phút.' });
+      toast.success('Đã gỡ bài về nháp', { description: 'Bài biến khỏi trang Bài viết sau tối đa 1 phút.' });
       reload();
     } catch (err) {
       toast.error(apiMessage(err));
@@ -277,7 +277,7 @@ export function MyPosts() {
   const header = (
     <PageHeader
       title="Bài viết của tôi"
-      description="Bài đã xuất bản hiện trên Blog. Bản nháp chỉ mình bạn thấy."
+      description="Bài đã xuất bản hiện ở trang Bài viết. Bản nháp chỉ mình bạn thấy."
       actions={
         canWrite && (
           <Button onClick={() => void create()} disabled={creating}>
@@ -297,7 +297,7 @@ export function MyPosts() {
           <EmptyState
             icon={PencilLine}
             title="Bạn chưa có bài viết nào"
-            description="Chia sẻ kinh nghiệm, mẹo hay lời giải cho học viên. Bài xuất bản sẽ hiện trên Blog."
+            description="Chia sẻ kinh nghiệm, mẹo hay lời giải cho học viên. Bài xuất bản sẽ hiện ở trang Bài viết."
           />
         ) : (
           <EmptyState

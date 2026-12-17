@@ -39,7 +39,7 @@ export function LegalPage({ title, intro, sections, other }: {
             <summary className="cursor-pointer py-1.5 text-sm font-semibold">Mục lục</summary>
             <nav aria-label="Mục lục">{toc}</nav>
           </details>
-          <nav aria-label="Mục lục" className="sticky top-24 hidden max-h-[calc(100vh-7rem)] self-start overflow-y-auto lg:block">
+          <nav aria-label="Mục lục" className="sticky top-header-8 hidden max-h-[calc(100vh-7rem)] self-start overflow-y-auto lg:block">
             <h2 className="mb-2 text-sm font-semibold">Mục lục</h2>
             {toc}
           </nav>

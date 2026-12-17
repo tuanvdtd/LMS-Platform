@@ -344,7 +344,7 @@ export function contentRemovedMail(feUrl: string, a: { kind: 'course' | 'post'; 
     heading: `${noun} của bạn đã bị gỡ`,
     body: course
       ? `${t} đã bị gỡ khỏi catalog và tạm ngừng bán. Học viên đã ghi danh vẫn học bình thường. Lý do:`
-      : `${t} không còn hiển thị trên Blog. Lý do:`,
+      : `${t} không còn hiển thị ở trang Bài viết. Lý do:`,
     reason: a.reason,
     cta: course ? ['Chỉnh sửa và gửi duyệt lại', `${feUrl}/instructor/courses/${a.courseId}/manage/goals`] : ['Xem bài viết của tôi', `${feUrl}/posts`],
     note: 'Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ đội ngũ hỗ trợ của Aolumi.',

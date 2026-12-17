@@ -8,8 +8,14 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+// Đang đăng xuất: request nền (thông báo, tin nhắn) trả 401 không được giành chuyển trang sang /login.
+let signingOut = false;
+export const setSigningOut = (value: boolean) => {
+  signingOut = value;
+};
+
 api.interceptors.response.use(undefined, (err) => {
-  if (axios.isAxiosError(err) && err.response?.status === 401 && typeof window !== 'undefined') {
+  if (axios.isAxiosError(err) && err.response?.status === 401 && !signingOut && typeof window !== 'undefined') {
     // Đang ở /login thì không redirect nữa, tránh vòng lặp reload.
     if (window.location.pathname.startsWith('/login')) return Promise.reject(err);
     const back = safeRedirect(window.location.pathname + window.location.search);

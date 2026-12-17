@@ -29,7 +29,7 @@ export function BlogSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Đang tải blog"
+      aria-label="Đang tải bài viết"
       className="mx-auto grid max-w-5xl gap-12 px-4 pt-8 pb-20 lg:grid-cols-[minmax(0,42rem)_17rem] lg:justify-between"
     >
       <div className="min-w-0">

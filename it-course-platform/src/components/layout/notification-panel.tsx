@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BadgeCheck, Bell, BellDot, BellRing, CircleHelp, ClipboardCheck, Code, Landmark, MessageCircle, MessageCircleQuestion, RotateCcw, ShieldAlert, type LucideIcon } from 'lucide-react';
+import { CountBadge } from '@/components/shared/count-badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -53,10 +54,11 @@ interface NotificationPanelProps {
   // Chỉ giảng viên mới có tab Giảng viên; học viên thường thấy một danh sách, không tab.
   isInstructor?: boolean;
   triggerClassName?: string;
+  showCount?: boolean; // số chưa đọc ở góc chuông thay cho chấm nhỏ
   sideOffset?: number;
 }
 
-export function NotificationPanel({ isInstructor = false, triggerClassName, sideOffset = 20 }: NotificationPanelProps) {
+export function NotificationPanel({ isInstructor = false, triggerClassName, showCount = false, sideOffset = 20 }: NotificationPanelProps) {
   const router = useRouter();
   const items = useNotificationStore((s) => s.items);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
@@ -98,12 +100,19 @@ export function NotificationPanel({ isInstructor = false, triggerClassName, side
           <Button
             variant="ghost"
             size="icon"
-            className={cn('size-10 rounded-full aria-expanded:bg-foreground/5', triggerClassName ?? 'hidden lg:inline-flex')}
+            className={cn('relative size-10 rounded-full aria-expanded:bg-foreground/5', triggerClassName ?? 'hidden lg:inline-flex')}
             aria-label={unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'}
           />
         }
       >
-        <BellIcon size={18} className="text-foreground [&_circle]:fill-current" />
+        {showCount ? (
+          <>
+            <Bell className="size-5 lg:size-5.5" />
+            <CountBadge count={unreadCount} />
+          </>
+        ) : (
+          <BellIcon size={18} className="text-foreground [&_circle]:fill-current" />
+        )}
       </PopoverTrigger>
 
       {/* Nút h-10 giữa header h-16 → đáy nút cách đường kẻ 12px; +8 để mép panel nằm dưới đường kẻ (header giảng viên h-14 → 16) */}

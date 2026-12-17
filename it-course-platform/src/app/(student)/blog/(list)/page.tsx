@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import type { PostSort } from '@/types/post';
 
 export const metadata: Metadata = {
-  title: 'Blog | Aolumi',
+  title: 'Bài viết | Aolumi',
   description: 'Bài viết về lập trình, dữ liệu và công nghệ từ giảng viên Aolumi.',
   alternates: { canonical: '/blog' },
 };
@@ -76,7 +76,7 @@ async function Body({ searchParams }: PageProps<'/blog'>) {
       <section aria-labelledby="blog-title" className="min-w-0">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
           <h1 id="blog-title" className="shrink-0 text-2xl font-extrabold tracking-tight text-foreground">
-            Blog
+            Bài viết
           </h1>
           <form action="/blog" role="search" className="flex flex-1 gap-2">
             {topic && <input type="hidden" name="topic" value={topic} />}
@@ -164,7 +164,7 @@ async function Body({ searchParams }: PageProps<'/blog'>) {
       </section>
 
       {highlights && (highlights.popular.length > 0 || highlights.authors.length > 0) && (
-        <aside aria-label="Nổi bật trên Blog" className="lg:sticky lg:top-24 lg:self-start lg:pt-1">
+        <aside aria-label="Bài viết nổi bật" className="lg:sticky lg:top-header-8 lg:self-start lg:pt-1">
           <BlogAside data={highlights} />
         </aside>
       )}

@@ -102,7 +102,7 @@ function Editor({ initial }: { initial: MyPost }) {
       setStatus(p.status);
       setSlug(p.slug);
       toast.success('Đã xuất bản', {
-        description: 'Bài hiện trên Blog sau tối đa 1 phút.',
+        description: 'Bài hiện ở trang Bài viết sau tối đa 1 phút.',
         action: { label: 'Xem bài', onClick: () => window.open(`/blog/${p.slug}`, '_blank', 'noopener') },
       });
     });
@@ -110,7 +110,7 @@ function Editor({ initial }: { initial: MyPost }) {
   const update = () =>
     run(async () => {
       await save();
-      toast.success('Đã cập nhật bài viết', { description: 'Blog hiện bản mới sau tối đa 1 phút.' });
+      toast.success('Đã cập nhật bài viết', { description: 'Trang Bài viết hiện bản mới sau tối đa 1 phút.' });
     });
 
   const saveLabel = status === 'published' ? (dirty ? 'Có thay đổi chưa cập nhật' : 'Đang công khai') : SAVE_LABEL[state];

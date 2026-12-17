@@ -6,10 +6,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
 import { fullTime, timeAgo } from '@/lib/time-ago';
 import type { PostCard } from '@/types/post';
+import { initials } from '@/lib/initials';
 import { PostLikeButton } from './post-like-button';
 import { ShareButton } from './share-button';
 
-const initial = (name: string) => name.trim().charAt(0).toUpperCase() || '?';
 
 // Hashtag chủ đề: bỏ phần giải nghĩa trong ngoặc ("DevOps (Phát triển và vận hành)" → "#DevOps").
 export const topicTag = (name: string) => `#${topicShortName(name)}`;
@@ -24,7 +24,7 @@ export function FeedPost({ post }: { post: PostCard }) {
       <header className="flex items-center gap-3">
         <Avatar className="size-10">
           {a.image && <AvatarImage src={a.image} alt="" />}
-          <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initial(a.name)}</AvatarFallback>
+          <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-col">
           {a.id ? (

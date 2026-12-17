@@ -93,7 +93,7 @@ export default function CartView() {
               ))}
             </ul>
 
-            <aside className="lg:sticky lg:top-24">
+            <aside className="lg:sticky lg:top-header-8">
               <section aria-labelledby="cart-summary" aria-busy={loading} className="rounded-xl border bg-card p-5 sm:p-6">
                 <h2 id="cart-summary" className="text-lg font-semibold text-foreground">Tóm tắt đơn hàng</h2>
 

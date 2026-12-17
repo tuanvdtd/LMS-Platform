@@ -28,6 +28,7 @@ import { getUser, revokeUserSessions, unlockUser } from '@/lib/api/admin';
 import { apiMessage } from '@/lib/api/checkout';
 import type { AdminUserDetail } from '@/types/admin';
 import { formatVnd } from '@/types/revenue';
+import { initials } from '@/lib/initials';
 import { AuthorRecord } from '../../../_components/author-record';
 import { BackLink } from '../../../_components/review-ui';
 import { LockDialog } from './lock-dialog';
@@ -129,7 +130,7 @@ export function UserDetail() {
       <section className="flex flex-wrap items-start gap-4 rounded-2xl border bg-card p-5">
         <Avatar className="size-16">
           {user.image && <AvatarImage src={user.image} alt="" />}
-          <AvatarFallback className="text-xl">{user.name.trim().charAt(0).toUpperCase()}</AvatarFallback>
+          <AvatarFallback className="text-xl">{initials(user.name)}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">

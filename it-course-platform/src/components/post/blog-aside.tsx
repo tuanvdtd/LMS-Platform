@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { Heart, MessageCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { PostHighlights } from '@/types/post';
+import { initials } from '@/lib/initials';
 
-const initial = (name: string) => name.trim().charAt(0).toUpperCase() || '?';
 
 // Cột phải /blog: bài được thích nhiều gần đây + tác giả nổi bật. Danh sách chữ, không đóng khung thẻ.
 export function BlogAside({ data }: { data: PostHighlights }) {
@@ -60,7 +60,7 @@ export function BlogAside({ data }: { data: PostHighlights }) {
                 >
                   <Avatar className="size-9">
                     {a.image && <AvatarImage src={a.image} alt="" />}
-                    <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initial(a.name)}</AvatarFallback>
+                    <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
                   </Avatar>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-semibold text-foreground">{a.name}</span>

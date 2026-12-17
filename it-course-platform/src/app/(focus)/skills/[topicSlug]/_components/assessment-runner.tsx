@@ -56,7 +56,7 @@ export function AssessmentRunner({
 
   return (
     <>
-      <div className="sticky top-16 z-40 border-b bg-card">
+      <div className="sticky top-header-0 z-40 border-b bg-card">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <p className="min-w-0 truncate text-sm text-muted-foreground">{state.topic.name}</p>
