@@ -33,10 +33,10 @@ const ml = (framework: string, label: string) =>
     [`machine-learning deep-learning ${framework} linux`],
     ['docker mlops large-language-models retrieval-augmented-generation', 'langchain amazon-aws']);
 
-const qa = (language: string, label: string, follow: string, tools: string) =>
+const qa = (language: string, label: string, follow: string, tools: string, toolsOptional = '') =>
   branch(language, label, follow,
     [`istqb-certified-tester-foundation-level-ctfl html git ${language}`],
-    [`sql postman automation-testing ${tools}`, 'selenium-webdriver'],
+    [`sql postman automation-testing ${tools}`, toolsOptional],
     ['devops', 'linux docker']);
 
 const architect = (language: string, label: string) =>
@@ -95,8 +95,8 @@ export const FRAMES: Record<Exclude<Occupation, 'other'>, Frame[]> = {
   ],
   ml_engineer: [ml('pytorch', 'PyTorch'), ml('tensorflow', 'TensorFlow')],
   qa_engineer: [
-    qa('javascript', 'JavaScript', 'javascript', 'playwright'),
-    qa('python', 'Python', 'python pytest', 'pytest playwright'),
+    qa('javascript', 'JavaScript', 'javascript', 'playwright', 'selenium-webdriver'),
+    qa('python', 'Python', 'python pytest', 'pytest selenium-webdriver'),
   ],
   software_architect: [architect('python', 'Python'), architect('java', 'Java'), architect('c-sharp', 'C#')],
   game_developer: [game('unity', 'Unity', 'c-sharp'), game('godot', 'Godot', 'c-sharp'), game('unreal-engine', 'Unreal', 'c-plus-plus')],

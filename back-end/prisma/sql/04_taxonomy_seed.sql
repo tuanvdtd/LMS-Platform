@@ -226,9 +226,9 @@ ON CONFLICT (slug) DO NOTHING;
 INSERT INTO "_TopicPrereq" ("A", "B")
 SELECT a.id, b.id
 FROM (VALUES
-  ('css', 'html'), ('javascript', 'html'), ('typescript', 'javascript'),
+  ('css', 'html'), ('typescript', 'javascript'),
   ('react', 'javascript'), ('nextjs', 'react'), ('nodejs', 'javascript'),
-  ('data-analysis', 'python'), ('machine-learning', 'data-analysis'),
+  ('machine-learning', 'data-analysis'),
   ('deep-learning', 'machine-learning'),
   ('langchain', 'large-language-models'), ('retrieval-augmented-generation', 'large-language-models'),
   ('postgresql', 'sql'), ('mysql', 'sql'),

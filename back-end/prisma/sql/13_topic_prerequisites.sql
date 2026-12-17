@@ -7,29 +7,31 @@
 --  Cạnh của các topic đã bỏ (migration 20261217100000_trim_topics) không còn ở đây.
 -- ============================================================================
 
--- JavaScript không cần CSS (người học Node.js không dùng tới); cần HTML là đủ.
+-- JavaScript không cần HTML hay CSS (người học Node.js không dùng tới).
+-- Phân tích dữ liệu đo thống kê và cách trình bày số liệu, không đòi Python.
 DELETE FROM "_TopicPrereq" e
 USING topics a, topics b
-WHERE e."A" = a.id AND e."B" = b.id AND a.slug = 'javascript' AND b.slug = 'css';
+WHERE e."A" = a.id AND e."B" = b.id
+  AND (a.slug, b.slug) IN (('javascript', 'css'), ('javascript', 'html'), ('data-analysis', 'python'));
 
 INSERT INTO "_TopicPrereq" ("A", "B")
 SELECT a.id, b.id
 FROM (VALUES
-  ('javascript', 'html'),
   -- Web
+  ('react', 'html'), ('angular', 'html'),
   ('angular', 'typescript'), ('fastapi', 'python'), ('aspnet-core', 'c-sharp'),
   ('web-accessibility', 'html'),
   -- Mobile
   ('google-flutter', 'dart-programming-language'), ('swiftui', 'swift'),
   ('ios-development', 'swift'), ('android-development', 'kotlin'),
   -- Ngôn ngữ
-  ('spring-framework', 'java'),
+  ('spring-framework', 'java'), ('spring-framework', 'sql'), ('aspnet-core', 'sql'),
   -- AI
-  ('ai-agents', 'large-language-models'),
+  ('ai-agents', 'large-language-models'), ('langchain', 'python'), ('machine-learning', 'python'),
   ('springai', 'large-language-models'), ('springai', 'spring-framework'),
   ('tensorflow', 'machine-learning'), ('pytorch', 'machine-learning'),
   ('azure-machine-learning', 'machine-learning'),
-  ('mlops', 'machine-learning'), ('mlops', 'docker'),
+  ('mlops', 'machine-learning'), ('mlops', 'docker'), ('mlops', 'git'),
   -- Dữ liệu
   ('pandas', 'python'), ('data-science', 'python'),
   ('data-engineering', 'python'), ('data-engineering', 'sql'),
@@ -38,7 +40,8 @@ FROM (VALUES
   -- Game
   ('unity', 'c-sharp'),
   -- Kiểm thử, kỹ thuật phần mềm
-  ('pytest', 'python'), ('algorithms', 'data-structures'),
+  ('pytest', 'python'), ('playwright', 'javascript'), ('playwright', 'html'), ('selenium-webdriver', 'html'),
+  ('algorithms', 'data-structures'), ('system-design-interview', 'sql'), ('devops', 'git'),
   -- Chứng chỉ
   ('certified-kubernetes-application-developer-ckad', 'kubernetes'),
   ('aws-certified-solutions-architect-associate', 'amazon-aws'),

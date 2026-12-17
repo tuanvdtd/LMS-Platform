@@ -5,7 +5,7 @@ const sql = (f: string) => readFileSync(new URL(`../../prisma/sql/${f}`, import.
 const pairs = (s: string) => [...s.matchAll(/\('([^']+)',\s*'([^']+)'\)/g)].map((m) => [m[1], m[2]] as const);
 const taxonomy = sql('04_taxonomy_seed.sql');
 const [taxonomyTopics, taxonomyEdges] = taxonomy.split('INSERT INTO "_TopicPrereq"');
-const edges = [...pairs(taxonomyEdges), ...pairs(sql('13_topic_prerequisites.sql'))];
+const edges = [...pairs(taxonomyEdges), ...pairs(sql('13_topic_prerequisites.sql').split('INSERT INTO')[1])];
 const branches = Object.entries(FRAMES).flatMap(([occupation, bs]) => bs.map((b) => ({ name: `${occupation}/${b.key}`, ...b })));
 
 describe('khung lộ trình', () => {
@@ -27,12 +27,12 @@ describe('khung lộ trình', () => {
     }
   });
 
-  it('không kỹ năng bắt buộc nào thiếu phần cần biết trước, trừ HTML của nhánh không làm web', () => {
+  it('không kỹ năng bắt buộc nào thiếu phần cần biết trước, trừ HTML của nhánh React Native', () => {
     const missing = branches.flatMap(({ name, stages }) => {
       const required = stages.flatMap((s) => s.required);
       return edges.filter(([t, r]) => required.includes(t) && !required.includes(r)).map(([t, r]) => `${name}: ${t} cần ${r}`);
     });
-    expect([...new Set(missing)].sort()).toEqual(['backend_developer/nodejs: javascript cần html', 'mobile_developer/react-native: javascript cần html']);
+    expect([...new Set(missing)].sort()).toEqual(['mobile_developer/react-native: react cần html']);
   });
 });
 
