@@ -4,7 +4,7 @@
 --  Quy ước cột của bảng ẩn Prisma: "A" = topic, "B" = topic tiên quyết.
 --  Chỉ khai cạnh "thiếu thì gần như không học nổi": gợi ý theo lỗ hổng chuyển
 --  hướng về topic tiên quyết đang hụt, nên cạnh lỏng lẻo sẽ đẩy học viên đi sai chỗ.
---  Nội dung file này được chép nguyên vào migration 20261110100000_topic_prerequisites.
+--  Cạnh của các topic đã bỏ (migration 20261217100000_trim_topics) không còn ở đây.
 -- ============================================================================
 
 -- JavaScript không cần CSS (người học Node.js không dùng tới); cần HTML là đủ.
@@ -23,7 +23,7 @@ FROM (VALUES
   ('google-flutter', 'dart-programming-language'), ('swiftui', 'swift'),
   ('ios-development', 'swift'), ('android-development', 'kotlin'),
   -- Ngôn ngữ
-  ('spring-framework', 'java'), ('python-scripting', 'python'),
+  ('spring-framework', 'java'),
   -- AI
   ('ai-agents', 'large-language-models'),
   ('springai', 'large-language-models'), ('springai', 'spring-framework'),
@@ -34,9 +34,9 @@ FROM (VALUES
   ('pandas', 'python'), ('data-science', 'python'),
   ('data-engineering', 'python'), ('data-engineering', 'sql'),
   -- Cơ sở dữ liệu
-  ('sql-server', 'sql'), ('oracle-sql', 'sql'), ('plsql', 'oracle-sql'),
+  ('sql-server', 'sql'), ('oracle-sql', 'sql'),
   -- Game
-  ('unity', 'c-sharp'), ('unreal-engine-blueprints', 'unreal-engine'),
+  ('unity', 'c-sharp'),
   -- Kiểm thử, kỹ thuật phần mềm
   ('pytest', 'python'), ('algorithms', 'data-structures'),
   -- Chứng chỉ
@@ -44,21 +44,19 @@ FROM (VALUES
   ('aws-certified-solutions-architect-associate', 'amazon-aws'),
   ('cisco-ccna', 'it-networking-fundamentals'),
   -- Mạng & bảo mật
-  ('network-security', 'it-networking-fundamentals'), ('fortigate', 'network-security'),
+  ('network-security', 'it-networking-fundamentals'),
   ('ethical-hacking', 'it-networking-fundamentals'), ('ethical-hacking', 'linux'),
   ('it-audit', 'information-security'),
   -- Phần cứng
-  ('embedded-c', 'c-programming'), ('embedded-systems', 'c-programming'),
-  ('microcontroller', 'electronics'), ('circuit-design', 'electronics'), ('kicad', 'electronics'),
+  ('embedded-systems', 'c-programming'),
+  ('microcontroller', 'electronics'),
   -- Hệ điều hành
-  ('linux-administration', 'linux'), ('shell-scripting', 'linux'), ('proxmox-ve', 'linux'),
+  ('shell-scripting', 'linux'),
   ('active-directory', 'windows-server'),
   -- No-code, thiết kế
-  ('elementor', 'wordpress'),
   ('3d-animation', '3d-modeling'), ('game-texturing', '3d-modeling'),
   ('mobile-app-design', 'user-interface'),
-  ('ux-writing', 'user-experience-design'),
-  ('digital-painting', 'drawing')
+  ('ux-writing', 'user-experience-design')
 ) AS e(topic, requires)
 JOIN topics a ON a.slug = e.topic
 JOIN topics b ON b.slug = e.requires

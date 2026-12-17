@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { SkillTopic, SkillsOverview } from '@/types/skills';
+import { roadmapView } from './roadmap.ts';
+
+const topic = (id: string, pct: number | null, extra: Partial<SkillTopic> = {}): SkillTopic => ({
+  id, slug: id, name: id, category: null, courseCount: 1, pct, answerCount: pct === null ? 0 : 12, nextAvailableAt: null, inProgressAttemptId: null, ...extra,
+});
+
+// html, js | shell (chưa có bài đo), react | next; tuỳ chọn: css
+const overview = (pct: Record<string, number | null>, o: { followed?: string[]; extra?: Record<string, Partial<SkillTopic>> } = {}): SkillsOverview => ({
+  profile: { occupation: 'frontend_developer', level: 'beginner' },
+  topics: ['html', 'js', 'react', 'next', 'css', 'java'].map((id) => topic(id, pct[id] ?? null, o.extra?.[id])),
+  untestedTopics: [{ id: 'shell', slug: 'shell', name: 'shell', courseCount: 0 }],
+  followedTopicIds: o.followed ?? [],
+  roadmap: {
+    followedKey: null,
+    branches: [
+      { key: 'react', label: 'React', followTopicId: 'react', stages: [{ required: ['html', 'js'], optional: ['css'] }, { required: ['shell', 'react'], optional: [] }, { required: ['next'], optional: [] }] },
+      { key: 'java', label: 'Java', followTopicId: 'java', stages: [{ required: ['java'], optional: [] }, { required: [], optional: [] }, { required: [], optional: [] }] },
+    ],
+  },
+  history: [],
+  edges: [{ topicId: 'js', requiresId: 'html' }, { topicId: 'react', requiresId: 'js' }, { topicId: 'next', requiresId: 'react' }],
+});
+
+test('roadmapView: đếm kỹ năng đã đo trên kỹ năng có bài đo, bỏ qua tuỳ chọn và kỹ năng chưa có bài đo', () => {
+  const v = roadmapView(overview({ html: 60, css: 90 }), null)!;
+  assert.deepEqual(v.stages.map((s) => [s.measured, s.measurable]), [[1, 2], [0, 1], [0, 1]]);
+  assert.equal(v.branch.key, 'react');
+  assert.deepEqual(v.stages[1].required.map((n) => n.skill?.id ?? null), [null, 'react']);
+});
+
+test('roadmapView: topic theo dõi ngoài nhánh đang xem nằm ở phần thêm', () => {
+  const o = overview({}, { followed: ['java', 'css', 'react'] });
+  assert.deepEqual(roadmapView(o, null)!.extras.map((n) => n.id), ['java']);
+  assert.deepEqual(roadmapView(o, 'java')!.extras.map((n) => n.id), ['css', 'react']);
+  assert.equal(roadmapView({ ...o, roadmap: null }, null), null);
+});

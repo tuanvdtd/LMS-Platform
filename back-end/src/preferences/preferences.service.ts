@@ -34,7 +34,10 @@ export class PreferencesService {
       if (found !== topicIds.length) throw validationError([{ path: ['topicIds'], message: 'Topic không tồn tại' }]);
       await this.prisma.$transaction([
         this.prisma.userTargetTopic.deleteMany({ where: { userId } }),
-        this.prisma.userTargetTopic.createMany({ data: topicIds.map((topicId) => ({ userId, topicId })) }),
+        // Cách nhau 1 ms để đọc lại đúng thứ tự gửi lên: nhánh lộ trình lấy theo topic đứng trước.
+        this.prisma.userTargetTopic.createMany({
+          data: topicIds.map((topicId, i) => ({ userId, topicId, createdAt: new Date(Date.now() + i) })),
+        }),
       ]);
     }
     if (Object.keys(fields).length > 0) {

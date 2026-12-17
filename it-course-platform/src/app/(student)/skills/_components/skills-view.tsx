@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { EmptyArt } from '@/components/shared/empty-art';
 import { Button } from '@/components/ui/button';
 import { getSkills } from '@/lib/api/skills';
-import { MASTERY_LABEL, masteryLevel, pickNextSkill } from '@/lib/skills';
-import { OCCUPATION_LABEL } from '@/types/preferences';
-import { SKILL_LEVEL_LABEL } from '@/types/instructor-course';
+import { roadmapView } from '@/lib/roadmap';
 import type { SkillsOverview } from '@/types/skills';
+import { LearnerGoal } from './learner-goal';
+import { Roadmap } from './roadmap';
+import { SkillAction } from './skill-parts';
+import { SkillSummary } from './skill-summary';
 import { SkillsSkeleton } from './skills-skeleton';
 import { SkillsTable } from './skills-table';
 
@@ -17,6 +18,7 @@ export function SkillsView() {
   const [data, setData] = useState<{ overview: SkillsOverview; now: number } | null>(null);
   const [error, setError] = useState(false);
   const [nonce, setNonce] = useState(0);
+  const [branchKey, setBranchKey] = useState<string | null>(null);
 
   useEffect(() => {
     getSkills().then(
@@ -56,39 +58,23 @@ export function SkillsView() {
 
   const { overview, now } = data;
   const { profile, topics } = overview;
-  const next = pickNextSkill(overview, now);
-  const measured = topics.filter((t) => t.pct !== null);
-  const count = (lv: string) => measured.filter((t) => masteryLevel(t.pct!) === lv).length;
-  const goal = [
-    profile.occupation && `Mục tiêu: ${OCCUPATION_LABEL[profile.occupation]}`,
-    profile.level && `Trình độ: ${SKILL_LEVEL_LABEL[profile.level]}`,
-  ].filter(Boolean).join(' · ');
+  const view = roadmapView(overview, branchKey);
+  const resume = topics.find((t) => t.inProgressAttemptId);
+  // Bộ lọc "Theo mục tiêu" của bảng: kỹ năng bắt buộc của nhánh đang xem, rồi tới topic theo dõi thêm.
+  const goalTopics = view ? [...view.stages.flatMap((s) => s.required), ...view.extras].flatMap((n) => n.skill ?? []) : [];
+  const hasScore = topics.some((t) => t.pct !== null);
 
   return (
     <div className="mx-auto flex max-w-screen-xl flex-col gap-8 px-4 py-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="mb-1 text-2xl font-extrabold text-foreground">Hồ sơ năng lực</h1>
-          {goal && <p className="text-sm text-muted-foreground">{goal}</p>}
-          {overview.suggestedTopicIds.length === 0 && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              <Link href="/onboarding" className="font-medium text-primary underline-offset-4 hover:underline">Chọn mục tiêu</Link> để biết nên đo kỹ năng nào trước.
-            </p>
-          )}
+          <p className="text-sm text-muted-foreground">Kết quả từ các bài đánh giá kỹ năng bạn đã làm.</p>
         </div>
-        {measured.length > 0 && (
-          <dl className="flex gap-6 md:ml-auto">
-            {(['strong', 'mid', 'weak'] as const).map((lv) => (
-              <div key={lv} className="flex flex-col-reverse text-center">
-                <dt className="text-xs text-muted-foreground">{MASTERY_LABEL[lv]}</dt>
-                <dd className="text-2xl font-extrabold text-foreground">{count(lv)}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <LearnerGoal {...profile} />
       </div>
 
-      {measured.length === 0 && topics.length > 0 && (
+      {!hasScore && topics.length > 0 && (
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
           <EmptyArt scene="Peak" className="mx-0 max-w-[260px] shrink-0" />
           <p className="max-w-prose text-sm text-muted-foreground">
@@ -101,7 +87,27 @@ export function SkillsView() {
       {topics.length === 0 ? (
         <p className="text-sm text-muted-foreground">Chưa có bài đánh giá nào.</p>
       ) : (
-        <SkillsTable overview={overview} now={now} next={next} />
+        <>
+          {resume && (
+            <div className="flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary-soft p-4 sm:flex-row sm:items-center">
+              <p className="flex-1 text-sm text-secondary-foreground">
+                <strong className="font-bold text-foreground">Bạn đang làm dở bài {resume.name}.</strong> Đồng hồ vẫn chạy khi bạn rời trang.
+              </p>
+              <SkillAction t={resume} now={now} variant="default" />
+            </div>
+          )}
+          <SkillSummary overview={overview} />
+          {view && (
+            <Roadmap
+              view={view}
+              overview={overview}
+              now={now}
+              onBranch={setBranchKey}
+              onFollowed={() => setNonce((n) => n + 1)}
+            />
+          )}
+          <SkillsTable key={view?.branch.key} overview={overview} goal={goalTopics} now={now} />
+        </>
       )}
     </div>
   );

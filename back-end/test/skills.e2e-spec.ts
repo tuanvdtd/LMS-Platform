@@ -103,6 +103,18 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     expect(topics.some((t: { slug: string }) => t.slug === small.slug)).toBe(false);
   }, SLOW);
 
+  it('lộ trình theo nghề và nhánh đang theo dõi', async () => {
+    const u = await makeUser();
+    expect((await call('get', '/api/skills', u).expect(200)).body.roadmap).toBeNull();
+    const java = await prisma.topic.findUniqueOrThrow({ where: { slug: 'java' } });
+    await prisma.user.update({ where: { id: u.id }, data: { occupation: 'backend_developer', targetTopics: { create: { topicId: java.id } } } });
+    const { roadmap, followedTopicIds, topics, untestedTopics } = (await call('get', '/api/skills', u).expect(200)).body;
+    expect(roadmap).toMatchObject({ followedKey: 'java' });
+    expect(followedTopicIds).toEqual([java.id]);
+    const known = new Set([...topics, ...untestedTopics].map((t: { id: string }) => t.id));
+    for (const b of roadmap.branches) for (const s of b.stages) for (const id of [...s.required, ...s.optional]) expect(known.has(id)).toBe(true);
+  }, SLOW);
+
   it('start trả câu 1/12, hạn ≈ +15 phút, không lộ isCorrect', async () => {
     const u = await makeUser();
     const s = (await start(u).expect(200)).body;

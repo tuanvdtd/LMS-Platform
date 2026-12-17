@@ -4,16 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { fmt, fmtDate } from '@/lib/date';
 import { fold } from '@/lib/search-highlight';
-import { MASTERY_COLOR, MASTERY_LABEL, formatWait, isWaiting, masteryLevel, type NextSkill } from '@/lib/skills';
+import { MASTERY_COLOR, MASTERY_LABEL, formatWait, isWaiting, masteryLevel } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 import type { SkillTopic, SkillsOverview } from '@/types/skills';
 
-export type SkillsProps = { overview: SkillsOverview; now: number; next: NextSkill | null };
-
-const LEVEL = {
-  strong: { variant: 'success', icon: CircleCheck },
-  mid: { variant: 'warning', icon: CircleDot },
-  weak: { variant: 'danger', icon: CircleAlert },
+export const LEVEL = {
+  strong: { variant: 'success', icon: CircleCheck, tone: 'text-success' },
+  mid: { variant: 'warning', icon: CircleDot, tone: 'text-warning' },
+  weak: { variant: 'danger', icon: CircleAlert, tone: 'text-danger' },
 } as const;
 
 export const matches = (t: SkillTopic, q: string) => fold(`${t.name} ${t.category ?? ''}`).includes(fold(q.trim()));
@@ -116,35 +114,6 @@ export function SkillAction({
     <Link href={`/skills/${t.slug}`} aria-label={`${label}: ${t.name}`} className={buttonVariants({ variant, className: cls })}>
       {label}
     </Link>
-  );
-}
-
-export function NextUp({ next, now }: { next: NextSkill; now: number }) {
-  const { topic, reason, after } = next;
-  const text = {
-    resume: { title: `Bạn đang làm dở bài ${topic.name}`, note: 'Đồng hồ vẫn chạy khi bạn rời trang.' },
-    suggested: {
-      title: `Nên đo tiếp: ${topic.name}`,
-      note: after
-        ? `Bạn đã đo ${after.name}. ${topic.name} là kỹ năng tiếp theo trong mục tiêu của bạn. Bài gồm 12 câu, làm trong 15 phút.`
-        : 'Kỹ năng này nằm trong mục tiêu của bạn và chưa có điểm. Bài gồm 12 câu, làm trong 15 phút.',
-    },
-    weakest: {
-      title: `Nên làm lại: ${topic.name}`,
-      note: `Đây là kỹ năng thấp điểm nhất của bạn (${topic.pct}%). Bài gồm 12 câu, làm trong 15 phút.`,
-    },
-  }[reason];
-  return (
-    <section
-      aria-label="Việc nên làm tiếp"
-      className="flex flex-col gap-4 rounded-xl border border-primary/20 bg-primary-soft p-5 sm:flex-row sm:items-center"
-    >
-      <div className="min-w-0 flex-1">
-        <h2 className="text-lg font-bold text-foreground">{text.title}</h2>
-        <p className="text-sm text-secondary-foreground">{text.note}</p>
-      </div>
-      <SkillAction t={topic} now={now} variant="default" />
-    </section>
   );
 }
 

@@ -7,7 +7,11 @@ const shortTopic = <T extends { name: string }>(t: T): T => ({ ...t, name: topic
 const shortState = (s: AttemptState): AttemptState => ({ ...s, topic: shortTopic(s.topic) });
 
 export const getSkills = () =>
-  api.get<SkillsOverview>('/skills').then(({ data }): SkillsOverview => ({ ...data, topics: data.topics.map(shortTopic) }));
+  api.get<SkillsOverview>('/skills').then(({ data }): SkillsOverview => ({
+    ...data,
+    topics: data.topics.map(shortTopic),
+    untestedTopics: data.untestedTopics.map(shortTopic),
+  }));
 export const startAttempt = (topicSlug: string) => api.post<AttemptState>(`/skills/${topicSlug}/attempts`).then((r) => shortState(r.data));
 export const getAttempt = (id: string) => api.get<AttemptState>(`/skills/attempts/${id}`).then((r) => shortState(r.data));
 export const answerAttempt = (id: string, body: { questionId: string; optionIds: string[] }) =>

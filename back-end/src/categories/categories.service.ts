@@ -10,7 +10,7 @@ export type CategoryNode = { id: string; slug: string; name: string; children: S
 export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Một query: cấp 1 → cấp 2 → topic phổ biến, cả ba sắp theo position.
+  // Một query: cấp 1 → cấp 2 → topic phổ biến đang có khoá bán, cả ba sắp theo position.
   async tree(): Promise<CategoryNode[]> {
     const roots = await this.prisma.category.findMany({
       where: { parentId: null },
@@ -26,6 +26,7 @@ export class CategoriesService {
             slug: true,
             name: true,
             popularTopics: {
+              where: { topic: { courses: { some: { course: { status: 'published' } } } } },
               orderBy: { position: 'asc' },
               select: { topic: { select: { id: true, slug: true, name: true } } },
             },
