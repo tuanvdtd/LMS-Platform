@@ -4,6 +4,8 @@ import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { seededShuffle } from '../quiz/grading.js';
+import { ancestors } from '../recommendations/recommend-rules.js';
+import { buildRoadmap, frameSlugs } from './roadmap.js';
 import * as elo from './skill-elo.js';
 import type { AnswerInput } from './skills.schemas.js';
 
@@ -37,14 +39,37 @@ export class SkillsService {
 
   async overview(userId: string) {
     await this.closeExpired(this.prisma, userId);
-    const counts = await this.prisma.skillQuestion.groupBy({ by: ['topicId'], where: { archivedAt: null }, _count: { _all: true } });
+    const [counts, user, graph] = await Promise.all([
+      this.prisma.skillQuestion.groupBy({ by: ['topicId'], where: { archivedAt: null }, _count: { _all: true } }),
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: {
+          occupation: true, level: true,
+          targetTopics: { orderBy: [{ createdAt: 'asc' }, { topic: { name: 'asc' } }], select: { topicId: true } },
+        },
+      }),
+      // Toàn bộ đồ thị tiên quyết: vài chục cạnh, duyệt trong bộ nhớ.
+      this.prisma.topic.findMany({ where: { prerequisites: { some: {} } }, select: { id: true, prerequisites: { select: { id: true } } } }),
+    ]);
+    const { targetTopics, ...profile } = user;
+    const followed = targetTopics.map((t) => t.topicId);
     const open = counts.filter((c) => c._count._all >= elo.MIN_ACTIVE_QUESTIONS).map((c) => c.topicId);
-    const [profile, topics, skills, attempts] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { occupation: true, level: true } }),
+    const isOpen = new Set(open);
+    const prereqs = new Map(graph.map((t) => [t.id, t.prerequisites.map((p) => p.id)]));
+    const [rows, skills, attempts] = await Promise.all([
       this.prisma.topic.findMany({
-        where: { id: { in: open } },
+        where: {
+          OR: [
+            { id: { in: [...open, ...followed, ...followed.flatMap((id) => ancestors(id, prereqs))] } },
+            { slug: { in: frameSlugs(profile.occupation) } },
+          ],
+        },
         orderBy: { name: 'asc' },
-        select: { id: true, slug: true, name: true, prerequisites: { where: { id: { in: open } }, select: { id: true } } },
+        select: {
+          id: true, slug: true, name: true,
+          categories: { orderBy: { position: 'asc' }, take: 1, select: { category: { select: { name: true } } } },
+          _count: { select: { courses: { where: { course: { status: 'published' } } } } },
+        },
       }),
       this.prisma.userTopicSkill.findMany({ where: { userId, topicId: { in: open } } }),
       this.prisma.skillAttempt.findMany({
@@ -56,11 +81,16 @@ export class SkillsService {
         },
       }),
     ]);
+    const known = new Set(rows.map((t) => t.id));
     const now = Date.now();
     const skillOf = new Map(skills.map((s) => [s.topicId, s]));
     return {
       profile,
-      topics: topics.map((t) => {
+      followedTopicIds: followed,
+      roadmap: buildRoadmap({ occupation: profile.occupation, followed, ids: new Map(rows.map((t) => [t.slug, t.id])), prereqs }),
+      // Có trong lộ trình hoặc đang theo dõi nhưng chưa đủ câu hỏi để mở bài đánh giá.
+      untestedTopics: rows.filter((t) => !isOpen.has(t.id)).map((t) => ({ id: t.id, slug: t.slug, name: t.name, courseCount: t._count.courses })),
+      topics: rows.filter((t) => isOpen.has(t.id)).map((t) => {
         const s = skillOf.get(t.id);
         const next = s ? elo.nextAvailableAt(s.lastStartedAt) : null;
         // Đang làm dở: báo số liệu từ trước lượt này, không lộ đúng/sai từng câu qua % đổi theo câu.
@@ -68,7 +98,7 @@ export class SkillsService {
         const answerCount = s ? s.answerCount - (cur?._count.answers ?? 0) : 0;
         const rating = cur ? cur.ratingBefore : s?.rating;
         return {
-          id: t.id, slug: t.slug, name: t.name,
+          id: t.id, slug: t.slug, name: t.name, category: t.categories[0]?.category.name ?? null, courseCount: t._count.courses,
           pct: rating !== undefined && answerCount > 0 ? elo.masteryPct(rating) : null,
           answerCount,
           nextAvailableAt: next && next.getTime() > now ? next.toISOString() : null,
@@ -78,7 +108,7 @@ export class SkillsService {
       history: attempts
         .filter((a) => a.status !== 'in_progress' && a._count.answers > 0)
         .map((a) => ({ topicId: a.topicId, at: a.finishedAt!.toISOString(), pct: elo.masteryPct(a.ratingAfter!) })),
-      edges: topics.flatMap((t) => t.prerequisites.map((p) => ({ topicId: t.id, requiresId: p.id }))),
+      edges: rows.flatMap((t) => (prereqs.get(t.id) ?? []).filter((p) => known.has(p)).map((p) => ({ topicId: t.id, requiresId: p }))),
     };
   }
 

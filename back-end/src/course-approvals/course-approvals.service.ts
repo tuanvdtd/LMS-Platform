@@ -11,6 +11,7 @@ import type { Prisma } from '@prisma/client';
 import { bucketOf, videoUrl } from '../assets/assets.service.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { CurriculumService } from '../curriculum/curriculum.service.js';
+import { EXERCISE_SELECT, toDetail as toExerciseDetail } from '../exercise/exercise.service.js';
 import { StorageService } from '../infra/storage.service.js';
 import { QUIZ_SELECT, toDetail } from '../quiz/quiz.service.js';
 import type { ApprovalsQuery } from './course-approvals.schemas.js';
@@ -146,6 +147,19 @@ export class CourseApprovalsService {
       quizzes: Object.fromEntries(quizzes.map(({ itemId, ...q }) => [itemId, toDetail(q)])),
       history,
     };
+  }
+
+  // Tách khỏi detail: test của một bài có thể nặng vài MB, chỉ tải khi người duyệt mở bài.
+  async exercise(approvalId: string, itemId: string, scope: ReviewScope) {
+    const ex =
+      isGuid(approvalId) && isGuid(itemId)
+        ? await this.prisma.exercise.findFirst({
+            where: { itemId, course: { approvals: { some: { id: approvalId, ...inScope(scope) } } } },
+            select: EXERCISE_SELECT,
+          })
+        : null;
+    if (!ex) throw new NotFoundException();
+    return toExerciseDetail(ex);
   }
 
   approve(id: string, reviewerId: string, scope: ReviewScope) {

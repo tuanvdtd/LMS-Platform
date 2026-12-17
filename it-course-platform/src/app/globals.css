@@ -391,6 +391,10 @@ html:has([data-instructor-shell]) {
 
 /* <Markdown> (components/markdown.tsx): không dùng plugin typography, chỉ style phần quiz cần. */
 .markdown > * + * { margin-top: 0.5rem; }
+/* Đề bài thường dùng heading chia phần (Input, Output, Ví dụ); preflight đã xoá kiểu chữ mặc định của chúng. */
+.markdown :is(h1, h2, h3, h4) { font-weight: 700; }
+.markdown :is(h1, h2) { font-size: 1.15em; line-height: 1.4; }
+.markdown > * + :is(h1, h2, h3, h4) { margin-top: 1.25rem; }
 .markdown code, .markdown pre { font-family: var(--font-code); }
 .markdown ul { list-style: disc; padding-left: 1.25rem; }
 .markdown ol { list-style: decimal; padding-left: 1.25rem; }

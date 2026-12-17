@@ -10,7 +10,7 @@ import {
 import { CatalogListingSkeleton } from '@/components/skeletons/catalog-listing-skeleton';
 import { listCourses } from '@/lib/api/catalog';
 import { getCategoryTree } from '@/lib/api/categories';
-import { categoryHref } from '@/lib/category-links';
+import { categoryHref, uniqueTopics } from '@/lib/category-links';
 import { parseCatalogParams } from '@/types/catalog';
 
 export const metadata: Metadata = { title: 'Khám phá khoá học | Aolumi' };
@@ -42,7 +42,7 @@ async function Body({ searchParams }: PageProps<'/courses'>) {
   }
 
   const [tree, head] = await Promise.all([getCategoryTree(), listCourses(starterArgs())]);
-  const topicCount = tree.reduce((n, c) => n + c.children.reduce((m, s) => m + s.topics.length, 0), 0);
+  const topicCount = uniqueTopics(tree.flatMap((c) => c.children)).length;
   return (
     <CatalogListing
       base="/courses"

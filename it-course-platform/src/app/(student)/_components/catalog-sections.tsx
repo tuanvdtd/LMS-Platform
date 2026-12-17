@@ -4,7 +4,7 @@ import { CatalogCourseCard } from '@/components/shared/catalog-course-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CourseCardSkeleton } from '@/components/skeletons/course-card-skeleton';
 import { listCourses } from '@/lib/api/catalog';
-import { categoryHref, topicHref } from '@/lib/category-links';
+import { categoryHref, topicHref, topicShortName } from '@/lib/category-links';
 import { cn } from '@/lib/utils';
 import type { CategoryNode, TopicLink } from '@/types';
 import { CatalogStarterTabs } from './catalog-starter-tabs';
@@ -172,4 +172,4 @@ export function LinkTiles({
   );
 }
 
-export const topicLinks = (topics: TopicLink[]) => topics.map((t) => ({ id: t.id, name: t.name, href: topicHref(t.slug) }));
+export const topicLinks = (topics: TopicLink[]) => topics.map((t) => ({ id: t.id, name: topicShortName(t.name), href: topicHref(t.slug) }));

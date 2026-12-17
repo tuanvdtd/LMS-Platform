@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, ListChecks, LogOut, Play, Redo2, ShieldQuestion, Undo2, Timer } from 'lucide-react';
+import { ArrowLeft, Hourglass, ListChecks, LogOut, Play, Redo2, ShieldQuestion, Undo2, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -14,6 +14,7 @@ const RULES = [
   { icon: Undo2, text: 'Không quay lại câu trước' },
   { icon: ShieldQuestion, text: 'Không biết thì bấm "Tôi không biết" — đừng đoán, đoán bừa làm kết quả kém chính xác' },
   { icon: LogOut, text: 'Rời trang thì đồng hồ vẫn chạy' },
+  { icon: Hourglass, text: 'Muốn làm lại phải chờ 24 giờ, tính từ lúc bấm "Bắt đầu"' },
 ];
 
 export const BACK_LINK = 'Về hồ sơ năng lực';
@@ -86,7 +87,7 @@ export function AssessmentIntro({
   );
 }
 
-// Khớp bố cục màn giới thiệu: link quay lại, thẻ có tiêu đề, 4 dòng luật, nút.
+// Khớp bố cục màn giới thiệu: link quay lại, thẻ có tiêu đề, 5 dòng luật, nút.
 export function AssessmentIntroSkeleton() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10" role="status" aria-busy="true" aria-label="Đang tải">
@@ -95,7 +96,7 @@ export function AssessmentIntroSkeleton() {
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-7 w-40 rounded-full" />
         <div className="flex flex-col gap-3">
-          {[1, 2, 3, 4].map((i) => (
+          {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex items-start gap-3">
               <Skeleton className="size-5 shrink-0 rounded" />
               <Skeleton className={cn('h-5', i === 3 ? 'w-full' : 'w-2/3')} />

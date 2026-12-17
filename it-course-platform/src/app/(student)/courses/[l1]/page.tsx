@@ -13,7 +13,7 @@ import {
 import { CatalogListingSkeleton } from '@/components/skeletons/catalog-listing-skeleton';
 import { listCourses } from '@/lib/api/catalog';
 import { getCategoryTree } from '@/lib/api/categories';
-import { categoryHref } from '@/lib/category-links';
+import { categoryHref, uniqueTopics } from '@/lib/category-links';
 import { parseCatalogParams } from '@/types/catalog';
 
 const fmt = (n: number) => n.toLocaleString('vi-VN');
@@ -38,7 +38,7 @@ async function Body({ params, searchParams }: PageProps<'/courses/[l1]'>) {
   const parent = tree.find((c) => c.slug === l1);
   if (!parent) notFound();
   const head = await listCourses(starterArgs({ category: l1 }));
-  const topics = parent.children.flatMap((c) => c.topics);
+  const topics = uniqueTopics(parent.children);
   return (
     <CatalogListing
       base={categoryHref(l1)}

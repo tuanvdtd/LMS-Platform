@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import {
-  ArrowRight, BrainCircuit, Bug, ChartColumn, Check, Database, Ellipsis, Gamepad2, Infinity as InfinityIcon, Layers,
-  Monitor, Network, Plus, Server, Smartphone, type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, Check, Plus } from 'lucide-react';
+import { LevelBars, OCCUPATION_ICON } from '@/components/shared/learner-goal-icons';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -18,21 +16,6 @@ import type { TrailState } from './onboarding-trail';
 const OnboardingTrail = dynamic(() => import('./onboarding-trail').then((m) => m.OnboardingTrail), { ssr: false });
 
 const OCCUPATIONS = Object.keys(OCCUPATION_LABEL) as Occupation[];
-
-const OCCUPATION_ICON: Record<Occupation, LucideIcon> = {
-  frontend_developer: Monitor,
-  backend_developer: Server,
-  fullstack_developer: Layers,
-  mobile_developer: Smartphone,
-  devops_engineer: InfinityIcon,
-  data_engineer: Database,
-  data_analyst: ChartColumn,
-  ml_engineer: BrainCircuit,
-  qa_engineer: Bug,
-  software_architect: Network,
-  game_developer: Gamepad2,
-  other: Ellipsis,
-};
 
 const LEVEL_HINT: Record<LearnerLevel, string> = {
   beginner: 'Mới làm quen với lập trình hoặc mới học cú pháp cơ bản.',
@@ -58,17 +41,6 @@ const radioInput =
   'size-5 shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-muted-foreground/50 bg-background outline-none transition-[border-color,border-width] not-checked:group-hover/opt:border-foreground checked:border-[6px] checked:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed';
 
 type Milestone = { name: string; status: string | null; done: boolean; current: boolean };
-
-// Ba vạch giống biển mốc "Trình độ" trong cảnh Lumi
-function LevelBars({ n }: { n: number }) {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden className="size-5">
-      {[6, 10, 14].map((h, i) => (
-        <rect key={h} x={2.5 + i * 5.5} y={17 - h} width={4} height={h} rx={1.5} fill="currentColor" opacity={i < n ? 1 : 0.28} />
-      ))}
-    </svg>
-  );
-}
 
 function Wordmark() {
   return (

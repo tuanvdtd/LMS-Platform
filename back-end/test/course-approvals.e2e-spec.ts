@@ -229,6 +229,72 @@ describe('Định giá, gửi duyệt & duyệt khoá (e2e)', () => {
     });
 
     it('id sai dạng → 404', () => call('get', '/api/admin/course-approvals/abc', admin.cookie).expect(404));
+
+    describe('bài code', () => {
+      const makeExercise = async (courseId: string) => {
+        const section = await prisma.section.findFirstOrThrow({ where: { courseId }, select: { id: true } });
+        const item = await prisma.curriculumItem.create({
+          data: { sectionId: section.id, courseId, type: 'coding_exercise', title: 'Tính tổng', position: 5 },
+        });
+        await prisma.exercise.create({
+          data: {
+            itemId: item.id,
+            courseId,
+            instructions: 'In tổng hai số',
+            languages: ['python'],
+            starters: { create: { language: 'python', code: '# viết ở đây', solutionCode: 'print(3)' } },
+            testCases: {
+              create: [
+                { position: 0, input: '1 2', expectedOutput: '3', isPublic: true, points: 1 },
+                { position: 1, input: '2 3', expectedOutput: '5', isPublic: false, points: 3 },
+              ],
+            },
+          },
+        });
+        return item.id;
+      };
+      const path = (itemId: string) => `/api/admin/course-approvals/${approvalId}/exercises/${itemId}`;
+      let mine: string;
+      let foreign: string;
+      beforeAll(async () => {
+        mine = await makeExercise(ready.courseId);
+        const { courseId } = await prisma.curriculumItem.findFirstOrThrow({ where: { videoAssetId: otherAsset }, select: { courseId: true } });
+        foreign = await makeExercise(courseId);
+      });
+      // Các case sau đếm đúng 5 bài giảng của khoá.
+      afterAll(() => prisma.curriculumItem.deleteMany({ where: { id: { in: [mine, foreign].filter(Boolean) } } }));
+
+      it('trả đề, lời giải mẫu và cả test ẩn', async () => {
+        const { body } = await call('get', path(mine), admin.cookie).expect(200);
+        expect(body).toMatchObject({
+          title: 'Tính tổng',
+          isPublished: false,
+          instructions: 'In tổng hai số',
+          languages: ['python'],
+          starters: [{ language: 'python', code: '# viết ở đây', solutionCode: 'print(3)' }],
+          tests: [
+            { input: '1 2', expectedOutput: '3', isPublic: true, points: 1 },
+            { input: '2 3', expectedOutput: '5', isPublic: false, points: 3 },
+          ],
+        });
+      });
+
+      it('bài của khoá khác → 404; giảng viên → 403', async () => {
+        await call('get', path(foreign), admin.cookie).expect(404);
+        await call('get', path(mine), teacher.cookie).expect(403);
+      });
+
+      it('moderator chỉ xem được bài thuộc danh mục được gán', async () => {
+        const mod = await makeUser('moderator');
+        await call('get', path(mine), mod.cookie).expect(404);
+        const { category } = await prisma.course.findUniqueOrThrow({
+          where: { id: ready.courseId },
+          select: { category: { select: { parentId: true } } },
+        });
+        await prisma.moderatorCategory.create({ data: { userId: mod.id, categoryId: category!.parentId! } });
+        await call('get', path(mine), mod.cookie).expect(200);
+      });
+    });
   });
 
   describe('admin duyệt / từ chối', () => {

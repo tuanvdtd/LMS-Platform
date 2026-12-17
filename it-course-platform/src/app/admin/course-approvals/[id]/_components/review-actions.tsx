@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import axios from 'axios';
-import { CircleCheck, CircleX, Copyright, Lock, ShieldAlert } from 'lucide-react';
+import { CircleCheck, CircleX, Copyright, EyeOff, Lock, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -19,6 +19,7 @@ import { approveCourse, getApproval, listApprovals, rejectCourse } from '@/lib/a
 import { cn } from '@/lib/utils';
 import type { AdminApprovalDetail } from '@/types/course-approval';
 import { formatPrice } from '@/types/instructor-course';
+import { isReviewable } from './curriculum-review';
 import { NextPending } from '../../../_components/queue';
 import { type Check, CheckList, fmtDateTime, RejectDialog, ReviewStatusBadge, Spinner } from '../../../_components/review-ui';
 
@@ -27,6 +28,7 @@ const PRESETS = [
   'Video hoặc âm thanh chất lượng thấp, khó theo dõi.',
   'Mô tả và mục tiêu khoá học chưa rõ ràng.',
   'Giáo trình còn bài trống hoặc thiếu nội dung.',
+  'Bài code có đề chưa rõ hoặc test chưa đúng.',
   'Nội dung có dấu hiệu vi phạm bản quyền.',
   'Khoá học chưa đúng danh mục đã chọn.',
   'Giá chưa tương xứng với thời lượng và nội dung.',
@@ -49,11 +51,27 @@ function courseChecks({ course, sections, quizzes }: AdminApprovalDetail): Check
     { ok: empty === 0, label: empty ? `${empty} bài giảng chưa có nội dung` : `Mọi bài giảng có nội dung · ${videoMin} phút video` },
   ];
   if (quizList.length > 0) checks.push({ ok: emptyQuiz === 0, label: emptyQuiz ? `${emptyQuiz} quiz chưa có câu hỏi` : 'Mọi quiz đều có câu hỏi' });
+  const exercises = items.filter((i) => i.type === 'coding_exercise');
+  const unverified = exercises.filter((i) => !i.isPublished).length;
+  if (exercises.length > 0) {
+    checks.push({
+      ok: unverified === 0,
+      label: unverified ? `${unverified} bài code chưa kiểm lời giải, học viên sẽ không thấy` : 'Mọi bài code đã kiểm lời giải',
+    });
+  }
   return checks;
 }
 
 // Cột phải trang duyệt: trạng thái, giá, người gửi, ghi chú bản quyền, kiểm tra tự động, Duyệt / Từ chối.
-export function ReviewActions({ detail, onChange }: { detail: AdminApprovalDetail; onChange: (d: AdminApprovalDetail) => void }) {
+export function ReviewActions({
+  detail,
+  viewed,
+  onChange,
+}: {
+  detail: AdminApprovalDetail;
+  viewed: ReadonlySet<string>;
+  onChange: (d: AdminApprovalDetail) => void;
+}) {
   const { approval, course } = detail;
   const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -61,6 +79,7 @@ export function ReviewActions({ detail, onChange }: { detail: AdminApprovalDetai
   const pending = approval.status === 'pending';
   const checks = courseChecks(detail);
   const warnings = checks.filter((c) => !c.ok).map((c) => c.label);
+  const unseen = detail.sections.flatMap((s) => s.items).filter((i) => isReviewable(i, detail.quizzes) && !viewed.has(i.id)).length;
 
   async function run(kind: 'approve' | 'reject', action: () => Promise<AdminApprovalDetail>, done: string) {
     setBusy(kind);
@@ -162,6 +181,12 @@ export function ReviewActions({ detail, onChange }: { detail: AdminApprovalDetai
                 ))}
               </ul>
             </div>
+          )}
+          {unseen > 0 && (
+            <p className="flex items-start gap-2 text-sm text-foreground">
+              <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              Bạn chưa mở xem {unseen} quiz hoặc bài code trong khoá này.
+            </p>
           )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={!!busy}>Huỷ</AlertDialogCancel>

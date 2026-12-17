@@ -22,6 +22,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCartStore } from '@/lib/cart-store';
+import { useEnrollmentStore } from '@/lib/enrollment-store';
 import { useMessageStore } from '@/lib/message-store';
 import { badgeText } from '@/lib/messages';
 import { accountLinks } from '@/components/layout/account-links';
@@ -48,11 +49,14 @@ export default function Header({ categories }: { categories: CategoryNode[] }) {
   const msgBadge = badgeText(msgUnread);
   const cartCount = useCartStore((s) => s.cart?.items.length ?? 0);
 
-  // Badge giỏ: chỉ tải khi có session (khách không gọi → không dính interceptor 401). Đăng xuất/đổi tài khoản → xoá giỏ cũ.
+  // Badge giỏ: chỉ tải khi có session (khách không gọi → không dính interceptor 401). Đăng xuất/đổi tài khoản → xoá giỏ và danh sách ghi danh cũ.
   useEffect(() => {
     if (!userId || staff) return;
     useCartStore.getState().load().catch(() => {});
-    return () => useCartStore.getState().reset();
+    return () => {
+      useCartStore.getState().reset();
+      useEnrollmentStore.getState().reset();
+    };
   }, [userId, staff]);
 
   const iconLink = 'relative flex size-10 items-center justify-center rounded-full transition-colors hover:bg-muted';

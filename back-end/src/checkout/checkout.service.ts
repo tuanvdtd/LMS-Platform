@@ -6,6 +6,7 @@ import { isGuid } from '../common/zod.pipe.js';
 import { activeCoupons } from '../coupons/active-coupons.js';
 import { requireEnv } from '../env.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { resumeItem } from '../learn/resume-item.js';
 import { refundDeadline, requestBlock } from '../refunds/refund-rules.js';
 import { RefundsService } from '../refunds/refunds.service.js';
 import { splitRevenue } from '../revenue/split-revenue.js';
@@ -290,17 +291,18 @@ export class CheckoutService {
     return find();
   }
 
-  // Kèm số item đã xong / tổng, item kế tiếp chưa xong theo thứ tự mục lục, và mã chứng chỉ còn hiệu lực.
+  // Kèm số item đã xong / tổng, bài sẽ mở khi học tiếp (null = xong hết), và mã chứng chỉ còn hiệu lực.
   async myEnrollments(userId: string) {
     const rows = await this.prisma.enrollment.findMany({
       // Khoá do chính mình dạy (ghi danh lúc xem trước) không phải "Học tập của tôi".
       where: { userId, course: { instructorId: { not: userId } } },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ lastAccessedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
       select: {
         createdAt: true,
         progressPct: true,
         lastAccessedAt: true,
         completedAt: true,
+        lastItemId: true,
         course: { select: { ...BUY_SELECT, instructor: { select: { name: true } } } },
         progress: { where: { completedAt: { not: null } }, select: { itemId: true } },
       },
@@ -317,14 +319,15 @@ export class CheckoutService {
         select: { courseId: true, serialNo: true },
       }),
     ]);
-    return rows.map(({ progress, ...e }) => {
+    return rows.map(({ progress, lastItemId, ...e }) => {
       const done = new Set(progress.map((p) => p.itemId));
       const list = items.filter((i) => i.courseId === e.course.id);
+      const next = resumeItem(list, lastItemId, (id) => done.has(id));
       return {
         ...e,
         itemsDone: list.filter((i) => done.has(i.id)).length,
         itemsTotal: list.length,
-        nextItemTitle: list.find((i) => !done.has(i.id))?.title ?? null,
+        nextItemTitle: next && !done.has(next.id) ? next.title : null,
         certificateSerial: certs.find((c) => c.courseId === e.course.id)?.serialNo ?? null,
       };
     });

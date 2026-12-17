@@ -10,7 +10,7 @@ const buttonVariantsRaw = cva(
       variant: {
         default: "bg-primary text-primary-foreground shadow-brand hover:bg-primary-hover hover:shadow-brand-hover active:shadow-none",
         outline:
-          "border-border bg-background shadow-xs hover:border-primary/30 hover:bg-primary-soft hover:text-primary aria-expanded:border-primary/30 aria-expanded:bg-primary-soft aria-expanded:text-primary dark:border-input dark:bg-input/30",
+          "border-border bg-background text-foreground shadow-xs hover:border-primary/30 hover:bg-primary-soft hover:text-primary aria-expanded:border-primary/30 aria-expanded:bg-primary-soft aria-expanded:text-primary dark:border-input dark:bg-input/30",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

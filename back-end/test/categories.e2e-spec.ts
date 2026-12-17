@@ -28,8 +28,8 @@ const seedDir = readdirSync('prisma/migrations').find((d) => d.endsWith('_catego
 const seedSql = () => readFileSync(`prisma/migrations/${seedDir}/migration.sql`, 'utf8');
 
 describe('category_topics — seed', () => {
-  it('có 185 dòng, chỉ gắn vào category cấp 2, mỗi cấp 2 tối đa 9 topic', async () => {
-    expect(await prisma.categoryTopic.count()).toBe(185);
+  it('có 161 dòng, chỉ gắn vào category cấp 2, mỗi cấp 2 tối đa 9 topic', async () => {
+    expect(await prisma.categoryTopic.count()).toBe(161);
     const rows = await prisma.categoryTopic.findMany({ include: { category: true } });
     expect(rows.every((r) => r.category.parentId !== null)).toBe(true);
     const perCat = new Map<string, number>();
@@ -57,7 +57,7 @@ describe('category_topics — seed', () => {
   it('chạy seed lần 2 không sinh dòng mới', () =>
     inRollback(async (tx) => {
       await tx.$executeRawUnsafe(seedSql());
-      expect(await tx.categoryTopic.count()).toBe(185);
+      expect(await tx.categoryTopic.count()).toBe(161);
     }));
 });
 
@@ -92,6 +92,14 @@ describe('GET /api/categories/tree', () => {
     expect(dev.children.every((c) => !('children' in c))).toBe(true);
     expect(Object.keys(tree[0]).sort()).toEqual(['children', 'id', 'name', 'slug']);
     expect(Object.keys(dev.children[0]).sort()).toEqual(['id', 'name', 'slug', 'topics']);
+  });
+
+  it('chỉ trả topic có khoá đang bán', async () => {
+    const { body } = await request(app.getHttpServer()).get('/api/categories/tree');
+    const ids = [...new Set((body as CategoryNode[]).flatMap((c) => c.children.flatMap((s) => s.topics.map((t) => t.id))))];
+    const sold = await prisma.topic.count({ where: { id: { in: ids }, courses: { some: { course: { status: 'published' } } } } });
+    expect(ids.length).toBeGreaterThan(0);
+    expect(sold).toBe(ids.length);
   });
 
   it('web-development có topic javascript đứng đầu', async () => {

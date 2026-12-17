@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Clock, CodeXml, Star } from 'lucide-react';
+import { CoursePrice } from '@/components/shared/course-price';
 import { CourseThumb } from '@/components/shared/course-thumb';
 import { cn } from '@/lib/utils';
 import { formatHoursMinutes, type CourseCard } from '@/types/catalog';
-import { formatPrice, SKILL_LEVEL_LABEL } from '@/types/instructor-course';
+import { SKILL_LEVEL_LABEL } from '@/types/instructor-course';
 
 // Lưới card dùng chung để card cùng bề rộng (~235–320px) ở mọi trang. Dưới sm card là hàng ngang 1 cột.
 // COURSE_GRID cho vùng rộng hết container; COURSE_GRID_WITH_SIDEBAR cho vùng có cột bên (lg+).
@@ -93,7 +94,7 @@ export function CatalogCourseCard({ course, hideInstructor, note }: { course: Co
           <CourseRating course={course} />
           <CourseMeasured course={course} className="max-sm:hidden" />
           <div className="mt-auto flex items-center justify-between gap-3 sm:border-t sm:pt-3">
-            <span className="text-base font-bold whitespace-nowrap text-foreground tabular-nums">{formatPrice(course.priceAmount)}</span>
+            <CoursePrice courseId={course.id} priceAmount={course.priceAmount} className="text-base" />
             <Arrow />
           </div>
         </div>
@@ -104,7 +105,6 @@ export function CatalogCourseCard({ course, hideInstructor, note }: { course: Co
 
 // Hàng ngang cho trang danh sách có cột bộ lọc: ảnh lớn trái, phụ đề, dữ kiện đầy đủ, giá bên phải.
 export function CourseListRow({ course }: { course: CourseCard }) {
-  const price = formatPrice(course.priceAmount);
   return (
     <Link href={`/course/${course.slug}`} className="group card-interactive flex gap-3 p-3 sm:gap-5 sm:p-4">
       <CourseThumb
@@ -123,10 +123,12 @@ export function CourseListRow({ course }: { course: CourseCard }) {
           <CourseRating course={course} />
           <CourseMeasured course={course} withLectures className="max-sm:hidden" />
         </div>
-        <span className="mt-auto text-base font-bold tabular-nums sm:hidden">{price}</span>
+        <div className="mt-auto flex sm:hidden">
+          <CoursePrice courseId={course.id} priceAmount={course.priceAmount} className="text-base" />
+        </div>
       </div>
       <div className="hidden shrink-0 flex-col items-end justify-between gap-3 sm:flex">
-        <span className="text-lg font-bold whitespace-nowrap tabular-nums">{price}</span>
+        <CoursePrice courseId={course.id} priceAmount={course.priceAmount} className="text-lg" />
         <Arrow />
       </div>
     </Link>

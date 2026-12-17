@@ -1,4 +1,5 @@
 import { BookCheck, Briefcase, Sparkles, Target } from 'lucide-react';
+import { topicShortName } from '@/lib/category-links';
 import { CatalogCourseCard } from '@/components/shared/catalog-course-card';
 import { MASTERY_COLOR, MASTERY_LABEL, masteryLevel } from '@/lib/skills';
 import { OCCUPATION_LABEL } from '@/types/preferences';
@@ -35,9 +36,9 @@ function ReasonBody({ reason }: { reason: Reason }) {
     return (
       <>
         <p className="text-xs text-secondary-foreground">
-          {reason.blockedTopic ? <>Nên vững trước khi học <B>{reason.blockedTopic.name}</B></> : 'Gợi ý vì kỹ năng này của bạn còn thấp'}
+          {reason.blockedTopic ? <>Nên vững trước khi học <B>{topicShortName(reason.blockedTopic.name)}</B></> : 'Gợi ý vì kỹ năng này của bạn còn thấp'}
         </p>
-        <SkillMeter topic={reason.topic.name} pct={reason.pct} />
+        <SkillMeter topic={topicShortName(reason.topic.name)} pct={reason.pct} />
       </>
     );
   const [Icon, text] =
@@ -46,8 +47,8 @@ function ReasonBody({ reason }: { reason: Reason }) {
       : reason.type === 'similar_content'
         ? [Sparkles, <>Nội dung gần với <B>{reason.course.title}</B></>]
         : reason.type === 'goal'
-          ? [Target, <>Bạn đang theo dõi <B>{reason.topic.name}</B></>]
-          : [Briefcase, <>Phổ biến với <B>{OCCUPATION_LABEL[reason.occupation]}</B>{reason.topics.length > 0 && <> · {reason.topics.map((t) => t.name).join(', ')}</>}</>];
+          ? [Target, <>Bạn đang theo dõi <B>{topicShortName(reason.topic.name)}</B></>]
+          : [Briefcase, <>Phổ biến với <B>{OCCUPATION_LABEL[reason.occupation]}</B>{reason.topics.length > 0 && <> · {reason.topics.map((t) => topicShortName(t.name)).join(', ')}</>}</>];
   return (
     <p className="flex items-start gap-2 text-xs/relaxed text-secondary-foreground">
       <Icon className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />

@@ -109,25 +109,25 @@ describe('Taxonomy — seed', () => {
       .toBeUndefined();
   });
 
-  it('có 159 topic, tên tiếng Việt theo Udemy', async () => {
-    expect(await prisma.topic.count()).toBe(159);
+  it('có 136 topic, tên tiếng Việt theo Udemy', async () => {
+    expect(await prisma.topic.count()).toBe(136);
     const ml = await prisma.topic.findUnique({ where: { slug: 'machine-learning' } });
     expect(ml?.name).toBe('Học máy');
   });
 
-  it('cạnh tiên quyết đúng chiều: css cần html, javascript cần html, react cần javascript', async () => {
+  it('cạnh tiên quyết đúng chiều: css cần html, react cần html và javascript', async () => {
     const prereqsOf = async (slug: string) =>
       (await prisma.topic.findUnique({ where: { slug }, include: { prerequisites: true } }))?.prerequisites
         .map((t) => t.slug)
         .sort();
     expect(await prereqsOf('css')).toEqual(['html']);
-    // JavaScript không cần CSS: người học back-end yếu JavaScript không nên bị đẩy về khoá CSS.
-    expect(await prereqsOf('javascript')).toEqual(['html']);
-    expect(await prereqsOf('react')).toEqual(['javascript']);
+    // JavaScript đứng riêng: người học back-end yếu JavaScript không nên bị đẩy về khoá HTML, CSS.
+    expect(await prereqsOf('javascript')).toEqual([]);
+    expect(await prereqsOf('react')).toEqual(['html', 'javascript']);
     expect(await prereqsOf('springai')).toEqual(['large-language-models', 'spring-framework']);
     const react = await prisma.topic.findUnique({ where: { slug: 'react' }, include: { requiredBy: true } });
     expect(react?.requiredBy.map((t) => t.slug).sort()).toEqual(['nextjs', 'react-native']);
     const [{ n }] = await prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) n FROM "_TopicPrereq"`;
-    expect(n).toBe(69n);
+    expect(n).toBe(68n);
   });
 });

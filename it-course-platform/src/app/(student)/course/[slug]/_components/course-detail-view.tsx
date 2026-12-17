@@ -8,10 +8,10 @@ import {
   CirclePlay,
   Code2,
   FileQuestion,
-  Gauge,
   Globe,
   RefreshCw,
   Signal,
+  Tag,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -19,7 +19,7 @@ import { fmtDate } from '@/lib/date';
 import { RatingStars } from '@/components/shared/product-ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CourseViewTracker } from './course-view-tracker';
-import { categoryHref, topicHref } from '@/lib/category-links';
+import { categoryHref, topicHref, topicShortName } from '@/lib/category-links';
 import { cn } from '@/lib/utils';
 import { countItems, formatHoursMinutes, type CourseDetail, type CurriculumSection } from '@/types/catalog';
 import { formatPrice, LANGUAGE_LABEL, SKILL_LEVEL_LABEL } from '@/types/instructor-course';
@@ -199,8 +199,11 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
 
         {course.topics.length > 0 && (
           <section>
-            <h2 className="mb-1 text-lg font-semibold text-foreground">Kỹ năng được đánh giá</h2>
-            <p className="mb-3 text-sm text-muted-foreground">Điểm quiz và bài code ở các kỹ năng này được cập nhật vào hồ sơ năng lực của bạn.</p>
+            <h2 className="mb-1 text-lg font-semibold text-foreground">Kỹ năng trong khoá</h2>
+            <p className="mb-3 text-sm text-pretty text-muted-foreground">
+              Quiz và bài code chỉ chấm điểm trong khoá này. Muốn biết mức thành thạo của mình, bạn làm bài đánh giá ở{' '}
+              <Link href="/skills" className={cn('rounded-sm font-medium text-primary underline-offset-4 hover:underline', focusRing)}>Hồ sơ năng lực</Link>.
+            </p>
             <ul className="flex flex-wrap gap-2">
               {course.topics.map((t) => (
                 <li key={t.slug}>
@@ -208,7 +211,7 @@ export default function CourseDetailView({ course, sections }: { course: CourseD
                     href={topicHref(t.slug)}
                     className={cn('inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium text-foreground hover:bg-secondary', focusRing)}
                   >
-                    <Gauge className="size-3.5 text-muted-foreground" aria-hidden /> {t.name}
+                    <Tag className="size-3.5 text-muted-foreground" aria-hidden /> {topicShortName(t.name)}
                   </Link>
                 </li>
               ))}

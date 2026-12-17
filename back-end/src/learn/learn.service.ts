@@ -12,6 +12,7 @@ import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js'
 import { clampSegments } from './clamp-segments.js';
 import { ownerEnrollment } from './enrollment.js';
 import type { ProgressInput } from './learn.schemas.js';
+import { resumeItem } from './resume-item.js';
 
 const MEDIA_TTL = 3600; // hết hạn giữa chừng → FE gọi lại GET bài giảng
 const RESOURCE_TTL = 300;
@@ -121,8 +122,7 @@ export class LearnService {
       entry.quizzes.push({ itemId: r.quizItemId, title: quizTitle });
       review.set(r.itemId, entry);
     }
-    // "Tiếp tục học": bài mở gần nhất → bài đầu chưa xong → bài đầu.
-    const resume = items.find((i) => i.id === enrollment.lastItemId) ?? items.find((i) => !i.completed) ?? items[0];
+    const resume = resumeItem(items, enrollment.lastItemId, (id) => completed.has(id));
     return {
       course: { id: course.id, slug: course.slug, title: course.title },
       isOwner: course.instructorId === userId,

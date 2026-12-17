@@ -11,7 +11,7 @@ import { runTests } from './grading.js';
 
 type Tx = Prisma.TransactionClient;
 
-const EXERCISE_SELECT = {
+export const EXERCISE_SELECT = {
   instructions: true,
   hints: true,
   difficulty: true,
@@ -28,7 +28,7 @@ const EXERCISE_SELECT = {
   },
 } satisfies Prisma.ExerciseSelect;
 
-function toDetail({ item, testCases, languages, starters, ...e }: Prisma.ExerciseGetPayload<{ select: typeof EXERCISE_SELECT }>) {
+export function toDetail({ item, testCases, languages, starters, ...e }: Prisma.ExerciseGetPayload<{ select: typeof EXERCISE_SELECT }>) {
   return {
     ...e,
     title: item.title,

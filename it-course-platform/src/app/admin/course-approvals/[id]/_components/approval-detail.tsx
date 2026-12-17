@@ -43,6 +43,7 @@ export function ApprovalDetail() {
   const [detail, setDetail] = useState<AdminApprovalDetail | null>(null);
   const [loadError, setLoadError] = useState<'notFound' | 'failed' | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [viewed, setViewed] = useState<ReadonlySet<string>>(() => new Set());
 
   // Chỉ setState trong callback (lint react-hooks/set-state-in-effect).
   useEffect(() => {
@@ -186,7 +187,13 @@ export function ApprovalDetail() {
               </div>
             </div>
           </Panel>
-          <CurriculumReview approvalId={approval.id} sections={sections} quizzes={quizzes} />
+          <CurriculumReview
+            approvalId={approval.id}
+            sections={sections}
+            quizzes={quizzes}
+            viewed={viewed}
+            onView={(itemId) => setViewed((v) => new Set(v).add(itemId))}
+          />
           {history.length > 0 && (
             <Panel title="Lịch sử gửi duyệt" meta={`${history.length} lần trước`}>
               <ol className="ml-1.5 flex flex-col gap-4 border-l pl-5">
@@ -216,7 +223,7 @@ export function ApprovalDetail() {
 
         {/* Mobile: Quyết định lên trước nội dung (khỏi cuộn hết giáo trình mới tới nút). Desktop: cột phải, dính. */}
         <div className="order-first lg:sticky lg:top-20 lg:order-none">
-          <ReviewActions detail={detail} onChange={setDetail} />
+          <ReviewActions detail={detail} viewed={viewed} onChange={setDetail} />
         </div>
       </div>
     </div>

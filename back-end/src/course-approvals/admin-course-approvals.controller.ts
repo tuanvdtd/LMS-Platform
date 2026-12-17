@@ -40,6 +40,11 @@ export class AdminCourseApprovalsController {
     return this.approvals.reject(id, user.id, await this.approvals.scopeOf(user), body.reason);
   }
 
+  @Get(':id/exercises/:itemId')
+  async exercise(@CurrentUser() user: User, @Param('id') id: string, @Param('itemId') itemId: string) {
+    return this.approvals.exercise(id, itemId, await this.approvals.scopeOf(user));
+  }
+
   @Get(':id/assets/:assetId/url')
   async assetUrl(@CurrentUser() user: User, @Param('id') id: string, @Param('assetId') assetId: string) {
     return this.approvals.assetUrl(id, assetId, await this.approvals.scopeOf(user));

@@ -25,7 +25,7 @@ export class RecommendationsService {
   async groups(userId: string): Promise<RecommendationGroup[]> {
     const [user, targetRows, skillRows, edgeRows, enrolledRows, ownRows, occupationRows] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { occupation: true, level: true } }),
-      // Lưu preferences tạo lại mọi dòng cùng lúc (cùng createdAt) → thêm tên topic cho thứ tự ổn định, như PreferencesService.get.
+      // Dữ liệu cũ có nhiều dòng cùng createdAt → thêm tên topic cho thứ tự ổn định, như PreferencesService.get.
       this.prisma.userTargetTopic.findMany({
         where: { userId },
         orderBy: [{ createdAt: 'asc' }, { topic: { name: 'asc' } }],

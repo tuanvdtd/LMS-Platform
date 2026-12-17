@@ -111,6 +111,13 @@ describe('Personalize (e2e)', () => {
       expect(await prisma.userTargetTopic.count({ where: { userId: u.id } })).toBe(1);
     });
 
+    it('giữ đúng thứ tự topicIds gửi lên', async () => {
+      const order = [topics[2], topics[0], topics[1]];
+      const { body } = await call('patch', '/api/me/preferences', u.cookie).send({ topicIds: order.map((t) => t.id) }).expect(200);
+      expect(body.topics).toEqual(order);
+      await call('patch', '/api/me/preferences', u.cookie).send({ topicIds: [topics[2].id] }).expect(200);
+    });
+
     it('topic không tồn tại → 400 path topicIds, danh sách cũ còn nguyên', async () => {
       const res = await call('patch', '/api/me/preferences', u.cookie)
         .send({ topicIds: [topics[0].id, randomUUID()] })

@@ -115,14 +115,13 @@ FROM (VALUES
   ('android-development',       'Phát triển Android'),
   ('kotlin',                    'Kotlin'),
   ('mobile-development',        'Phát triển ứng dụng mobile'),
-  -- Ngôn ngữ lập trình (8)
+  -- Ngôn ngữ lập trình (7)
   ('python',                  'Python'),
   ('java',                    'Java'),
   ('c-sharp',                 'C# (ngôn ngữ lập trình)'),
   ('c-plus-plus',             'C++ (ngôn ngữ lập trình)'),
   ('c-programming',           'C (ngôn ngữ lập trình)'),
   ('go-programming-language', 'Go (ngôn ngữ lập trình)'),
-  ('python-scripting',        'Ngôn ngữ kịch bản Python'),
   ('spring-framework',        'Spring Framework'),
   -- Dữ liệu (5)
   ('data-science',     'Khoa học dữ liệu'),
@@ -130,22 +129,19 @@ FROM (VALUES
   ('pandas',           'Pandas'),
   ('data-engineering', 'Kỹ thuật dữ liệu'),
   ('apache-kafka',     'Apache Kafka'),
-  -- Game (7)
+  -- Game (6)
   ('unity',                    'Unity'),
   ('unreal-engine',            'Unreal Engine'),
-  ('unreal-engine-blueprints', 'Unreal Engine Blueprints'),
   ('godot',                    'Godot'),
   ('game-development',         'Nguyên tắc cơ bản về phát triển trò chơi'),
   ('2d-game-development',      'Phát triển trò chơi 2D'),
   ('3d-game-development',      'Phát triển trò chơi 3D'),
-  -- Cơ sở dữ liệu (7)
+  -- Cơ sở dữ liệu (5)
   ('sql',                 'SQL'),
   ('mysql',               'MySQL'),
   ('postgresql',          'PostgreSQL'),
   ('sql-server',          'SQL Server'),
   ('oracle-sql',          'Oracle SQL'),
-  ('plsql',               'PL/SQL'),
-  ('database-management', 'Hệ thống quản lý cơ sở dữ liệu (DBMS)'),
   -- Kiểm thử (6)
   ('automation-testing',                           'Kiểm tra tự động hóa'),
   ('playwright',                                   'Microsoft Playwright'),
@@ -180,35 +176,28 @@ FROM (VALUES
   ('comptia-security',                               'CompTIA Security+'),
   ('cisco-ccna',                                     'Chứng chỉ mạng Cisco (CCNA) cấp hội viên'),
   ('cc-certified-in-cybersecurity',                  'Chứng chỉ an ninh mạng (CC)'),
-  -- Mạng & Bảo mật (8)
+  -- Mạng & Bảo mật (7)
   ('cyber-security',             'An ninh mạng'),
   ('ethical-hacking',            'Tấn công có đạo đức'),
   ('network-security',           'Bảo mật mạng'),
   ('it-networking-fundamentals', 'Nền tảng căn bản về mạng CNTT'),
   ('information-security',       'Bảo mật thông tin'),
   ('it-audit',                   'Kiểm toán CNTT'),
-  ('fortigate',                  'FortiGate'),
   ('ai-security',                'Bảo mật AI'),
-  -- Phần cứng (9)
+  -- Phần cứng (5)
   ('embedded-systems',           'Hệ thống nhúng'),
-  ('embedded-c',                 'Ngôn ngữ C nhúng'),
   ('microcontroller',            'Vi điều khiển'),
   ('arduino',                    'Arduino'),
   ('electronics',                'Điện tử'),
-  ('plc',                        'PLC (Thiết bị điều khiển lập trình được)'),
-  ('kicad',                      'KiCad'),
-  ('circuit-design',             'Thiết kế bảng mạch in'),
   ('robotic-process-automation', 'Tự động hóa quy trình bằng robot (RPA)'),
-  -- Hệ điều hành & Máy chủ (8)
+  -- Hệ điều hành & Máy chủ (6)
   ('linux',                 'Linux'),
-  ('linux-administration',  'Quản trị Linux'),
   ('windows-server',        'Windows Server'),
   ('system-administration', 'Quản trị hệ thống'),
   ('active-directory',      'Active Directory'),
   ('powershell',            'PowerShell'),
   ('shell-scripting',       'Shell Scripting'),
-  ('proxmox-ve',            'Proxmox VE'),
-  -- Thiết kế (31)
+  -- Thiết kế (19)
   ('figma',                 'Figma'),
   ('canva',                 'Canva'),
   ('user-experience-design','Thiết kế trải nghiệm người dùng (UX)'),
@@ -218,28 +207,16 @@ FROM (VALUES
   ('web-accessibility',     'Khả năng truy cập web'),
   ('product-design',        'Thiết kế sản phẩm'),
   ('design-thinking',       'Tư duy thiết kế'),
-  ('elementor',             'Elementor'),
   ('graphic-design',        'Thiết kế đồ họa'),
-  ('drawing',               'Vẽ'),
   ('adobe-illustrator',     'Adobe Illustrator'),
   ('photoshop',             'Adobe Photoshop'),
-  ('indesign',              'Adobe InDesign'),
-  ('procreate-ipad-app',    'Procreate'),
-  ('affinity-designer',     'Affinity Designer'),
-  ('digital-painting',      'Tranh kỹ thuật số'),
   ('pixel-art',             'Nghệ thuật pixel'),
   ('game-texturing',        'Tạo chất liệu trò chơi'),
-  ('vfx-visual-effects',    'Hiệu ứng hình ảnh (VFX)'),
   ('blender',               'Blender'),
   ('3d-modeling',           'Dựng mô hình 3D'),
   ('3d-animation',          'Hoạt hình 3D'),
-  ('3d-sculpting',          'Điêu khắc 3D'),
-  ('3d-printing',           'In 3D'),
-  ('fusion-360',            'Autodesk Fusion'),
   ('after-effects',         'Adobe After Effects'),
-  ('motion-graphics',       'Đồ họa chuyển động'),
-  ('autocad',               'AutoCAD'),
-  ('solidworks',            'SOLIDWORKS')
+  ('motion-graphics',       'Đồ họa chuyển động')
 ) AS t(slug, name)
 ON CONFLICT (slug) DO NOTHING;
 
@@ -249,9 +226,9 @@ ON CONFLICT (slug) DO NOTHING;
 INSERT INTO "_TopicPrereq" ("A", "B")
 SELECT a.id, b.id
 FROM (VALUES
-  ('css', 'html'), ('javascript', 'html'), ('typescript', 'javascript'),
+  ('css', 'html'), ('typescript', 'javascript'),
   ('react', 'javascript'), ('nextjs', 'react'), ('nodejs', 'javascript'),
-  ('data-analysis', 'python'), ('machine-learning', 'data-analysis'),
+  ('machine-learning', 'data-analysis'),
   ('deep-learning', 'machine-learning'),
   ('langchain', 'large-language-models'), ('retrieval-augmented-generation', 'large-language-models'),
   ('postgresql', 'sql'), ('mysql', 'sql'),
