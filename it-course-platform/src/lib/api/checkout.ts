@@ -1,9 +1,10 @@
 import { api } from '@/lib/api/client';
-import type { Cart, CouponPreview, CourseBuyStatus, MyEnrollment, MyOrder, SessionOrder } from '@/types/checkout';
+import type { Cart, CartSuggestion, CouponPreview, CourseBuyStatus, MyEnrollment, MyOrder, SessionOrder } from '@/types/checkout';
 
 // API thanh toán. Chỉ gọi từ client component.
 export const getCart = (couponCode?: string) =>
   api.get<Cart>('/cart', { params: couponCode ? { couponCode } : {} }).then((r) => r.data);
+export const getCartSuggestions = () => api.get<CartSuggestion[]>('/cart/suggestions').then((r) => r.data);
 export const addToCart = (courseId: string) => api.post(`/cart/${courseId}`);
 export const removeFromCart = (courseId: string) => api.delete(`/cart/${courseId}`);
 

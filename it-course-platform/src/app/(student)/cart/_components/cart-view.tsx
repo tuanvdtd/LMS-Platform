@@ -6,17 +6,17 @@ import { useSearchParams } from 'next/navigation';
 import { CircleAlert, Loader2, Lock, RotateCw, Tag, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { CartSkeleton } from '@/components/skeletons/cart-skeleton';
-import { AlsoEnrolledSection } from '@/components/shared/also-enrolled-section';
-import { COURSE_GRID } from '@/components/shared/catalog-course-card';
+import { CatalogCourseCard } from '@/components/shared/catalog-course-card';
 import { CourseThumb } from '@/components/shared/course-thumb';
 import { EmptyArt } from '@/components/shared/empty-art';
+import { RefundNote } from '@/components/shared/refund-note';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { apiMessage, startCheckout } from '@/lib/api/checkout';
+import { apiMessage, getCartSuggestions, startCheckout } from '@/lib/api/checkout';
 import { useCartStore } from '@/lib/cart-store';
 import { cn } from '@/lib/utils';
-import type { CartItem } from '@/types/checkout';
+import type { CartItem, CartSuggestion } from '@/types/checkout';
 import { formatVnd } from '@/types/revenue';
 
 // Mã coupon chỉ sống ở state/URL, không lưu DB; giỏ lấy từ store dùng chung với badge ở header.
@@ -29,6 +29,7 @@ export default function CartView() {
   const [paying, setPaying] = useState(false);
   const [errorNonce, setErrorNonce] = useState(0);
   const [loadError, setLoadError] = useState(false);
+  const [suggestions, setSuggestions] = useState<CartSuggestion[]>([]);
 
   const load = () =>
     useCartStore.getState().load(applied).catch(() => {
@@ -41,6 +42,14 @@ export default function CartView() {
   const ids = cart?.items.map((i) => i.course.id).join(',') ?? '';
   // Key mới khi giỏ / mã đổi hoặc gặp lỗi nghiệp vụ, để BE không trả lại phiên Stripe cũ.
   const idemKey = useMemo(() => crypto.randomUUID(), [ids, applied, errorNonce]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Gợi ý tính theo các khoá trong giỏ nên tải lại mỗi khi giỏ đổi.
+  useEffect(() => {
+    if (!ids) return;
+    let cancelled = false;
+    getCartSuggestions().then((s) => { if (!cancelled) setSuggestions(s); }, () => {});
+    return () => { cancelled = true; };
+  }, [ids]);
 
   async function remove(item: CartItem) {
     try {
@@ -177,6 +186,7 @@ export default function CartView() {
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                   <Lock className="size-3.5" aria-hidden /> Thanh toán bảo mật qua Stripe
                 </p>
+                <RefundNote className="mt-1.5" />
               </section>
             </aside>
 
@@ -191,12 +201,20 @@ export default function CartView() {
               </Button>
             </div>
           </div>
-          <AlsoEnrolledSection
-            title="Thường được học cùng"
-            courses={cart.alsoEnrolled}
-            gridClassName={COURSE_GRID}
-            className="mt-10"
-          />
+          {suggestions.length > 0 && (
+            <section aria-labelledby="also-heading" className="mt-10">
+              <h2 id="also-heading" className="mb-4 text-lg font-semibold text-foreground">Thường được học cùng</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {suggestions.map((c) => (
+                  <CatalogCourseCard
+                    key={c.id}
+                    course={c}
+                    note={<p className="truncate text-xs text-secondary-foreground">Học cùng <b className="font-semibold text-foreground">{c.withTitle}</b></p>}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
     </div>

@@ -2,133 +2,142 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CirclePlay, Code2, FileQuestion, ListChecks, Play, type LucideIcon } from 'lucide-react';
+import { CirclePlay, Code2, FileQuestion, FileText, ListChecks, Play, type LucideIcon } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { curriculumSummary, type CurriculumSection } from '@/types/catalog';
-import { formatDuration } from '@/types/curriculum';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
+import { useEnrollmentStore } from '@/lib/enrollment-store';
 import { isStaff } from '@/lib/instructor-role';
-import { getBuyStatus } from '@/lib/api/checkout';
+import { cn } from '@/lib/utils';
+import { countItems, curriculumSummary, formatHoursMinutes, type CurriculumSection } from '@/types/catalog';
+import { formatDuration } from '@/types/curriculum';
 import { PreviewDialog } from './preview-dialog';
 
 type Item = CurriculumSection['items'][number];
+type Props = { slug: string; courseId: string; sections: CurriculumSection[] };
+type Kind = { icon: LucideIcon; tone: string; label?: string; note?: string; path?: string };
 
-const TYPE: Record<Item['type'], { icon: LucideIcon; tag?: string }> = {
-  lecture: { icon: CirclePlay },
-  quiz: { icon: FileQuestion, tag: 'Quiz' },
-  practice_test: { icon: ListChecks, tag: 'Kiểm tra' },
-  coding_exercise: { icon: Code2, tag: 'Bài code' },
+const KIND: Record<Item['type'], Kind> = {
+  lecture: { icon: CirclePlay, tone: 'text-primary', path: 'lecture' },
+  quiz: { icon: FileQuestion, tone: 'text-tertiary', label: 'Quiz', note: 'Trắc nghiệm', path: 'quiz' },
+  coding_exercise: { icon: Code2, tone: 'text-brand-accent-strong', label: 'Bài code', note: 'Chấm tự động', path: 'code' },
+  practice_test: { icon: ListChecks, tone: 'text-success', label: 'Kiểm tra cuối khoá' },
 };
+const PDF: Kind = { icon: FileText, tone: 'text-primary', label: 'PDF', path: 'lecture' };
 
-export function CurriculumAccordion({ slug, courseId, sections }: { slug: string; courseId: string; sections: CurriculumSection[] }) {
+const lectureMeta = (items: Item[]) =>
+  `${countItems(items, 'lecture')} bài giảng · ${formatHoursMinutes(items.reduce((n, i) => n + i.durationSec, 0))}`;
+
+// Trang được cache chung nên trạng thái ghi danh lấy ở client. Tài khoản nghiệp vụ không học → bỏ qua.
+function useEnrolled(courseId: string) {
   const { data: session } = authClient.useSession();
-  const [enrolled, setEnrolled] = useState(false);
-  const staff = isStaff(session?.user);
-  // Trang được cache nên trạng thái ghi danh lấy ở client (cùng endpoint với BuyBox). Staff không học → bỏ qua.
+  const learner = !!session && !isStaff(session.user);
   useEffect(() => {
-    if (session && !staff) getBuyStatus(courseId).then((s) => setEnrolled(s.enrolled), () => undefined);
-  }, [session, staff, courseId]);
-  const [preview, setPreview] = useState<Item | null>(null);
+    if (learner && !useEnrollmentStore.getState().enrollments) useEnrollmentStore.getState().load().catch(() => {});
+  }, [learner]);
+  return useEnrollmentStore((s) => s.enrollments?.some((e) => e.course.id === courseId) ?? false);
+}
+
+function usePreviewDialog(slug: string) {
+  const [item, setItem] = useState<Item | null>(null);
+  return {
+    open: setItem,
+    dialog: item && <PreviewDialog slug={slug} itemId={item.id} title={item.title} open onOpenChange={(o) => !o && setItem(null)} />,
+  };
+}
+
+// Số quiz / bài code của một chương, thấy được cả khi chương đang đóng.
+function GradedBadges({ items }: { items: Item[] }) {
+  const quiz = countItems(items, 'quiz');
+  const code = countItems(items, 'coding_exercise');
+  if (!quiz && !code) return null;
+  return (
+    <span className="flex shrink-0 flex-wrap gap-1.5">
+      {code > 0 && <Badge variant="accent"><Code2 data-icon="inline-start" />{code} bài code</Badge>}
+      {quiz > 0 && <Badge variant="tertiary"><FileQuestion data-icon="inline-start" />{quiz} quiz</Badge>}
+    </span>
+  );
+}
+
+// Cả dòng là vùng bấm khi bài mở được (xem thử, hoặc đã ghi danh).
+function Row({ item, slug, enrolled, onPreview }: {
+  item: Item;
+  slug: string;
+  enrolled: boolean;
+  onPreview: (i: Item) => void;
+}) {
+  const k = item.lectureKind === 'document' ? PDF : KIND[item.type];
+  const canPreview = item.isPreview && !enrolled;
+  const href = enrolled && k.path ? `/learn/${slug}/${k.path}/${item.id}` : null;
+  const Icon = canPreview ? Play : k.icon;
+  const cls = cn(
+    'flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-sm sm:pr-5 sm:pl-17',
+    (href || canPreview) && 'cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
+    canPreview ? 'bg-(--primary-light) hover:bg-accent' : href && 'hover:bg-muted',
+  );
+  const body = (
+    <>
+      <Icon className={cn('size-4 shrink-0', k.tone, canPreview && 'fill-current')} aria-hidden />
+      <span className="flex min-w-0 flex-1 flex-col gap-x-3 sm:flex-row sm:items-center sm:justify-between">
+        <span className={cn('text-pretty text-foreground', k.label && 'font-medium')}>{item.title}</span>
+        {k.label && <span className={cn('shrink-0 text-xs font-medium', k.tone)}>{k.label}{k.note && ` · ${k.note}`}</span>}
+      </span>
+      {canPreview && <span className="shrink-0 font-semibold text-primary">Xem thử</span>}
+      {item.durationSec > 0 && <span className="shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">{formatDuration(item.durationSec)}</span>}
+    </>
+  );
+  if (href) return <Link href={href} className={cls}>{body}</Link>;
+  if (canPreview) return <button type="button" onClick={() => onPreview(item)} className={cls}>{body}</button>;
+  return <div className={cls}>{body}</div>;
+}
+
+// Danh sách đóng mở: tiêu đề chương mang sẵn số bài chấm điểm.
+export function CurriculumAccordion({ slug, courseId, sections }: Props) {
+  const enrolled = useEnrolled(courseId);
+  const { open: onPreview, dialog } = usePreviewDialog(slug);
   const [open, setOpen] = useState<string[]>(sections[0] ? [sections[0].id] : []);
   const allOpen = open.length === sections.length;
-  const all = sections.flatMap((s) => s.items);
-
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold text-foreground">Nội dung khoá học</h2>
-          <p className="text-sm text-muted-foreground">
-            {sections.length} chương · {curriculumSummary(all)}
-          </p>
+          <h2 className="text-xl font-bold text-foreground">Nội dung khoá học</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{sections.length} chương · {curriculumSummary(sections.flatMap((s) => s.items))}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen(allOpen ? [] : sections.map((s) => s.id))}
-          className="h-8 cursor-pointer rounded-md px-2 text-sm font-semibold text-primary outline-none hover:bg-[var(--primary-light)] focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
+        <Button variant="ghost" className="-mr-3 text-primary max-sm:-ml-4" onClick={() => setOpen(allOpen ? [] : sections.map((s) => s.id))}>
           {allOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
-        </button>
+        </Button>
       </div>
-
-      <Accordion multiple value={open} onValueChange={setOpen} className="divide-y overflow-hidden rounded-xl border bg-card">
-        {sections.map((s, si) => (
-          <AccordionItem key={s.id} value={s.id} className="not-last:border-b-0">
-            <AccordionTrigger className="items-center gap-4 rounded-none px-5 py-4 hover:no-underline focus-visible:bg-secondary focus-visible:ring-0">
-              <span className="w-6 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">{String(si + 1).padStart(2, '0')}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-pretty text-foreground">{s.title}</span>
-                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{curriculumSummary(s.items)}</span>
+      <Accordion multiple value={open} onValueChange={setOpen} className="overflow-hidden rounded-xl border bg-card">
+        {sections.map((s, i) => (
+          <AccordionItem key={s.id} value={s.id}>
+            <AccordionTrigger className="items-center gap-4 rounded-none px-4 py-3.5 hover:bg-muted hover:no-underline focus-visible:ring-inset aria-expanded:bg-muted sm:px-5">
+              <span
+                className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-sm font-bold text-secondary-foreground tabular-nums transition-colors group-aria-expanded/accordion-trigger:bg-primary group-aria-expanded/accordion-trigger:text-primary-foreground"
+                aria-hidden
+              >
+                {i + 1}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-1.5 sm:flex-row sm:items-center sm:justify-between">
+                <span className="min-w-0">
+                  <span className="block text-base leading-snug font-semibold text-pretty text-foreground">{s.title}</span>
+                  <span className="block text-sm font-normal text-muted-foreground">{lectureMeta(s.items)}</span>
+                </span>
+                <GradedBadges items={s.items} />
               </span>
             </AccordionTrigger>
-            <AccordionContent className="pb-3 [&_a]:no-underline">
-              <ul>
-                {s.items.map((it) => {
-                  const { icon: Icon, tag } = TYPE[it.type];
-                  return (
-                    <li key={it.id} className="flex min-h-10 items-center gap-3 py-1.5 pr-5 pl-5 text-sm sm:pl-[60px]">
-                      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                      <span className="min-w-0 flex-1 text-pretty text-foreground">
-                        {it.title}
-                        {tag && (
-                          <span className="ml-1 inline-flex h-5 items-center rounded bg-secondary px-1.5 align-middle text-xs font-semibold text-secondary-foreground">
-                            {tag}
-                          </span>
-                        )}
-                      </span>
-                      {it.isPreview && !enrolled && (
-                        <button
-                          type="button"
-                          onClick={() => setPreview(it)}
-                          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-primary outline-none hover:bg-[var(--primary-light)] focus-visible:ring-3 focus-visible:ring-ring/50"
-                        >
-                          <Play className="size-3.5" aria-hidden /> Xem thử
-                        </button>
-                      )}
-                      {it.type === 'lecture' && enrolled && (
-                        <Link
-                          href={`/learn/${slug}/lecture/${it.id}`}
-                          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-primary outline-none hover:bg-[var(--primary-light)] focus-visible:ring-3 focus-visible:ring-ring/50"
-                        >
-                          <Play className="size-3.5" aria-hidden /> Học
-                        </Link>
-                      )}
-                      {it.type === 'quiz' && enrolled && (
-                        <Link
-                          href={`/learn/${slug}/quiz/${it.id}`}
-                          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-primary outline-none hover:bg-[var(--primary-light)] focus-visible:ring-3 focus-visible:ring-ring/50"
-                        >
-                          <FileQuestion className="size-3.5" aria-hidden /> Làm bài
-                        </Link>
-                      )}
-                      {it.type === 'coding_exercise' && enrolled && (
-                        <Link
-                          href={`/learn/${slug}/code/${it.id}`}
-                          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-primary outline-none hover:bg-[var(--primary-light)] focus-visible:ring-3 focus-visible:ring-ring/50"
-                        >
-                          <Code2 className="size-3.5" aria-hidden /> Làm bài
-                        </Link>
-                      )}
-                      <span className="w-12 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
-                        {it.durationSec > 0 ? formatDuration(it.durationSec) : ''}
-                      </span>
-                    </li>
-                  );
-                })}
+            <AccordionContent className="pb-0 [&_a]:no-underline">
+              <ul className="divide-y border-t">
+                {s.items.map((it) => (
+                  <li key={it.id}><Row item={it} slug={slug} enrolled={enrolled} onPreview={onPreview} /></li>
+                ))}
               </ul>
             </AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
-      {preview && (
-        <PreviewDialog
-          slug={slug}
-          itemId={preview.id}
-          title={preview.title}
-          open
-          onOpenChange={(o) => !o && setPreview(null)}
-        />
-      )}
+      {dialog}
     </>
   );
 }

@@ -59,7 +59,47 @@ export function computeSimilarity(enrollments: readonly { userId: string; course
   return out;
 }
 
-// Cộng điểm các khoá nguồn (khoá đang xem / trong giỏ / đã học) → khoá gợi ý, kèm nguồn góp điểm lớn nhất làm lý do.
+// Điểm tối thiểu so với khoá đứng đầu của cùng khoá nguồn. Thang điểm mỗi khoá mỗi khác nên so tương đối.
+// Đo trên 23 khoá có phí (12/2026): hạng 1–2 liên quan ~85%, từ hạng 3 chỉ còn dưới 45%; cắt ở 0,5 giữ trung bình
+// 3,7 khoá (70% liên quan) và khoá nào cũng còn ít nhất 2. Cắt TRƯỚC khi loại khoá học viên đã có,
+// nếu không người đã học các khoá sát nhất sẽ nhận khoá ở cuối danh sách.
+export const MIN_SHARE = 0.5;
+
+export function strongRows(rows: readonly SimRow[]): SimRow[] {
+  const best = new Map<string, number>();
+  for (const r of rows) best.set(r.courseId, Math.max(best.get(r.courseId) ?? 0, r.score));
+  return rows.filter((r) => r.score >= MIN_SHARE * best.get(r.courseId)!);
+}
+
+// Trộn nhiều danh sách theo lượt (phần tử đầu của mỗi danh sách trước), bỏ khoá trùng.
+export function interleave<T extends { courseId: string }>(lists: readonly (readonly T[])[], limit: number): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (let i = 0; out.length < limit && lists.some((l) => i < l.length); i++)
+    for (const l of lists) {
+      if (i >= l.length || out.length === limit || seen.has(l[i].courseId)) continue;
+      seen.add(l[i].courseId);
+      out.push(l[i]);
+    }
+  return out;
+}
+
+// Khoá hay học cùng TỪNG khoá nguồn, chia đều giữa các nguồn. Khác aggregate: không cộng điểm giữa các nguồn,
+// nên mỗi gợi ý đi với đúng một khoá gốc, không nghiêng về khoá "hợp với mọi thứ".
+export function perSource(rows: readonly SimRow[], sourceIds: readonly string[], excludeIds: Iterable<string>, limit: number) {
+  const skip = new Set([...sourceIds, ...excludeIds]);
+  return interleave(
+    sourceIds.map((from) =>
+      rows
+        .filter((r) => r.courseId === from && !skip.has(r.similarId))
+        .sort((a, b) => b.score - a.score || byId(a.similarId, b.similarId))
+        .map((r) => ({ courseId: r.similarId, from })),
+    ),
+    limit,
+  );
+}
+
+// Cộng điểm các khoá nguồn → khoá gợi ý, kèm nguồn góp điểm lớn nhất làm lý do.
 // ponytail: chỉ cộng trên top-K đã lưu của mỗi nguồn, không phải ma trận đầy đủ; danh mục vài chục khoá thì gần như không khác.
 export function aggregate(
   rows: readonly SimRow[],

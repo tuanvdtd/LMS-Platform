@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SkillTopic, SkillsOverview } from '@/types/skills';
-import { roadmapView } from './roadmap.ts';
+import { pathFocus, roadmapView } from './roadmap.ts';
 
 const topic = (id: string, pct: number | null, extra: Partial<SkillTopic> = {}): SkillTopic => ({
   id, slug: id, name: id, category: null, courseCount: 1, pct, answerCount: pct === null ? 0 : 12, nextAvailableAt: null, inProgressAttemptId: null, ...extra,
@@ -36,4 +36,13 @@ test('roadmapView: topic theo dõi ngoài nhánh đang xem nằm ở phần thê
   assert.deepEqual(roadmapView(o, null)!.extras.map((n) => n.id), ['java']);
   assert.deepEqual(roadmapView(o, 'java')!.extras.map((n) => n.id), ['css', 'react']);
   assert.equal(roadmapView({ ...o, roadmap: null }, null), null);
+});
+
+test('pathFocus: ưu tiên kỹ năng cần bù, rồi kỹ năng chưa đo đầu tiên; topic không có bài đánh giá bị bỏ qua', () => {
+  const n = (id: string, pct?: number | null) =>
+    ({ id, slug: id, name: id, courseCount: 1, skill: pct === undefined ? null : { pct } }) as Parameters<typeof pathFocus>[0][number];
+  const nodes = [n('html', 80), n('a11y'), n('git', null), n('js', 41)];
+  assert.deepEqual(pathFocus(nodes, 'js'), { index: 3, label: 'Nên bù trước' });
+  assert.deepEqual(pathFocus(nodes, 'ngoai-lo-trinh'), { index: 2, label: 'Nên đo trước' });
+  assert.equal(pathFocus([n('html', 80), n('a11y')], undefined), null);
 });

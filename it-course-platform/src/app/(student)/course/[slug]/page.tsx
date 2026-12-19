@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseDetailSkeleton } from '@/components/skeletons/course-detail-skeleton';
-import { getCourse, getCurriculum } from '@/lib/api/catalog';
+import { getCourse, getCurriculum, getProfile } from '@/lib/api/catalog';
 import CourseDetailView from './_components/course-detail-view';
 
 export async function generateMetadata({ params }: PageProps<'/course/[slug]'>): Promise<Metadata> {
@@ -25,5 +25,7 @@ async function Body({ params }: PageProps<'/course/[slug]'>) {
   const { slug } = await params;
   const [course, sections] = await Promise.all([getCourse(slug), getCurriculum(slug)]);
   if (!course) notFound();
-  return <CourseDetailView course={course} sections={sections ?? []} />;
+  // Thiếu hồ sơ giảng viên thì khối giảng viên chỉ còn tên và chức danh, trang vẫn dùng được.
+  const instructor = await getProfile(course.instructor.id).catch(() => null);
+  return <CourseDetailView course={course} sections={sections ?? []} instructor={instructor} />;
 }

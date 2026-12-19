@@ -308,7 +308,9 @@ describe('Catalog công khai (e2e)', () => {
       const res = await get(`/api/courses/${c.slug}/curriculum`).expect(200);
       const flags = Object.fromEntries(res.body.sections[0].items.map((i: { title: string; isPreview: boolean }) => [i.title, i.isPreview]));
       expect(flags).toEqual({ ok: true, pdf: false, 'chưa ready': false });
-      expect(JSON.stringify(res.body)).not.toMatch(/lectureKind|videoAsset|status/);
+      const kinds = Object.fromEntries(res.body.sections[0].items.map((i: { title: string; lectureKind: string }) => [i.title, i.lectureKind]));
+      expect(kinds).toEqual({ ok: 'video', pdf: 'document', 'chưa ready': 'video' });
+      expect(JSON.stringify(res.body)).not.toMatch(/videoAsset|status/);
     });
 
     it('curriculum: chỉ item đã xuất bản, bỏ section rỗng, không lộ asset', async () => {
@@ -320,7 +322,7 @@ describe('Catalog công khai (e2e)', () => {
       const res = await get(`/api/courses/${c.slug}/curriculum`).expect(200);
       expect(res.body.sections).toHaveLength(1);
       expect(res.body.sections[0].items).toEqual([
-        { id: expect.any(String), type: 'lecture', title: 'Bài 1', durationSec: 300, isPreview: true },
+        { id: expect.any(String), type: 'lecture', title: 'Bài 1', durationSec: 300, lectureKind: 'video', isPreview: true },
       ]);
       expect(JSON.stringify(res.body)).not.toMatch(/storageKey|videoAssetId|fake\.r2/);
     });

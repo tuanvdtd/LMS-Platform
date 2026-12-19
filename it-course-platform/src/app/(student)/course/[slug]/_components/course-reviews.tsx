@@ -71,8 +71,8 @@ export function CourseReviews({ slug, instructorId }: { slug: string; instructor
   const summary = page && ratingSummary(page.distribution);
 
   return (
-    <section id="danh-gia">
-      <h2 className="mb-4 text-lg font-semibold text-foreground">Đánh giá của học viên</h2>
+    <section id="danh-gia" className="scroll-mt-32">
+      <h2 className="mb-4 text-xl font-bold text-foreground">Đánh giá của học viên</h2>
 
       {my && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-4">

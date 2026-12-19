@@ -16,7 +16,7 @@ const Num = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function CourseRating({ course }: { course: CourseCard }) {
-  if (course.ratingCount === 0) return <span className="text-xs text-muted-foreground">Chưa có đánh giá</span>;
+  if (course.ratingCount === 0) return <span className="text-xs/5 text-muted-foreground">Chưa có đánh giá</span>;
   return (
     <span className="flex items-center gap-1 text-sm">
       <Star className="size-3.5 fill-rating text-rating" aria-hidden />
@@ -73,7 +73,7 @@ function Arrow() {
 
 // Thẻ khoá học từ API public catalog. Server-safe. Dưới sm là hàng ngang (ảnh nhỏ trái) để một màn thấy 4–5 khoá.
 // hideInstructor: dùng ở trang của chính giảng viên, nơi tên lặp lại trên mọi thẻ.
-// note: khối nằm ngay dưới ảnh (dưới sm thì xuống cuối thân thẻ), ví dụ lý do gợi ý.
+// note: khối nằm ngay dưới ảnh (dưới sm thì xuống cuối thân thẻ), ví dụ khoá trong giỏ mà gợi ý này đi cùng.
 export function CatalogCourseCard({ course, hideInstructor, note }: { course: CourseCard; hideInstructor?: boolean; note?: React.ReactNode }) {
   return (
     <Link href={`/course/${course.slug}`} className="group card-interactive flex h-full flex-col overflow-hidden">
