@@ -1,19 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dayLabel, deltaPct, dropText, fmtClock, fmtShare, monthLabel, peakText, weekLabel, fmtPct, givenName, lastActiveText, personalize, reasonText, withinDays } from './analytics.ts';
+import { dayLabel, deltaPct, dropText, fmtClock, fmtShare, monthLabel, peakText, weekLabel, fmtPct, givenName, lastActiveText, personalize, withinDays } from './analytics.ts';
 
 test('định dạng số kiểu Việt Nam', () => {
   assert.equal(fmtPct(34.5), '34,5%');
   assert.equal(fmtPct(null), '—');
-});
-
-test('lý do nguy cơ nói bằng con số của chính học viên', () => {
-  assert.equal(reasonText({ code: 'inactive', days: 21 }), '21 ngày chưa vào học');
-  assert.equal(
-    reasonText({ code: 'lagging', lagPts: 34, peerMedianPct: 55, band: '14–30' }),
-    'Tiến độ 21%, người ghi danh cùng đợt (14–30 ngày) đạt 55%',
-  );
-  assert.equal(reasonText({ code: 'low_quiz', avgFirstPct: 48, gapPts: 22 }), 'Quiz lượt đầu trung bình 48%, dưới điểm đạt 22 điểm');
 });
 
 test('tên gọi + thay {ten}', () => {

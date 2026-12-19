@@ -58,3 +58,12 @@ export async function activeWeekly(prisma: PrismaService, courseIds: string[], f
   for (const r of rows) out.set(r.week, r.n);
   return out;
 }
+
+// Số ngày có học trong mỗi tuần (thứ Hai, giờ VN) của một học viên từ `from`; tuần không học thì không có dòng.
+export async function activeDaysWeekly(prisma: PrismaService, courseIds: string[], userId: string, from: Date) {
+  if (!courseIds.length) return new Map<string, number>();
+  const rows = await prisma.$queryRaw<{ week: string; days: number }[]>`
+    WITH ev AS (${events(courseIds, from)}), d AS (SELECT DISTINCT (ev.at + interval '7 hours')::date AS day FROM ev WHERE ev."userId" = ${userId}::uuid)
+    SELECT to_char(date_trunc('week', d.day), 'YYYY-MM-DD') AS week, COUNT(*)::int AS days FROM d GROUP BY 1`;
+  return new Map(rows.map((r) => [r.week, r.days]));
+}

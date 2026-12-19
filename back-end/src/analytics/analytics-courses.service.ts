@@ -33,4 +33,10 @@ export class AnalyticsCoursesService {
     if (!course) throw courseNotFound();
     return course;
   }
+
+  // Một khoá (phải là của mình), hoặc mọi khoá của giảng viên khi không chỉ định.
+  async scope(courseId: string | undefined, instructorId: string) {
+    if (courseId !== undefined) return [await this.owned(courseId, instructorId)];
+    return this.prisma.course.findMany({ where: { instructorId }, select: { id: true, slug: true, title: true } });
+  }
 }

@@ -49,6 +49,16 @@ export class AnalyticsController {
     return this.assessments.exercise(exerciseId, user.id);
   }
 
+  @Get('students')
+  allStudents(@CurrentUser() user: User, @Query(new ZodValidationPipe(studentsQuery)) q: StudentsQuery) {
+    return this.students.list(undefined, user.id, q);
+  }
+
+  @Get('students/:userId')
+  studentInAll(@CurrentUser() user: User, @Param('userId') userId: string) {
+    return this.students.detail(undefined, userId, user.id);
+  }
+
   @Get('courses/:courseId/students')
   studentsOf(
     @CurrentUser() user: User,
@@ -81,6 +91,12 @@ export class AnalyticsController {
   @Get('courses/:courseId/funnel')
   funnelOf(@CurrentUser() user: User, @Param('courseId') courseId: string, @Query(new ZodValidationPipe(funnelQuery)) q: FunnelQuery) {
     return this.sales.funnel(courseId, user.id, q);
+  }
+
+  @Post('nudges')
+  @HttpCode(200)
+  nudgeInAll(@CurrentUser() user: User, @Body(new ZodValidationPipe(nudgeSchema)) body: NudgeInput) {
+    return this.students.nudge(undefined, { id: user.id, name: user.name }, body);
   }
 
   @Post('courses/:courseId/nudges')

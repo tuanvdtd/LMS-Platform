@@ -1,4 +1,4 @@
-import type { FunnelStepKey, NudgeKind, RiskLevel, RiskReason, SkipReason, Verdict } from '@/types/analytics';
+import type { FunnelStepKey, NudgeKind, RiskLevel, SkipReason, Verdict } from '@/types/analytics';
 import { formatDuration } from '../types/curriculum.ts';
 
 // Nhãn + định dạng cho dashboard phân tích. Thuần (chỉ import type) để chạy node --test.
@@ -35,17 +35,6 @@ export function lastActiveText(iso: string | null, now = new Date()): string {
   return d <= 0 ? 'Hôm nay' : `${d} ngày trước`;
 }
 export const withinDays = (iso: string, days: number, now = new Date()) => now.getTime() - new Date(iso).getTime() < days * DAY;
-
-export function reasonText(r: RiskReason): string {
-  switch (r.code) {
-    case 'inactive':
-      return `${r.days} ngày chưa vào học`;
-    case 'lagging':
-      return `Tiến độ ${fmtPct(Math.max(0, r.peerMedianPct - r.lagPts))}, người ghi danh cùng đợt (${r.band} ngày) đạt ${fmtPct(r.peerMedianPct)}`;
-    case 'low_quiz':
-      return `Quiz lượt đầu trung bình ${fmtPct(r.avgFirstPct)}, dưới điểm đạt ${fmtNum(r.gapPts)} điểm`;
-  }
-}
 
 export const NUDGE_MAX_CHARS = 500;
 export const NUDGE_TEMPLATES: Record<NudgeKind, { label: string; text: string }> = {

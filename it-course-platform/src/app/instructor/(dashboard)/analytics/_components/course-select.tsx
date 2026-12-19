@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { listAnalyticsCourses } from '@/lib/api/analytics';
+import { ALL_COURSES, listAnalyticsCourses } from '@/lib/api/analytics';
 import type { AnalyticsCourse } from '@/types/analytics';
 import { AnalyticsEmpty, RetryEmpty } from './analytics-shell';
 
@@ -20,17 +20,19 @@ export function CourseScopedPage({
   title,
   description,
   skeleton,
+  allowAll = false,
   children,
 }: {
   title: string;
   description: string;
   skeleton: ReactNode;
+  allowAll?: boolean; // thêm lựa chọn "Tất cả khoá" và lấy làm mặc định
   children: (course: AnalyticsCourse) => ReactNode;
 }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [courses, setCourses] = useState<AnalyticsCourse[] | null>(null);
+  const [list, setCourses] = useState<AnalyticsCourse[] | null>(null);
   const [error, setError] = useState(false);
   const load = useCallback(() => {
     listAnalyticsCourses().then(setCourses, () => setError(true));
@@ -54,14 +56,19 @@ export function CourseScopedPage({
       </div>
     );
   }
-  if (!courses) return skeleton;
-  const course =
-    courses.find((c) => c.id === fromUrl) ?? courses.find((c) => c.id === localStorage.getItem(LAST_COURSE)) ?? courses[0] ?? null;
+  if (!list) return skeleton;
+  const withAll = allowAll && list.length > 1;
+  const courses: AnalyticsCourse[] = withAll
+    ? [{ id: ALL_COURSES, title: 'Tất cả khoá', status: '', enrolled: list.reduce((n, c) => n + c.enrolled, 0) }, ...list]
+    : list;
+  const remembered = withAll ? null : localStorage.getItem(LAST_COURSE);
+  const course = courses.find((c) => c.id === fromUrl) ?? courses.find((c) => c.id === remembered) ?? courses[0] ?? null;
   const select = (id: string) => {
     const next = new URLSearchParams(params);
-    next.set('course', id);
+    if (id === ALL_COURSES) next.delete('course');
+    else next.set('course', id);
     next.delete('page');
-    router.replace(`${pathname}?${next}`, { scroll: false });
+    router.replace(next.size ? `${pathname}?${next}` : pathname, { scroll: false });
   };
   const items = Object.fromEntries(courses.map((c) => [c.id, c.title]));
   return (
@@ -102,7 +109,7 @@ export function CourseScopedPage({
           }
         >Số liệu xuất hiện khi khoá được duyệt và có học viên ghi danh.</AnalyticsEmpty>
       ) : course.enrolled === 0 ? (
-        <AnalyticsEmpty icon={Users} title="Khoá này chưa có học viên">Số liệu xuất hiện khi có học viên ghi danh và làm bài.</AnalyticsEmpty>
+        <AnalyticsEmpty icon={Users} title={course.id === ALL_COURSES ? 'Chưa có học viên nào' : 'Khoá này chưa có học viên'}>Số liệu xuất hiện khi có học viên ghi danh và làm bài.</AnalyticsEmpty>
       ) : (
         children(course)
       )}

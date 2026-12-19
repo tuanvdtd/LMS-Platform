@@ -49,10 +49,9 @@ describe('khoá trình diễn: dashboard phát hiện đúng lỗi cài sẵn', 
   });
 
   it('mức high khớp persona bỏ ngang (precision, recall ≥ 0.8); finisher là done; steady không high', () => {
-    const risks = assessRisk(now, plan.enrollments.map((e) => ({
-      userId: e.userId, enrolledAt: e.at, progressPct: e.progressPct, lastAccessedAt: e.lastAccessedAt, completedAt: e.completedAt,
-      quizzes: firsts.filter((a) => a.userId === e.userId).map((a) => ({ scorePct: a.scorePct, passScorePct: a.passScorePct })),
-    })));
+    const risks = new Map(
+      plan.enrollments.map((e) => [e.userId, assessRisk(now, [{ enrolledAt: e.at, lastActiveAt: e.lastAccessedAt, completedAt: e.completedAt }])]),
+    );
     const high = [...risks].filter(([, r]) => r.level === 'high').map(([u]) => u);
     const dropped = [...plan.personas].filter(([, p]) => p === 'stalled' || p === 'ghost').map(([u]) => u);
     const hit = high.filter((u) => dropped.includes(u)).length;

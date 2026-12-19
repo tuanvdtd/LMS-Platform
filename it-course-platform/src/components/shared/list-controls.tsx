@@ -6,19 +6,12 @@ import { Search, X } from 'lucide-react';
 import { ClientPagination } from '@/components/shared/client-pagination';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { cn } from '@/lib/utils';
 
-// Bộ lọc trạng thái, từ khoá và trang nằm trên URL (?status&q&page): quay lại từ trang chi tiết vẫn đúng chỗ.
-// Đổi lọc hoặc từ khoá thì về trang 1.
-export function useListParams<F extends string>(filters: readonly F[], fallback: F) {
+export function useUrlParams() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const raw = params.get('status');
-  const filter = filters.includes(raw as F) ? (raw as F) : fallback;
-  const q = params.get('q') ?? '';
-  const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
-  const [search, setSearch] = useState(q);
-
   const setParams = useCallback(
     (next: Record<string, string | null>) => {
       const p = new URLSearchParams(params);
@@ -30,27 +23,75 @@ export function useListParams<F extends string>(filters: readonly F[], fallback:
     },
     [params, pathname, router],
   );
+  return { params, setParams };
+}
 
+// Từ khoá nằm ở ?q, gõ xong 300ms mới áp và về trang 1.
+export function useUrlSearch({ params, setParams }: ReturnType<typeof useUrlParams>) {
+  const q = params.get('q') ?? '';
+  const [search, setSearch] = useState(q);
   useEffect(() => {
     const term = search.trim();
     if (term === q) return;
     const t = setTimeout(() => setParams({ q: term || null, page: null }), 300);
     return () => clearTimeout(t);
   }, [search, q, setParams]);
-
   return {
-    filter,
     q,
-    page,
     search,
     // Xoá từ khoá thì áp ngay, không chờ debounce: tránh đứng ở kết quả rỗng cũ.
     setSearch: (s: string) => {
       setSearch(s);
       if (!s.trim()) setParams({ q: null, page: null });
     },
+  };
+}
+
+// Bộ lọc trạng thái, từ khoá và trang nằm trên URL (?status&q&page): quay lại từ trang chi tiết vẫn đúng chỗ.
+// Đổi lọc hoặc từ khoá thì về trang 1.
+export function useListParams<F extends string>(filters: readonly F[], fallback: F) {
+  const url = useUrlParams();
+  const { params, setParams } = url;
+  const { q, search, setSearch } = useUrlSearch(url);
+  const raw = params.get('status');
+  const filter = filters.includes(raw as F) ? (raw as F) : fallback;
+  const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
+  return {
+    filter,
+    q,
+    page,
+    search,
+    setSearch,
     setFilter: (f: F) => setParams({ status: f === fallback ? null : f, page: null }),
     setPage: (n: number) => setParams({ page: n > 1 ? String(n) : null }),
   };
+}
+
+export function SearchBox({ value, onChange, label, className, inputClassName }: { value: string; onChange: (s: string) => void; label: string; className?: string; inputClassName?: string }) {
+  return (
+    <div className={cn('relative', className)}>
+      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <Input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={label}
+        aria-label={label}
+        maxLength={100}
+        className={cn('h-8 pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden', inputClassName)}
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          aria-label="Xoá từ khoá"
+          className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function ListToolbar<F extends string>({
@@ -90,27 +131,7 @@ export function ListToolbar<F extends string>({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <div className="relative sm:w-64">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input
-          type="search"
-          value={search}
-          onChange={(e) => onSearch(e.target.value)}
-          placeholder={searchLabel}
-          aria-label={searchLabel}
-          className="h-8 pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
-        />
-        {search && (
-          <button
-            type="button"
-            onClick={() => onSearch('')}
-            aria-label="Xoá từ khoá"
-            className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <X className="size-3.5" />
-          </button>
-        )}
-      </div>
+      <SearchBox value={search} onChange={onSearch} label={searchLabel} className="sm:w-64" />
     </div>
   );
 }

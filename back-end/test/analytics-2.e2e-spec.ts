@@ -290,10 +290,7 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
       expect.objectContaining({
         sellStatus: 'not_premium',
         canSell: false,
-        atRiskGroups: [
-          { key: 'gone', count: 0, rows: [] },
-          { key: 'struggling', count: 0, rows: [] },
-        ],
+        highRisk: { count: 0, rows: [] },
       }),
     );
     expect(b.kpis).toEqual({ earnedMonth: 0, earnedPrevMonth: 0, enrollments30d: 0, enrollmentsPrev30d: 0, active7d: 0, active7dPrev: 0, rating: null, reviewCount: 0 });

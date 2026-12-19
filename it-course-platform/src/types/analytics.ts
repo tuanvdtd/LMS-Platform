@@ -61,20 +61,14 @@ export type ExerciseAnalytics = {
 };
 
 export type AtRiskRow = {
-  userId: string; name: string; image: string | null; courseId: string; courseTitle: string; canMessage: boolean;
-  inactiveDays: number; progressPct: number; reasons: RiskReason[];
+  userId: string; name: string; image: string | null; canMessage: boolean; inactiveDays: number;
+  courseTitle: string; progressPct: number; // khoá học gần nhất
 };
 export type RiskLevel = 'high' | 'watch' | 'ok' | 'new' | 'done';
-export type RiskReason =
-  | { code: 'inactive'; days: number }
-  | { code: 'lagging'; lagPts: number; peerMedianPct: number; band: string }
-  | { code: 'low_quiz'; avgFirstPct: number; gapPts: number };
 export type NudgeKind = 'reminder' | 'encourage';
-export type StudentRow = {
-  userId: string;
-  canMessage: boolean;
-  name: string;
-  image: string | null;
+export type StudentCourse = {
+  courseId: string;
+  courseTitle: string;
   enrolledAt: string;
   progressPct: number;
   lastActiveAt: string | null;
@@ -82,27 +76,38 @@ export type StudentRow = {
   lastItem: { id: string; title: string } | null;
   quiz: { attempted: number; avgFirstPct: number | null };
   code: { passed: number; total: number };
-  risk: { level: RiskLevel; inactiveDays: number; lagPts: number | null; peerMedianPct: number | null; band: string | null; quizGapPts: number | null; reasons: RiskReason[] };
+  items: { done: number; total: number }; // bài đã xong / bài đã xuất bản
+};
+export type StudentRow = {
+  userId: string;
+  canMessage: boolean;
+  name: string;
+  image: string | null;
+  lastActiveAt: string | null;
+  risk: { level: RiskLevel; inactiveDays: number };
   lastNudge: { at: string; kind: NudgeKind; returned: boolean } | null;
+  courses: StudentCourse[]; // ít nhất một, học gần nhất lên đầu
 };
 export type StudentFilter = 'all' | RiskLevel;
 export type StudentSort = 'priority' | 'inactive' | 'progress' | 'quiz' | 'recent';
-// Một trang học viên (20/trang) theo bộ lọc; counts đếm từng mức trên cả lớp.
+// Một trang học viên (20/trang) theo bộ lọc; counts đếm từng mức trong kết quả tìm, summary tính cả danh sách.
 export type StudentsAnalytics = {
-  summary: { enrolled: number; active7d: number; completed: number; high: number; watch: number };
+  summary: { enrolled: number; active7d: number; high: number; watch: number; enrollments: { done: number; total: number } };
   counts: Record<StudentFilter, number>;
   page: number;
   pageSize: number;
   total: number;
   students: StudentRow[];
 };
-export type TimelineEvent =
-  | { at: string; kind: 'enrolled' }
-  | { at: string; kind: 'lecture_completed'; title: string }
-  | { at: string; kind: 'quiz'; title: string; scorePct: number; passed: boolean; attemptNo: number }
-  | { at: string; kind: 'submission'; title: string; status: Verdict; score: number }
-  | { at: string; kind: 'nudge'; nudgeKind: NudgeKind };
-export type StudentDetail = { student: StudentRow; timeline: TimelineEvent[] };
+export type TimelineEvent = { at: string; courseTitle: string } & (
+  | { kind: 'enrolled' }
+  | { kind: 'lecture_completed'; title: string }
+  | { kind: 'quiz'; title: string; scorePct: number; passed: boolean; attemptNo: number }
+  | { kind: 'submission'; title: string; status: Verdict; score: number }
+  | { kind: 'nudge'; nudgeKind: NudgeKind }
+);
+export type StudentWeek = { weekStart: string; days: number };
+export type StudentDetail = { timeline: TimelineEvent[]; weekly: StudentWeek[] };
 export type SkipReason = 'not_enrolled' | 'completed' | 'recent';
 export type NudgeResult = { sent: string[]; skipped: { userId: string; reason: SkipReason }[] };
 
@@ -169,13 +174,12 @@ export type InstructorOverview = {
   todo: {
     rejectedCourses: { count: number; firstTitle: string | null };
     unansweredQuestions: { count: number; oldestDays: number | null };
-    highRisk: { count: number; topCourse: { id: string; title: string; count: number } | null };
     // Nguy cơ cao mới trong 7 ngày và chưa được nhắc: việc làm xong được, khác tổng số nguy cơ cao.
-    toNudge: { count: number; topCourseId: string | null };
+    toNudge: number;
     lowReviews: number; unreadMessages: number;
   };
   revenue12m: RevenuePoint[];
-  atRiskGroups: { key: 'gone' | 'struggling'; count: number; rows: AtRiskRow[] }[];
+  highRisk: { count: number; rows: AtRiskRow[] };
   reviews: {
     distribution: { stars: 1 | 2 | 3 | 4 | 5; count: number }[]; // 5 → 1
     low: {

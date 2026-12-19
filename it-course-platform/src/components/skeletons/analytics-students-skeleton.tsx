@@ -7,15 +7,18 @@ export function AnalyticsStudentsBody() {
   return (
     <div className="flex flex-col gap-6" role="status" aria-busy="true" aria-label="Đang tải">
       <ScorecardSkeleton stats={4} />
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <Skeleton className="h-11 sm:h-8 lg:w-80" />
+          <div className="flex gap-2">
+            <Skeleton className="h-11 flex-1 sm:h-8 sm:w-52 sm:flex-none" />
+            <Skeleton className="h-11 w-36 sm:h-8" />
+          </div>
+        </div>
         <div className="flex gap-2 overflow-hidden">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-8 w-24 shrink-0" />
           ))}
-        </div>
-        <div className="flex gap-2">
-          <Skeleton className="h-11 flex-1 sm:h-8 sm:w-52 sm:flex-none" />
-          <Skeleton className="h-11 w-36 sm:h-8" />
         </div>
       </div>
       <div className="overflow-hidden rounded-xl border bg-card">
@@ -28,14 +31,13 @@ export function AnalyticsStudentsBody() {
               <Skeleton className="h-3.5 w-3/4 max-w-md xl:w-24" />
               <Skeleton className="h-3 w-1/2 max-w-xs xl:hidden" />
             </div>
+            <div className="hidden flex-1 xl:block">
+              <Skeleton className="h-4 w-56" />
+            </div>
             <Skeleton className="hidden h-2 w-32 xl:block" />
             <Skeleton className="hidden h-4 w-24 xl:block" />
-            <Skeleton className="hidden h-4 w-10 xl:block" />
-            <Skeleton className="hidden h-4 w-8 xl:block" />
-            <div className="hidden flex-1 flex-col gap-1.5 xl:flex">
-              <Skeleton className="h-5 w-24 rounded-full" />
-              <Skeleton className="h-3 w-56" />
-            </div>
+            <Skeleton className="hidden h-5 w-24 rounded-full xl:block" />
+            <Skeleton className="hidden h-4 w-20 xl:block" />
             <Skeleton className="size-6 shrink-0" />
           </div>
         ))}
