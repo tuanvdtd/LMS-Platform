@@ -17,6 +17,11 @@ export class CartController {
     return this.cart.get(user.id, q.couponCode || undefined);
   }
 
+  @Get('cart/suggestions')
+  suggestions(@CurrentUser() user: User) {
+    return this.cart.suggestions(user.id);
+  }
+
   @Post('cart/:courseId')
   @HttpCode(204)
   add(@CurrentUser() user: User, @Param('courseId') courseId: string) {

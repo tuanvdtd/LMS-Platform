@@ -1,5 +1,5 @@
 // back-end/src/catalog/course-similarity.spec.ts
-import { aggregate, computeSimilarity, type SimOpts, type SimRow } from './course-similarity.js';
+import { aggregate, computeSimilarity, interleave, perSource, type SimOpts, type SimRow, strongRows } from './course-similarity.js';
 
 // u1 {A,B,C}, u2 {A,B}, u3 {A,C}, u4 {B,D} → c_A=3, c_B=3, c_C=2, c_D=1; c_AB=2, c_AC=2, c_BC=1, c_BD=1.
 const E = [
@@ -75,5 +75,39 @@ describe('aggregate', () => {
 
   it('không nguồn → rỗng', () => {
     expect(aggregate(rows, [], [], 8)).toEqual([]);
+  });
+});
+
+describe('interleave', () => {
+  const l = (...ids: string[]) => ids.map((courseId) => ({ courseId }));
+  it('lấy xen kẽ, bỏ trùng, danh sách dài bù chỗ danh sách ngắn, cắt limit', () => {
+    expect(interleave([l('a', 'b', 'c'), l('b', 'd')], 8).map((x) => x.courseId)).toEqual(['a', 'b', 'd', 'c']);
+    expect(interleave([l('a', 'b', 'c'), l('d')], 3).map((x) => x.courseId)).toEqual(['a', 'd', 'b']);
+    expect(interleave([], 4)).toEqual([]);
+  });
+});
+
+describe('strongRows', () => {
+  it('bỏ dòng dưới nửa điểm của khoá đứng đầu, tính riêng từng khoá nguồn', () => {
+    const r = (courseId: string, similarId: string, score: number): SimRow => ({ courseId, similarId, score });
+    const rows = [r('A', 'x', 0.8), r('A', 'y', 0.4), r('A', 'z', 0.39), r('B', 'z', 0.1), r('B', 'x', 0.04)];
+    expect(strongRows(rows).map((x) => x.courseId + x.similarId)).toEqual(['Ax', 'Ay', 'Bz']);
+  });
+});
+
+describe('perSource', () => {
+  it('chia đều giữa các nguồn, mỗi gợi ý kèm đúng nguồn của nó; loại nguồn và khoá đã có', () => {
+    const rows: SimRow[] = [
+      { courseId: 'A', similarId: 'X', score: 0.2 },
+      { courseId: 'A', similarId: 'Y', score: 0.9 },
+      { courseId: 'A', similarId: 'B', score: 1 },
+      { courseId: 'B', similarId: 'Z', score: 0.1 },
+      { courseId: 'B', similarId: 'O', score: 0.8 },
+    ];
+    expect(perSource(rows, ['A', 'B'], ['O'], 4)).toEqual([
+      { courseId: 'Y', from: 'A' },
+      { courseId: 'Z', from: 'B' },
+      { courseId: 'X', from: 'A' },
+    ]);
   });
 });

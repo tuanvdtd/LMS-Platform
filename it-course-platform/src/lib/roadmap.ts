@@ -32,3 +32,11 @@ export function roadmapView({ roadmap, topics, untestedTopics, followedTopicIds 
     extras: pick(followedTopicIds.filter((id) => !inBranch.has(id))),
   };
 }
+
+// Mốc cần chú ý trên lộ trình: kỹ năng nên bù trước, nếu không có thì kỹ năng đầu tiên có bài đánh giá mà chưa đo.
+export function pathFocus(nodes: readonly RoadmapNode[], gapTopicId: string | undefined): { index: number; label: string } | null {
+  const gap = nodes.findIndex((n) => n.id === gapTopicId);
+  if (gap >= 0) return { index: gap, label: 'Nên bù trước' };
+  const todo = nodes.findIndex((n) => n.skill && n.skill.pct === null);
+  return todo >= 0 ? { index: todo, label: 'Nên đo trước' } : null;
+}

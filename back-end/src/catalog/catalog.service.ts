@@ -199,7 +199,7 @@ export class CatalogService {
 
   // Hai mục gợi ý ở trang khoá. Tuần tự vì mục nội dung phải loại khoá đã có ở "học viên cũng học".
   private async related(courseId: string) {
-    const cfIds = (await this.similarity.similarTo([courseId])).map((p) => p.courseId);
+    const cfIds = (await this.similarity.similarTo(courseId)).map((p) => p.courseId);
     const contentIds = (await this.embedding.similarTo(courseId, cfIds)).map((p) => p.courseId);
     const [alsoEnrolled, similarContent] = await Promise.all([this.cardsByIds(cfIds), this.cardsByIds(contentIds)]);
     return { alsoEnrolled, similarContent };
@@ -229,7 +229,7 @@ export class CatalogService {
         },
       },
     });
-    // isPreview công khai = "xem thử được ngay"; map lại để không lộ lectureKind/asset.
+    // isPreview công khai = "xem thử được ngay"; map lại để không lộ trạng thái video.
     return {
       sections: sections
         .filter((s) => s.items.length)
@@ -240,6 +240,7 @@ export class CatalogService {
             type: i.type,
             title: i.title,
             durationSec: i.durationSec,
+            lectureKind: i.lectureKind,
             isPreview: canPreview(i),
           })),
         })),

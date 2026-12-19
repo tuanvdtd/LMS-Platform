@@ -73,7 +73,7 @@ function Arrow() {
 
 // Thẻ khoá học từ API public catalog. Server-safe. Dưới sm là hàng ngang (ảnh nhỏ trái) để một màn thấy 4–5 khoá.
 // hideInstructor: dùng ở trang của chính giảng viên, nơi tên lặp lại trên mọi thẻ.
-// note: khối nằm ngay dưới ảnh (dưới sm thì xuống cuối thân thẻ), ví dụ lý do gợi ý.
+// note: khối nằm ngay dưới ảnh (dưới sm thì xuống cuối thân thẻ), ví dụ khoá trong giỏ mà gợi ý này đi cùng.
 export function CatalogCourseCard({ course, hideInstructor, note }: { course: CourseCard; hideInstructor?: boolean; note?: React.ReactNode }) {
   return (
     <Link href={`/course/${course.slug}`} className="group card-interactive flex h-full flex-col overflow-hidden">

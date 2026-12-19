@@ -2,7 +2,6 @@
 import { Injectable } from '@nestjs/common';
 import { CatalogService, type CourseCard } from '../catalog/catalog.service.js';
 import { CourseEmbeddingService } from '../catalog/course-embedding.service.js';
-import { CourseSimilarityService } from '../catalog/course-similarity.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { masteryPct } from '../skills/skill-elo.js';
 import { GROUP_LIMIT, type GroupType, type Reason, type RecPick, recommend } from './recommend-rules.js';
@@ -11,14 +10,13 @@ const REF = { select: { id: true, slug: true, name: true } } as const;
 export type RecommendedCourse = CourseCard & { reason: Reason };
 export type RecommendationGroup = { type: GroupType; courses: RecommendedCourse[] };
 
-// Gợi ý theo lỗ hổng kỹ năng đo được + khoá hay được học cùng + khoá gần nội dung khoá vừa học + topic học viên theo dõi
+// Gợi ý theo lỗ hổng kỹ năng đo được + khoá gần nội dung khoá học gần nhất + topic học viên theo dõi
 // + topic phổ biến của nghề. Tính mỗi lần gọi: vài query nhỏ.
 @Injectable()
 export class RecommendationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly catalog: CatalogService,
-    private readonly similarity: CourseSimilarityService,
     private readonly embedding: CourseEmbeddingService,
   ) {}
 
@@ -41,12 +39,11 @@ export class RecommendationsService {
         where: { prerequisites: { some: {} } },
         select: { id: true, prerequisites: { select: { id: true } } },
       }),
-      // Khoá học gần nhất trước: phần tử đầu (không phải khoá của chính mình) là nguồn của nhóm "gần giống".
-      // Khoá chưa mở bài nào (lastAccessedAt null) xếp sau, giữa chúng thì ghi danh mới trước.
+      // Học gần nhất trước: khoá đầu tiên đã có tiến độ là nguồn của nhóm "gần giống".
       this.prisma.enrollment.findMany({
         where: { userId },
         orderBy: [{ lastAccessedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
-        select: { course: { select: { id: true, slug: true, title: true } } },
+        select: { progressPct: true, course: { select: { id: true, slug: true, title: true } } },
       }),
       this.prisma.course.findMany({ where: { instructorId: userId }, select: { id: true } }),
       // Cả bảng chỉ vài trăm dòng: lấy hết rồi lọc theo nghề, khỏi chờ đọc user xong mới hỏi thêm một lượt.
@@ -63,10 +60,11 @@ export class RecommendationsService {
     const enrolled = new Map(enrolledRows.map((r) => [r.course.id, r.course]));
     // Chủ khoá được ghi danh thật khi xem trước khoá của mình → không lấy khoá tự dạy làm nguồn.
     const ownIds = ownRows.map((c) => c.id);
-    const latest = enrolledRows.find((r) => !ownIds.includes(r.course.id))?.course;
+    // Khoá 0% chưa nói gì về điều học viên quan tâm, không dùng làm lý do gợi ý.
+    const latest = enrolledRows.find((r) => Number(r.progressPct) > 0 && !ownIds.includes(r.course.id))?.course;
 
     // Chưa có topic nào vẫn phải chạy phần hành vi: học viên chỉ cần đã học khoá là có gợi ý.
-    const [topics, courses, similar, sameContent] = await Promise.all([
+    const [topics, courses, sameContent] = await Promise.all([
       related.length ? this.prisma.topic.findMany({ where: { id: { in: refIds } }, ...REF }) : [],
       related.length
         ? this.prisma.course.findMany({
@@ -87,7 +85,6 @@ export class RecommendationsService {
           })
         : [],
       // Lấy dư: nhóm lỗ hổng đứng trước có thể đã giữ một số khoá.
-      this.similarity.similarTo([...enrolled.keys()], ownIds, GROUP_LIMIT * 2),
       latest ? this.embedding.similarTo(latest.id, [...enrolled.keys(), ...ownIds], GROUP_LIMIT * 2) : [],
     ]);
     const picked = recommend({
@@ -98,10 +95,6 @@ export class RecommendationsService {
       courses: courses.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg) })),
       skills,
       prereqs,
-      behaviorPicks: similar.map((s) => ({
-        courseId: s.courseId,
-        reason: { type: 'because_enrolled' as const, course: enrolled.get(s.from)! },
-      })),
       contentPicks: sameContent.map((s) => ({ courseId: s.courseId, reason: { type: 'similar_content' as const, course: latest! } })),
     });
     return this.attachCards(picked);

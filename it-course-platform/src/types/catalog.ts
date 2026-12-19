@@ -48,7 +48,7 @@ export interface CourseDetail extends CourseCard {
 export interface CurriculumSection {
   id: string;
   title: string;
-  items: { id: string; type: 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise'; title: string; durationSec: number; isPreview: boolean }[];
+  items: { id: string; type: 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise'; title: string; durationSec: number; lectureKind?: 'video' | 'document' | null; isPreview: boolean }[];
 }
 
 export interface CatalogParams {

@@ -18,14 +18,11 @@ export type RecommendInput = {
   courses: CandidateCourse[]; // đã loại khoá đã ghi danh và khoá của chính học viên
   skills: Map<string, number>; // topicId → % thành thạo; CHỈ topic đã làm bài đánh giá
   prereqs: Map<string, string[]>; // topicId → topic tiên quyết trực tiếp
-  // Khoá hay được học cùng các khoá đã học, điểm giảm dần; đã loại khoá đã học và khoá của chính học viên.
-  behaviorPicks?: RecPick[];
-  // Khoá có nội dung gần khoá học viên ghi danh gần nhất, giống nhất trước; đã loại khoá đã học và khoá của chính học viên.
+  // Khoá có nội dung gần khoá học gần nhất, giống nhất trước; đã loại khoá đã học và khoá của chính học viên.
   contentPicks?: RecPick[];
 };
 export type Reason =
   | { type: 'gap'; topic: TopicRef; pct: number; blockedTopic?: TopicRef; unmeasuredPrereqs: TopicRef[] }
-  | { type: 'because_enrolled'; course: CourseRef }
   | { type: 'similar_content'; course: CourseRef }
   | { type: 'goal'; topic: TopicRef }
   | { type: 'occupation'; occupation: Occupation; topics: TopicRef[] };
@@ -40,7 +37,6 @@ export const BEGINNER_PCT = 40; // dưới mức này hợp khoá cơ bản, t�
 export function recommend(input: RecommendInput): { type: GroupType; picks: RecPick[] }[] {
   const steps: [GroupType, RecPick[]][] = [
     ['gap', gapPicks(input)],
-    ['because_enrolled', input.behaviorPicks ?? []],
     ['similar_content', input.contentPicks ?? []],
     ['goal', goalPicks(input)],
     ['occupation', occupationPicks(input)],
@@ -76,11 +72,12 @@ function occupationPicks({ topics, occupation, userLevel, courses }: RecommendIn
   if (!occupation) return [];
   const fits = (c: CandidateCourse) => !userLevel || c.level === userLevel || c.level === 'all_levels';
   return courses
-    .filter(fits)
     .map((c) => ({ c, matched: occupation.topicIds.filter((id) => c.topics.some((t) => t.topicId === id)) }))
     .filter((x) => x.matched.length)
     .sort(
       (a, b) =>
+        // Khoá lệch trình độ chỉ xếp sau chứ không loại, để nghề ít khoá vẫn đủ gợi ý.
+        Number(fits(b.c)) - Number(fits(a.c)) ||
         b.matched.length - a.matched.length ||
         Number(!!userLevel && b.c.level === userLevel) - Number(!!userLevel && a.c.level === userLevel) ||
         b.c.ratingAvg - a.c.ratingAvg,

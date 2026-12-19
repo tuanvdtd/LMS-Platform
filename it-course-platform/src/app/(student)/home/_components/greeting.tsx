@@ -9,7 +9,7 @@ import { OCCUPATION_LABEL, type Preferences } from '@/types/preferences';
 // Hai từ cuối: tên đệm + tên với tên Việt, đủ cả họ tên với tên nước ngoài hai từ.
 const shortName = (name: string) => name.trim().split(/\s+/).slice(-2).join(' ');
 
-// occupation undefined = không đọc được mục tiêu: chỉ chào, không khẳng định "chưa chọn nghề".
+// occupation undefined = chỉ chào, không có dòng mục tiêu.
 export function Greeting({ user, occupation }: { user: { name: string; image?: string | null }; occupation: Preferences['occupation'] | undefined }) {
   const Icon = occupation ? OCCUPATION_ICON[occupation] : Target;
   return (

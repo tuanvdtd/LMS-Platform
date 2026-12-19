@@ -49,7 +49,7 @@ describe('recommend', () => {
     expect(g[0].picks).toEqual([{ courseId: 'both', reason: { type: 'goal', topic: T('ts') } }]);
   });
 
-  it('occupation: lọc level, nhiều topic khớp trước, đúng level trước all_levels, rồi rating', () => {
+  it('occupation: hợp level trước (lệch level xếp sau chứ không loại), nhiều topic khớp trước, đúng level trước all_levels, rồi rating', () => {
     const g = recommend(
       base({
         occupation: { value: 'frontend_developer', topicIds: ['react', 'ts'] },
@@ -63,11 +63,11 @@ describe('recommend', () => {
         ],
       }),
     );
-    expect(ids(g, 'occupation')).toEqual(['two', 'beg', 'all-hi']);
+    expect(ids(g, 'occupation')).toEqual(['two', 'beg', 'all-hi', 'adv', 'no-level']);
     expect(g[0].picks[0].reason).toEqual({ type: 'occupation', occupation: 'frontend_developer', topics: [T('react'), T('ts')] });
   });
 
-  it('occupation: user chưa chọn level → không lọc level', () => {
+  it('occupation: user chưa chọn level → mọi level ngang nhau', () => {
     const g = recommend(
       base({ occupation: { value: 'frontend_developer', topicIds: ['react'] }, courses: [course('adv', 'react', { level: 'advanced' })] }),
     );
@@ -91,51 +91,27 @@ describe('recommend', () => {
     expect(ids(recommend(base({ targets: ['docker'], courses: many })), 'goal')).toHaveLength(8);
   });
 
-  describe('because_enrolled', () => {
-    const C = (id: string) => ({ id, slug: id, title: id.toUpperCase() });
-    const pick = (courseId: string, from: string) => ({ courseId, reason: { type: 'because_enrolled' as const, course: C(from) } });
-
-    it('đứng sau gap, trước goal; khoá đã ở nhóm trước không lặp lại', () => {
-      const g = recommend(
-        base({
-          targets: ['react'],
-          courses: [course('r1', 'react'), course('r2', 'react')],
-          behaviorPicks: [pick('r1', 'html'), pick('x1', 'html')],
-        }),
-      );
-      expect(g.map((x) => x.type)).toEqual(['because_enrolled', 'goal']);
-      expect(ids(g, 'because_enrolled')).toEqual(['r1', 'x1']);
-      expect(ids(g, 'goal')).toEqual(['r2']);
-      expect(g[0].picks[0].reason).toEqual({ type: 'because_enrolled', course: C('html') });
-    });
-
-    it('không có behaviorPicks → không có nhóm', () => {
-      expect(recommend(base({ targets: ['react'], courses: [course('r1', 'react')] })).map((x) => x.type)).toEqual(['goal']);
-    });
-
-    it('tối đa GROUP_LIMIT khoá', () => {
-      const many = Array.from({ length: 12 }, (_, i) => pick(`c${i}`, 'html'));
-      expect(ids(recommend(base({ behaviorPicks: many })), 'because_enrolled')).toHaveLength(8);
-    });
-  });
-
   describe('similar_content', () => {
     const C = (id: string) => ({ id, slug: id, title: id.toUpperCase() });
     const sim = (courseId: string) => ({ courseId, reason: { type: 'similar_content' as const, course: C('html') } });
 
-    it('đứng sau because_enrolled, trước goal; khoá đã ở nhóm trước không lặp lại', () => {
+    it('đứng trước goal; khoá đã ở nhóm trước không lặp lại', () => {
       const g = recommend(
         base({
           targets: ['react'],
           courses: [course('r1', 'react'), course('r2', 'react')],
-          behaviorPicks: [{ courseId: 'x1', reason: { type: 'because_enrolled', course: C('html') } }],
-          contentPicks: [sim('x1'), sim('r1'), sim('y1')],
+          contentPicks: [sim('r1'), sim('y1')],
         }),
       );
-      expect(g.map((x) => x.type)).toEqual(['because_enrolled', 'similar_content', 'goal']);
+      expect(g.map((x) => x.type)).toEqual(['similar_content', 'goal']);
       expect(ids(g, 'similar_content')).toEqual(['r1', 'y1']);
       expect(ids(g, 'goal')).toEqual(['r2']);
-      expect(g[1].picks[0].reason).toEqual({ type: 'similar_content', course: C('html') });
+      expect(g[0].picks[0].reason).toEqual({ type: 'similar_content', course: C('html') });
+    });
+
+    it('tối đa GROUP_LIMIT khoá', () => {
+      const many = Array.from({ length: 12 }, (_, i) => sim(`c${i}`));
+      expect(ids(recommend(base({ contentPicks: many })), 'similar_content')).toHaveLength(8);
     });
 
     it('không có contentPicks → không có nhóm', () => {
@@ -235,17 +211,14 @@ describe('recommend — nhóm gap', () => {
     expect(ids(run({ react: 50 }, courses), 'gap')).toEqual(['any', 'mid', 'adv', 'beg', 'sub']);
   });
 
-  it('because_enrolled đứng sau gap; khoá đã ở gap không lặp lại', () => {
-    const from = { id: 'h0', slug: 'h0', title: 'H0' };
+  it('similar_content đứng sau gap; khoá đã ở gap không lặp lại', () => {
+    const reason = { type: 'similar_content' as const, course: { id: 'h0', slug: 'h0', title: 'H0' } };
     const g = run({ react: 35 }, [one('r1', 'react'), one('s1', 'sql')], {
       targets: ['sql'],
-      behaviorPicks: [
-        { courseId: 'r1', reason: { type: 'because_enrolled', course: from } },
-        { courseId: 'x1', reason: { type: 'because_enrolled', course: from } },
-      ],
+      contentPicks: [{ courseId: 'r1', reason }, { courseId: 'x1', reason }],
     });
-    expect(g.map((x) => x.type)).toEqual(['gap', 'because_enrolled', 'goal']);
-    expect(ids(g, 'because_enrolled')).toEqual(['x1']);
+    expect(g.map((x) => x.type)).toEqual(['gap', 'similar_content', 'goal']);
+    expect(ids(g, 'similar_content')).toEqual(['x1']);
   });
 
   it('nhóm gap đứng trước; khoá đã ở gap không lặp lại ở goal', () => {

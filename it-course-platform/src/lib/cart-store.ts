@@ -48,7 +48,7 @@ export const useCartStore = create<CartState>()((set, get) => {
         await fetchCart(get().couponCode).catch(() => set({ cart: prev }));
         throw e;
       }
-      // Hỏi lại BE: khoá gợi ý "thường được học cùng" tính theo giỏ, couponError cũng có thể đổi.
+      // Hỏi lại BE: couponError có thể đổi khi bớt khoá.
       await fetchCart(get().couponCode).catch(() => {});
     },
     reset: () => {

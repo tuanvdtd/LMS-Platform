@@ -2,7 +2,7 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../infra/prisma.service.js';
-import { aggregate, computeSimilarity, SIM_DEFAULTS } from './course-similarity.js';
+import { aggregate, computeSimilarity, perSource, SIM_DEFAULTS, strongRows } from './course-similarity.js';
 
 @Injectable()
 export class CourseSimilarityService implements OnApplicationBootstrap {
@@ -40,14 +40,22 @@ export class CourseSimilarityService implements OnApplicationBootstrap {
     this.logger.log(`Độ giống khoá: ${pairs} cặp từ ${enrollments} ghi danh, ${Date.now() - started}ms`);
   }
 
-  // Khoá hay được học cùng các khoá nguồn, kèm khoá nguồn góp điểm nhiều nhất (làm lý do ở trang chủ).
-  async similarTo(sourceIds: string[], excludeIds: Iterable<string> = [], limit = 8) {
-    if (!sourceIds.length) return [];
+  // Khoá hay được học cùng một khoá.
+  async similarTo(courseId: string, limit = 8) {
+    return aggregate(await this.rowsOf([courseId]), [courseId], [], limit);
+  }
+
+  // Khoá hay được học cùng từng khoá nguồn, kèm khoá nguồn đó.
+  async similarToEach(sourceIds: string[], excludeIds: Iterable<string>, limit: number) {
+    return perSource(await this.rowsOf(sourceIds), sourceIds, excludeIds, limit);
+  }
+
+  private async rowsOf(sourceIds: string[]) {
     const rows = await this.prisma.courseSimilarity.findMany({
       // Khoá có thể bị gỡ sau lần tính gần nhất → lọc published lúc đọc.
       where: { courseId: { in: sourceIds }, similar: { status: 'published' } },
       select: { courseId: true, similarId: true, score: true },
     });
-    return aggregate(rows, sourceIds, excludeIds, limit);
+    return strongRows(rows);
   }
 }

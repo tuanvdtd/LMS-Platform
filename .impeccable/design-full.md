@@ -174,7 +174,7 @@ Bảng màu tiết chế: neutral slate hơi ngả xanh, một màu chính, mộ
 
 ### Secondary
 - **Cam lộ trình** (brand-accent): chấm "vừa chấm bài", chấm "chưa lưu", hoạ tiết. Chữ trắng trên nền này chỉ đạt 2,8:1 nên không làm nền nút hay huy hiệu có chữ. Không dùng làm màu chữ.
-- **Cam đất** (brand-accent-strong): khi màu cam phải làm chữ hoặc icon trên nền sáng (icon bài code, cảnh báo khoá), và làm nền CTA mua ("Thêm vào giỏ", "Mua ngay") cùng huy hiệu đếm có chữ trắng (5,2:1). Ở code, nút và huy hiệu đọc biến `--accent` / `--accent-hover`, giữ #c2410c ở cả nền sáng lẫn tối.
+- **Cam đất** (brand-accent-strong): khi màu cam phải làm chữ hoặc icon trên nền sáng (icon bài code, cảnh báo khoá), và làm nền CTA mua ("Thêm vào giỏ", "Đến giỏ hàng", "Thanh toán"; "Mua ngay" đứng cạnh là nút viền đậm) cùng huy hiệu đếm có chữ trắng (5,2:1). Ở code, nút và huy hiệu đọc biến `--accent` / `--accent-hover`, giữ #c2410c ở cả nền sáng lẫn tối.
 - **Cam sữa** (brand-accent-soft): nền chip của nhóm cam.
 
 ### Tertiary

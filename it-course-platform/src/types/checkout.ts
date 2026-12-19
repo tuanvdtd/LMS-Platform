@@ -4,7 +4,8 @@ import type { RefundReason, RefundRequestStatus } from './refund';
 
 export interface CartCourse { id: string; slug: string; title: string; thumbnailUrl: string | null; instructorName: string }
 export interface CartItem { course: CartCourse; listPrice: number; finalPrice: number; couponApplied: boolean }
-export interface Cart { items: CartItem[]; summary: { subtotal: number; discount: number; total: number }; couponError?: string; alsoEnrolled: CourseCard[] }
+export interface Cart { items: CartItem[]; summary: { subtotal: number; discount: number; total: number }; couponError?: string }
+export type CartSuggestion = CourseCard & { withTitle: string }; // withTitle: khoá trong giỏ mà gợi ý này đi cùng
 
 // BE tính summary bằng tổng giá các dòng → bỏ một dòng thì tự tính lại được, khỏi gọi /cart.
 export function withoutCourse(cart: Cart, courseId: string): Cart {
