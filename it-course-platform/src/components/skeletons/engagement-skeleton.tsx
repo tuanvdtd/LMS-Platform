@@ -14,17 +14,7 @@ function PanelSkeleton({ children }: { children: ReactNode }) {
   );
 }
 
-// Panel đường giữ chân (cũng dùng khi đổi bài video).
-export function RetentionSkeleton() {
-  return (
-    <PanelSkeleton>
-      <Skeleton className="h-56 w-full" />
-      <Skeleton className="h-20 w-full" />
-    </PanelSkeleton>
-  );
-}
-
-// Thân trang Hành vi học: bảng điểm, biểu đồ 12 tuần, danh sách 6 dòng, bảng video mở sẵn đường giữ chân bài đầu.
+// Thân trang Hành vi học: bảng điểm, biểu đồ 12 tuần, danh sách 6 dòng.
 export function EngagementBody() {
   return (
     <div className="flex flex-col gap-6" role="status" aria-busy="true" aria-label="Đang tải">
@@ -35,13 +25,6 @@ export function EngagementBody() {
       <PanelSkeleton>
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-10 w-full" />
-        ))}
-      </PanelSkeleton>
-      <PanelSkeleton>
-        <Skeleton className="h-12 w-full" />
-        <RetentionSkeleton />
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-12 w-full" />
         ))}
       </PanelSkeleton>
     </div>

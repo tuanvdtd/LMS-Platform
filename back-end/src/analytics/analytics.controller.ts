@@ -78,11 +78,6 @@ export class AnalyticsController {
     return this.engagement.engagement(courseId, user.id);
   }
 
-  @Get('lectures/:itemId/retention')
-  retention(@CurrentUser() user: User, @Param('itemId') itemId: string) {
-    return this.engagement.retention(itemId, user.id);
-  }
-
   @Get('revenue')
   revenue(@CurrentUser() user: User, @Query(new ZodValidationPipe(revenueQuery)) q: RevenueQuery) {
     return this.sales.revenue(user.id, q);

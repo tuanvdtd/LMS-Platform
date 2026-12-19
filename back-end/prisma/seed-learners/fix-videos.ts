@@ -1,6 +1,6 @@
 // back-end/prisma/seed-learners/fix-videos.ts
 // Chạy một lần: bài giảng đang gắn asset video giả (clip thử vài giây, durationSec ghi số giả) chuyển sang video
-// Node.js thật. Mốc giây đã xem / vị trí dừng / ghi chú co theo tỷ lệ thời lượng mới, nên % xem và biểu đồ bỏ ngang giữ hình dạng.
+// Node.js thật. Vị trí dừng / ghi chú co theo tỷ lệ thời lượng mới.
 // Mặc định chỉ in số liệu; --apply mới ghi.
 import prismaPkg from '@prisma/client';
 import { MIN_VIDEO_BYTES } from '../seed-demo/validate.ts';
@@ -11,7 +11,6 @@ const ITEMS = `SELECT i.id, i."courseId", i."durationSec" FROM curriculum_items 
   WHERE a.kind = 'video' AND a."sizeBytes" < ${MIN_VIDEO_BYTES}`;
 const COUNTS = `SELECT (SELECT COUNT(*) FROM (${ITEMS}) x)::int AS items,
   (SELECT COUNT(DISTINCT x."courseId") FROM (${ITEMS}) x)::int AS courses,
-  (SELECT COUNT(*) FROM video_watch_segments s WHERE s."itemId" IN (SELECT id FROM (${ITEMS}) x))::int AS segments,
   (SELECT COUNT(*) FROM item_progress p WHERE p."itemId" IN (SELECT id FROM (${ITEMS}) x))::int AS progress,
   (SELECT COUNT(*) FROM notes n WHERE n."itemId" IN (SELECT id FROM (${ITEMS}) x))::int AS notes`;
 
@@ -28,7 +27,6 @@ async function main() {
     if (!target?.durationSec) throw new Error(`Không thấy video ${TARGET_FILE} ready có thời lượng`);
     const D = target.durationSec;
     const [before] = await prisma.$queryRawUnsafe<Record<string, number>[]>(COUNTS);
-    const fixedIds = (await prisma.$queryRawUnsafe<{ id: string }[]>(`SELECT id FROM (${ITEMS}) x`)).map((r) => r.id);
     console.log(`Video đích ${target.id} (${D}s). Sẽ đổi:`, before);
     if (!apply) return console.log('Dry run — thêm --apply để ghi.');
     if (!before.items) return console.log('Không còn bài nào gắn video giả.');
@@ -39,11 +37,6 @@ async function main() {
         // Hệ số theo durationSec cũ của từng bài: mốc giây được sinh theo thời lượng bài, không theo asset.
         await tx.$executeRawUnsafe(`CREATE TEMP TABLE fix_items ON COMMIT DROP AS
           SELECT id, "courseId", CASE WHEN "durationSec" > 0 THEN ${D}::float8 / "durationSec" ELSE 1 END AS k FROM (${ITEMS}) x`);
-        // FLOOR đầu / CEIL cuối để đoạn ngắn không co về rỗng (ràng buộc startSec < endSec).
-        await tx.$executeRawUnsafe(`UPDATE video_watch_segments s SET
-            "startSec" = LEAST(FLOOR(s."startSec" * f.k), ${D - 1})::int,
-            "endSec" = LEAST(GREATEST(CEIL(s."endSec" * f.k), LEAST(FLOOR(s."startSec" * f.k), ${D - 1}) + 1), ${D})::int
-          FROM fix_items f WHERE s."itemId" = f.id`);
         await tx.$executeRawUnsafe(`UPDATE item_progress p SET "lastPositionSec" = LEAST(ROUND(p."lastPositionSec" * f.k), ${D})::int
           FROM fix_items f WHERE p."itemId" = f.id`);
         await tx.$executeRawUnsafe(`UPDATE notes n SET "positionSec" = LEAST(ROUND(n."positionSec" * f.k), ${D})::int
@@ -59,13 +52,8 @@ async function main() {
     );
 
     const [after] = await prisma.$queryRawUnsafe<Record<string, number>[]>(COUNTS);
-    const [over] = await prisma.$queryRawUnsafe<{ n: number }[]>(
-      `SELECT COUNT(*)::int AS n FROM video_watch_segments s JOIN curriculum_items i ON i.id = s."itemId"
-       WHERE i.id = ANY($1::uuid[]) AND s."endSec" > i."durationSec"`,
-      fixedIds,
-    );
-    console.log('Sau khi đổi:', after, `segment vượt thời lượng: ${over.n}`);
-    if (after.items || over.n) throw new Error('Kiểm tra sau khi đổi không đạt');
+    console.log('Sau khi đổi:', after);
+    if (after.items) throw new Error('Kiểm tra sau khi đổi không đạt');
   } finally {
     await prisma.$disconnect();
   }

@@ -1,6 +1,6 @@
 import { api } from '@/lib/api/client';
 import type {
-  AnalyticsCourse, AssessmentsOverview, Engagement, ExerciseAnalytics, Funnel, InstructorOverview, NudgeKind, NudgeResult, QuizAnalytics, RevenueRange, Retention, Sales, StudentDetail, StudentFilter, StudentSort, StudentsAnalytics,
+  AnalyticsCourse, AssessmentsOverview, Engagement, ExerciseAnalytics, Funnel, InstructorOverview, NudgeKind, NudgeResult, QuizAnalytics, RevenueRange, Sales, StudentDetail, StudentFilter, StudentSort, StudentsAnalytics,
 } from '@/types/analytics';
 
 // API dashboard phân tích của giảng viên. Chỉ gọi từ client component.
@@ -30,4 +30,3 @@ export const getSales = (range: RevenueRange) => api.get<Sales>(`${base}/revenue
 export const getFunnel = (courseId: string, range: RevenueRange) =>
   api.get<Funnel>(`${base}/courses/${courseId}/funnel`, { params: { range } }).then((r) => r.data);
 export const getEngagement = (courseId: string) => api.get<Engagement>(`${base}/courses/${courseId}/engagement`).then((r) => r.data);
-export const getRetention = (itemId: string) => api.get<Retention>(`${base}/lectures/${itemId}/retention`).then((r) => r.data);

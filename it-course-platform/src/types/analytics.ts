@@ -106,40 +106,22 @@ export type TimelineEvent = { at: string; courseTitle: string } & (
   | { kind: 'submission'; title: string; status: Verdict; score: number }
   | { kind: 'nudge'; nudgeKind: NudgeKind }
 );
-export type StudentWeek = { weekStart: string; days: number };
-export type StudentDetail = { timeline: TimelineEvent[]; weekly: StudentWeek[] };
+export type StudentDetail = { timeline: TimelineEvent[] };
 export type SkipReason = 'not_enrolled' | 'completed' | 'recent';
 export type NudgeResult = { sent: string[]; skipped: { userId: string; reason: SkipReason }[] };
 
 // --- Tổng quan, hành vi học, doanh thu: hợp đồng API (tỉ lệ là phân số 0..1) ---
-// GET /instructor/analytics/lectures/:itemId/retention  (và Engagement.defaultLecture)
-export type Retention = {
-  itemId: string; title: string; label: string; // label "2.4" = phần.bài theo curriculum
-  durationSec: number; bucketSec: number; n: number; enrolled: number; minViewers: number;
-  points: { t: number; retention: number; stay: number; rewatch: number }[]; // t = giây đầu ô
-  peaks: { fromSec: number; toSec: number; rewatch: number; people: number; multiple: number | null }[];
-  drop: { fromSec: number; toSec: number; lost: number } | null;
-  finished: number | null; avgWatched: number | null;
-};
-export type LectureEngagement = {
-  itemId: string; title: string; label: string; durationSec: number;
-  viewers: number; started: number | null; // viewers / enrolled
-  finished: number | null; avgWatched: number | null; peaks: number;
-  drop: { fromSec: number; toSec: number; lost: number } | null;
-};
 export type ProgressItemType = 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise';
 // GET /instructor/analytics/courses/:courseId/engagement
 export type Engagement = {
   enrolled: number;
-  kpis: { active7d: number; active7dPrev: number; watchMin30d: number; watchMin30dPrev: number; completed: number };
+  kpis: { active7d: number; active7dPrev: number; itemsDone30d: number; itemsDone30dPrev: number; completed: number };
   weekly: { weekStart: string; active: number; newEnrollments: number; current: boolean }[]; // 12 tuần, cũ → mới
   progress: {
     n: number; minLearners: number; minAgeDays: number;
-    items: { itemId: string; type: ProgressItemType; title: string; label: string; completed: number | null }[];
+    items: { itemId: string; type: ProgressItemType; isVideo: boolean; title: string; label: string; completed: number | null }[];
     bottleneck: { itemId: string; completed: number; drop: number } | null;
   };
-  lectures: LectureEngagement[];
-  defaultLecture: Retention | null;
 };
 export type FunnelStepKey = 'view' | 'cart' | 'checkout' | 'enroll';
 // GET /instructor/analytics/courses/:courseId/funnel?range=30d|12m

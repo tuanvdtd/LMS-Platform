@@ -21,7 +21,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 type TestUser = { id: string; cookie: string };
 type Method = 'get' | 'post';
 
-describe('Ghi dữ liệu phân tích: đoạn video, lượt xem trang, thêm giỏ (e2e)', () => {
+describe('Ghi dữ liệu phân tích: vị trí xem video, lượt xem trang, thêm giỏ (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let redis: RedisService;
@@ -52,7 +52,6 @@ describe('Ghi dữ liệu phân tích: đoạn video, lượt xem trang, thêm g
   };
   const progress = (user: TestUser, body: object) =>
     call('post', `/api/learn/${slug}/lectures/${itemId}/progress`, user.cookie, body);
-  const segRows = () => prisma.videoWatchSegment.findMany({ where: { itemId }, orderBy: [{ viewId: 'asc' }, { seq: 'asc' }] });
   const viewCount = (id: string) => prisma.courseEvent.count({ where: { courseId: id, kind: 'page_view' } });
 
   beforeAll(async () => {
@@ -97,7 +96,7 @@ describe('Ghi dữ liệu phân tích: đoạn video, lượt xem trang, thêm g
     await prisma.enrollment.create({ data: { userId: s1.id, courseId } });
   }, SLOW);
 
-  // course cascade → item/enrollment/progress/segments/events; asset Restrict theo owner → xoá trước user.
+  // course cascade → item/enrollment/progress/events; asset Restrict theo owner → xoá trước user.
   afterAll(async () => {
     const ids = [alice, s1, s2].filter(Boolean).map((u) => u.id);
     await prisma?.course.deleteMany({ where: { instructorId: { in: ids } } });
@@ -107,29 +106,13 @@ describe('Ghi dữ liệu phân tích: đoạn video, lượt xem trang, thêm g
     await app?.close();
   });
 
-  it('progress kèm đoạn → 204, lưu từng đoạn theo seq và vị trí xem dở', async () => {
-    const viewId = randomUUID();
-    await progress(s1, { positionSec: 120, viewId, segments: [{ s: 0, e: 60 }, { s: 60, e: 120 }] }).expect(204);
-    const rows = await segRows();
-    expect(rows.map((r) => [r.viewId, r.seq, r.startSec, r.endSec])).toEqual([[viewId, 0, 0, 60], [viewId, 1, 60, 120]]);
+  it('lưu vị trí xem dở và lần vào học gần nhất; bỏ qua trường thừa của tab cũ', async () => {
+    const before = Date.now();
+    await progress(s1, { positionSec: 120, viewId: randomUUID(), segments: [{ s: 0, e: 60 }] }).expect(204);
     const ip = await prisma.itemProgress.findFirstOrThrow({ where: { itemId }, select: { lastPositionSec: true } });
     expect(ip.lastPositionSec).toBe(120);
-  }, SLOW);
-
-  it('tổng đoạn 500 s bị cắt ở trần 300 s, vị trí xem dở vẫn lưu', async () => {
-    const viewId = randomUUID();
-    await progress(s1, { positionSec: 290, viewId, segments: [{ s: 0, e: 250 }, { s: 250, e: 500 }] }).expect(204);
-    const rows = (await segRows()).filter((r) => r.viewId === viewId);
-    expect(rows.map((r) => [r.startSec, r.endSec])).toEqual([[0, 250], [250, 300]]);
-    const ip = await prisma.itemProgress.findFirstOrThrow({ where: { itemId }, select: { lastPositionSec: true } });
-    expect(ip.lastPositionSec).toBe(290);
-  }, SLOW);
-
-  it('đầu vào sai → 400', async () => {
-    const seg = { s: 0, e: 10 };
-    await progress(s1, { positionSec: 10, segments: [seg] }).expect(400);
-    await progress(s1, { positionSec: 10, viewId: randomUUID(), segments: Array.from({ length: 21 }, () => seg) }).expect(400);
-    await progress(s1, { positionSec: 10, viewId: randomUUID(), segments: [{ s: 10, e: 5 }] }).expect(400);
+    const e = await prisma.enrollment.findFirstOrThrow({ where: { userId: s1.id, courseId }, select: { lastAccessedAt: true } });
+    expect(e.lastAccessedAt!.getTime()).toBeGreaterThanOrEqual(before);
   }, SLOW);
 
   it('lượt xem trang: khách và người chưa ghi danh được ghi; chủ khoá, người đã ghi danh, khoá nháp thì không', async () => {

@@ -11,7 +11,6 @@ import { getStudentDetail } from '@/lib/api/analytics';
 import type { StudentCourse, StudentRow, TimelineEvent } from '@/types/analytics';
 import { RiskBadge } from '../../_components/status-badge';
 import { useKeyed } from '../../_components/use-keyed';
-import { StudyDaysChart } from './study-days-chart';
 
 const EVENT_ICON = { enrolled: UserPlus, lecture_completed: BookCheck, quiz: ClipboardCheck, submission: Code2, nudge: Send } as const;
 
@@ -108,10 +107,6 @@ export function StudentSheet({
                   <CourseStats key={c.courseId} c={c} titled={many} />
                 ))}
               </ul>
-              <section className="flex flex-col gap-2">
-                <h3 className="font-semibold text-foreground">Số ngày học mỗi tuần</h3>
-                {data ? <StudyDaysChart weekly={data.weekly} /> : <Skeleton className="h-32 w-full" />}
-              </section>
               <section className="flex flex-col gap-2">
                 <h3 className="font-semibold text-foreground">Hoạt động gần đây</h3>
                 {!data ? (

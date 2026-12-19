@@ -28,7 +28,7 @@ Ba điểm khác Udemy, cùng một cơ chế kiểm duyệt:
 
 1. **Đánh giá năng lực tự động:** trắc nghiệm được chấm ngay. Bài code chạy trong sandbox cô lập, trả về Accepted / Wrong Answer / Time Limit / Runtime Error / Compile Error và điểm theo số test đạt. Quiz và bài code trong khoá chỉ chấm điểm bài đó, **không dùng để tính độ thành thạo topic**. Độ thành thạo topic đo bằng **bài đánh giá kỹ năng do nền tảng soạn**: ngân hàng câu hỏi theo topic (admin/moderator soạn, không qua khâu duyệt), câu hỏi thích ứng, chấm bằng Elo.
 2. **Gợi ý lộ trình cá nhân hoá, luôn kèm lý do**, ví dụ "Gợi ý vì bạn đạt 35% ở topic React JS". Gợi ý dựa trên năng lực thực tế, không chỉ dựa trên lịch sử mua.
-3. **Dashboard phân tích sâu cho giảng viên:** doanh thu, phễu chuyển đổi, giữ chân video, chất lượng câu hỏi, kỹ năng yếu của lớp, học viên có nguy cơ bỏ học.
+3. **Dashboard phân tích sâu cho giảng viên:** doanh thu, phễu chuyển đổi, tiến độ theo bài, chất lượng câu hỏi, kỹ năng yếu của lớp, học viên có nguy cơ bỏ học.
 4. **Kiểm duyệt theo chủ đề:** moderator là chuyên gia theo danh mục, duyệt mọi khoá và hồ sơ xác minh. Người gửi và người duyệt không bao giờ là cùng một người.
 
 ## Operating Context

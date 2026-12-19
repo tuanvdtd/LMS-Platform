@@ -1327,7 +1327,7 @@ model CourseEvent {
   @@map("course_events")
 }
 
-// Đoạn video học viên đã xem (giây nội dung). Thứ tự thời gian = (createdAt, seq).
+// Không còn đọc hay ghi; giữ model tới khi có migration xoá bảng.
 model VideoWatchSegment {
   id           String   @id @db.Uuid // uuidv7 sinh ở app
   enrollmentId String   @db.Uuid

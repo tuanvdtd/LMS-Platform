@@ -11,15 +11,14 @@ import { NotificationsGateway } from '../notifications/notifications.gateway.js'
 import { AnalyticsCoursesService, studentNotFound } from './analytics-courses.service.js';
 import { STUDENT_PAGE_SIZE, type NudgeInput, type StudentsQuery } from './analytics.schemas.js';
 import { VERDICTS } from './exercise-stats.js';
-import { activeCounts, activeDaysWeekly } from './activity.js';
+import { activeCounts } from './activity.js';
 import { groupBy, r1 } from './helpers.js';
 import { assessRisk, lastSeen } from './risk.js';
-import { vnWeeks, vnWindow } from './vn-time.js';
+import { vnWindow } from './vn-time.js';
 
 export const NUDGE_COOLDOWN_DAYS = 7;
 const DAY = 86_400_000;
 const TIMELINE_LIMIT = 8;
-const CHART_WEEKS = 12;
 const LEVEL_ORDER = { high: 0, watch: 1, ok: 2, new: 3, done: 4 } as const;
 
 type CourseRow = {
@@ -103,9 +102,8 @@ export class StudentsAnalyticsService {
     if (!isGuid(userId) || userId === instructorId) throw studentNotFound();
     const ids = courses.map((c) => c.id);
     const inScope = { in: ids };
-    const weeks = vnWeeks(new Date(), CHART_WEEKS);
     const title = new Map(courses.map((c) => [c.id, c.title]));
-    const [enrollments, attempts, submissions, nudges, activeDays] = await Promise.all([
+    const [enrollments, attempts, submissions, nudges] = await Promise.all([
       this.prisma.enrollment.findMany({
         where: { userId, courseId: inScope },
         select: {
@@ -126,7 +124,6 @@ export class StudentsAnalyticsService {
         select: { submittedAt: true, status: true, score: true, exercise: { select: { courseId: true, item: { select: { title: true } } } } },
       }),
       this.prisma.courseNudge.findMany({ where: { courseId: inScope, userId }, select: { courseId: true, createdAt: true, kind: true } }),
-      activeDaysWeekly(this.prisma, ids, userId, new Date(`${weeks[0]}T00:00:00+07:00`)),
     ]);
     if (!enrollments.length) throw studentNotFound();
     const of = (id: string) => title.get(id)!;
@@ -156,7 +153,7 @@ export class StudentsAnalyticsService {
     ]
       .sort((a, b) => b.at.getTime() - a.at.getTime())
       .slice(0, TIMELINE_LIMIT);
-    return { timeline, weekly: weeks.map((weekStart) => ({ weekStart, days: activeDays.get(weekStart) ?? 0 })) };
+    return { timeline };
   }
 
   // Nhắc học viên: thông báo trong app + email. Mỗi học viên ≤ 1 lần / 7 ngày trong phạm vi đang xem; người đã xong / ngoài khoá bị bỏ qua.

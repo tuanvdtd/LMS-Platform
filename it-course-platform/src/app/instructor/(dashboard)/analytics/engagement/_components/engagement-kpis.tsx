@@ -22,9 +22,9 @@ export function EngagementKpis({ data }: { data: Engagement }) {
       }}
       stats={[
         {
-          label: 'Phút video đã xem 30 ngày',
-          value: fmtNum(kpis.watchMin30d),
-          note: <Delta cur={kpis.watchMin30d} prev={kpis.watchMin30dPrev} since="30 ngày trước đó" />,
+          label: 'Bài đã hoàn thành 30 ngày',
+          value: fmtNum(kpis.itemsDone30d),
+          note: <Delta cur={kpis.itemsDone30d} prev={kpis.itemsDone30dPrev} since="30 ngày trước đó" />,
         },
         { label: 'Hoàn thành khoá', value: fmtShare(kpis.completed / enrolled), note: `${fmtNum(kpis.completed)} / ${fmtNum(enrolled)} học viên` },
       ]}
