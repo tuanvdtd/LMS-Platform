@@ -129,19 +129,17 @@ async function main() {
     await writeShowcaseQuestions(prisma, extras.questions);
     log(`✓ Khoá trình diễn: ${showPlan.enrollments.length} ghi danh (${showOrders.orders.length} đơn), ${showPlan.attempts.length} lượt quiz, ${showPlan.submissions.length} bài nộp, ${extras.reviews.length} đánh giá, ${extras.questions.length} câu hỏi`);
 
-    // Đoạn video đã xem + bài đang dở (mọi ghi danh seed; khoá trình diễn có mẫu cài sẵn).
-    const watch = planWatching(mulberry32(SEED + 3), {
+    // Bài video đang xem dở (mọi ghi danh seed).
+    const open = planWatching(mulberry32(SEED + 3), {
       now,
       courses: published.map((c) => ({ id: c.id, items: c.items })),
       enrollments: [...plan.enrollments, ...showPlan.enrollments].map((e) => ({
-        id: e.id, courseId: e.courseId, at: e.at, completedAt: e.completedAt, lastAccessedAt: e.lastAccessedAt,
+        id: e.id, courseId: e.courseId, completedAt: e.completedAt, lastAccessedAt: e.lastAccessedAt,
       })),
       progress: [...plan.progress, ...showPlan.progress],
-      planted: { courseId: show.id, ...SHOWCASE.video },
-      id: uuidv7,
     });
-    await writeWatching(prisma, watch);
-    log(`✓ ${watch.segments.length} đoạn video, ${watch.open.length} bài đang xem dở`);
+    await writeWatching(prisma, open);
+    log(`✓ ${open.length} bài đang xem dở`);
 
     // Sự kiện phễu + đơn failed (bỏ ngang ở Stripe).
     const funnelPlan = planFunnelEvents(mulberry32(SEED + 4), {

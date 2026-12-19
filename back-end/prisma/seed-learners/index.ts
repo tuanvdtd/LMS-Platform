@@ -20,7 +20,7 @@ type Tx = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
 const recount = (db: PrismaClient | Tx, courseIds: string[]) =>
   db.$executeRawUnsafe(
-    `UPDATE courses c SET "enrollmentCount" = (SELECT COUNT(*) FROM enrollments e WHERE e."courseId" = c.id) WHERE c.id = ANY($1::uuid[])`,
+    `UPDATE courses c SET "enrollmentCount" = (SELECT COUNT(*) FROM enrollments e WHERE e."courseId" = c.id AND e."userId" <> c."instructorId") WHERE c.id = ANY($1::uuid[])`,
     courseIds,
   );
 

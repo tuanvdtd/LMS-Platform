@@ -120,21 +120,13 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
       ],
     });
 
-    // Video 1: 20 người xem hết [0,300], 5 người bỏ ở 150; 8 người đầu xem lại [100,140] sau 1 phút.
     const at = daysAgo(2);
-    const later = new Date(at.getTime() + 60_000);
-    const viewIds = enrollmentIds.map(() => randomUUID());
-    await prisma.videoWatchSegment.createMany({
-      data: [
-        ...enrollmentIds.map((enrollmentId, i) => ({ id: randomUUID(), enrollmentId, itemId: item1, viewId: viewIds[i], seq: 0, startSec: 0, endSec: i < 20 ? 300 : 150, createdAt: at })),
-        ...enrollmentIds.slice(0, 8).map((enrollmentId, i) => ({ id: randomUUID(), enrollmentId, itemId: item1, viewId: viewIds[i], seq: 1, startSec: 100, endSec: 140, createdAt: later })),
-        { id: randomUUID(), enrollmentId: aliceEnrollment, itemId: item1, viewId: randomUUID(), seq: 0, startSec: 0, endSec: 300, createdAt: at },
-      ],
-    });
-    // Hoàn thành: item 1 cho 20 người xem hết, item 2 cho 5 người.
+    // Hoàn thành: item 1 cho 20 người, item 2 cho 5 người; 5 người còn lại mở item 1 mà chưa xong; alice xong item 1.
     await prisma.itemProgress.createMany({
       data: [
         ...enrollmentIds.slice(0, 20).map((enrollmentId) => ({ enrollmentId, itemId: item1, completedAt: at })),
+        ...enrollmentIds.slice(20).map((enrollmentId) => ({ enrollmentId, itemId: item1 })),
+        { enrollmentId: aliceEnrollment, itemId: item1, completedAt: at },
         ...enrollmentIds.slice(0, 5).map((enrollmentId) => ({ enrollmentId, itemId: item2, completedAt: at })),
       ],
     });
@@ -195,7 +187,7 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
     await prisma.courseApproval.create({ data: { courseId: rejected.id, submittedById: alice.id, status: 'rejected', reason: 'e2e' } });
   }, SLOW);
 
-  // course cascade → item/enrollment/progress/segments; asset Restrict theo owner → xoá trước user.
+  // course cascade → item/enrollment/progress; asset Restrict theo owner → xoá trước user.
   afterAll(async () => {
     const ids = [alice, bob].filter(Boolean).map((u) => u.id);
     await prisma?.order.deleteMany({ where: { userId: { in: buyerIds } } });
@@ -209,31 +201,17 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
     const b = (await get(`${A}/courses/${courseA}/engagement`, alice.cookie).expect(200)).body;
     expect(b.enrolled).toBe(25);
     expect(b.kpis.active7d).toBe(25);
-    expect(b.kpis.watchMin30d).toBe(118); // round((20·300 + 5·150 + 8·40) / 60)
+    expect(b.kpis.itemsDone30d).toBe(25);
     expect(b.weekly).toHaveLength(12);
     expect(b.weekly[11].current).toBe(true);
     expect(b.progress.n).toBe(25);
     expect(b.progress.items[0].completed).toBe(0.8);
     expect(b.progress.items[1].completed).toBe(0.2);
     expect(b.progress.bottleneck).toEqual({ itemId: item2, completed: 0.2, drop: 0.6 });
-    expect(b.lectures[0]).toEqual(expect.objectContaining({ itemId: item1, viewers: 25, peaks: 1, drop: expect.objectContaining({ toSec: 150 }) }));
-    expect(b.defaultLecture.itemId).toBe(item1);
-    expect(b.defaultLecture.peaks[0].people).toBe(8);
   }, SLOW);
 
-  it('[engagement] đường giữ chân của một bài', async () => {
-    const b = (await get(`${A}/lectures/${item1}/retention`, alice.cookie).expect(200)).body;
-    expect(b.n).toBe(25);
-    expect(b.enrolled).toBe(25);
-    expect(b.points).toHaveLength(60);
-    expect(b.points[0].retention).toBe(1);
-  }, SLOW);
-
-  it('[engagement] giảng viên khác, id sai, bài không phải video → 404', async () => {
+  it('[engagement] giảng viên khác → 404', async () => {
     await get(`${A}/courses/${courseA}/engagement`, bob.cookie).expect(404);
-    await get(`${A}/lectures/${item1}/retention`, bob.cookie).expect(404);
-    await get(`${A}/lectures/abc/retention`, alice.cookie).expect(404);
-    await get(`${A}/lectures/${quizItem}/retention`, alice.cookie).expect(404);
   }, SLOW);
 
   it('[revenue] doanh thu 30 ngày: tổng, khoá, chuyển đổi', async () => {
@@ -290,10 +268,7 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
       expect.objectContaining({
         sellStatus: 'not_premium',
         canSell: false,
-        atRiskGroups: [
-          { key: 'gone', count: 0, rows: [] },
-          { key: 'struggling', count: 0, rows: [] },
-        ],
+        highRisk: { count: 0, rows: [] },
       }),
     );
     expect(b.kpis).toEqual({ earnedMonth: 0, earnedPrevMonth: 0, enrollments30d: 0, enrollmentsPrev30d: 0, active7d: 0, active7dPrev: 0, rating: null, reviewCount: 0 });

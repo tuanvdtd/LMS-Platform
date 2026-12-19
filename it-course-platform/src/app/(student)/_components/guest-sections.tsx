@@ -202,7 +202,7 @@ export function ShowcaseSection() {
 const TEACH_POINTS = [
   'Tạo khoá miễn phí ngay khi trở thành giảng viên',
   'Tự soạn quiz và bài code chấm tự động cho học viên',
-  'Dashboard cho biết doanh thu, đoạn video học viên hay bỏ dở, câu hỏi khó và học viên có nguy cơ bỏ học',
+  'Dashboard cho biết doanh thu, bài học viên hay dừng lại, câu hỏi khó và học viên có nguy cơ bỏ học',
   'Bán khoá có phí khi hồ sơ chuyên môn được duyệt, danh tính đã xác minh và có tài khoản nhận tiền',
 ];
 

@@ -9,18 +9,11 @@ import { Panel } from '../../_components/analytics-shell';
 
 const ICON: Record<ProgressItemType, LucideIcon> = { lecture: FileText, quiz: ListChecks, practice_test: ClipboardCheck, coding_exercise: Code2 };
 
-// videoIds: bài giảng có video (data.lectures); bài giảng còn lại là tài liệu (PDF) → không có đường giữ chân.
-export function ProgressList({ courseId, progress, videoIds }: { courseId: string; progress: Engagement['progress']; videoIds: ReadonlySet<string> }) {
+export function ProgressList({ courseId, progress }: { courseId: string; progress: Engagement['progress'] }) {
   const { n, minLearners, minAgeDays, items, bottleneck } = progress;
   const enough = n >= minLearners;
   const hot = enough ? bottleneck : null;
   const hotItem = hot ? items.find((i) => i.itemId === hot.itemId) : undefined;
-  const hotIsDoc = hotItem?.type === 'lecture' && !videoIds.has(hotItem.itemId);
-  const href = !hotItem
-    ? ''
-    : hotItem.type === 'lecture'
-      ? `?course=${courseId}&lecture=${hotItem.itemId}#retention-${hotItem.itemId}`
-      : `/instructor/analytics/assessments?course=${courseId}`;
   return (
     <Panel title="Tiến độ theo bài" description={`Tỉ lệ học viên hoàn thành từng bài, tính trên ${n} học viên đã ghi danh ít nhất ${minAgeDays} ngày`}>
       {!enough && (
@@ -32,7 +25,7 @@ export function ProgressList({ courseId, progress, videoIds }: { courseId: strin
       {n > 0 && (
         <ul className="flex flex-col gap-1.5">
           {items.map((it) => {
-            const Icon = it.type === 'lecture' && videoIds.has(it.itemId) ? PlayCircle : ICON[it.type];
+            const Icon = it.isVideo ? PlayCircle : ICON[it.type];
             const isHot = hot?.itemId === it.itemId;
             const pct = it.completed === null ? 0 : Math.round(it.completed * 100);
             return (
@@ -71,9 +64,9 @@ export function ProgressList({ courseId, progress, videoIds }: { courseId: strin
           <span>
             Bài {hotItem.label} chỉ {fmtShare(hot.completed)} học viên hoàn thành, giảm {Math.round(hot.drop * 100)} điểm so với bài trước.
           </span>
-          {!hotIsDoc && (
-            <Link href={href} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              {hotItem.type === 'lecture' ? 'Xem đường giữ chân' : 'Xem phân tích bài kiểm tra'}
+          {hotItem.type !== 'lecture' && (
+            <Link href={`/instructor/analytics/assessments?course=${courseId}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+              Xem phân tích bài kiểm tra
               <ChevronRight className="size-4" aria-hidden />
             </Link>
           )}

@@ -1,26 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useActiveSection } from '@/hooks/use-active-section';
 import { cn } from '@/lib/utils';
 
 type NavItem = { id: string; label: string };
 
-// Thanh mục lục dính dưới header. Mục đang xem là mục cuối cùng đã chạm vạch 35% chiều cao màn hình.
+// Thanh mục lục dính dưới header.
 export function SectionNav({ items }: { items: NavItem[] }) {
-  const [active, setActive] = useState<string | undefined>(items[0]?.id);
-  const ids = items.map((i) => i.id).join(',');
+  const { active, select } = useActiveSection(items.map((i) => i.id));
   const listRef = useRef<HTMLUListElement>(null);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const line = window.innerHeight * 0.35;
-      const all = ids.split(',');
-      const passed = all.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line);
-      setActive(passed.at(-1) ?? all[0]);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [ids]);
 
   // Chỉ cuộn ngang bên trong thanh: scrollIntoView sẽ kéo cả trang theo.
   useEffect(() => {
@@ -36,6 +25,7 @@ export function SectionNav({ items }: { items: NavItem[] }) {
           <li key={i.id} className="shrink-0">
             <a
               href={`#${i.id}`}
+              onClick={() => select(i.id)}
               aria-current={active === i.id ? 'true' : undefined}
               className={cn(
                 'flex h-12 items-center border-b-2 text-sm font-semibold outline-none focus-visible:bg-secondary',

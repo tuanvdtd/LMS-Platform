@@ -6,6 +6,7 @@ import { isGuid } from '../common/zod.pipe.js';
 import { activeCoupons } from '../coupons/active-coupons.js';
 import { requireEnv } from '../env.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { recountStudents } from '../learn/enrollment.js';
 import { resumeItem } from '../learn/resume-item.js';
 import { refundDeadline, requestBlock } from '../refunds/refund-rules.js';
 import { RefundsService } from '../refunds/refunds.service.js';
@@ -191,6 +192,7 @@ export class CheckoutService {
         couponId = c.id;
       }
       await tx.enrollment.createMany({ data: [{ userId, courseId: course.id, couponId }], skipDuplicates: true });
+      await recountStudents(tx, [course.id]);
       await tx.cartItem.deleteMany({ where: { userId, courseId: course.id } });
       return { enrolled: true };
     }, CHECKOUT_TX);

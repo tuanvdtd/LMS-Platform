@@ -10,7 +10,7 @@ import type { InstructorOverview } from '@/types/analytics';
 export type TodoItem = { key: string; icon: LucideIcon; tone: string; label: string; sub?: string; cta: string; href: string };
 
 export function todoItems(todo: InstructorOverview['todo']): TodoItem[] {
-  const { rejectedCourses: rej, unansweredQuestions: q, toNudge: risk } = todo;
+  const { rejectedCourses: rej, unansweredQuestions: q, toNudge } = todo;
   const all: (TodoItem | false)[] = [
     rej.count > 0 && {
       key: 'rejected', icon: TriangleAlert, tone: 'text-danger', label: `${fmtNum(rej.count)} khoá bị từ chối`,
@@ -20,10 +20,10 @@ export function todoItems(todo: InstructorOverview['todo']): TodoItem[] {
       key: 'qa', icon: MessageSquareText, tone: 'text-primary', label: `${fmtNum(q.count)} câu hỏi chưa trả lời`,
       sub: q.oldestDays !== null ? `Câu cũ nhất ${q.oldestDays} ngày trước` : undefined, cta: 'Trả lời', href: '/instructor/qa',
     },
-    risk.count > 0 && {
-      key: 'risk', icon: TrendingDown, tone: 'text-warning', label: `${fmtNum(risk.count)} học viên mới vào nhóm nguy cơ cao`,
+    toNudge > 0 && {
+      key: 'risk', icon: TrendingDown, tone: 'text-warning', label: `${fmtNum(toNudge)} học viên mới vào nhóm nguy cơ cao`,
       sub: 'Trong 7 ngày qua, chưa được nhắc', cta: 'Nhắc học',
-      href: `/instructor/analytics/students?${risk.topCourseId ? `course=${risk.topCourseId}&` : ''}level=high`,
+      href: '/instructor/analytics/students?level=high',
     },
     todo.lowReviews > 0 && {
       key: 'reviews', icon: MessageSquareWarning, tone: 'text-warning', label: `${fmtNum(todo.lowReviews)} đánh giá 1–2 sao trong 30 ngày`,

@@ -7,12 +7,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { NUDGE_MAX_CHARS, NUDGE_TEMPLATES, personalize, SKIP_REASON } from '@/lib/analytics';
-import { sendNudges } from '@/lib/api/analytics';
+import { ALL_COURSES, sendNudges } from '@/lib/api/analytics';
 import type { NudgeKind, StudentRow } from '@/types/analytics';
 
 const KINDS = Object.keys(NUDGE_TEMPLATES) as NudgeKind[];
 
-// Học viên nhận thông báo trong app + email; BE giới hạn 1 lần / 7 ngày / khoá và báo lại ai bị bỏ qua.
+// Học viên nhận thông báo trong app + email; BE giới hạn 1 lần / 7 ngày và báo lại ai bị bỏ qua.
 export function NudgeDialog({
   courseId,
   students,
@@ -28,6 +28,8 @@ export function NudgeDialog({
   const [message, setMessage] = useState(NUDGE_TEMPLATES.reminder.text);
   const [busy, setBusy] = useState(false);
   const first = students?.[0];
+  // BE nhắc về khoá chưa xong học gần nhất; courses đã xếp theo thứ tự đó.
+  const about = courseId === ALL_COURSES ? first?.courses.find((c) => !c.completedAt)?.courseTitle : undefined;
 
   async function send() {
     if (!students?.length) return;
@@ -55,7 +57,7 @@ export function NudgeDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{students?.length === 1 ? `Nhắc ${first!.name}` : `Nhắc ${students?.length ?? 0} học viên`}</DialogTitle>
-          <DialogDescription>Học viên nhận thông báo trong Aolumi và email. Mỗi học viên được nhắc tối đa 1 lần mỗi 7 ngày.</DialogDescription>
+          <DialogDescription>Học viên nhận thông báo trong Aolumi và email. Mỗi học viên được nhắc tối đa 1 lần mỗi 7 ngày.{about && ' Lời nhắn dẫn tới khoá chưa xong mà từng người học gần nhất.'}</DialogDescription>
         </DialogHeader>
         <ToggleGroup
           variant="outline"
@@ -86,7 +88,7 @@ export function NudgeDialog({
         </div>
         {first && (
           <div className="rounded-md bg-muted p-3 text-sm">
-            <p className="mb-1 text-xs font-semibold text-muted-foreground">Xem trước gửi tới {first.name}</p>
+            <p className="mb-1 text-xs font-semibold text-muted-foreground">Xem trước gửi tới {first.name}{about && `, khoá ${about}`}</p>
             {personalize(message, first.name)}
           </div>
         )}

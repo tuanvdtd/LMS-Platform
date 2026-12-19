@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LegalToc } from './legal-toc';
 
 // Khung chung cho trang Điều khoản và Chính sách bảo mật: mục lục dính bên trái, cột đọc ~72 ký tự.
 export const SUPPORT_EMAIL = 'support@tuandt.me';
@@ -6,25 +7,12 @@ export const LEGAL_UPDATED = '28/11/2026';
 
 export type LegalSection = { id: string; title: string; body: React.ReactNode };
 
-const tocLink = 'block rounded-md py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
-
 export function LegalPage({ title, intro, sections, other }: {
   title: string;
   intro: React.ReactNode;
   sections: LegalSection[];
   other: { href: string; label: string };
 }) {
-  // Số thứ tự giữ lại vì văn bản pháp lý được dẫn chiếu theo số mục ("xem mục 4").
-  const toc = (
-    <ol className="flex flex-col">
-      {sections.map((s, i) => (
-        <li key={s.id}>
-          <a href={`#${s.id}`} className={tocLink}>{i + 1}. {s.title}</a>
-        </li>
-      ))}
-    </ol>
-  );
-
   return (
     <>
       <div className="mx-auto w-full max-w-screen-xl px-4 py-10 lg:py-14">
@@ -35,14 +23,7 @@ export function LegalPage({ title, intro, sections, other }: {
         </header>
 
         <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <details className="rounded-lg border px-4 py-2 lg:hidden">
-            <summary className="cursor-pointer py-1.5 text-sm font-semibold">Mục lục</summary>
-            <nav aria-label="Mục lục">{toc}</nav>
-          </details>
-          <nav aria-label="Mục lục" className="sticky top-header-8 hidden max-h-[calc(100vh-7rem)] self-start overflow-y-auto lg:block">
-            <h2 className="mb-2 text-sm font-semibold">Mục lục</h2>
-            {toc}
-          </nav>
+          <LegalToc items={sections.map(({ id, title }) => ({ id, title }))} />
 
           <article className="flex max-w-[72ch] flex-col gap-10">
             {sections.map((s, i) => (

@@ -3,13 +3,11 @@
 
 import { type SyntheticEvent, useCallback, useEffect, useRef } from 'react';
 import { sendProgress } from '@/lib/api/learn';
-import { createTracker, onPlaying, onSeeked, onStop, onTimeUpdate, restore, takePending } from '@/lib/watch-segments';
 
 const HEARTBEAT_MS = 60_000;
 
 // Lưu vị trí xem dở để học tiếp: gửi khi pause (kể cả lúc hết video), ẩn tab, rời bài và 60s/lần
 // (phòng đóng tab, crash, xem liền không pause). Không liên quan hoàn thành bài.
-// Kèm các đoạn đã xem (viewId = một lần mở bài) cho dashboard giữ chân video của giảng viên.
 // ponytail: đóng tab đột ngột có thể mất ≤ 60s vị trí (axios không có keepalive).
 export function useVideoProgress({
   courseSlug,
@@ -26,9 +24,6 @@ export function useVideoProgress({
   const stopped = useRef(false);
   const again = useRef(false);
   const flushRef = useRef<() => void>(() => {});
-  const tracker = useRef(createTracker());
-  const viewId = useRef<string | null>(null);
-  viewId.current ??= crypto.randomUUID();
 
   const flush = useCallback(() => {
     if (stopped.current) return;
@@ -37,13 +32,9 @@ export function useVideoProgress({
       return;
     }
     const pos = Math.floor(position.current);
-    const segs = takePending(tracker.current);
-    if (pos === sent.current && !segs.length) return;
+    if (pos === sent.current) return;
     inflight.current = true;
-    sendProgress(courseSlug, itemId, {
-      positionSec: pos,
-      ...(segs.length ? { viewId: viewId.current!, segments: segs } : {}),
-    })
+    sendProgress(courseSlug, itemId, pos)
       .then(
         () => {
           sent.current = pos;
@@ -51,7 +42,6 @@ export function useVideoProgress({
         (e) => {
           const status = (e as { response?: { status?: number } }).response?.status;
           if (status === 403 || status === 404 || status === 409) stopped.current = true; // mất ghi danh / bài đổi loại
-          else if (status === undefined || status >= 500 || status === 429) restore(tracker.current, segs); // lần sau gửi lại
         },
       )
       .finally(() => {
@@ -80,21 +70,8 @@ export function useVideoProgress({
     };
   }, [flush]);
 
-  return {
-    onTimeUpdate: (e: SyntheticEvent<HTMLVideoElement>) => {
-      position.current = e.currentTarget.currentTime;
-      onTimeUpdate(tracker.current, e.currentTarget.currentTime);
-    },
-    onPlaying: (e: SyntheticEvent<HTMLVideoElement>) => onPlaying(tracker.current, e.currentTarget.currentTime),
-    onSeeking: () => onStop(tracker.current),
-    onSeeked: (e: SyntheticEvent<HTMLVideoElement>) => {
-      position.current = e.currentTarget.currentTime;
-      onSeeked(tracker.current, e.currentTarget.currentTime, e.currentTarget.paused);
-    },
-    onPause: () => {
-      onStop(tracker.current);
-      flush();
-    },
-    onEnded: () => onStop(tracker.current),
+  const track = (e: SyntheticEvent<HTMLVideoElement>) => {
+    position.current = e.currentTarget.currentTime;
   };
+  return { onTimeUpdate: track, onSeeked: track, onPause: flush };
 }

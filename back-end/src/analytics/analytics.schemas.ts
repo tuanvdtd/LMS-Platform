@@ -20,6 +20,7 @@ export const studentsQuery = z
   .object({
     level: z.enum(['all', 'high', 'watch', 'ok', 'new', 'done']).default('all'),
     sort: z.enum(STUDENT_SORTS).default('priority'),
+    q: z.string().trim().max(100).default(''),
     page: z.coerce.number().int().min(1).default(1),
   })
   .strict();

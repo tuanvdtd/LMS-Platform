@@ -20,3 +20,14 @@ export async function ownerEnrollment<S extends Prisma.EnrollmentSelect>(
     select: { id: true, ...select } as S & { id: true },
   });
 }
+
+// Gọi trong cùng transaction, sau khi thêm / xoá ghi danh. Bỏ qua ghi danh xem trước của chủ khoá.
+// Khoá dòng ở lệnh riêng: lệnh đếm phía sau mới thấy ghi danh của transaction vừa nhả khoá.
+// NO KEY UPDATE vì INSERT ghi danh đã giữ KEY SHARE trên courses; FOR UPDATE sẽ deadlock khi 2 người cùng mua.
+export async function recountStudents(tx: Prisma.TransactionClient, courseIds: string[]) {
+  await tx.$queryRaw`SELECT id::text AS id FROM courses WHERE id = ANY(${courseIds}::uuid[]) ORDER BY id FOR NO KEY UPDATE`;
+  await tx.$executeRaw`
+    UPDATE courses c SET "enrollmentCount" =
+      (SELECT COUNT(*) FROM enrollments e WHERE e."courseId" = c.id AND e."userId" <> c."instructorId")
+    WHERE c.id = ANY(${courseIds}::uuid[])`;
+}

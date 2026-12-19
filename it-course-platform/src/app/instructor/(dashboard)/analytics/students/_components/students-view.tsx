@@ -1,10 +1,10 @@
 'use client';
 
 import { BellRing, Check, History, Hourglass, MessageCircle, MoreHorizontal, Users } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useOpenConversation } from '@/components/messages/message-button';
 import { ClientPagination } from '@/components/shared/client-pagination';
+import { SearchBox, useUrlParams, useUrlSearch } from '@/components/shared/list-controls';
 import { AnalyticsStudentsBody, AnalyticsStudentsSkeleton } from '@/components/skeletons/analytics-students-skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,8 +14,8 @@ import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { fmtDate, fmtNum, fmtPct, lastActiveText, reasonText, RISK_META } from '@/lib/analytics';
-import { getStudents } from '@/lib/api/analytics';
+import { fmtDate, fmtNum, fmtPct, lastActiveText, RISK_META } from '@/lib/analytics';
+import { ALL_COURSES, getStudents } from '@/lib/api/analytics';
 import { cn } from '@/lib/utils';
 import type { StudentFilter, StudentRow, StudentsAnalytics, StudentSort } from '@/types/analytics';
 import { AnalyticsEmpty, RetryEmpty } from '../../_components/analytics-shell';
@@ -24,7 +24,7 @@ import { Num, Scorecard } from '../../_components/scorecard';
 import { RiskBadge } from '../../_components/status-badge';
 import { useKeyed } from '../../_components/use-keyed';
 import { NudgeDialog } from './nudge-dialog';
-import { nudgedRecently, StudentSheet } from './student-sheet';
+import { codeText, itemsText, nudgedRecently, StudentSheet } from './student-sheet';
 
 const FILTERS: StudentFilter[] = ['all', 'high', 'watch', 'ok', 'new', 'done'];
 const SORTS: Record<StudentSort, string> = {
@@ -36,10 +36,10 @@ const SORTS: Record<StudentSort, string> = {
 };
 const isSort = (v: string | null): v is StudentSort => !!v && v in SORTS;
 
-// key = "<courseId>|<mức>|<sắp xếp>|<trang>": loader cấp module (ổn định) để useKeyed tải đúng trang / bộ lọc.
+// key = "<courseId>|<mức>|<sắp xếp>|<trang>|<từ khoá>": loader cấp module (ổn định) để useKeyed tải đúng trang / bộ lọc.
 function loadStudents(key: string) {
-  const [courseId, level, sort, page] = key.split('|');
-  return getStudents(courseId, { level: level as StudentFilter, sort: sort as StudentSort, page: Number(page) });
+  const [courseId, level, sort, page, ...q] = key.split('|');
+  return getStudents(courseId, { level: level as StudentFilter, sort: sort as StudentSort, page: Number(page), q: q.join('|') });
 }
 
 function studentsLead({ high, watch }: StudentsAnalytics['summary']) {
@@ -68,7 +68,8 @@ export function StudentsView() {
   return (
     <CourseScopedPage
       title="Học viên"
-      description="Ai đang tụt lại và vì sao. Mức nguy cơ dựa trên số ngày chưa vào học, tiến độ so với người ghi danh cùng đợt và điểm quiz lượt đầu."
+      description="Ai lâu chưa vào học. Vắng 7–21 ngày là cần theo dõi, trên 21 ngày là nguy cơ cao."
+      allowAll
       skeleton={<AnalyticsStudentsSkeleton />}
     >
       {(course) => <Students key={course.id} courseId={course.id} />}
@@ -77,6 +78,7 @@ export function StudentsView() {
 }
 
 type RowProps = {
+  all: boolean;
   picked: Map<string, StudentRow>;
   onPick: (list: StudentRow[], on: boolean) => void;
   onView: (s: StudentRow) => void;
@@ -86,24 +88,19 @@ type RowProps = {
 const nudgeable = (s: StudentRow) => s.risk.level !== 'done';
 
 function Students({ courseId }: { courseId: string }) {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  // Mức lọc, cách xếp và trang nằm trên URL (?level&sort&page): link từ tổng quan mở đúng bộ lọc, Back/Forward khôi phục đúng chỗ.
-  const setParams = (next: Record<string, string | null>) => {
-    const p = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(next)) {
-      if (v) p.set(k, v);
-      else p.delete(k);
-    }
-    router.replace(p.size ? `${pathname}?${p}` : pathname, { scroll: false });
-  };
+  // Mức lọc, cách xếp, từ khoá và trang nằm trên URL: link từ tổng quan mở đúng bộ lọc, Back/Forward khôi phục đúng chỗ.
+  const url = useUrlParams();
+  const { params, setParams } = url;
+  const { q, search, setSearch } = useUrlSearch(url);
   const initial = params.get('level');
   const filter: StudentFilter = FILTERS.includes(initial as StudentFilter) ? (initial as StudentFilter) : 'all';
   const rawSort = params.get('sort');
-  const sort: StudentSort = isSort(rawSort) ? rawSort : 'priority';
+  const all = courseId === ALL_COURSES;
+  // Xem mọi khoá không có cột quiz nên cũng không xếp theo quiz.
+  const sorts = (Object.keys(SORTS) as StudentSort[]).filter((k) => !all || k !== 'quiz');
+  const sort: StudentSort = isSort(rawSort) && sorts.includes(rawSort) ? rawSort : 'priority';
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
-  const { data, error, loading, reload } = useKeyed(`${courseId}|${filter}|${sort}|${page}`, loadStudents, { keepPrevious: true });
+  const { data, error, loading, reload } = useKeyed(`${courseId}|${filter}|${sort}|${page}|${q}`, loadStudents, { keepPrevious: true });
   // Giữ cả dòng (không chỉ id) để nhắc được học viên đã chọn ở các trang khác.
   const [picked, setPicked] = useState<Map<string, StudentRow>>(() => new Map());
   const [nudging, setNudging] = useState<StudentRow[] | null>(null);
@@ -112,6 +109,7 @@ function Students({ courseId }: { courseId: string }) {
   if (!data) return <AnalyticsStudentsBody />;
 
   const { summary, counts, students: rows, total, pageSize } = data;
+  const { done, total: enrollments } = summary.enrollments;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const onPick = (list: StudentRow[], on: boolean) =>
     setPicked((prev) => {
@@ -122,7 +120,7 @@ function Students({ courseId }: { courseId: string }) {
       }
       return next;
     });
-  const rowProps: RowProps = { picked, onPick, onView: setViewing, onNudge: (s) => setNudging([s]) };
+  const rowProps: RowProps = { all, picked, onPick, onView: setViewing, onNudge: (s) => setNudging([s]) };
   const from = total ? (data.page - 1) * pageSize + 1 : 0;
   const to = Math.min(total, data.page * pageSize);
 
@@ -134,11 +132,39 @@ function Students({ courseId }: { courseId: string }) {
         stats={[
           { label: 'Cần theo dõi', value: fmtNum(summary.watch) },
           { label: 'Hoạt động 7 ngày qua', value: fmtNum(summary.active7d) },
-          { label: 'Đã hoàn thành', value: fmtNum(summary.completed) },
+          { label: 'Tỷ lệ hoàn thành', value: fmtPct(enrollments ? (done / enrollments) * 100 : null), note: `${fmtNum(done)} trên ${fmtNum(enrollments)} lượt ghi danh` },
           { label: 'Đã ghi danh', value: fmtNum(summary.enrolled) },
         ]}
       />
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <SearchBox value={search} onChange={setSearch} label="Tìm học viên theo tên" className="lg:w-80" inputClassName="h-11 bg-card sm:h-8" />
+          <div className="flex items-center gap-2">
+            <Select items={SORTS} value={sort} onValueChange={(v) => v && setParams({ sort: v === 'priority' ? null : v, page: null })}>
+              <SelectTrigger className="h-11 min-w-0 flex-1 bg-card sm:h-8 sm:w-52 sm:flex-none" aria-label="Sắp xếp học viên">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {sorts.map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {SORTS[k]}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            {picked.size > 0 && (
+              <Button size="sm" variant="ghost" className="h-11 sm:h-8" onClick={() => setPicked(new Map())}>
+                Bỏ chọn
+              </Button>
+            )}
+            <Button size="sm" className="h-11 sm:h-8" disabled={!picked.size} onClick={() => setNudging([...picked.values()])}>
+              <BellRing data-icon="inline-start" />
+              {picked.size ? `Nhắc ${picked.size} học viên` : 'Chọn học viên để nhắc'}
+            </Button>
+          </div>
+        </div>
         <ToggleGroup
           variant="outline"
           size="sm"
@@ -157,34 +183,9 @@ function Students({ courseId }: { courseId: string }) {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <div className="flex items-center gap-2">
-          <Select items={SORTS} value={sort} onValueChange={(v) => v && setParams({ sort: v === 'priority' ? null : v, page: null })}>
-            <SelectTrigger className="h-11 min-w-0 flex-1 bg-card sm:h-8 sm:w-52 sm:flex-none" aria-label="Sắp xếp học viên">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {(Object.keys(SORTS) as StudentSort[]).map((k) => (
-                  <SelectItem key={k} value={k}>
-                    {SORTS[k]}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          {picked.size > 0 && (
-            <Button size="sm" variant="ghost" className="h-11 sm:h-8" onClick={() => setPicked(new Map())}>
-              Bỏ chọn
-            </Button>
-          )}
-          <Button size="sm" className="h-11 sm:h-8" disabled={!picked.size} onClick={() => setNudging([...picked.values()])}>
-            <BellRing data-icon="inline-start" />
-            {picked.size ? `Nhắc ${picked.size} học viên` : 'Chọn học viên để nhắc'}
-          </Button>
-        </div>
       </div>
       {total === 0 ? (
-        <AnalyticsEmpty icon={Users} title="Không có học viên ở mức này" />
+        <AnalyticsEmpty icon={Users} title={q ? `Không tìm thấy học viên tên "${q}"` : 'Không có học viên ở mức này'} />
       ) : (
         <div className="flex flex-col gap-3">
           {/* Bảng cần ~1000px mới hiện đủ cột nguy cơ; hẹp hơn thì dùng danh sách. */}
@@ -288,7 +289,12 @@ function NudgeResult({ returned }: { returned: boolean }) {
 // Ô chọn và menu nằm trong dòng bấm được: chặn click (kể cả từ menu render qua portal) khỏi mở drawer.
 const stop = (e: React.MouseEvent) => e.stopPropagation();
 
-function StudentTable({ rows, picked, onPick, onView, onNudge }: { rows: StudentRow[] } & RowProps) {
+function MoreCourses({ s }: { s: StudentRow }) {
+  if (s.courses.length < 2) return null;
+  return <p className="text-xs text-muted-foreground">và {s.courses.length - 1} khoá khác</p>;
+}
+
+function StudentTable({ rows, all, picked, onPick, onView, onNudge }: { rows: StudentRow[] } & RowProps) {
   return (
     <Table>
       <TableHeader>
@@ -297,11 +303,17 @@ function StudentTable({ rows, picked, onPick, onView, onNudge }: { rows: Student
             <PickAll rows={rows} picked={picked} onPick={onPick} />
           </TableHead>
           <TableHead className="min-w-44">Học viên</TableHead>
+          {all && <TableHead className="min-w-56">Khoá học gần nhất</TableHead>}
           <TableHead className="min-w-36">Tiến độ</TableHead>
           <TableHead className="whitespace-nowrap">Hoạt động cuối</TableHead>
-          <TableHead className="whitespace-nowrap text-right">Quiz lượt đầu</TableHead>
-          <TableHead className="whitespace-nowrap text-right">Bài code</TableHead>
-          <TableHead className="min-w-64">Mức nguy cơ</TableHead>
+          {!all && (
+            <>
+              <TableHead className="whitespace-nowrap text-right">Bài đã học</TableHead>
+              <TableHead className="whitespace-nowrap text-right">Quiz lượt đầu</TableHead>
+              <TableHead className="whitespace-nowrap text-right">Bài code</TableHead>
+            </>
+          )}
+          <TableHead className="whitespace-nowrap">Mức nguy cơ</TableHead>
           <TableHead className="whitespace-nowrap">Nhắc gần nhất</TableHead>
           <TableHead className="w-12">
             <span className="sr-only">Thao tác</span>
@@ -309,63 +321,65 @@ function StudentTable({ rows, picked, onPick, onView, onNudge }: { rows: Student
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((s) => (
-          <TableRow key={s.userId} className="group cursor-pointer" onClick={() => onView(s)}>
-            <TableCell onClick={stop}>
-              <PickBox s={s} picked={picked} onPick={onPick} />
-            </TableCell>
-            <TableCell>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onView(s);
-                }}
-                className="rounded-sm text-left font-medium text-foreground outline-none group-hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                {s.name}
-              </button>
-              <p className="whitespace-nowrap text-xs text-muted-foreground">Ghi danh {fmtDate(s.enrolledAt)}</p>
-            </TableCell>
-            <TableCell>
-              <span className="flex items-center gap-2">
-                <Progress value={s.progressPct} className="flex-1" aria-label={`Tiến độ ${fmtPct(s.progressPct)}`} />
-                <span className="w-12 text-right font-mono text-xs">{fmtPct(s.progressPct)}</span>
-              </span>
-            </TableCell>
-            <TableCell className="whitespace-nowrap text-sm">{lastActiveText(s.lastActiveAt)}</TableCell>
-            <TableCell className="text-right font-mono">{fmtPct(s.quiz.avgFirstPct)}</TableCell>
-            <TableCell className="text-right font-mono">{s.code.total ? `${s.code.passed}/${s.code.total}` : '—'}</TableCell>
-            <TableCell>
-              <div className="flex flex-col gap-1">
-                <RiskBadge level={s.risk.level} />
-                {/* Số ngày vắng đã có ở cột Hoạt động cuối. */}
-                {s.risk.reasons.some((r) => r.code !== 'inactive') && (
-                  <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-                    {s.risk.reasons
-                      .filter((r) => r.code !== 'inactive')
-                      .map((r) => (
-                        <li key={r.code}>{reasonText(r)}</li>
-                      ))}
-                  </ul>
-                )}
-              </div>
-            </TableCell>
-            <TableCell className="text-sm">
-              {s.lastNudge ? (
-                <span className="flex flex-col items-start gap-1">
-                  {fmtDate(s.lastNudge.at)}
-                  <NudgeResult returned={s.lastNudge.returned} />
-                </span>
-              ) : (
-                <span className="text-muted-foreground">—</span>
+        {rows.map((s) => {
+          const c = s.courses[0];
+          return (
+            <TableRow key={s.userId} className="group cursor-pointer" onClick={() => onView(s)}>
+              <TableCell onClick={stop}>
+                <PickBox s={s} picked={picked} onPick={onPick} />
+              </TableCell>
+              <TableCell>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onView(s);
+                  }}
+                  className="rounded-sm text-left font-medium text-foreground outline-none group-hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {s.name}
+                </button>
+                <p className="whitespace-nowrap text-xs text-muted-foreground">Ghi danh {fmtDate(c.enrolledAt)}</p>
+              </TableCell>
+              {all && (
+                <TableCell className="whitespace-normal">
+                  <p className="line-clamp-2 text-sm">{c.courseTitle}</p>
+                  <MoreCourses s={s} />
+                </TableCell>
               )}
-            </TableCell>
-            <TableCell onClick={stop}>
-              <RowMenu s={s} onView={onView} onNudge={onNudge} />
-            </TableCell>
-          </TableRow>
-        ))}
+              <TableCell>
+                <span className="flex items-center gap-2">
+                  <Progress value={c.progressPct} className="flex-1" aria-label={`Tiến độ ${fmtPct(c.progressPct)}`} />
+                  <span className="w-12 text-right font-mono text-xs">{fmtPct(c.progressPct)}</span>
+                </span>
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-sm">{lastActiveText(s.lastActiveAt)}</TableCell>
+              {!all && (
+                <>
+                  <TableCell className="text-right font-mono">{itemsText(c)}</TableCell>
+                  <TableCell className="text-right font-mono">{fmtPct(c.quiz.avgFirstPct)}</TableCell>
+                  <TableCell className="text-right font-mono">{codeText(c)}</TableCell>
+                </>
+              )}
+              <TableCell>
+                <RiskBadge level={s.risk.level} />
+              </TableCell>
+              <TableCell className="text-sm">
+                {s.lastNudge ? (
+                  <span className="flex flex-col items-start gap-1">
+                    {fmtDate(s.lastNudge.at)}
+                    <NudgeResult returned={s.lastNudge.returned} />
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </TableCell>
+              <TableCell onClick={stop}>
+                <RowMenu s={s} onView={onView} onNudge={onNudge} />
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );
@@ -396,10 +410,8 @@ function StudentList({ rows, className, ...props }: { rows: StudentRow[]; classN
   );
 }
 
-function StudentItem({ s, picked, onPick, onView, onNudge }: { s: StudentRow } & RowProps) {
-  const reasons = s.risk.reasons;
-  // Lý do "N ngày chưa vào học" đã nói lần hoạt động cuối.
-  const showActive = !reasons.some((r) => r.code === 'inactive');
+function StudentItem({ s, all, picked, onPick, onView, onNudge }: { s: StudentRow } & RowProps) {
+  const c = s.courses[0];
   return (
     <li className="relative flex gap-3 border-b px-4 py-3.5 transition-colors last:border-b-0 hover:bg-primary-soft/50">
       <PickBox s={s} picked={picked} onPick={onPick} className="relative z-10 mt-1" />
@@ -414,26 +426,32 @@ function StudentItem({ s, picked, onPick, onView, onNudge }: { s: StudentRow } &
           </button>
           <RiskBadge level={s.risk.level} />
         </div>
-        {reasons.length > 0 && (
-          <ul className="flex flex-col gap-0.5 text-sm text-pretty text-foreground">
-            {reasons.map((r) => (
-              <li key={r.code}>{reasonText(r)}</li>
-            ))}
-          </ul>
+        {all && (
+          <div>
+            <p className="text-sm text-foreground">{c.courseTitle}</p>
+            <MoreCourses s={s} />
+          </div>
         )}
         <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           <Meta label="Tiến độ">
-            <Progress value={s.progressPct} className="w-14" aria-hidden />
-            <span className="font-mono">{fmtPct(s.progressPct)}</span>
+            <Progress value={c.progressPct} className="w-14" aria-hidden />
+            <span className="font-mono">{fmtPct(c.progressPct)}</span>
           </Meta>
-          {showActive && <Meta label="Hoạt động cuối">{lastActiveText(s.lastActiveAt)}</Meta>}
-          <Meta label="Quiz lượt đầu">
-            <span className="font-mono">{fmtPct(s.quiz.avgFirstPct)}</span>
-          </Meta>
-          <Meta label="Bài code">
-            <span className="font-mono">{s.code.total ? `${s.code.passed}/${s.code.total}` : '—'}</span>
-          </Meta>
-          <Meta label="Ghi danh">{fmtDate(s.enrolledAt)}</Meta>
+          <Meta label="Hoạt động cuối">{lastActiveText(s.lastActiveAt)}</Meta>
+          {!all && (
+            <>
+              <Meta label="Bài đã học">
+                <span className="font-mono">{itemsText(c)}</span>
+              </Meta>
+              <Meta label="Quiz lượt đầu">
+                <span className="font-mono">{fmtPct(c.quiz.avgFirstPct)}</span>
+              </Meta>
+              <Meta label="Bài code">
+                <span className="font-mono">{codeText(c)}</span>
+              </Meta>
+            </>
+          )}
+          <Meta label="Ghi danh">{fmtDate(c.enrolledAt)}</Meta>
           {s.lastNudge && (
             <Meta label="Nhắc">
               {fmtDate(s.lastNudge.at)}

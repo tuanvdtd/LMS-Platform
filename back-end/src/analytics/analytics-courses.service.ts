@@ -14,7 +14,6 @@ export const studentNotFound = () =>
 export class AnalyticsCoursesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // courses.enrollmentCount app chưa ghi (chỉ seed tính lại) → đếm thẳng từ enrollments.
   // Khoá chưa từng xuất bản không có học viên nên không có số liệu để xem.
   async list(instructorId: string) {
     const rows = await this.prisma.course.findMany({
@@ -32,5 +31,11 @@ export class AnalyticsCoursesService {
       : null;
     if (!course) throw courseNotFound();
     return course;
+  }
+
+  // Một khoá (phải là của mình), hoặc mọi khoá của giảng viên khi không chỉ định.
+  async scope(courseId: string | undefined, instructorId: string) {
+    if (courseId !== undefined) return [await this.owned(courseId, instructorId)];
+    return this.prisma.course.findMany({ where: { instructorId }, select: { id: true, slug: true, title: true } });
   }
 }

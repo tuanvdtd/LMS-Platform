@@ -52,7 +52,7 @@ const SECTIONS: LegalSection[] = [
         <p><strong>Dữ liệu phát sinh khi bạn sử dụng</strong></p>
         <ul>
           <li>Học tập: khoá đã ghi danh, tiến độ từng bài, vị trí đang xem trong video, điểm số, kết quả đánh giá kỹ năng, chứng chỉ.</li>
-          <li>Hành vi xem: các đoạn video bạn đã xem (để giảng viên biết đoạn nào khó hiểu), lượt xem trang khoá học và lượt thêm khoá vào giỏ.</li>
+          <li>Hành vi xem: lượt xem trang khoá học và lượt thêm khoá vào giỏ.</li>
           <li>Giao dịch: đơn hàng, số tiền, mã giảm giá đã dùng, trạng thái thanh toán và hoàn tiền.</li>
           <li>Phiên đăng nhập: địa chỉ IP, loại trình duyệt và thiết bị, thời điểm đăng nhập. Bạn xem và thu hồi được từng phiên trong Cài đặt.</li>
           <li>Email hệ thống đã gửi cho bạn (loại email, thời điểm, trạng thái gửi).</li>

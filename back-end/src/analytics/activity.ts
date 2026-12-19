@@ -2,13 +2,10 @@ import { Prisma } from '@prisma/client';
 import type { PrismaService } from '../infra/prisma.service.js';
 
 // "Học viên hoạt động" — một định nghĩa cho mọi trang (Tổng quan, Hành vi học, Học viên): người học (không phải chủ khoá) có
-// ít nhất một đoạn video, mở / hoàn thành bài, lượt quiz hoặc bài nộp trong khoảng. Người chỉ đọc bài PDF mà không tick hoàn thành
-// thì không có dữ liệu lịch sử → không được tính.
+// bắt đầu một video, hoàn thành bài, lượt quiz hoặc bài nộp trong khoảng. Người chỉ xem tiếp video dở hoặc đọc bài PDF mà không tick
+// hoàn thành thì không có mốc theo ngày → không được tính.
 const events = (courseIds: string[], from: Date) => Prisma.sql`
-  SELECT e."userId", e."courseId", s."createdAt" AS at
-    FROM video_watch_segments s JOIN enrollments e ON e.id = s."enrollmentId"
-    WHERE e."courseId" = ANY(${courseIds}::uuid[]) AND s."createdAt" >= ${from}
-  UNION ALL SELECT e."userId", e."courseId", p."createdAt"
+  SELECT e."userId", e."courseId", p."createdAt" AS at
     FROM item_progress p JOIN enrollments e ON e.id = p."enrollmentId"
     WHERE e."courseId" = ANY(${courseIds}::uuid[]) AND p."createdAt" >= ${from}
   UNION ALL SELECT e."userId", e."courseId", p."completedAt"

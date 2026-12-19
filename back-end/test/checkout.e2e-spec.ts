@@ -97,6 +97,8 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
   };
   const webhook = (type: string, s: Stripe.Checkout.Session) => send(event(type, s));
   const couponCount = (id: string) => prisma.coupon.findUniqueOrThrow({ where: { id } }).then((c) => c.redeemedCount);
+  const storedCount = (id: string) => prisma.course.findUniqueOrThrow({ where: { id } }).then((c) => c.enrollmentCount);
+  const studentCount = (courseId: string) => prisma.enrollment.count({ where: { courseId, userId: { not: teacher.id } } });
   const ordersOf = (userId: string) =>
     prisma.order.findMany({ where: { userId }, include: { items: true }, orderBy: { createdAt: 'asc' } });
   const orderBySession = (sid: string) =>
@@ -364,6 +366,8 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
   describe('webhook', () => {
     it('completed → paid + ghi danh + xoá giỏ + processedAt; gửi lại / event mới cùng session không đổi gì', async () => {
       const u = await makeUser();
+      await prisma.enrollment.createMany({ data: [{ userId: teacher.id, courseId: A.id }], skipDuplicates: true });
+      const before = await studentCount(A.id);
       await addToCart(u, A);
       const sid = await buy(u);
       const ev = event('checkout.session.completed', stripe.pay(sid));
@@ -374,6 +378,7 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
       expect(order.providerPaymentIntentId).toMatch(/^pi_/);
       const enr = await prisma.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: u.id, courseId: A.id } } });
       expect(enr.orderId).toBe(order.id);
+      expect(await storedCount(A.id)).toBe(before + 1);
       expect(await prisma.cartItem.count({ where: { userId: u.id } })).toBe(0);
       const pe = await prisma.paymentEvent.findUniqueOrThrow({ where: { provider_eventId: { provider: 'stripe', eventId: ev.id } } });
       expect(pe.processedAt).not.toBeNull();
@@ -384,6 +389,7 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
       await webhook('checkout.session.completed', stripe.sessions.get(sid)!).expect(200);
       expect(await prisma.enrollment.count({ where: { userId: u.id, courseId: A.id } })).toBe(1);
       expect((await orderBySession(sid)).paidAt).toEqual(order.paidAt);
+      expect(await storedCount(A.id)).toBe(before + 1);
     }, T);
 
     it('expired → failed + trả lượt (1 lần); completed sau đó → paid, giữ lại lượt', async () => {
@@ -446,6 +452,14 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
       expect(res.body).toEqual({ enrolled: true });
       const again = await call('post', `/api/courses/${F.id}/enroll`, u.cookie).send({}).expect(409);
       expect(again.body.code).toBe('ALREADY_ENROLLED');
+      expect(await storedCount(F.id)).toBe(1);
+    }, T);
+
+    it('hai người ghi danh cùng lúc → số học viên đủ cả hai', async () => {
+      const pair = await Promise.all([makeUser(), makeUser()]);
+      const before = await studentCount(F.id);
+      await Promise.all(pair.map((u) => call('post', `/api/courses/${F.id}/enroll`, u.cookie).send({}).expect(200)));
+      expect(await storedCount(F.id)).toBe(before + 2);
     }, T);
 
     it('khoá có phí: không mã → 400 PAYMENT_REQUIRED; mã free → 200 + giữ lượt; mã free đầy → 409', async () => {

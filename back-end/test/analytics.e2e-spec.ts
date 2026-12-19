@@ -167,17 +167,17 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
 
   it('[students] mức nguy cơ + lý do; nguy cơ cao lên đầu', async () => {
     const body = (await call('get', `${A}/courses/${courseId}/students`, alice.cookie).expect(200)).body;
-    expect(body.summary).toMatchObject({ enrolled: 3, completed: 1, high: 1, watch: 1 });
+    expect(body.summary).toMatchObject({ enrolled: 3, enrollments: { done: 1, total: 3 }, high: 1, watch: 0 });
     expect(body.students[0]).toMatchObject({ userId: s3.id, risk: { level: 'high', inactiveDays: 40 } });
     expect(typeof body.students[0].canMessage).toBe('boolean');
     expect(body.students.find((s: { userId: string }) => s.userId === s1.id)).toMatchObject({
-      quiz: { attempted: 1, avgFirstPct: 100 }, code: { passed: 1, total: 1 }, risk: { level: 'done' },
+      courses: [{ courseId, quiz: { attempted: 1, avgFirstPct: 100 }, code: { passed: 1, total: 1 } }], risk: { level: 'done' },
     });
   }, SLOW);
 
   it('[students] lọc theo mức + phân trang; số đếm từng mức tính trên cả lớp', async () => {
     const high = (await call('get', `${A}/courses/${courseId}/students?level=high`, alice.cookie).expect(200)).body;
-    expect(high).toMatchObject({ total: 1, page: 1, pageSize: 20, counts: { all: 3, high: 1, watch: 1, ok: 0, new: 0, done: 1 } });
+    expect(high).toMatchObject({ total: 1, page: 1, pageSize: 20, counts: { all: 3, high: 1, watch: 0, ok: 1, new: 0, done: 1 } });
     expect(high.students.map((s: { userId: string }) => s.userId)).toEqual([s3.id]);
     // Trang vượt quá → về trang cuối (không trả danh sách rỗng khi đổi bộ lọc).
     const beyond = (await call('get', `${A}/courses/${courseId}/students?page=9`, alice.cookie).expect(200)).body;
@@ -190,12 +190,11 @@ describe('Dashboard phân tích giảng viên (e2e)', () => {
   it('[students] sắp xếp: tiến độ tăng dần, người chưa làm quiz xuống cuối', async () => {
     const list = async (sort: string) =>
       (await call('get', `${A}/courses/${courseId}/students?sort=${sort}`, alice.cookie).expect(200)).body.students as {
-        progressPct: number;
-        quiz: { avgFirstPct: number | null };
+        courses: { progressPct: number; quiz: { avgFirstPct: number | null } }[];
       }[];
-    const progress = (await list('progress')).map((s) => s.progressPct);
+    const progress = (await list('progress')).map((s) => s.courses[0].progressPct);
     expect(progress).toEqual([...progress].sort((a, b) => a - b));
-    expect((await list('quiz')).at(-1)!.quiz.avgFirstPct).toBeNull();
+    expect((await list('quiz')).at(-1)!.courses[0].quiz.avgFirstPct).toBeNull();
     await call('get', `${A}/courses/${courseId}/students?sort=abc`, alice.cookie).expect(400);
   }, SLOW);
 

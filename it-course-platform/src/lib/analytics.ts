@@ -1,5 +1,4 @@
-import type { FunnelStepKey, NudgeKind, RiskLevel, RiskReason, SkipReason, Verdict } from '@/types/analytics';
-import { formatDuration } from '../types/curriculum.ts';
+import type { FunnelStepKey, NudgeKind, RiskLevel, SkipReason, Verdict } from '@/types/analytics';
 
 // Nhãn + định dạng cho dashboard phân tích. Thuần (chỉ import type) để chạy node --test.
 // Mỗi trạng thái có tông (variant của Badge) + chữ, không truyền tin chỉ bằng màu.
@@ -36,17 +35,6 @@ export function lastActiveText(iso: string | null, now = new Date()): string {
 }
 export const withinDays = (iso: string, days: number, now = new Date()) => now.getTime() - new Date(iso).getTime() < days * DAY;
 
-export function reasonText(r: RiskReason): string {
-  switch (r.code) {
-    case 'inactive':
-      return `${r.days} ngày chưa vào học`;
-    case 'lagging':
-      return `Tiến độ ${fmtPct(Math.max(0, r.peerMedianPct - r.lagPts))}, người ghi danh cùng đợt (${r.band} ngày) đạt ${fmtPct(r.peerMedianPct)}`;
-    case 'low_quiz':
-      return `Quiz lượt đầu trung bình ${fmtPct(r.avgFirstPct)}, dưới điểm đạt ${fmtNum(r.gapPts)} điểm`;
-  }
-}
-
 export const NUDGE_MAX_CHARS = 500;
 export const NUDGE_TEMPLATES: Record<NudgeKind, { label: string; text: string }> = {
   reminder: {
@@ -71,19 +59,9 @@ export const SKIP_REASON: Record<SkipReason, string> = {
 // --- Tổng quan, hành vi học, doanh thu ---
 export const fmtShare = (x: number | null) => fmtPct(x === null ? null : Math.round(x * 1000) / 10);
 export const deltaPct = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : undefined);
-export const fmtClock = (sec: number) => formatDuration(Math.round(sec));
 export const dayLabel = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
 export const weekLabel = dayLabel;
 export const monthLabel = (key: string) => `T${Number(key.slice(5, 7))}/${key.slice(2, 4)}`;
-const pctInt = (x: number) => `${Math.round(x * 100)}%`;
-export function peakText(p: { fromSec: number; toSec: number; rewatch: number; people: number; multiple: number | null }) {
-  const base = `Đoạn ${fmtClock(p.fromSec)}–${fmtClock(p.toSec)}: ${pctInt(p.rewatch)} người xem (${p.people} người) tua lại`;
-  return p.multiple ? `${base}, gấp ${fmtNum(Math.round(p.multiple * 10) / 10)} lần mức thường của bài.` : `${base}.`;
-}
-export const dropText = (d: { fromSec: number; toSec: number; lost: number }) =>
-  `Từ ${fmtClock(d.fromSec)} đến ${fmtClock(d.toSec)}, ${pctInt(d.lost)} người xem dừng xem.`;
-export const PEAK_ADVICE = 'Đoạn này có thể khó hiểu: cân nhắc giải thích chậm hơn, thêm ví dụ hoặc tách thành bài riêng.';
-export const LONG_VIDEO_ADVICE = 'Video dài hơn 12 phút và dưới một nửa người xem xem hết: cân nhắc tách thành các video ngắn hơn.';
 // Khoá free: bước `enroll` là bước 2 → FE dùng lời khuyên của `cart` khi weakest.key === 'enroll' && isFree.
 export const FUNNEL_STEP_META: Record<FunnelStepKey, { label: string; advice: string }> = {
   view: { label: 'Xem trang khoá', advice: '' },
