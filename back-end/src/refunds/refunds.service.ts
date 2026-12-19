@@ -6,6 +6,7 @@ import { AuditLogService } from '../admin/audit-log.service.js';
 import { StripeGateway } from '../checkout/stripe.gateway.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { recountStudents } from '../learn/enrollment.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import { issueBlock, orderStatusAfter, requestBlock, type RefundBlock } from './refund-rules.js';
@@ -283,6 +284,7 @@ export class RefundsService {
     await tx.order.update({ where: { id: r.orderId }, data: { status: orderStatusAfter(siblings) } });
     const userId = r.order.userId;
     await tx.enrollment.deleteMany({ where: { userId, courseId: item.courseId, orderId: r.orderId } });
+    await recountStudents(tx, [item.courseId]);
     await tx.certificate.updateMany({
       where: { userId, courseId: item.courseId, revokedAt: null },
       data: { revokedAt: now, revokeReason: 'Khoá học đã được hoàn tiền' },

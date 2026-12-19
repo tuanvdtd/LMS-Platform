@@ -2,6 +2,7 @@ import { ConflictException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type Stripe from 'stripe';
 import { isGuid } from '../common/zod.pipe.js';
+import { recountStudents } from '../learn/enrollment.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -69,6 +70,7 @@ export async function fulfill(tx: Tx, session: Stripe.Checkout.Session): Promise
     data: courseIds.map((courseId) => ({ userId: order.userId, courseId, orderId })),
     skipDuplicates: true,
   });
+  await recountStudents(tx, courseIds);
   await tx.cartItem.deleteMany({ where: { userId: order.userId, courseId: { in: courseIds } } });
   return 'paid';
 }

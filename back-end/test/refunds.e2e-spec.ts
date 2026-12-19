@@ -184,6 +184,7 @@ describe('Hoàn tiền (e2e)', () => {
     it('duyệt → Stripe hoàn nguyên giá khoá, thu quyền học, thu hồi chứng chỉ, báo học viên và giảng viên', async () => {
       const o = await makeOrder(learner, [2, 3]);
       const [itemId] = o.items;
+      await prisma.course.update({ where: { id: courses[2].id }, data: { enrollmentCount: 1 } });
       await prisma.certificate.create({ data: { userId: learner.id, courseId: courses[2].id, serialNo: `E2E-${randomUUID()}` } });
       await askRefund(learner, itemId).expect(201);
       const req = await requestOf(itemId);
@@ -198,6 +199,7 @@ describe('Hoàn tiền (e2e)', () => {
       expect(item.order.status).toBe('partially_refunded');
       expect((await requestOf(itemId)).status).toBe('approved');
       expect(await enrolled(learner.id, courses[2].id)).toBe(0);
+      expect((await prisma.course.findUniqueOrThrow({ where: { id: courses[2].id } })).enrollmentCount).toBe(0);
       expect(await enrolled(learner.id, courses[3].id)).toBe(1);
       const cert = await prisma.certificate.findFirstOrThrow({ where: { userId: learner.id, courseId: courses[2].id } });
       expect(cert.revokedAt).not.toBeNull();

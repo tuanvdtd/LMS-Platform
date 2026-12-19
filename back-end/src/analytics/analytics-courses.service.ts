@@ -14,7 +14,6 @@ export const studentNotFound = () =>
 export class AnalyticsCoursesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // courses.enrollmentCount app chưa ghi (chỉ seed tính lại) → đếm thẳng từ enrollments.
   // Khoá chưa từng xuất bản không có học viên nên không có số liệu để xem.
   async list(instructorId: string) {
     const rows = await this.prisma.course.findMany({
