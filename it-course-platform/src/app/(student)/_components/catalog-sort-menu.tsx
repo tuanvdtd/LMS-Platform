@@ -1,44 +1,50 @@
 'use client';
 
-import Link from 'next/link';
-import { ArrowUpDown, Check, ChevronDown } from 'lucide-react';
+import { ArrowUpDown, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { defaultSort, type CatalogSort } from '@/types/catalog';
+import { useCatalogFilters } from './catalog-filters';
 
-// Mỗi lựa chọn là <Link> (href dựng ở server) → URL vẫn là nguồn sự thật, giữ nguyên bộ lọc + từ khoá.
-export function CatalogSortMenu({ options }: { options: { label: string; href: string; active: boolean }[] }) {
-  const current = options.find((o) => o.active)?.label;
+const SORT_LABEL: Record<CatalogSort, string> = {
+  relevance: 'Liên quan nhất',
+  newest: 'Mới nhất',
+  popular: 'Phổ biến',
+  price_asc: 'Giá tăng dần',
+  price_desc: 'Giá giảm dần',
+};
+
+export function CatalogSortMenu() {
+  const { params, set } = useCatalogFilters();
+  const current = params.sort ?? defaultSort(params.q);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" className="min-h-11" />}>
         <ArrowUpDown data-icon="inline-start" aria-hidden />
         <span>
-          <span className="font-normal text-muted-foreground">Sắp xếp: </span>
-          {current}
+          <span className="font-normal text-muted-foreground max-sm:sr-only">Sắp xếp: </span>
+          {SORT_LABEL[current]}
         </span>
         <ChevronDown data-icon="inline-end" className="text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-48">
-        <DropdownMenuGroup>
+        <DropdownMenuRadioGroup value={current} onValueChange={(sort: CatalogSort) => set({ sort })}>
           <DropdownMenuLabel>Sắp xếp theo</DropdownMenuLabel>
-          {options.map((o) => (
-            <DropdownMenuItem
-              key={o.href}
-              render={<Link href={o.href} aria-current={o.active ? 'true' : undefined} />}
-              className="justify-between"
-            >
-              {o.label}
-              {o.active && <Check className="text-primary" aria-hidden />}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
+          {(Object.keys(SORT_LABEL) as CatalogSort[])
+            .filter((s) => s !== 'relevance' || params.q)
+            .map((s) => (
+              <DropdownMenuRadioItem key={s} value={s} closeOnClick>
+                {SORT_LABEL[s]}
+              </DropdownMenuRadioItem>
+            ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

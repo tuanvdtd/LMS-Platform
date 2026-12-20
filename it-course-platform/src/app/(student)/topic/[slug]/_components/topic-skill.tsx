@@ -30,7 +30,7 @@ export function TopicSkill({ slug }: { slug: string }) {
   if (!learnerId || !data) return null;
   const { topic, now } = data;
   return (
-    <section aria-label="Mức của bạn" className="flex shrink-0 items-center justify-between gap-4 md:justify-end">
+    <section aria-label="Mức của bạn" className="flex items-center justify-between gap-4 md:justify-start">
       {topic.pct === null ? (
         <p className="text-sm text-muted-foreground">Bạn chưa đo kỹ năng này</p>
       ) : (

@@ -1,4 +1,4 @@
-import type { SubcategoryNode, TopicLink } from '@/types';
+import type { CategoryNode, SubcategoryNode, TopicLink } from '@/types';
 
 // URL: /courses/<cấp 1>/<cấp 2>, /topic/<slug>. Chi tiết khoá ở /course/<slug>.
 export function categoryHref(l1: string, l2?: string): string {
@@ -13,6 +13,13 @@ export function topicHref(slug: string): string {
 export const uniqueTopics = (subs: SubcategoryNode[]): TopicLink[] => [
   ...new Map(subs.flatMap((s) => s.topics).map((t) => [t.id, t])).values(),
 ];
+
+// Các danh mục con chứa chủ đề, nơi xếp chủ đề lên cao nhất đứng đầu: Python ra "Ngôn ngữ lập trình" trước "Học máy".
+export const homesOfTopic = (tree: CategoryNode[], slug: string) =>
+  tree
+    .flatMap((l1) => l1.children.map((l2) => ({ l1, l2, at: l2.topics.findIndex((t) => t.slug === slug) })))
+    .filter((h) => h.at >= 0)
+    .sort((a, b) => a.at - b.at);
 
 const SHORT_NAME: Record<string, string> = {
   'Tối ưu hóa tăng cường truy xuất (RAG)': 'RAG',

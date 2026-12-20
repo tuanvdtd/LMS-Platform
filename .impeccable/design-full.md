@@ -297,7 +297,10 @@ Mỗi ngữ cảnh một loại, không tự vẽ thẻ mới (`it-course-platfo
 - **`EnrollmentCard`** ("Học tập của tôi", "Tiếp tục học"): hàng tiến độ 2 cột từ `lg`. `%` mono · `Bài 5/12` · lần học cuối, bài tiếp theo; xong thì chip `success` "Đã hoàn thành" + link chứng chỉ. Cả thẻ dẫn vào trang học qua `::after` của link tiêu đề.
 - **Hàng khoá học** (giỏ, đơn hàng, hồ sơ, khoá của giảng viên, admin, tìm kiếm): `CourseThumb` + tên + dòng phụ + khe phải. Hàng có nhiều thao tác: tiêu đề là link gạch chân khi hover. Hàng chỉ một đích: cả hàng là link, hover đổi nền `muted`.
 - **Chứng chỉ:** mặt chứng chỉ thật (`CertificateImage`) làm ảnh, ngày cấp, mã số mono, chip "Hợp lệ" / "Đã thu hồi" có icon. Tên khoá dẫn tới `/verify`.
-- **Ô danh mục / chủ đề:** icon tông lĩnh vực (`categoryTone`) hoặc dấu `#` cho chủ đề, tên, dòng phụ, mũi tên →.
+- **Ô danh mục / chủ đề:** icon tông lĩnh vực (`categoryTone`) hoặc dấu `#` cho chủ đề, tên, mũi tên →; ô danh mục có thêm tên các danh mục con. Mục chưa có khoá không hiện. Dưới `sm` ô chủ đề thành một hàng chip trượt ngang.
+- **Khu danh mục và tìm kiếm khoá (`CatalogListing`):** đầu trang nền tông lĩnh vực → khoá để bắt đầu → ô danh mục / chủ đề → danh sách kèm cột lọc. Nửa phải đầu trang là cầu thang trình độ (`LevelSteps`), bấm bậc nào thì lọc theo bậc đó, bậc đang chọn nền `primary`. Cột lọc không có mục "Tất cả": trình độ là ô tích chọn được nhiều, giá và ngôn ngữ là cặp nút bấm lại để bỏ; nhóm không thu hẹp được gì thì ẩn, lựa chọn không còn khoá thì khoá lại, chỉ một nút "Xoá bộ lọc". Đổi lọc thì lựa chọn hiện ngay, danh sách cũ mờ đi chứ không về skeleton. Mục từ 4 khoá trở xuống bỏ hàng khoá để bắt đầu và thêm hàng khoá gần đó ở cuối trang.
+- **Số đếm khoá:** tổng số chỉ nói một lần ở đầu trang. Ngoài ra chỉ bậc trình độ có số, và một dòng "Tìm thấy …" khi đang lọc. Không gắn số vào tiêu đề danh sách, ô, chip, menu hay cột lọc.
+- **Thanh danh mục con (`CatalogSubnav`):** mục không vừa bề ngang nằm trong menu "Thêm", không dùng mũi tên trượt.
 - **Bài viết không dùng thẻ:** danh sách bài là luồng hoặc `PostRow`.
 
 ### Inputs / Fields

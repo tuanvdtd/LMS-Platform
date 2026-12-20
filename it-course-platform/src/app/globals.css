@@ -518,6 +518,9 @@ html:has([data-instructor-shell]) {
   --slide-offset: -60px;
   animation: 210ms ease-out 100ms both vt-fade, 300ms ease-in-out both vt-slide;
 }
+@keyframes step-up {
+  from { scale: 1 0.6; opacity: 0; }
+}
 @keyframes vt-fade {
   from { opacity: 0; }
   to { opacity: 1; }

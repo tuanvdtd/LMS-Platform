@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogHref, curriculumSummary, formatHoursMinutes, parseCatalogParams } from './catalog.ts';
+import { catalogHref, countFilters, curriculumSummary, formatHoursMinutes, parseCatalogParams } from './catalog.ts';
 
 test('formatHoursMinutes', () => {
   assert.equal(formatHoursMinutes(0), '0 phút');
@@ -22,7 +22,7 @@ test('parseCatalogParams: bỏ giá trị lạ, page mặc định 1', () => {
 });
 
 test('catalogHref: đổi bộ lọc thì về trang 1, bỏ tham số mặc định', () => {
-  assert.equal(catalogHref('/courses', { q: 'go', page: 3 }, { level: 'beginner' }), '/courses?q=go&level=beginner');
+  assert.equal(catalogHref('/courses', { q: 'go', page: 3 }, { level: ['beginner'] }), '/courses?q=go&level=beginner');
   assert.equal(catalogHref('/courses', { q: 'go', page: 1 }, { page: 2 }), '/courses?q=go&page=2');
   assert.equal(catalogHref('/courses', { sort: 'popular', page: 1 }, { sort: 'newest' }), '/courses');
 });
@@ -43,4 +43,13 @@ test('curriculumSummary đếm cả quiz, bài code; thời lượng chỉ tính
     '2 bài giảng · 1 quiz · 1 bài code · kiểm tra cuối khoá · 30 phút',
   );
   assert.equal(curriculumSummary([it('lecture', 0)]), '1 bài giảng');
+});
+
+test('bộ lọc nhiều lựa chọn đi qua URL rồi đọc lại vẫn nguyên', () => {
+  const params = { level: ['beginner' as const, 'advanced' as const], price: 'free' as const, lang: 'en' as const, page: 1 };
+  const href = catalogHref('/courses', params, {});
+  assert.equal(href, '/courses?level=beginner,advanced&price=free&lang=en');
+  assert.deepEqual(parseCatalogParams(Object.fromEntries(new URLSearchParams(href.split('?')[1]))), params);
+  assert.equal(countFilters(params), 4);
+  assert.equal(parseCatalogParams({ level: 'expert', lang: 'fr' }).level, undefined);
 });

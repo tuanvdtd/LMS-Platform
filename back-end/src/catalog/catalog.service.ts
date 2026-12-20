@@ -53,6 +53,14 @@ const ORDER: Record<Exclude<ListCoursesQuery['sort'], 'relevance' | undefined>, 
 const courseNotFound = () =>
   new NotFoundException({ statusCode: 404, code: 'COURSE_NOT_FOUND', message: 'Không tìm thấy khoá học' });
 
+// Điều kiện của từng nhóm lọc, tách riêng để đếm số khoá cho một nhóm thì bỏ được chính nhóm đó.
+const filterWhere = (q: ListCoursesQuery) =>
+  ({
+    level: q.level ? { level: { in: q.level } } : {},
+    price: q.price ? { priceAmount: q.price === 'free' ? 0 : { gt: 0 } } : {},
+    lang: q.lang ? { language: q.lang } : {},
+  }) satisfies Record<string, Prisma.CourseWhereInput>;
+
 @Injectable()
 export class CatalogService {
   constructor(
@@ -66,8 +74,6 @@ export class CatalogService {
   async list(q: ListCoursesQuery) {
     const empty = { items: [] as CourseCard[], total: 0, page: q.page, limit: q.limit, topic: null };
     const where: Prisma.CourseWhereInput = { status: 'published' };
-    if (q.level) where.level = q.level;
-    if (q.price) where.priceAmount = q.price === 'free' ? 0 : { gt: 0 };
     if (q.category) {
       // Taxonomy 2 cấp: category cấp 1 gồm chính nó + các con.
       const c = await this.prisma.category.findUnique({
@@ -84,11 +90,13 @@ export class CatalogService {
       topic = { slug: t.slug, name: t.name };
       where.topics = { some: { topicId: t.id } };
     }
-    const meta = { page: q.page, limit: q.limit, topic };
     const skip = (q.page - 1) * q.limit;
     const sort = q.sort ?? (q.q ? 'relevance' : 'newest');
     const ranked = q.q ? await this.search.courseIds(q.q) : undefined;
     if (ranked) where.id = { in: ranked };
+    const filters = filterWhere(q);
+    const meta = { page: q.page, limit: q.limit, topic, ...(q.facets && { facets: await this.facets(where, filters) }) };
+    Object.assign(where, ...Object.values(filters));
 
     if (sort !== 'relevance' || !ranked) {
       const [total, rows] = await Promise.all([
@@ -108,10 +116,27 @@ export class CatalogService {
     // đỡ một lượt hỏi DB; có lọc thì hỏi DB khoá nào qua lọc rồi giữ thứ tự hạng.
     const rank = new Map(ranked.map((id, i) => [id, i]));
     const byRank = (a: string, b: string) => rank.get(a)! - rank.get(b)!;
-    const ids = q.level || q.price || q.category || q.topic
+    const ids = q.level || q.price || q.lang || q.category || q.topic
       ? (await this.prisma.course.findMany({ where, select: { id: true } })).map((r) => r.id).sort(byRank)
       : ranked;
     return { items: await this.cardsByIds(ids.slice(skip, skip + q.limit)), total: ids.length, ...meta };
+  }
+
+  // Mỗi nhóm bỏ chính bộ lọc của nó và giữ các nhóm còn lại, để số của một lựa chọn đúng bằng số khoá sau khi bấm.
+  private async facets(scope: Prisma.CourseWhereInput, { level, price, lang }: ReturnType<typeof filterWhere>) {
+    const _count = { _all: true } as const;
+    const [levels, prices, langs] = await Promise.all([
+      this.prisma.course.groupBy({ by: ['level'], where: { ...scope, ...price, ...lang }, _count }),
+      this.prisma.course.groupBy({ by: ['priceAmount'], where: { ...scope, ...level, ...lang }, _count }),
+      this.prisma.course.groupBy({ by: ['language'], where: { ...scope, ...level, ...price }, _count }),
+    ]);
+    const byPrice = { free: 0, paid: 0 };
+    for (const p of prices) byPrice[p.priceAmount === 0 ? 'free' : 'paid'] += p._count._all;
+    return {
+      level: Object.fromEntries(levels.filter((l) => l.level).map((l) => [l.level, l._count._all])),
+      price: byPrice,
+      lang: { vi: 0, en: 0, ...Object.fromEntries(langs.map((l) => [l.language, l._count._all])) },
+    };
   }
 
   // Card theo danh sách id, giữ đúng thứ tự truyền vào; khoá không còn published thì bỏ.

@@ -1,246 +1,255 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { BookOpen, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { BookOpen, ChevronRight } from 'lucide-react';
 import { CourseListRow } from '@/components/shared/catalog-course-card';
 import { EmptyArt } from '@/components/shared/empty-art';
 import { LinkPagination } from '@/components/shared/link-pagination';
 import { EmptyState } from '@/components/shared/product-ui';
 import { CatalogResultsSkeleton } from '@/components/skeletons/catalog-listing-skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { buttonVariants } from '@/components/ui/button';
-import { listCourses } from '@/lib/api/catalog';
+import { listCourses, matchTopics } from '@/lib/api/catalog';
+import { categoryHref, homesOfTopic, topicHref, uniqueTopics } from '@/lib/category-links';
 import { cn } from '@/lib/utils';
-import { catalogHref, defaultSort, type CatalogParams, type CatalogSort, type SkillLevel } from '@/types/catalog';
-import { SKILL_LEVEL_LABEL } from '@/types/instructor-course';
-import { CatalogFilterSheet } from './catalog-filter-sheet';
-import { SectionHeading } from './catalog-sections';
+import type { CategoryNode, SubcategoryNode } from '@/types';
+import {
+  catalogHref,
+  countFilters,
+  RESULTS_ID,
+  type CatalogParams,
+  type CourseCard,
+  type CourseList,
+} from '@/types/catalog';
+import {
+  CatalogFilterProvider,
+  ClearFiltersButton,
+  FilterSheet,
+  FilterSidebar,
+  PendingResults,
+} from './catalog-filters';
+import {
+  CatalogStarter,
+  CatalogStarterSkeleton,
+  categoryLinks,
+  LinkTiles,
+  MoreCourses,
+  SectionHeading,
+  subnavItems,
+  TopicChips,
+  topicLinks,
+} from './catalog-sections';
 import { CatalogSortMenu } from './catalog-sort-menu';
+import { CatalogSubnav } from './catalog-subnav';
+import { categoryTone } from './category-icon';
+import { LevelSteps } from './level-steps';
 
 const LIMIT = 20;
-const RESULTS_ID = 'tat-ca-khoa-hoc';
-
-const SORT_LABEL: Record<CatalogSort, string> = {
-  relevance: 'Liên quan nhất',
-  newest: 'Mới nhất',
-  popular: 'Phổ biến',
-  price_asc: 'Giá tăng dần',
-  price_desc: 'Giá giảm dần',
-};
-
-const PRICE_LABEL = { free: 'Miễn phí', paid: 'Trả phí' } as const;
+const FEW = 4;
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 const crumbLink = cn('rounded-sm transition-colors hover:text-foreground', focusRing);
 
 type Scope = { base: string; params: CatalogParams; category?: string; topic?: string };
 
-// Khung trang danh sách dùng chung cho /courses (tìm kiếm), /courses/[l1](/[l2]), /topic/[slug].
-// Bố cục: [nav danh mục con] → hero → [intro: khoá để bắt đầu, chủ đề] → "Tất cả khoá học".
-// Mỗi section là một dải nền riêng (trắng / xám) để tách biệt rõ. Tìm kiếm dùng ô search trên header site.
-// Chỉ khu kết quả nằm trong Suspense key theo params → đổi lọc/sort/trang chỉ tải lại khu này.
-export function CatalogListing({
-  base,
-  params,
-  category,
-  topic,
-  title,
-  description,
-  breadcrumb,
-  stats,
-  nav,
-  intro,
-  heroAside,
-  resultsTitle,
-}: Scope & {
-  title: string;
-  description?: string;
-  breadcrumb?: { label: string; href: string }[];
-  stats?: { label: string; value: string }[];
-  nav?: React.ReactNode;
-  intro?: React.ReactNode;
-  heroAside?: React.ReactNode;
-  resultsTitle: string;
+// Khung chung cho /courses (gồm tìm kiếm ?q=), /courses/[l1](/[l2]) và /topic/[slug].
+// Bố cục: [nav danh mục con] → hero → [khoá để bắt đầu, ô danh mục / chủ đề] → danh sách → [khoá ở phạm vi rộng hơn].
+// Khu kết quả nằm trong Suspense key theo trang: sang trang khác thì hiện skeleton; đổi lọc hoặc sắp xếp thì giữ danh sách cũ
+// và làm mờ (PendingResults).
+export async function CatalogListing({ params, tree, l1, l2, topic, aside }: {
+  params: CatalogParams;
+  tree: CategoryNode[];
+  l1?: CategoryNode;
+  l2?: SubcategoryNode;
+  topic?: { slug: string; name: string };
+  aside?: React.ReactNode;
 }) {
-  // Ô số liệu bằng 0 ("Khoá học 0") không nói gì, chỉ làm trang trông trống hơn.
-  const shownStats = stats?.filter((s) => s.value !== '0');
+  const { q } = params;
+  const category = l2?.slug ?? l1?.slug;
+  const scope = { ...(category && { category }), ...(topic && { topic: topic.slug }) };
+  const base = topic ? topicHref(topic.slug) : l1 ? categoryHref(l1.slug, l2?.slug) : '/courses';
+
+  const [head, matched] = await Promise.all([
+    // Phạm vi đang xem khi chưa lọc: tổng số, số khoá theo trình độ và các khoá phổ biến nhất.
+    listCourses({ page: 1, limit: 12, ...scope, ...(q ? { q } : { sort: 'popular' }), facets: true }),
+    q ? matchTopics(q) : [],
+  ]);
+  const total = head?.total ?? 0;
+  const name = topic?.name ?? l2?.name ?? l1?.name;
+
+  // Danh mục chứa chủ đề đang xem, hoặc chủ đề khớp nhất với từ khoá.
+  const home = topic ? homesOfTopic(tree, topic.slug)[0] : matched[0] && homesOfTopic(tree, matched[0].slug)[0];
+  const at = { l1: l1 ?? home?.l1, l2: l2 ?? home?.l2 };
+  const allTopics = uniqueTopics(tree.flatMap((c) => c.children));
+
+  const tiles = topic
+    ? topicLinks((at.l2?.topics ?? []).filter((t) => t.slug !== topic.slug))
+    : l2
+      ? topicLinks(l2.topics)
+      : l1
+        ? topicLinks(uniqueTopics(l1.children))
+        : categoryLinks(tree);
+
+  const matchedIds = new Set(matched.map((t) => t.id));
+  const searchTopics = q
+    ? [
+        ...topicLinks(allTopics.filter((t) => matchedIds.has(t.id))),
+        ...topicLinks((matched.length ? (at.l2?.topics ?? []) : allTopics).filter((t) => !matchedIds.has(t.id))),
+      ].slice(0, 6)
+    : [];
+
+  const more = q
+    ? total === 0 && (await wider([]))
+    : total <= FEW && (await wider(head?.items ?? [], at.l1, topic ? at.l2 : undefined));
+
+  const title = q ? `Kết quả cho “${q}”` : name ? `Khoá học ${name}` : 'Khám phá khoá học';
+  const crumbs = [
+    { label: 'Khoá học', href: '/courses' },
+    ...(q ? [{ label: 'Tìm kiếm', href: base }] : []),
+    ...(!q && at.l1 ? [{ label: at.l1.name, href: categoryHref(at.l1.slug) }] : []),
+    ...(!q && at.l1 && at.l2 ? [{ label: at.l2.name, href: categoryHref(at.l1.slug, at.l2.slug) }] : []),
+    ...(topic ? [{ label: topic.name, href: base }] : []),
+  ];
   return (
-    <>
-      {nav}
-      {/* Dải đầu trang phẳng, tint nhạt của màu brand: tách khỏi header site mà không cần gradient hay hoạ tiết. */}
-      <section className="border-b bg-(--primary-light)/60">
-        <div className="mx-auto max-w-screen-xl px-4 pt-4 pb-6 sm:pt-6 sm:pb-8 md:pt-8 md:pb-10">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-              <li>
-                <Link href="/" className={crumbLink}>
-                  Trang chủ
-                </Link>
-              </li>
-              {[{ label: 'Khoá học', href: '/courses' }, ...(breadcrumb ?? [])].map((b, i, all) => (
-                <li key={b.href} className="flex items-center gap-1.5">
-                  <ChevronRight className="size-3.5" aria-hidden />
-                  {i === all.length - 1 ? (
-                    <span aria-current="page" className="font-medium text-foreground">
-                      {b.label}
-                    </span>
-                  ) : (
-                    <Link href={b.href} className={crumbLink}>
-                      {b.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
+    <CatalogFilterProvider base={base} params={params}>
+      {l1 && <CatalogSubnav label={`Danh mục ${l1.name}`} items={subnavItems(l1, l2?.slug)} />}
 
-          <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="min-w-0">
-              <h1 className="max-w-3xl text-2xl font-bold tracking-tight break-words text-balance text-foreground md:text-[2rem]">
-                {title}
-              </h1>
-              {/* Mô tả ẩn trên điện thoại: tiêu đề + số liệu đủ ngữ cảnh, danh sách khoá lên sớm hơn. */}
-              {description && <p className="mt-2 hidden max-w-2xl text-base text-pretty text-muted-foreground sm:block">{description}</p>}
-
-              {/* Số liệu là một dòng chữ dưới tiêu đề, không phải ô thẻ: vài con số không đáng chiếm một hàng tile. */}
-              {shownStats && shownStats.length > 0 && (
-                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-                  {shownStats.map((s) => (
-                    <li key={s.label}>
-                      <span className="font-semibold text-foreground tabular-nums">{s.value}</span> {s.label.toLowerCase()}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            {heroAside}
+      <section className={at.l1 && !q ? categoryTone(at.l1.slug) : 'bg-primary-soft text-primary'}>
+        <div className={cn('mx-auto flex max-w-screen-xl items-center justify-between gap-10 px-4', total > 0 && 'lg:min-h-64')}>
+          <div className="flex min-w-0 flex-1 flex-col gap-3 py-6 text-foreground md:py-8">
+            <Breadcrumb items={crumbs} />
+            <h1 className="max-w-3xl text-2xl font-bold tracking-tight text-balance wrap-anywhere md:text-4xl md:leading-tight">{title}</h1>
+            {!q && !name && (
+              <p className="hidden max-w-xl text-pretty text-muted-foreground sm:block">
+                Học lập trình, dữ liệu và công nghệ qua video, quiz và bài code được chấm tự động.
+              </p>
+            )}
+            {total > 0 && (
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold text-foreground tabular-nums">{total.toLocaleString('vi-VN')}</span> khoá học
+              </p>
+            )}
+            {aside && <div className="mt-1 empty:hidden md:w-fit">{aside}</div>}
+            {searchTopics.length > 0 && (
+              <div className="mt-1 flex flex-col gap-2">
+                <p className="text-sm text-muted-foreground">{matched.length ? 'Chủ đề liên quan' : 'Chủ đề nhiều khoá học'}</p>
+                <TopicChips links={searchTopics} />
+              </div>
+            )}
           </div>
+          <LevelSteps facets={head?.facets} />
         </div>
       </section>
 
-      {intro}
+      {!q && total > FEW && head && (
+        <Suspense fallback={<CatalogStarterSkeleton />}>
+          <CatalogStarter popular={head.items} {...scope} />
+        </Suspense>
+      )}
+      {!q && (
+        <LinkTiles title={topic ? 'Chủ đề liên quan' : l1 ? 'Chủ đề' : 'Duyệt theo danh mục'} links={tiles} tone={at.l1?.slug} />
+      )}
 
       <section id={RESULTS_ID} className="scroll-mt-20 bg-background py-8 md:py-10">
         <div className="mx-auto max-w-screen-xl px-4">
-          <SectionHeading title={resultsTitle} />
-          <Suspense key={JSON.stringify(params)} fallback={<CatalogResultsSkeleton />}>
-            <CatalogResults base={base} params={params} category={category} topic={topic} />
+          <Suspense key={params.page} fallback={<CatalogResultsSkeleton />}>
+            <CatalogResults
+              base={base}
+              params={params}
+              {...scope}
+              title={q ? 'Khoá học phù hợp' : name ? `Tất cả khoá học ${name}` : 'Tất cả khoá học'}
+              head={head}
+            />
           </Suspense>
         </div>
       </section>
-    </>
+
+      {more && <MoreCourses {...more} />}
+    </CatalogFilterProvider>
   );
 }
 
-async function CatalogResults({ base, params, category, topic }: Scope) {
-  // Không truyền key undefined: trang topic gọi cùng args ở page → trùng cache key, chỉ 1 request.
-  const data = await listCourses({ ...params, ...(category && { category }), ...(topic && { topic }), limit: LIMIT });
+// Gom khoá từ danh mục con, rồi danh mục cấp 1, rồi toàn web, dừng khi đủ một hàng 4 khoá chưa hiện.
+// Bậc sau bao trùm bậc trước nên tiêu đề của bậc dừng lại đúng với mọi khoá trong hàng.
+async function wider(shown: CourseCard[], l1?: CategoryNode, l2?: SubcategoryNode) {
+  const seen = new Set(shown.map((c) => c.id));
+  const items: CourseCard[] = [];
+  const steps = [
+    ...(l1 && l2 ? [{ category: l2.slug, title: `Khoá học khác trong ${l2.name}`, href: categoryHref(l1.slug, l2.slug) }] : []),
+    ...(l1 ? [{ category: l1.slug, title: `Khoá học khác trong ${l1.name}`, href: categoryHref(l1.slug) }] : []),
+    { category: undefined, title: l1 ? 'Các khoá học khác' : 'Khoá học nhiều người chọn', href: '/courses?sort=popular' },
+  ];
+  for (const { category, title, href } of steps) {
+    const r = await listCourses({ page: 1, limit: 12, ...(category && { category }), sort: 'popular' });
+    for (const c of r?.items ?? []) {
+      if (seen.has(c.id)) continue;
+      seen.add(c.id);
+      items.push(c);
+    }
+    if (items.length >= 4) return { title, href, items: items.slice(0, 8) };
+  }
+  return null;
+}
+
+function Breadcrumb({ items }: { items: { label: string; href: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className={cn(items.length === 1 && 'max-sm:hidden')}>
+      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+        <li className="max-sm:hidden">
+          <Link href="/" className={crumbLink}>
+            Trang chủ
+          </Link>
+        </li>
+        {items.map((b, i) => (
+          <li key={b.label} className="flex items-center gap-1.5">
+            <ChevronRight className={cn('size-3.5', i === 0 && 'max-sm:hidden')} aria-hidden />
+            {i === items.length - 1 ? (
+              <span aria-current="page" className="font-medium text-foreground">
+                {b.label}
+              </span>
+            ) : (
+              <Link href={b.href} className={crumbLink}>
+                {b.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+async function CatalogResults({ base, params, category, topic, title, head }: Scope & { title: string; head: CourseList | null }) {
+  const data = await listCourses({ ...params, ...(category && { category }), ...(topic && { topic }), limit: LIMIT, facets: true });
   // Gắn #tat-ca-khoa-hoc: đổi lọc/sort/trang thì cuộn về đầu khu kết quả thay vì đầu trang.
   const href = (patch: Partial<CatalogParams>) => `${catalogHref(base, params, patch)}#${RESULTS_ID}`;
   const pages = data ? Math.ceil(data.total / LIMIT) : 0;
-  const activeCount = (params.level ? 1 : 0) + (params.price ? 1 : 0);
-  // Xoá bộ lọc: giữ từ khoá + sắp xếp.
-  const clearHref = href({ level: undefined, price: undefined });
-
-  const chips = [
-    params.q && { label: `“${params.q}”`, remove: 'từ khoá', href: href({ q: undefined }) },
-    params.level && { label: SKILL_LEVEL_LABEL[params.level], remove: 'trình độ', href: href({ level: undefined }) },
-    params.price && { label: PRICE_LABEL[params.price], remove: 'giá', href: href({ price: undefined }) },
-  ].filter((c) => !!c);
-
-  const filters = (
-    <div className="flex flex-col">
-      <FilterGroup
-        label="Trình độ"
-        options={[
-          { label: 'Tất cả', href: href({ level: undefined }), active: !params.level },
-          ...(Object.keys(SKILL_LEVEL_LABEL) as SkillLevel[]).map((l) => ({
-            label: SKILL_LEVEL_LABEL[l],
-            href: href({ level: l }),
-            active: params.level === l,
-          })),
-        ]}
-      />
-      <FilterGroup
-        label="Giá"
-        options={[
-          { label: 'Tất cả', href: href({ price: undefined }), active: !params.price },
-          { label: PRICE_LABEL.free, href: href({ price: 'free' }), active: params.price === 'free' },
-          { label: PRICE_LABEL.paid, href: href({ price: 'paid' }), active: params.price === 'paid' },
-        ]}
-      />
-    </div>
-  );
-
-  // Mục chưa có khoá nào (không lọc mà vẫn 0): lọc / sắp xếp vô nghĩa → chỉ còn ô báo rỗng.
-  const showControls = !data || data.total > 0 || activeCount > 0;
+  const filtering = countFilters(params) > 0;
+  // Một khoá thì không có gì để lọc hay sắp xếp.
+  const showControls = (head?.total ?? 0) > 1;
+  const scope = showControls ? head?.facets : undefined;
 
   return (
     <>
-      {showControls && (
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <CatalogFilterSheet activeCount={activeCount} clearHref={clearHref}>
-            {filters}
-          </CatalogFilterSheet>
-          {data && (
-            <p className="order-last w-full text-sm text-muted-foreground lg:order-none lg:w-auto">
-              <span className="font-semibold text-foreground tabular-nums">{data.total.toLocaleString('vi-VN')}</span> khoá học
+      <SectionHeading
+        title={title}
+        action={
+          showControls && (
+            <div className="flex items-center gap-2 max-lg:w-full max-lg:justify-between">
+              {scope && <FilterSheet scope={scope} facets={data?.facets} total={data?.total ?? 0} />}
+              <CatalogSortMenu />
+            </div>
+          )
+        }
+      />
+
+      <div className="flex gap-8">
+        {scope && <FilterSidebar scope={scope} facets={data?.facets} />}
+
+        <PendingResults className="flex min-w-0 flex-1 flex-col gap-8">
+          {filtering && data && data.total > 0 && (
+            <p role="status" className="-mb-4 text-sm text-muted-foreground">
+              Tìm thấy <span className="font-semibold text-foreground tabular-nums">{data.total.toLocaleString('vi-VN')}</span> khoá phù hợp với bộ lọc
             </p>
           )}
-          <div className="ml-auto">
-            <CatalogSortMenu
-              options={(Object.keys(SORT_LABEL) as CatalogSort[])
-                .filter((s) => s !== 'relevance' || params.q)
-                .map((s) => ({
-                  label: SORT_LABEL[s],
-                  href: href({ sort: s }),
-                  active: (params.sort ?? defaultSort(params.q)) === s,
-                }))}
-            />
-          </div>
-        </div>
-
-        {chips.length > 0 && (
-          <ul aria-label="Bộ lọc đang áp dụng" className="flex flex-wrap items-center gap-2">
-            {chips.map((c) => (
-              <li key={c.remove}>
-                <Link
-                  href={c.href}
-                  aria-label={`Bỏ lọc ${c.remove}: ${c.label}`}
-                  className={cn(
-                    'inline-flex min-h-9 max-w-64 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 pr-2 pl-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10',
-                    focusRing,
-                  )}
-                >
-                  <span className="truncate">{c.label}</span>
-                  <X className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                </Link>
-              </li>
-            ))}
-            {/* Ô báo rỗng đã có nút xoá riêng → chỉ hiện ở đây khi còn kết quả. */}
-            {activeCount > 0 && data && data.items.length > 0 && (
-              <li>
-                <Link href={clearHref} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-                  Xoá bộ lọc
-                </Link>
-              </li>
-            )}
-          </ul>
-        )}
-      </div>
-      )}
-
-      <div className={cn('flex gap-8', showControls && 'mt-6')}>
-        {showControls && (
-          <aside
-            aria-label="Bộ lọc"
-            className="hidden w-56 shrink-0 self-start lg:sticky lg:top-header-8 lg:block"
-          >
-            {filters}
-          </aside>
-        )}
-
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
           {!data ? (
             <Alert variant="destructive">
               <AlertTitle>Không thể tải danh sách khoá học</AlertTitle>
@@ -250,94 +259,34 @@ async function CatalogResults({ base, params, category, topic }: Scope) {
                 </Link>
               </AlertDescription>
             </Alert>
-          ) : data.items.length === 0 ? (
-            activeCount > 0 ? (
-              <EmptyState
-                media={<EmptyArt scene="Search" />}
-                title="Không tìm thấy khoá học phù hợp"
-                description="Thử bỏ bớt bộ lọc để xem thêm khoá học."
-                action={
-                  <Link href={clearHref} className={buttonVariants({ variant: 'outline' })}>
-                    Xoá bộ lọc
-                  </Link>
-                }
-              />
-            ) : params.q ? (
-              <EmptyState
-                media={<EmptyArt scene="Search" />}
-                title={`Không tìm thấy khoá học cho “${params.q}”`}
-                description="Thử từ khoá khác hoặc ngắn hơn."
-              />
-            ) : (
-              <EmptyState
-                icon={BookOpen}
-                title="Chưa có khoá học nào"
-                description="Khoá học trong mục này sẽ sớm được cập nhật."
-              />
-            )
-          ) : (
+          ) : data.items.length > 0 ? (
             <ul className="flex flex-col gap-3">
               {data.items.map((c) => (
                 <li key={c.id}>
-                  <CourseListRow course={c} />
+                  <CourseListRow course={c} q={params.q} />
                 </li>
               ))}
             </ul>
+          ) : filtering ? (
+            <EmptyState
+              media={<EmptyArt scene="Search" />}
+              title="Không tìm thấy khoá học phù hợp"
+              description="Thử bỏ bớt bộ lọc để xem thêm khoá học."
+              action={<ClearFiltersButton variant="outline" />}
+            />
+          ) : params.q ? (
+            <EmptyState
+              media={<EmptyArt scene="Search" />}
+              title={`Không tìm thấy khoá học cho “${params.q}”`}
+              description="Thử từ khoá ngắn hơn, hoặc chọn một chủ đề ở đầu trang."
+            />
+          ) : (
+            <EmptyState icon={BookOpen} title="Chưa có khoá học trong mục này" description="Các khoá gần nhất nằm ngay bên dưới." />
           )}
 
           {pages > 1 && <LinkPagination page={params.page} pages={pages} href={(n) => href({ page: n })} />}
-        </div>
+        </PendingResults>
       </div>
     </>
-  );
-}
-
-// Nhóm lọc thu gọn được bằng <details> gốc: không cần JS, mặc định mở.
-function FilterGroup({ label, options }: { label: string; options: { label: string; href: string; active: boolean }[] }) {
-  return (
-    <details open className="group/filter border-t py-4 first:border-t-0 first:pt-0">
-      <summary
-        className={cn(
-          'flex min-h-10 cursor-pointer list-none items-center justify-between rounded-md text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden',
-          focusRing,
-        )}
-      >
-        {label}
-        <ChevronDown
-          className="size-4 text-muted-foreground transition-transform duration-200 group-open/filter:rotate-180 motion-reduce:transition-none"
-          aria-hidden
-        />
-      </summary>
-      <ul className="mt-1 flex flex-col gap-0.5">
-        {options.map((o) => (
-          <li key={o.label}>
-            <Link
-              href={o.href}
-              aria-current={o.active ? 'true' : undefined}
-              className={cn(
-                'group/opt flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-sm transition-colors',
-                // Mục đang chọn: nền tint của màu brand + chữ đậm; màu đậm chỉ nằm ở chấm radio.
-                o.active
-                  ? 'bg-(--primary-light) font-semibold text-foreground'
-                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-                focusRing,
-              )}
-            >
-              {/* Chấm kiểu radio: trạng thái chọn không chỉ dựa vào màu chữ. */}
-              <span
-                aria-hidden
-                className={cn(
-                  'flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-                  o.active ? 'border-primary' : 'border-input group-hover/opt:border-muted-foreground',
-                )}
-              >
-                {o.active && <span className="size-1.5 rounded-full bg-primary" />}
-              </span>
-              {o.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }

@@ -2,9 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../infra/prisma.service.js';
 
 // id để FE gửi PATCH categoryId/topics. Chỉ thêm trường.
-export type TopicLink = { id: string; slug: string; name: string };
-export type SubcategoryNode = { id: string; slug: string; name: string; topics: TopicLink[] };
-export type CategoryNode = { id: string; slug: string; name: string; children: SubcategoryNode[] };
+export type TopicLink = { id: string; slug: string; name: string; courseCount: number };
+export type SubcategoryNode = { id: string; slug: string; name: string; courseCount: number; topics: TopicLink[] };
+export type CategoryNode = { id: string; slug: string; name: string; courseCount: number; children: SubcategoryNode[] };
+
+const PUBLISHED = { status: 'published' } as const;
 
 @Injectable()
 export class CategoriesService {
@@ -19,16 +21,22 @@ export class CategoriesService {
         id: true,
         slug: true,
         name: true,
+        _count: { select: { courses: { where: PUBLISHED } } },
         children: {
           orderBy: { position: 'asc' },
           select: {
             id: true,
             slug: true,
             name: true,
+            _count: { select: { courses: { where: PUBLISHED } } },
             popularTopics: {
-              where: { topic: { courses: { some: { course: { status: 'published' } } } } },
+              where: { topic: { courses: { some: { course: PUBLISHED } } } },
               orderBy: { position: 'asc' },
-              select: { topic: { select: { id: true, slug: true, name: true } } },
+              select: {
+                topic: {
+                  select: { id: true, slug: true, name: true, _count: { select: { courses: { where: { course: PUBLISHED } } } } },
+                },
+              },
             },
           },
         },
@@ -38,11 +46,13 @@ export class CategoriesService {
       id: r.id,
       slug: r.slug,
       name: r.name,
+      courseCount: r._count.courses + r.children.reduce((n, c) => n + c._count.courses, 0),
       children: r.children.map((c) => ({
         id: c.id,
         slug: c.slug,
         name: c.name,
-        topics: c.popularTopics.map((p) => p.topic),
+        courseCount: c._count.courses,
+        topics: c.popularTopics.map(({ topic: { _count, ...t } }) => ({ ...t, courseCount: _count.courses })),
       })),
     }));
   }

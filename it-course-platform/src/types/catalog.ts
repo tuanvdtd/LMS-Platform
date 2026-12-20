@@ -21,12 +21,20 @@ export interface CourseCard {
   instructor: { id: string; name: string };
 }
 
+// Số khoá còn lại nếu chọn từng mục trong cột bộ lọc.
+export interface CourseFacets {
+  level: Partial<Record<SkillLevel, number>>;
+  price: { free: number; paid: number };
+  lang: { vi: number; en: number };
+}
+
 export interface CourseList {
   items: CourseCard[];
   total: number;
   page: number;
   limit: number;
   topic: { slug: string; name: string } | null;
+  facets?: CourseFacets; // chỉ có khi gọi kèm facets=true
 }
 
 export interface CourseDetail extends CourseCard {
@@ -53,11 +61,17 @@ export interface CurriculumSection {
 
 export interface CatalogParams {
   q?: string;
-  level?: SkillLevel;
+  level?: SkillLevel[]; // không bao giờ là mảng rỗng
   price?: 'free' | 'paid';
+  lang?: 'vi' | 'en';
   sort?: CatalogSort;
   page: number;
 }
+
+// id của khu danh sách khoá, đích cuộn tới khi đổi trang hoặc bộ lọc.
+export const RESULTS_ID = 'tat-ca-khoa-hoc';
+export const NO_FILTERS = { level: undefined, price: undefined, lang: undefined } satisfies Partial<CatalogParams>;
+export const countFilters = (p: CatalogParams) => (p.level?.length ?? 0) + (p.price ? 1 : 0) + (p.lang ? 1 : 0);
 
 const LEVELS: SkillLevel[] = ['all_levels', 'beginner', 'intermediate', 'advanced'];
 const SORTS: CatalogSort[] = ['relevance', 'newest', 'popular', 'price_asc', 'price_desc'];
@@ -95,10 +109,13 @@ export function parseCatalogParams(sp: Record<string, string | string[] | undefi
   const out: CatalogParams = { page: 1 };
   const q = one('q');
   if (q) out.q = q.slice(0, 100);
-  const level = one('level');
-  if (level && (LEVELS as string[]).includes(level)) out.level = level as SkillLevel;
+  const picked = one('level')?.split(',');
+  const level = LEVELS.filter((l) => picked?.includes(l));
+  if (level.length) out.level = level;
   const price = one('price');
   if (price === 'free' || price === 'paid') out.price = price;
+  const lang = one('lang');
+  if (lang === 'vi' || lang === 'en') out.lang = lang;
   const sort = one('sort');
   if (sort && (SORTS as string[]).includes(sort) && (sort !== 'relevance' || out.q)) out.sort = sort as CatalogSort;
   const page = Number(one('page'));
@@ -111,10 +128,11 @@ export function catalogHref(base: string, params: CatalogParams, patch: Partial<
   const next: CatalogParams = { ...params, ...patch, page: patch.page ?? 1 };
   const sp = new URLSearchParams();
   if (next.q) sp.set('q', next.q);
-  if (next.level) sp.set('level', next.level);
+  if (next.level?.length) sp.set('level', next.level.join(','));
   if (next.price) sp.set('price', next.price);
+  if (next.lang) sp.set('lang', next.lang);
   if (next.sort && next.sort !== defaultSort(next.q) && (next.sort !== 'relevance' || next.q)) sp.set('sort', next.sort);
   if (next.page > 1) sp.set('page', String(next.page));
-  const s = sp.toString();
+  const s = sp.toString().replaceAll('%2C', ',');
   return s ? `${base}?${s}` : base;
 }

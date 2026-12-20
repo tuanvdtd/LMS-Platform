@@ -1,50 +1,52 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useId, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Hash, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { CourseThumb } from '@/components/shared/course-thumb';
+import { Highlighted } from '@/components/shared/highlighted';
 import { Skeleton } from '@/components/ui/skeleton';
 import { topicHref } from '@/lib/category-links';
-import { highlight } from '@/lib/search-highlight';
 import { searchCourses, suggestTopics } from '@/lib/api/catalog-client';
 import type { CourseCard, CourseList } from '@/types/catalog';
 import type { Ref } from '@/types/instructor-course';
 
 const SKELETON_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2'] as const;
 
-function Highlighted({ text, q }: { text: string; q: string }) {
-  return highlight(text, q).map((p, i) =>
-    p.hit ? (
-      <mark key={i} className="bg-transparent text-primary">
-        {p.text}
-      </mark>
-    ) : (
-      <span key={i}>{p.text}</span>
-    ),
+type Props = {
+  className?: string;
+  leading?: React.ReactNode; // nút gắn trong ô, trước icon kính lúp
+  autoFocus?: boolean;
+  onSubmitted?: () => void;
+};
+
+// useSearchParams cần Suspense để các trang tĩnh vẫn dựng sẵn được header.
+export function CourseSearch(props: Props) {
+  return (
+    <Suspense fallback={<SearchBox {...props} initial="" />}>
+      <SyncedSearch {...props} />
+    </Suspense>
   );
+}
+
+// Ở trang kết quả, ô tìm hiện đúng từ khoá trên URL, kể cả khi tải lại trang hoặc bấm quay lại.
+function SyncedSearch(props: Props) {
+  const onResults = usePathname() === '/courses';
+  const q = useSearchParams().get('q')?.trim() ?? '';
+  const initial = onResults ? q : '';
+  return <SearchBox key={initial} {...props} initial={initial} />;
 }
 
 // Ô tìm khoá trên header: gõ ≥ 2 ký tự → debounce 250ms gọi song song /courses?q=&limit=6 và tối đa 3 chủ đề,
 // huỷ request cũ khi gõ tiếp. Mặc định không chọn dòng nào để Enter vẫn đi /courses?q=;
 // ↑↓ đi qua chủ đề, khoá rồi tới dòng "Xem tất cả".
-export function CourseSearch({
-  className = 'flex',
-  autoFocus,
-  leading,
-  onSubmitted,
-}: {
-  className?: string;
-  leading?: React.ReactNode; // nút gắn trong ô, trước icon kính lúp
-  autoFocus?: boolean;
-  onSubmitted?: () => void;
-}) {
+function SearchBox({ className = 'flex', autoFocus, leading, onSubmitted, initial }: Props & { initial: string }) {
   const listId = useId();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initial);
   const [result, setResult] = useState<{ courses: CourseList; topics: Ref[] } | null>(null); // null = đang tải cho term hiện tại
   const [error, setError] = useState(false);
   const [active, setActive] = useState(-1);

@@ -22,10 +22,16 @@ export async function fetchJson<T>(path: string): Promise<T | null> {
   }
 }
 
-export async function listCourses(p: CatalogParams & { category?: string; topic?: string; limit?: number }) {
+export async function listCourses(p: CatalogParams & { category?: string; topic?: string; limit?: number; facets?: true }) {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(p)) if (v !== undefined && v !== '') sp.set(k, String(v));
   return fetchJson<CourseList>(`/courses?${sp}`);
+}
+
+// Chủ đề khớp từ khoá ở trang kết quả tìm kiếm. Chỉ là phần thêm nên lỗi thì bỏ qua (đã ghi Sentry).
+export async function matchTopics(q: string) {
+  const sp = new URLSearchParams({ q: q.slice(0, 50), limit: '3', withCourses: 'true' });
+  return (await fetchJson<{ id: string; slug: string; name: string }[]>(`/topics?${sp}`).catch(() => null)) ?? [];
 }
 
 export async function getCourse(slug: string) {

@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Clock, CodeXml, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, CodeXml, Signal, Star, Users } from 'lucide-react';
 import { CoursePrice } from '@/components/shared/course-price';
 import { CourseThumb } from '@/components/shared/course-thumb';
+import { Highlighted } from '@/components/shared/highlighted';
 import { cn } from '@/lib/utils';
 import { formatHoursMinutes, type CourseCard } from '@/types/catalog';
 import { SKILL_LEVEL_LABEL } from '@/types/instructor-course';
@@ -104,7 +105,9 @@ export function CatalogCourseCard({ course, hideInstructor, note }: { course: Co
 }
 
 // Hàng ngang cho trang danh sách có cột bộ lọc: ảnh lớn trái, phụ đề, dữ kiện đầy đủ, giá bên phải.
-export function CourseListRow({ course }: { course: CourseCard }) {
+// q: từ khoá đang tìm, tô phần khớp trong tên và phụ đề.
+export function CourseListRow({ course, q }: { course: CourseCard; q?: string }) {
+  const text = (s: string) => (q ? <Highlighted text={s} q={q} /> : s);
   return (
     <Link href={`/course/${course.slug}`} className="group card-interactive flex gap-3 p-3 sm:gap-5 sm:p-4">
       <CourseThumb
@@ -113,14 +116,20 @@ export function CourseListRow({ course }: { course: CourseCard }) {
         className="w-28 self-start rounded-md sm:w-48 sm:rounded-lg lg:w-56"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-1.5">
-        <h3 className="line-clamp-2 text-sm leading-snug font-bold text-balance text-foreground sm:text-lg">{course.title}</h3>
-        {course.subtitle && <p className="text-sm text-pretty text-muted-foreground max-sm:hidden sm:line-clamp-2">{course.subtitle}</p>}
+        <h3 className="line-clamp-2 text-sm leading-snug font-bold text-balance text-foreground sm:text-lg">{text(course.title)}</h3>
+        {course.subtitle && <p className="text-sm text-pretty text-muted-foreground max-sm:hidden sm:line-clamp-2">{text(course.subtitle)}</p>}
         <p className="truncate text-xs text-foreground/80 sm:text-sm">
           {course.instructor.name}
-          {course.level && <span className="text-muted-foreground max-sm:hidden"> · {SKILL_LEVEL_LABEL[course.level]}</span>}
+          {course.level && <span className="text-muted-foreground sm:hidden"> · {SKILL_LEVEL_LABEL[course.level]}</span>}
         </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 sm:pt-1">
           <CourseRating course={course} />
+          {course.level && (
+            <span className="flex items-center gap-1 text-xs text-muted-foreground max-sm:hidden">
+              <Signal className="size-3.5" aria-hidden />
+              {SKILL_LEVEL_LABEL[course.level]}
+            </span>
+          )}
           <CourseMeasured course={course} withLectures className="max-sm:hidden" />
         </div>
         <div className="mt-auto flex sm:hidden">
@@ -128,7 +137,15 @@ export function CourseListRow({ course }: { course: CourseCard }) {
         </div>
       </div>
       <div className="hidden shrink-0 flex-col items-end justify-between gap-3 sm:flex">
-        <CoursePrice courseId={course.id} priceAmount={course.priceAmount} className="text-lg" />
+        <div className="flex flex-col items-end gap-1">
+          <CoursePrice courseId={course.id} priceAmount={course.priceAmount} className="text-lg" />
+          {course.enrollmentCount > 0 && (
+            <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+              <Users className="size-3.5" aria-hidden />
+              {course.enrollmentCount.toLocaleString('vi-VN')} học viên
+            </span>
+          )}
+        </div>
         <Arrow />
       </div>
     </Link>

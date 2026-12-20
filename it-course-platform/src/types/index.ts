@@ -147,12 +147,14 @@ export interface TopicLink {
   id: string;
   slug: string;
   name: string;
+  courseCount: number;
 }
 
 export interface SubcategoryNode {
   id: string;
   slug: string;
   name: string;
+  courseCount: number;
   topics: TopicLink[];
 }
 
@@ -160,5 +162,6 @@ export interface CategoryNode {
   id: string;
   slug: string;
   name: string;
+  courseCount: number;
   children: SubcategoryNode[];
 }
