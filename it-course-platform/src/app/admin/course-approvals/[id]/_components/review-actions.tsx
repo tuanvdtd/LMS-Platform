@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import axios from 'axios';
-import { CircleCheck, CircleX, Copyright, EyeOff, Lock, ShieldAlert } from 'lucide-react';
+import { CircleCheck, CircleX, Copyright, Eye, EyeOff, Lock, ShieldAlert, UserRoundCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -15,10 +15,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { approveCourse, getApproval, listApprovals, rejectCourse } from '@/lib/api/course-approvals';
+import { approveCourse, claimApproval, getApproval, listApprovals, rejectCourse, unclaimApproval } from '@/lib/api/course-approvals';
+import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import type { AdminApprovalDetail } from '@/types/course-approval';
 import { formatPrice } from '@/types/instructor-course';
+import { ClaimBadge } from '../../_components/claim-badge';
 import { isReviewable } from './curriculum-review';
 import { NextPending } from '../../../_components/queue';
 import { type Check, CheckList, fmtDateTime, RejectDialog, ReviewStatusBadge, Spinner } from '../../../_components/review-ui';
@@ -73,15 +75,19 @@ export function ReviewActions({
   onChange: (d: AdminApprovalDetail) => void;
 }) {
   const { approval, course } = detail;
-  const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
+  const [busy, setBusy] = useState<'approve' | 'reject' | 'claim' | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const pending = approval.status === 'pending';
+  const { data: session } = authClient.useSession();
+  const { claim } = approval;
+  const mine = !!claim && claim.user.id === session?.user.id;
+  const heldBy = claim && session && !mine ? `${claim.user.name} đang duyệt khoá học này từ ${fmtDateTime(claim.at)}.` : null;
   const checks = courseChecks(detail);
   const warnings = checks.filter((c) => !c.ok).map((c) => c.label);
   const unseen = detail.sections.flatMap((s) => s.items).filter((i) => isReviewable(i, detail.quizzes) && !viewed.has(i.id)).length;
 
-  async function run(kind: 'approve' | 'reject', action: () => Promise<AdminApprovalDetail>, done: string) {
+  async function run(kind: 'approve' | 'reject' | 'claim', action: () => Promise<AdminApprovalDetail>, done: string) {
     setBusy(kind);
     try {
       onChange(await action());
@@ -91,8 +97,8 @@ export function ReviewActions({
     } catch (e) {
       const data = axios.isAxiosError(e) ? e.response?.data : undefined;
       toast.error(data?.message ?? 'Thao tác thất bại, vui lòng thử lại');
-      // 409 ALREADY_REVIEWED: người khác đã xử lý → đóng hộp thoại, tải lại để thấy kết quả.
-      if (data?.code === 'ALREADY_REVIEWED') {
+      // Người khác vừa xử lý hoặc vừa nhận trước → đóng hộp thoại, tải lại để thấy kết quả.
+      if (data?.code === 'ALREADY_REVIEWED' || data?.code === 'ALREADY_CLAIMED') {
         setConfirmOpen(false);
         setRejectOpen(false);
         getApproval(approval.id).then(onChange, () => undefined);
@@ -112,6 +118,35 @@ export function ReviewActions({
       </header>
 
       <div className="flex flex-col gap-5 p-5">
+        {pending && session && (
+          <div className="flex flex-col gap-2">
+            {mine ? (
+              <div className="flex items-center justify-between gap-2">
+                <ClaimBadge claim={claim} mine />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={!!busy}
+                  onClick={() => run('claim', () => unclaimApproval(approval.id).then(() => getApproval(approval.id)), 'Đã bỏ nhận duyệt')}
+                >
+                  Bỏ nhận
+                </Button>
+              </div>
+            ) : heldBy ? (
+              <p className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-soft p-3 text-warning">
+                <Eye className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {heldBy}
+              </p>
+            ) : (
+              <Button variant="outline" disabled={!!busy} onClick={() => run('claim', () => claimApproval(approval.id), 'Đã nhận duyệt khoá học')}>
+                {busy === 'claim' ? <Spinner /> : <UserRoundCheck data-icon="inline-start" />}
+                Nhận duyệt
+              </Button>
+            )}
+          </div>
+        )}
+        {!pending && <Outcome detail={detail} />}
+
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">Giá bán</p>
           <p className="text-2xl font-extrabold text-foreground tabular-nums">{formatPrice(course.priceAmount)}</p>
@@ -157,10 +192,7 @@ export function ReviewActions({
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
-            <Outcome detail={detail} />
-            <NextPending fetchPage={listApprovals} current={approval.id} hrefOf={(id) => `/admin/course-approvals/${id}`} />
-          </div>
+          <NextPending fetchPage={listApprovals} current={approval.id} hrefOf={(id) => `/admin/course-approvals/${id}`} />
         )}
       </div>
 
@@ -172,6 +204,12 @@ export function ReviewActions({
               Khoá học được xuất bản ngay và giá {formatPrice(course.priceAmount)} không thể thay đổi. Giảng viên sẽ nhận được thông báo.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {heldBy && (
+            <p className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-soft p-3 text-sm text-warning">
+              <Eye className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {heldBy}
+            </p>
+          )}
           {warnings.length > 0 && (
             <div className="flex flex-col gap-1 rounded-lg border border-warning-border bg-warning-soft p-3 text-sm text-warning">
               <p className="font-semibold">Còn {warnings.length} mục cần xem:</p>
@@ -202,7 +240,7 @@ export function ReviewActions({
         open={rejectOpen}
         onOpenChange={setRejectOpen}
         title="Từ chối khoá học"
-        description="Lý do này được gửi đến giảng viên để chỉnh sửa và gửi duyệt lại."
+        description={[heldBy, 'Lý do này được gửi đến giảng viên để chỉnh sửa và gửi duyệt lại.'].filter(Boolean).join(' ')}
         presets={PRESETS}
         max={REASON_MAX}
         busy={busy === 'reject'}

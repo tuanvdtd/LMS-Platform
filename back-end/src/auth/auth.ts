@@ -107,13 +107,19 @@ export function createAuth(
         // Admin mời moderator = reset password với redirectTo ?invite=1. url đã mã hoá
         // callbackURL nên phải parse, không tìm chuỗi thô được. Kiểm thêm role: endpoint
         // reset là public, ai cũng gửi được ?invite=1 để học viên nhận mail "lời mời" giả.
+        const row = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { role: true, moderatorProfile: { select: { contactEmail: true } } },
+        });
         const invite =
+          isStaff(row?.role) &&
           !!new URL(url).searchParams
             .get('callbackURL')
-            ?.includes('invite=1') && (await staffUser(user.id));
-        void (invite
-          ? mail.sendStaffInvite(user.email, url)
-          : mail.sendResetPassword(user.email, url));
+            ?.includes('invite=1');
+        const contact = row?.moderatorProfile?.contactEmail;
+        if (invite) void mail.sendStaffInvite(contact ?? user.email, url, user.email);
+        else if (contact) void mail.sendResetPassword(contact, url, user.email);
+        else void mail.sendResetPassword(user.email, url);
       },
     },
     emailVerification: {

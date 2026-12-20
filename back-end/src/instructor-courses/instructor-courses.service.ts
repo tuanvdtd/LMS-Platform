@@ -132,13 +132,13 @@ export class InstructorCoursesService {
     return rows.map((r) => r.id);
   }
 
-  async detail(id: string, instructorId: string) {
-    return this.present(await this.assertOwned(id, instructorId));
+  async detail(id: string, instructorId: string, db: Prisma.TransactionClient = this.prisma) {
+    return this.present(await this.assertOwned(id, instructorId, db), db);
   }
 
   // Dạng trả về của một khoá (giảng viên + admin duyệt dùng chung).
-  async present(course: CourseRow) {
-    const stats = await this.lectureStats([course.id]);
+  async present(course: CourseRow, db: Prisma.TransactionClient = this.prisma) {
+    const stats = await this.lectureStats([course.id], db);
     const { topics, approvals, ...rest } = course;
     return {
       ...rest,
@@ -168,6 +168,7 @@ export class InstructorCoursesService {
 
     await this.prisma.$transaction(
       async (tx) => {
+        await this.lockEditable(tx, id);
         // updatedAt gán tay: PATCH chỉ đổi topic cũng phải đẩy khoá lên đầu danh sách.
         await tx.course.update({ where: { id }, data: { ...fields, updatedAt: new Date() } });
         if (topics === undefined) return;
@@ -205,9 +206,9 @@ export class InstructorCoursesService {
 
   // Không phải chủ khoá cũng trả 404 để không lộ khoá của người khác.
   // Module curriculum dùng lại.
-  async assertOwned(id: string, instructorId: string): Promise<CourseRow> {
+  async assertOwned(id: string, instructorId: string, db: Prisma.TransactionClient = this.prisma): Promise<CourseRow> {
     const course = isGuid(id)
-      ? await this.prisma.course.findFirst({ where: { id, instructorId }, select: COURSE_SELECT })
+      ? await db.course.findFirst({ where: { id, instructorId }, select: COURSE_SELECT })
       : null;
     if (!course) throw new NotFoundException();
     return course;
@@ -218,6 +219,21 @@ export class InstructorCoursesService {
     const course = await this.assertOwned(id, instructorId);
     if (course.status === 'in_review') throw courseLocked();
     return course;
+  }
+
+  // Gọi đầu transaction ghi: gửi duyệt có thể chen vào sau assertEditable, nên khoá dòng rồi đọc lại trạng thái.
+  async lockEditable(tx: Prisma.TransactionClient, id: string): Promise<void> {
+    const [row] = await tx.$queryRaw<{ status: CourseStatus }[]>`
+      SELECT status::text AS status FROM courses WHERE id = ${id}::uuid FOR UPDATE`;
+    if (!row) throw new NotFoundException();
+    if (row.status === 'in_review') throw courseLocked();
+  }
+
+  private writeEditable(id: string, data: Prisma.CourseUpdateInput) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockEditable(tx, id);
+      await tx.course.update({ where: { id }, data: { ...data, updatedAt: new Date() } });
+    }, TX_OPTIONS);
   }
 
   // Đặt giá: luật nằm ở priceChangeProblem().
@@ -259,10 +275,7 @@ export class InstructorCoursesService {
       await this.storage.delete('public', key);
       throw validationError([{ path: ['key'], message: problem }]);
     }
-    await this.prisma.course.update({
-      where: { id },
-      data: { thumbnailUrl: this.storage.publicUrl(key), updatedAt: new Date() },
-    });
+    await this.writeEditable(id, { thumbnailUrl: this.storage.publicUrl(key) });
     await this.dropOldPublic(id, { thumbnailUrl: course.thumbnailUrl }, key);
     return this.detail(id, instructorId);
   }
@@ -278,17 +291,14 @@ export class InstructorCoursesService {
       await this.storage.delete('public', key);
       throw validationError([{ path: ['key'], message: problem }]);
     }
-    await this.prisma.course.update({
-      where: { id },
-      data: { promoVideoUrl: this.storage.publicUrl(key), updatedAt: new Date() },
-    });
+    await this.writeEditable(id, { promoVideoUrl: this.storage.publicUrl(key) });
     await this.dropOldPublic(id, { promoVideoUrl: course.promoVideoUrl }, key);
     return this.detail(id, instructorId);
   }
 
   async removePromoVideo(id: string, instructorId: string) {
     const course = await this.assertEditable(id, instructorId);
-    await this.prisma.course.update({ where: { id }, data: { promoVideoUrl: null, updatedAt: new Date() } });
+    await this.writeEditable(id, { promoVideoUrl: null });
     await this.dropOldPublic(id, { promoVideoUrl: course.promoVideoUrl }, null);
     return this.detail(id, instructorId);
   }
@@ -308,16 +318,19 @@ export class InstructorCoursesService {
   }
 
   // groupBy không group theo videoAsset.status được → đếm video đang xử lý / lỗi bằng query riêng.
-  private async lectureStats(courseIds: string[]): Promise<Map<string, LectureStats>> {
+  private async lectureStats(
+    courseIds: string[],
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<Map<string, LectureStats>> {
     const published = { courseId: { in: courseIds }, type: 'lecture' as const, isPublished: true };
     const [rows, pending] = await Promise.all([
-      this.prisma.curriculumItem.groupBy({
+      db.curriculumItem.groupBy({
         by: ['courseId', 'lectureKind'],
         where: published,
         _count: { _all: true },
         _sum: { durationSec: true },
       }),
-      this.prisma.curriculumItem.findMany({
+      db.curriculumItem.findMany({
         where: { ...published, lectureKind: 'video', videoAsset: { status: { in: ['processing', 'failed'] } } },
         select: { courseId: true, videoAsset: { select: { status: true } } },
       }),

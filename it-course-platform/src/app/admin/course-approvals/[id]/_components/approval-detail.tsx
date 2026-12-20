@@ -7,11 +7,13 @@ import { History, ImageOff } from 'lucide-react';
 import { PausingVideo } from '@/components/shared/pausing-video';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getApproval } from '@/lib/api/course-approvals';
+import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import type { AdminApprovalDetail } from '@/types/course-approval';
 import { LANGUAGE_LABEL, SKILL_LEVEL_LABEL } from '@/types/instructor-course';
 import { QueueMessage } from '../../../_components/queue';
 import { BackLink, fmtDate, fmtDateTime, Panel, ReviewStatusBadge } from '../../../_components/review-ui';
+import { ClaimBadge } from '../../_components/claim-badge';
 import { CurriculumReview } from './curriculum-review';
 import { ReviewActions } from './review-actions';
 
@@ -40,6 +42,7 @@ function BulletList({ title, items }: { title: string; items: string[] }) {
 // Trang duyệt khoá: header khoá → nội dung (mô tả, giáo trình) bên trái, cột Quyết định dính bên phải.
 export function ApprovalDetail() {
   const { id } = useParams<{ id: string }>();
+  const { data: session } = authClient.useSession();
   const [detail, setDetail] = useState<AdminApprovalDetail | null>(null);
   const [loadError, setLoadError] = useState<'notFound' | 'failed' | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -119,6 +122,7 @@ export function ApprovalDetail() {
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <ReviewStatusBadge status={approval.status} />
+            {approval.claim && session && <ClaimBadge claim={approval.claim} mine={approval.claim.user.id === session.user.id} />}
             <span className="text-xs text-muted-foreground tabular-nums">
               {history.length === 0 ? 'Lần gửi đầu tiên' : `Lần gửi thứ ${history.length + 1}`} · gửi {fmtDateTime(approval.createdAt)}
             </span>

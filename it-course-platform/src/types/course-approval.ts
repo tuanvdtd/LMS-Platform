@@ -4,9 +4,13 @@ import type { ApprovalStatus, CourseDetail } from './instructor-course';
 // Khớp API admin back-end/src/course-approvals.
 type Person = { id: string; name: string; email: string };
 
+// Người đang xem để duyệt; null khi chưa ai nhận, đã quá hạn hoặc yêu cầu đã xử lý.
+export type ApprovalClaim = { user: { id: string; name: string }; at: string };
+
 export interface AdminApprovalRow {
   id: string;
   status: ApprovalStatus;
+  claim: ApprovalClaim | null;
   createdAt: string;
   reviewedAt: string | null;
   course: {
@@ -34,7 +38,7 @@ export interface ApprovalRecord {
 }
 
 export interface AdminApprovalDetail {
-  approval: ApprovalRecord;
+  approval: ApprovalRecord & { claim: ApprovalClaim | null };
   course: CourseDetail;
   sections: CurriculumSection[];
   quizzes: Record<string, QuizDetail>; // theo itemId

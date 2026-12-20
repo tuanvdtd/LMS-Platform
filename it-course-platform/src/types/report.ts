@@ -47,6 +47,7 @@ export type ReportTargetDetail = {
     status: string;
     removedReason: string | null;
     removedAt: string | null;
+    approvedBy: { id: string; name: string; at: string } | null; // lần duyệt gần nhất; bài viết luôn null
     author: { id: string; name: string; email: string; locked: boolean; staff: boolean; createdAt: string; record: AuthorRecord | null } | null;
   };
   reports: { id: string; reason: ReportReason; detail: string | null; createdAt: string; reporter: { id: string; name: string } }[];

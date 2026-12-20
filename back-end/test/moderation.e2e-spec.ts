@@ -180,6 +180,9 @@ describe('Kiểm duyệt (e2e)', () => {
         data: { instructorId: teacher.id, title: 'E2E hàng đợi', slug: `e2e-mod-${randomUUID()}`, categoryId: category.id, status: 'published', publishedAt: new Date() },
       });
       c2Id = c2.id;
+      await prisma.courseApproval.create({
+        data: { courseId: c2.id, submittedById: teacher.id, status: 'approved', reviewedById: admin.id, reviewedAt: new Date() },
+      });
       const [u1, u2] = await Promise.all([makeUser(), makeUser()]);
       for (const u of [u1, u2]) await call('post', '/api/reports', u.cookie).send({ targetType: 'course', targetId: c2.id, reason: 'spam' }).expect(201);
       type Row = { targetId: string; reportCount: number; lastReportedAt: string };
@@ -202,6 +205,7 @@ describe('Kiểm duyệt (e2e)', () => {
       const d = await call('get', `/api/admin/reports/course/${c2.id}`, admin.cookie).expect(200);
       expect(d.body.reports).toHaveLength(2);
       expect(d.body.target.author).toMatchObject({ id: teacher.id, locked: false, staff: false });
+      expect(d.body.target.approvedBy).toMatchObject({ id: admin.id, at: expect.any(String) });
     });
 
     it('tab Đã gỡ liệt kê khoá đang bị gỡ', async () => {

@@ -37,11 +37,13 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
   let rootB: Root;
   let approvalA: string; // khoá thuộc danh mục A
   let approvalB: string; // khoá thuộc danh mục B
-  const modEmail = randomEmail();
+  const username = `e2e-${randomUUID().slice(0, 8)}`;
+  const modEmail = `${username}@staff.aolumi`;
+  let contactEmail: string; // trùng email tài khoản học viên đang có
   let modId: string;
   let mod: string; // cookie moderator
 
-  const call = (method: 'get' | 'post' | 'put', path: string, cookie?: string) => {
+  const call = (method: 'get' | 'post' | 'put' | 'delete', path: string, cookie?: string) => {
     const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
     return cookie ? r.set('Cookie', cookie) : r;
   };
@@ -94,6 +96,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
       makeUser('student,instructor'),
       makeUser(),
     ]);
+    contactEmail = (await prisma.user.findUniqueOrThrow({ where: { id: student.id } })).email;
     const roots = await prisma.category.findMany({
       where: { parentId: null, children: { some: {} } },
       orderBy: { position: 'asc' },
@@ -114,7 +117,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
   }, 120_000);
 
   describe('admin tạo moderator', () => {
-    const body = () => ({ name: 'Kiểm duyệt A', email: modEmail, categoryIds: [rootA.id] });
+    const body = () => ({ name: 'Kiểm duyệt A', username, contactEmail, categoryIds: [rootA.id] });
 
     it('học viên gọi → 403', () => call('post', '/api/admin/moderators', student.cookie).send(body()).expect(403));
 
@@ -136,23 +139,37 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
 
     it('tạo → 201, gửi mail mời', async () => {
       const res = await call('post', '/api/admin/moderators', admin.cookie)
-        .send({ ...body(), email: modEmail.toUpperCase() })
+        .send({ ...body(), username: username.toUpperCase() })
         .expect(201);
       modId = res.body.id;
       expect(res.body).toMatchObject({
         name: 'Kiểm duyệt A',
         email: modEmail,
+        contactEmail,
         status: 'active',
         categories: [{ id: rootA.id, name: expect.any(String) }],
         reviewedCount: 0,
       });
-      await inviteUrl(modEmail);
-      expect(mail.sendResetPassword).not.toHaveBeenCalledWith(modEmail, expect.any(String));
+      await inviteUrl(contactEmail);
+      expect(mail.sendStaffInvite).toHaveBeenLastCalledWith(contactEmail, expect.any(String), modEmail);
+      expect(mail.sendResetPassword).not.toHaveBeenCalled();
     });
 
-    it('trùng email → 409 EMAIL_TAKEN', async () => {
+    it('tên đăng nhập sai quy tắc → 400 theo trường', async () => {
+      for (const bad of ['ab', 'lan nguyen', 'lan@gmail.com', '.lan', 'lan..a', 'lân']) {
+        const res = await call('post', '/api/admin/moderators', admin.cookie).send({ ...body(), username: bad }).expect(400);
+        expect(res.body.errors[0].path).toEqual(['username']);
+      }
+    });
+
+    it('tài khoản học viên dùng cùng email vẫn dùng bình thường', async () => {
+      await call('get', '/api/cart', student.cookie).expect(200);
+      await signIn(contactEmail, PASSWORD).expect(200);
+    });
+
+    it('trùng tên đăng nhập → 409 USERNAME_TAKEN', async () => {
       const res = await call('post', '/api/admin/moderators', admin.cookie).send(body()).expect(409);
-      expect(res.body.code).toBe('EMAIL_TAKEN');
+      expect(res.body.code).toBe('USERNAME_TAKEN');
     });
 
     it('list có moderator vừa tạo', async () => {
@@ -161,7 +178,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
     });
 
     it('link mời → đặt mật khẩu → đăng nhập được', async () => {
-      const url = new URL(await inviteUrl(modEmail));
+      const url = new URL(await inviteUrl(contactEmail));
       const redirect = await call('get', url.pathname + url.search).expect(302);
       const target = new URL(redirect.headers.location as string);
       expect(target.origin + target.pathname).toBe(`${FE_URL}/reset-password`);
@@ -199,6 +216,26 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
       for (const item of res.body.items) expect(item.course.category.parent.id).toBe(rootA.id);
     });
 
+    it('nhận duyệt: ngoài danh mục → 404; nhận rồi thì admin thấy và không nhận chồng được; quá 24 giờ thì nhận lại được', async () => {
+      const path = `/api/admin/course-approvals/${approvalA}/claim`;
+      await call('post', `/api/admin/course-approvals/${approvalB}/claim`, mod).expect(404);
+      const mine = await call('post', path, mod).expect(200);
+      expect(mine.body.approval.claim).toMatchObject({ user: { id: modId, name: 'Kiểm duyệt A' } });
+      const seen = await call('get', `/api/admin/course-approvals/${approvalA}`, admin.cookie).expect(200);
+      expect(seen.body.approval.claim.user.id).toBe(modId);
+      expect((await call('post', path, admin.cookie).expect(409)).body.code).toBe('ALREADY_CLAIMED');
+
+      await call('delete', path, admin.cookie).expect(204);
+      expect((await prisma.courseApproval.findUniqueOrThrow({ where: { id: approvalA } })).claimedById).toBe(modId);
+
+      await prisma.courseApproval.update({ where: { id: approvalA }, data: { claimedAt: new Date(Date.now() - 25 * 3600 * 1000) } });
+      const stale = await call('get', `/api/admin/course-approvals/${approvalA}`, mod).expect(200);
+      expect(stale.body.approval.claim).toBeNull();
+      await call('post', path, admin.cookie).expect(200);
+      await call('delete', path, admin.cookie).expect(204);
+      expect((await prisma.courseApproval.findUniqueOrThrow({ where: { id: approvalA } })).claimedById).toBeNull();
+    });
+
     it('detail / duyệt khoá ngoài danh mục → 404', async () => {
       await call('get', `/api/admin/course-approvals/${approvalB}`, mod).expect(404);
       await call('post', `/api/admin/course-approvals/${approvalB}/approve`, mod).expect(404);
@@ -208,7 +245,8 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
 
     it('duyệt khoá trong danh mục → 200', async () => {
       const res = await call('post', `/api/admin/course-approvals/${approvalA}/approve`, mod).expect(200);
-      expect(res.body.approval).toMatchObject({ status: 'approved', reviewedBy: { id: modId } });
+      expect(res.body.approval).toMatchObject({ status: 'approved', reviewedBy: { id: modId }, claim: null });
+      expect((await call('post', `/api/admin/course-approvals/${approvalA}/claim`, mod).expect(409)).body.code).toBe('ALREADY_REVIEWED');
     });
 
     it('admin vẫn thấy khoá mọi danh mục', () =>
@@ -223,16 +261,29 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
       await call('get', `/api/admin/course-approvals/${approvalA}`, mod).expect(404);
     });
 
+    it('gỡ danh mục → nhả khoá học đang nhận thuộc danh mục đó, giữ khoá thuộc danh mục còn lại', async () => {
+      const path = `/api/admin/moderators/${modId}/categories`;
+      const claimedBy = async () => (await prisma.courseApproval.findUniqueOrThrow({ where: { id: approvalB } })).claimedById;
+      await call('post', `/api/admin/course-approvals/${approvalB}/claim`, mod).expect(200);
+      await call('put', path, admin.cookie).send({ categoryIds: [rootA.id, rootB.id] }).expect(200);
+      expect(await claimedBy()).toBe(modId);
+      await call('put', path, admin.cookie).send({ categoryIds: [rootA.id] }).expect(200);
+      expect(await claimedBy()).toBeNull();
+      await call('put', path, admin.cookie).send({ categoryIds: [rootB.id] }).expect(200);
+    });
+
     it('id không phải moderator → 404', () =>
       call('put', `/api/admin/moderators/${admin.id}/categories`, admin.cookie).send({ categoryIds: [] }).expect(404));
   });
 
   describe('khoá / mở khoá / gửi lại mời', () => {
-    it('khoá → mất session, không đăng nhập được', async () => {
+    it('khoá → mất session, không đăng nhập được, nhả khoá học đang nhận', async () => {
+      await call('post', `/api/admin/course-approvals/${approvalB}/claim`, mod).expect(200);
       const res = await call('post', `/api/admin/moderators/${modId}/lock`, admin.cookie).expect(200);
       expect(res.body.status).toBe('locked');
       await call('get', '/api/me', mod).expect(401);
       expect((await signIn(modEmail, NEW_PASSWORD).expect(403)).body.code).toBe('BANNED_USER');
+      expect((await prisma.courseApproval.findUniqueOrThrow({ where: { id: approvalB } })).claimedById).toBeNull();
     });
 
     it('mở khoá → đăng nhập lại được', async () => {
@@ -243,7 +294,25 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
 
     it('gửi lại mail mời → 204', async () => {
       await call('post', `/api/admin/moderators/${modId}/resend-invite`, admin.cookie).expect(204);
-      await inviteUrl(modEmail, 2);
+      await inviteUrl(contactEmail, 2);
+    });
+
+    it('quên mật khẩu: tên đăng nhập → thư về email liên hệ; email cá nhân → tài khoản cá nhân', async () => {
+      const forgot = (email: string) => call('post', '/api/auth/request-password-reset').send({ email, redirectTo: `${FE_URL}/reset-password` }).expect(200);
+      await forgot(modEmail);
+      await vi.waitFor(() => expect(mail.sendResetPassword).toHaveBeenLastCalledWith(contactEmail, expect.any(String), modEmail));
+      await forgot(contactEmail);
+      await vi.waitFor(() => expect(mail.sendResetPassword).toHaveBeenLastCalledWith(contactEmail, expect.any(String)));
+    });
+
+    it('đổi email liên hệ → thư mời sau đó tới địa chỉ mới; học viên gọi → 403', async () => {
+      const path = `/api/admin/moderators/${modId}/contact-email`;
+      const next = randomEmail();
+      await call('put', path, student.cookie).send({ contactEmail: next }).expect(403);
+      const res = await call('put', path, admin.cookie).send({ contactEmail: next }).expect(200);
+      expect(res.body).toMatchObject({ email: modEmail, contactEmail: next });
+      await call('post', `/api/admin/moderators/${modId}/resend-invite`, admin.cookie).expect(204);
+      await inviteUrl(next);
     });
   });
 });

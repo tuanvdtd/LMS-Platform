@@ -28,11 +28,18 @@ describe('mail templates', () => {
 
   it('link có & vẫn là href hợp lệ', () => {
     const url = 'https://api.test/verify?token=a&callbackURL=%2F';
-    for (const mail of [verificationMail, resetPasswordMail, staffInviteMail]) {
-      expect(mail(url).html).toContain(
+    for (const mail of [verificationMail(url), resetPasswordMail(url), staffInviteMail(url, 'lan@staff.aolumi')]) {
+      expect(mail.html).toContain(
         'href="https://api.test/verify?token=a&amp;callbackURL=%2F"',
       );
     }
+  });
+
+  it('thư cho moderator ghi tên đăng nhập; thư đặt lại mật khẩu thường thì không', () => {
+    const login = 'lan@staff.aolumi';
+    expect(staffInviteMail('https://api.test', login).html).toContain(login);
+    expect(resetPasswordMail('https://api.test', login).html).toContain(login);
+    expect(resetPasswordMail('https://api.test').html).toContain('gắn với email này');
   });
 
   it('thư kết quả duyệt dẫn về đúng trang', () => {

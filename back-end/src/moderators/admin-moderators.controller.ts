@@ -4,8 +4,8 @@ import type { Request } from 'express';
 import type { AuthSession } from '../auth/auth.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
-import { createModeratorSchema, moderatorCategoriesSchema } from './moderators.schemas.js';
-import type { CreateModeratorInput, ModeratorCategoriesInput } from './moderators.schemas.js';
+import { contactEmailSchema, createModeratorSchema, moderatorCategoriesSchema } from './moderators.schemas.js';
+import type { ContactEmailInput, CreateModeratorInput, ModeratorCategoriesInput } from './moderators.schemas.js';
 import { ModeratorsService } from './moderators.service.js';
 
 type User = AuthSession['user'];
@@ -31,6 +31,11 @@ export class AdminModeratorsController {
     @Body(new ZodValidationPipe(moderatorCategoriesSchema)) body: ModeratorCategoriesInput,
   ) {
     return this.moderators.setCategories(id, body.categoryIds);
+  }
+
+  @Put(':id/contact-email')
+  setContactEmail(@Param('id') id: string, @Body(new ZodValidationPipe(contactEmailSchema)) body: ContactEmailInput) {
+    return this.moderators.setContactEmail(id, body.contactEmail);
   }
 
   @Post(':id/lock')

@@ -25,6 +25,8 @@ import {
 
 const SUBMITTABLE = ['draft', 'unpublished'] as const;
 const PAGE_SIZE = 20;
+// Checklist đọc lại cả khoá trong transaction, DB dev ~1-2s/query → 15s của TX_OPTIONS không đủ.
+const SUBMIT_TX = { ...TX_OPTIONS, timeout: 30_000 };
 const PERSON = { select: { id: true, name: true, email: true } } as const;
 const APPROVAL_SELECT = {
   id: true,
@@ -37,12 +39,25 @@ const APPROVAL_SELECT = {
   submittedBy: PERSON,
   reviewedBy: { select: { id: true, name: true } },
 } satisfies Prisma.CourseApprovalSelect;
+const CLAIM_TTL_MS = 24 * 3600 * 1000;
+const CLAIM_SELECT = { claimedAt: true, claimedBy: { select: { id: true, name: true } } } as const;
+type Claimable = { status: string; claimedAt: Date | null; claimedBy: { id: string; name: string } | null };
+
+// Lượt nhận hết hạn tính lúc đọc, không cần job dọn.
+function withClaim<T extends Claimable>({ claimedAt, claimedBy, ...row }: T) {
+  const live = row.status === 'pending' && claimedAt && claimedBy && claimedAt.getTime() > Date.now() - CLAIM_TTL_MS;
+  return { ...row, claim: live ? { user: claimedBy, at: claimedAt } : null };
+}
+
 const CATEGORY = { select: { id: true, name: true, parent: { select: { id: true, name: true } } } } as const;
 
 // null = admin, thấy tất cả. Mảng = id danh mục cấp 1 của moderator (khoá luôn gắn danh mục
 // cấp 2 nên so parentId). Mảng rỗng → `in: []` → không thấy gì.
 export type ReviewScope = string[] | null;
 const inScope = (scope: ReviewScope) => (scope ? { course: { category: { parentId: { in: scope } } } } : {});
+
+const alreadyReviewed = () =>
+  new ConflictException({ statusCode: 409, code: 'ALREADY_REVIEWED', message: 'Yêu cầu này đã được xử lý' });
 
 // Gửi duyệt (giảng viên) + hàng đợi duyệt (admin).
 @Injectable()
@@ -57,38 +72,41 @@ export class CourseApprovalsService {
   ) {}
 
   async submit(courseId: string, userId: string, note: string | null) {
-    const course = await this.courses.detail(courseId, userId);
-    if (!(SUBMITTABLE as readonly string[]).includes(course.status)) {
+    const { status } = await this.courses.assertOwned(courseId, userId);
+    if (!(SUBMITTABLE as readonly string[]).includes(status)) {
       throw courseLocked('Khoá học không ở trạng thái gửi duyệt được');
     }
-    const missing = course.checklist.flatMap((c) => c.missing);
-    if (missing.length) {
-      throw new BadRequestException({
-        statusCode: 400,
-        code: 'CHECKLIST_INCOMPLETE',
-        message: 'Khoá học chưa đủ điều kiện gửi duyệt',
-        missing,
-      });
-    }
-    // Đặt giá xong mới mất hồ sơ/TK là hiếm nhưng vẫn chặn: khoá trả phí phải trả tiền được cho giảng viên.
-    if (course.priceAmount > 0) {
-      const p = await this.prisma.instructorProfile.findUnique({ where: { userId }, select: { bankBin: true } });
-      if (!p) {
-        throw new ForbiddenException({ statusCode: 403, code: 'INSTRUCTOR_NOT_VERIFIED', message: 'Cần đăng ký giảng viên cao cấp' });
-      }
-      if (!p.bankBin) {
-        throw new BadRequestException({ statusCode: 400, code: 'PAYOUT_ACCOUNT_REQUIRED', message: 'Cần khai tài khoản ngân hàng' });
-      }
-    }
     await this.prisma.$transaction(async (tx) => {
-      // Có điều kiện trạng thái: bấm 2 lần song song thì lần sau count = 0.
+      // Khoá dòng trước khi tính checklist: sửa giáo trình ở tab khác không chen được vào giữa lúc kiểm và lúc ghi.
+      await this.courses.lockEditable(tx, courseId);
+      const course = await this.courses.detail(courseId, userId, tx);
+      const missing = course.checklist.flatMap((c) => c.missing);
+      if (missing.length) {
+        throw new BadRequestException({
+          statusCode: 400,
+          code: 'CHECKLIST_INCOMPLETE',
+          message: 'Khoá học chưa đủ điều kiện gửi duyệt',
+          missing,
+        });
+      }
+      // Đặt giá xong mới mất hồ sơ/TK là hiếm nhưng vẫn chặn: khoá trả phí phải trả tiền được cho giảng viên.
+      if (course.priceAmount > 0) {
+        const p = await tx.instructorProfile.findUnique({ where: { userId }, select: { bankBin: true } });
+        if (!p) {
+          throw new ForbiddenException({ statusCode: 403, code: 'INSTRUCTOR_NOT_VERIFIED', message: 'Cần đăng ký giảng viên cao cấp' });
+        }
+        if (!p.bankBin) {
+          throw new BadRequestException({ statusCode: 400, code: 'PAYOUT_ACCOUNT_REQUIRED', message: 'Cần khai tài khoản ngân hàng' });
+        }
+      }
+      // lockEditable chỉ loại in_review; khoá vừa được admin cho bán lại thì count = 0.
       const res = await tx.course.updateMany({
         where: { id: courseId, status: { in: [...SUBMITTABLE] } },
         data: { status: 'in_review', copyrightConfirmedAt: new Date(), updatedAt: new Date() },
       });
       if (res.count === 0) throw courseLocked();
       await tx.courseApproval.create({ data: { courseId, submittedById: userId, copyrightNote: note } });
-    }, TX_OPTIONS);
+    }, SUBMIT_TX);
     return this.courses.detail(courseId, userId);
   }
 
@@ -113,6 +131,7 @@ export class CourseApprovalsService {
           status: true,
           createdAt: true,
           reviewedAt: true,
+          ...CLAIM_SELECT,
           course: {
             select: { id: true, title: true, thumbnailUrl: true, priceAmount: true, instructor: PERSON, category: CATEGORY },
           },
@@ -120,13 +139,13 @@ export class CourseApprovalsService {
       }),
       this.prisma.courseApproval.count({ where }),
     ]);
-    return { items, total, page: q.page, pageSize: PAGE_SIZE };
+    return { items: items.map(withClaim), total, page: q.page, pageSize: PAGE_SIZE };
   }
 
   // Ngoài scope → 404 như không tồn tại.
   async detail(id: string, scope: ReviewScope) {
     const approval = isGuid(id)
-      ? await this.prisma.courseApproval.findFirst({ where: { id, ...inScope(scope) }, select: APPROVAL_SELECT })
+      ? await this.prisma.courseApproval.findFirst({ where: { id, ...inScope(scope) }, select: { ...APPROVAL_SELECT, ...CLAIM_SELECT } })
       : null;
     if (!approval) throw new NotFoundException();
     const row = await this.prisma.course.findUniqueOrThrow({ where: { id: approval.courseId }, select: COURSE_SELECT });
@@ -141,7 +160,7 @@ export class CourseApprovalsService {
       }),
     ]);
     return {
-      approval,
+      approval: withClaim(approval),
       course,
       sections,
       quizzes: Object.fromEntries(quizzes.map(({ itemId, ...q }) => [itemId, toDetail(q)])),
@@ -160,6 +179,42 @@ export class CourseApprovalsService {
         : null;
     if (!ex) throw new NotFoundException();
     return toExerciseDetail(ex);
+  }
+
+  // Chỉ để nhắc người khác: approve / reject không kiểm ai đang giữ.
+  async claim(id: string, userId: string, scope: ReviewScope) {
+    if (!isGuid(id)) throw new NotFoundException();
+    const { count } = await this.prisma.courseApproval.updateMany({
+      where: {
+        id,
+        status: 'pending',
+        ...inScope(scope),
+        OR: [{ claimedById: null }, { claimedById: userId }, { claimedAt: { lt: new Date(Date.now() - CLAIM_TTL_MS) } }],
+      },
+      data: { claimedById: userId, claimedAt: new Date() },
+    });
+    if (count === 0) {
+      const row = await this.prisma.courseApproval.findFirst({
+        where: { id, ...inScope(scope) },
+        select: { status: true, claimedBy: { select: { name: true } } },
+      });
+      if (!row) throw new NotFoundException();
+      if (row.status !== 'pending') throw alreadyReviewed();
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'ALREADY_CLAIMED',
+        message: `${row.claimedBy?.name ?? 'Người khác'} đang duyệt khoá học này`,
+      });
+    }
+    return this.detail(id, scope);
+  }
+
+  async unclaim(id: string, userId: string) {
+    if (!isGuid(id)) throw new NotFoundException();
+    await this.prisma.courseApproval.updateMany({
+      where: { id, claimedById: userId },
+      data: { claimedById: null, claimedAt: null },
+    });
   }
 
   approve(id: string, reviewerId: string, scope: ReviewScope) {
@@ -191,7 +246,7 @@ export class CourseApprovalsService {
       });
       if (!found) throw new NotFoundException();
       if (res.count === 0) {
-        throw new ConflictException({ statusCode: 409, code: 'ALREADY_REVIEWED', message: 'Yêu cầu này đã được xử lý' });
+        throw alreadyReviewed();
       }
       await tx.course.update({
         where: { id: found.courseId },

@@ -5,11 +5,13 @@ import { ChevronRight } from 'lucide-react';
 import { CourseThumb } from '@/components/shared/course-thumb';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listApprovals } from '@/lib/api/course-approvals';
+import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import type { AdminApprovalRow } from '@/types/course-approval';
 import { formatPrice } from '@/types/instructor-course';
 import { HEAD, PageHeader, QueueFooter, QueueMessage, QueueTabs, ROW, useQueue } from '../../_components/queue';
 import { fmtDate, WaitingChip } from '../../_components/review-ui';
+import { ClaimBadge } from './claim-badge';
 
 // Cột: khoá (ảnh + tên + danh mục) · giảng viên · giá · thời điểm · mũi tên.
 const COLS = 'md:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_7rem_8.5rem_1rem]';
@@ -23,12 +25,13 @@ const EMPTY = {
 export function ApprovalsView() {
   const q = useQueue(listApprovals);
   const { status, data } = q;
+  const { data: session } = authClient.useSession();
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Duyệt khoá học"
-        description="Kiểm tra nội dung, giá và cam kết bản quyền trước khi xuất bản. Người gửi và người duyệt luôn là hai người khác nhau."
+        description="Kiểm tra nội dung, giá và cam kết bản quyền trước khi xuất bản."
       />
 
       <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -54,7 +57,7 @@ export function ApprovalsView() {
             <ul className="divide-y">
               {data.items.map((row) => (
                 <li key={row.id}>
-                  <Row row={row} now={q.now} />
+                  <Row row={row} now={q.now} meId={session?.user.id} />
                 </li>
               ))}
             </ul>
@@ -66,7 +69,7 @@ export function ApprovalsView() {
   );
 }
 
-function Row({ row, now }: { row: AdminApprovalRow; now: number }) {
+function Row({ row, now, meId }: { row: AdminApprovalRow; now: number; meId: string | undefined }) {
   const { course } = row;
   const category = course.category ? [course.category.parent?.name, course.category.name].filter(Boolean).join(' › ') : 'Chưa chọn danh mục';
   return (
@@ -76,6 +79,11 @@ function Row({ row, now }: { row: AdminApprovalRow; now: number }) {
         <div className="min-w-0">
           <p className="line-clamp-2 text-sm font-semibold text-pretty text-foreground">{course.title}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{category}</p>
+          {row.claim && (
+            <div className="mt-1.5">
+              <ClaimBadge claim={row.claim} mine={row.claim.user.id === meId} />
+            </div>
+          )}
         </div>
       </div>
       {/* sr-only: hàng tiêu đề cột aria-hidden → mỗi ô tự mang nhãn khi đọc tên link. */}

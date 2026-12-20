@@ -220,7 +220,7 @@ export class CurriculumService {
   async mutate(courseId: string, userId: string, fn: (tx: Tx, course: CourseRow) => Promise<void>) {
     const course = await this.courses.assertEditable(courseId, userId);
     await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT 1 FROM courses WHERE id = ${courseId}::uuid FOR UPDATE`;
+      await this.courses.lockEditable(tx, courseId);
       await fn(tx, course);
     }, MUTATE_TX);
     return this.tree(course);

@@ -13,7 +13,8 @@ import { AUTH, type Auth, authCall } from '../auth/auth.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { requireEnv } from '../env.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import type { CreateModeratorInput } from './moderators.schemas.js';
+import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
+import { STAFF_EMAIL_DOMAIN, type CreateModeratorInput } from './moderators.schemas.js';
 
 const FE_URL = requireEnv('FE_URL');
 // Chỉ đụng tới user đúng role này: id của admin/học viên → 404, không lỡ tay khoá admin.
@@ -24,6 +25,7 @@ const SELECT = {
   email: true,
   createdAt: true,
   banned: true,
+  moderatorProfile: { select: { contactEmail: true } },
   moderatorCategories: {
     orderBy: { category: { position: 'asc' } },
     select: { category: { select: { id: true, name: true } } },
@@ -33,21 +35,23 @@ const SELECT = {
 
 const present = ({
   banned,
+  moderatorProfile,
   moderatorCategories,
   _count,
   ...u
 }: Prisma.UserGetPayload<{ select: typeof SELECT }>) => ({
   ...u,
+  contactEmail: moderatorProfile?.contactEmail ?? u.email,
   status: banned ? ('locked' as const) : ('active' as const),
   categories: moderatorCategories.map((m) => m.category),
   reviewedCount: _count.approvalsReviewed,
 });
 
-const emailTaken = () =>
+const usernameTaken = () =>
   new ConflictException({
     statusCode: 409,
-    code: 'EMAIL_TAKEN',
-    message: 'Email đã được dùng',
+    code: 'USERNAME_TAKEN',
+    message: 'Tên đăng nhập đã được dùng',
   });
 
 // Admin quản lý tài khoản moderator. Tạo/khoá đi qua Better Auth để session + cache Redis đúng.
@@ -81,46 +85,47 @@ export class ModeratorsService {
     return present(row);
   }
 
-  // createUser không chạy trong transaction Prisma được → kiểm hết trước, ghi danh mục lỗi thì xoá user.
+  // createUser không chạy trong transaction Prisma được → kiểm hết trước, ghi hồ sơ / danh mục lỗi thì xoá user.
   async create(input: CreateModeratorInput) {
     await this.assertRoots(input.categoryIds);
+    const email = `${input.username}@${STAFF_EMAIL_DOMAIN}`;
     if (
       await this.prisma.user.findUnique({
-        where: { email: input.email },
+        where: { email },
         select: { id: true },
       })
     ) {
-      throw emailTaken();
+      throw usernameTaken();
     }
     // Không password: moderator tự đặt qua mail mời (reset password tự tạo credential account).
     // Không truyền headers: guard Nest đã kiểm admin.
     const { user } = await authCall(() =>
       this.auth.api.createUser({
         body: {
-          email: input.email,
+          email,
           name: input.name,
           role: ROLE,
           data: { emailVerified: true },
         },
       }),
     ).catch((e: unknown) => {
-      // Hai request cùng email lọt qua bước kiểm trên → vẫn trả đúng mã để FE báo dưới ô email.
+      // Hai request cùng tên đăng nhập lọt qua bước kiểm trên → vẫn trả đúng mã để FE báo dưới ô đó.
       if (
         e instanceof HttpException &&
         (e.getResponse() as { code?: string }).code ===
           'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL'
       ) {
-        throw emailTaken();
+        throw usernameTaken();
       }
       throw e;
     });
     try {
-      await this.prisma.moderatorCategory.createMany({
-        data: input.categoryIds.map((categoryId) => ({
-          userId: user.id,
-          categoryId,
-        })),
-      });
+      await this.prisma.$transaction([
+        this.prisma.moderatorProfile.create({ data: { userId: user.id, contactEmail: input.contactEmail } }),
+        this.prisma.moderatorCategory.createMany({
+          data: input.categoryIds.map((categoryId) => ({ userId: user.id, categoryId })),
+        }),
+      ]);
     } catch (e) {
       await this.prisma.user.delete({ where: { id: user.id } });
       throw e;
@@ -135,14 +140,23 @@ export class ModeratorsService {
   async setCategories(id: string, categoryIds: string[]) {
     await this.find(id);
     await this.assertRoots(categoryIds);
-    await this.prisma.$transaction([
-      this.prisma.moderatorCategory.deleteMany({ where: { userId: id } }),
-      // skipDuplicates: hai admin sửa cùng lúc thì không đụng khoá chính → 500.
-      this.prisma.moderatorCategory.createMany({
-        data: categoryIds.map((categoryId) => ({ userId: id, categoryId })),
-        skipDuplicates: true,
-      }),
-    ]);
+    await this.prisma.$transaction(async (tx) => {
+      // Không khoá thì hai admin lưu cùng lúc để lại hợp của cả hai tập.
+      await tx.$queryRaw`SELECT 1 FROM moderator_profiles WHERE "userId" = ${id}::uuid FOR UPDATE`;
+      await tx.moderatorCategory.deleteMany({ where: { userId: id } });
+      await tx.moderatorCategory.createMany({ data: categoryIds.map((categoryId) => ({ userId: id, categoryId })) });
+      await this.releaseClaims(tx, id, { course: { category: { parentId: { notIn: categoryIds } } } });
+    }, TX_OPTIONS);
+    return this.find(id);
+  }
+
+  async setContactEmail(id: string, contactEmail: string) {
+    await this.find(id);
+    await this.prisma.moderatorProfile.upsert({
+      where: { userId: id },
+      create: { userId: id, contactEmail },
+      update: { contactEmail },
+    });
     return this.find(id);
   }
 
@@ -150,6 +164,7 @@ export class ModeratorsService {
   async lock(id: string, actorId: string, headers: Headers) {
     await this.find(id);
     await authCall(() => this.auth.api.banUser({ body: { userId: id }, headers }));
+    await this.releaseClaims(this.prisma, id);
     await this.audit.record({ actorId, action: 'user_lock', targetId: id, data: { reason: null, expiresAt: null } });
     return this.find(id);
   }
@@ -163,6 +178,14 @@ export class ModeratorsService {
 
   async resendInvite(id: string) {
     await this.invite((await this.find(id)).email);
+  }
+
+  // Chỉ người giữ mới tự bỏ nhận được: mất quyền duyệt mà không nhả thì khoá học bị giữ tới khi lượt nhận hết hạn.
+  private releaseClaims(db: Prisma.TransactionClient, userId: string, where: Prisma.CourseApprovalWhereInput = {}) {
+    return db.courseApproval.updateMany({
+      where: { ...where, claimedById: userId, status: 'pending' },
+      data: { claimedById: null, claimedAt: null },
+    });
   }
 
   // ?invite=1 để sendResetPassword (auth.ts) gửi mail mời thay vì mail đặt lại mật khẩu.

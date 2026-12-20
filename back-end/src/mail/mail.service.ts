@@ -41,13 +41,14 @@ export class MailService {
     return this.send(to, verificationMail(url));
   }
 
-  sendResetPassword(to: string, url: string) {
-    return this.send(to, resetPasswordMail(url));
+  // login: tên đăng nhập, chỉ có khi khác địa chỉ nhận thư.
+  sendResetPassword(to: string, url: string, login?: string) {
+    return this.send(to, resetPasswordMail(url, login));
   }
 
   // Link là link reset password (hạn 1 giờ); hết hạn thì admin gửi lại.
-  sendStaffInvite(to: string, url: string) {
-    return this.send(to, staffInviteMail(url));
+  sendStaffInvite(to: string, url: string, login: string) {
+    return this.send(to, staffInviteMail(url, login));
   }
 
   // Kết quả duyệt khoá.

@@ -107,7 +107,7 @@ export class ReportQueueService {
         ? await this.prisma.course.findUnique({ where: { id }, select: { ...sel, instructor: AUTHOR_FULL } }).then((c) => c && { ...c, author: c.instructor })
         : await this.prisma.post.findUnique({ where: { id }, select: { ...sel, author: AUTHOR_FULL } });
     if (!t) throw notFound();
-    const [reports, history] = await Promise.all([
+    const [reports, history, approval] = await Promise.all([
       this.prisma.contentReport.findMany({
         where: { targetType: type, targetId: id, status: 'open' },
         orderBy: { createdAt: 'desc' },
@@ -115,6 +115,13 @@ export class ReportQueueService {
         select: { id: true, reason: true, detail: true, createdAt: true, reporter: AUTHOR },
       }),
       this.audit.forTarget(id),
+      type === 'course'
+        ? this.prisma.courseApproval.findFirst({
+            where: { courseId: id, status: 'approved' },
+            orderBy: { reviewedAt: 'desc' },
+            select: { reviewedAt: true, reviewedBy: { select: { id: true, name: true } } },
+          })
+        : null,
     ]);
     const a = t.author;
     const record = a && !isStaff(a.role) ? await authorRecord(this.prisma, a.id) : null;
@@ -127,6 +134,7 @@ export class ReportQueueService {
         status: t.status,
         removedReason: t.removedReason,
         removedAt: t.removedAt,
+        approvedBy: approval?.reviewedBy ? { ...approval.reviewedBy, at: approval.reviewedAt } : null,
         author: a && { id: a.id, name: a.name, email: a.email, locked: lockState(a).status === 'locked', staff: isStaff(a.role), createdAt: a.createdAt, record },
       },
       reports,

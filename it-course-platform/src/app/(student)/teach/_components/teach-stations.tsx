@@ -173,7 +173,6 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
             <p>
               Mọi khoá học, kể cả khoá miễn phí, cần hoàn thành checklist trước khi gửi duyệt. Moderator phụ trách danh mục sẽ xét duyệt và nêu lý do cụ thể nếu khoá học cần chỉnh sửa.
             </p>
-            <Facts items={['Người gửi và người duyệt luôn là hai người khác nhau']} />
           </Copy>
         }
         demo={<ChecklistDemo />}

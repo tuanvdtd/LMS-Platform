@@ -24,11 +24,10 @@ Có object viết tay mà Prisma không biết (danh sách đầy đủ ở đ�
 
 - **Luôn xuất hiện trong mọi `migrate dev --create-only`/`migrate diff`, phải xoá tay:**
   `DROP INDEX uq_sections_position`, `uq_items_position`, `uq_questions_position`.
-- **Prisma không nhìn thấy (partial index, CHECK `chk_*`, MV `mv_*`) nên sẽ không sinh lệnh cho chúng —
+- **Prisma không nhìn thấy (partial index, CHECK `chk_*`) nên sẽ không sinh lệnh cho chúng —
   đừng viết SQL động vào chúng:** `idx_courses_embedding`, `uq_course_primary_topic`, `idx_qa_unanswered`, `uq_skill_attempt_in_progress`, `idx_skill_questions_active`,
   các partial index ở init (`idx_certificates_active`,
-  `idx_submissions_inflight`, `uq_submissions_inflight_user`, `idx_reports_open`, `idx_payment_events_unprocessed`), các CHECK `chk_*` và
-  materialized view `mv_*`.
+  `idx_submissions_inflight`, `uq_submissions_inflight_user`, `idx_reports_open`, `idx_payment_events_unprocessed`) và các CHECK `chk_*`.
 
 Migration `udemy_curriculum` chỉ an toàn khi các bảng curriculum/quiz/exercise/courses/order_items rỗng
 (cột NOT NULL không default, map enum `CourseStatus` cũ không có) — môi trường có dữ liệu phải viết migration riêng.

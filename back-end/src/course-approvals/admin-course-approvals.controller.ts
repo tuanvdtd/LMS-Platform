@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import type { AuthSession } from '../auth/auth.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
@@ -22,6 +22,18 @@ export class AdminCourseApprovalsController {
   @Get(':id')
   async detail(@CurrentUser() user: User, @Param('id') id: string) {
     return this.approvals.detail(id, await this.approvals.scopeOf(user));
+  }
+
+  @Post(':id/claim')
+  @HttpCode(200)
+  async claim(@CurrentUser() user: User, @Param('id') id: string) {
+    return this.approvals.claim(id, user.id, await this.approvals.scopeOf(user));
+  }
+
+  @Delete(':id/claim')
+  @HttpCode(204)
+  unclaim(@CurrentUser() user: User, @Param('id') id: string) {
+    return this.approvals.unclaim(id, user.id);
   }
 
   @Post(':id/approve')

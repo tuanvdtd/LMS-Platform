@@ -193,23 +193,23 @@ export const verificationMail = (url: string) =>
     note: 'Nếu bạn không đăng ký Aolumi, vui lòng bỏ qua email này. Tài khoản sẽ không được kích hoạt.',
   });
 
-export const resetPasswordMail = (url: string) =>
+export const resetPasswordMail = (url: string, login?: string) =>
   render({
     subject: 'Đặt lại mật khẩu Aolumi',
     preheader: 'Tạo mật khẩu mới cho tài khoản Aolumi của bạn.',
     heading: 'Đặt lại mật khẩu của bạn',
-    body: 'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Aolumi gắn với email này. Sau khi đổi mật khẩu, mọi thiết bị đang đăng nhập sẽ được đăng xuất.',
+    body: `Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Aolumi ${login ? `<b>${escapeHtml(login)}</b>` : 'gắn với email này'}. Sau khi đổi mật khẩu, mọi thiết bị đang đăng nhập sẽ được đăng xuất.`,
     cta: ['Đặt mật khẩu mới', url],
     expiry: '1 giờ',
     note: 'Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này. Mật khẩu hiện tại không thay đổi.',
   });
 
-export const staffInviteMail = (url: string) =>
+export const staffInviteMail = (url: string, login: string) =>
   render({
     subject: 'Lời mời làm kiểm duyệt viên Aolumi',
     preheader: 'Đặt mật khẩu để bắt đầu duyệt khoá học trên Aolumi.',
     heading: 'Bạn được mời làm kiểm duyệt viên',
-    body: 'Aolumi mời bạn tham gia đội kiểm duyệt: xem các khoá học giảng viên gửi lên và quyết định khoá nào đủ chất lượng để xuất bản. Đặt mật khẩu để kích hoạt tài khoản của bạn.',
+    body: `Aolumi mời bạn tham gia đội kiểm duyệt: xem các khoá học giảng viên gửi lên và quyết định khoá nào đủ chất lượng để xuất bản. Đặt mật khẩu để kích hoạt tài khoản, sau đó đăng nhập bằng <b>${escapeHtml(login)}</b>.`,
     steps: [
       ['Nhận lời mời', 'done'],
       ['Đặt mật khẩu', 'current'],

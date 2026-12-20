@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -17,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,18 +30,36 @@ import {
   type Moderator,
   resendModeratorInvite,
   setModeratorCategories,
+  setModeratorContactEmail,
   unlockModerator,
 } from '@/lib/api/admin';
 import { apiMessage } from '@/lib/api/checkout';
+import { fold } from '@/lib/search-highlight';
 import type { CategoryNode } from '@/types';
 
 const INVALID_CATEGORY = 'Danh mục không hợp lệ, vui lòng tải lại trang và chọn lại';
+const STAFF_DOMAIN = '@staff.aolumi';
 const errorCode = (e: unknown) => (axios.isAxiosError(e) ? e.response?.data?.code : undefined);
+
+type FieldErrors = Partial<Record<'name' | 'username' | 'contactEmail', string>>;
+// Lỗi 400 theo trường của back-end → { username: 'Tối thiểu 3 ký tự' }.
+function fieldErrors(e: unknown): FieldErrors {
+  const list = axios.isAxiosError(e) ? (e.response?.data?.errors as { path: string[]; message: string }[] | undefined) : undefined;
+  return Object.fromEntries((list ?? []).map((x) => [x.path[0], x.message]));
+}
+
+// "Nguyễn Thị Lan" → "nguyen.thi.lan"
+const suggestUsername = (name: string) =>
+  fold(name)
+    .replace(/[^a-z0-9]+/g, '.')
+    .slice(0, 30)
+    .replace(/^\.+|\.+$/g, '');
 
 export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
   const [items, setItems] = useState<Moderator[] | null>(null);
   // 'new' = tạo mới; Moderator = sửa danh mục của người đó.
   const [editing, setEditing] = useState<Moderator | 'new' | null>(null);
+  const [contactTarget, setContactTarget] = useState<Moderator | null>(null);
   const [lockTarget, setLockTarget] = useState<Moderator | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -78,9 +98,9 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
     setBusyId(m.id);
     try {
       await resendModeratorInvite(m.id);
-      toast.success(`Đã gửi lại mail mời tới ${m.email}`);
+      toast.success(`Đã gửi lại thư mời tới ${m.contactEmail}`);
     } catch (e) {
-      toast.error(apiMessage(e, 'Không thể gửi mail mời, vui lòng thử lại'));
+      toast.error(apiMessage(e, 'Không thể gửi thư mời, vui lòng thử lại'));
     } finally {
       setBusyId(null);
     }
@@ -103,6 +123,7 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
             <TableHeader>
               <TableRow>
                 <TableHead>Moderator</TableHead>
+                <TableHead>Email liên hệ</TableHead>
                 <TableHead>Danh mục</TableHead>
                 <TableHead>Đã duyệt</TableHead>
                 <TableHead>Trạng thái</TableHead>
@@ -116,18 +137,45 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
                     <div className="font-medium">{m.name}</div>
                     <div className="text-xs text-muted-foreground">{m.email}</div>
                   </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-1">
+                      {m.contactEmail}
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label={`Đổi email liên hệ của ${m.name}`}
+                        title="Đổi email liên hệ"
+                        disabled={busyId === m.id}
+                        onClick={() => setContactTarget(m)}
+                      >
+                        <Pencil />
+                      </Button>
+                    </div>
+                  </TableCell>
                   <TableCell className="whitespace-normal">
-                    {m.categories.length === 0 ? (
-                      <span className="text-muted-foreground">Chưa gán</span>
-                    ) : (
-                      <div className="flex flex-wrap gap-1">
-                        {m.categories.map((c) => (
-                          <Badge key={c.id} variant="outline">
-                            {c.name}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1">
+                      {m.categories.length === 0 ? (
+                        <span className="text-muted-foreground">Chưa gán</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1">
+                          {m.categories.map((c) => (
+                            <Badge key={c.id} variant="outline">
+                              {c.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label={`Sửa danh mục của ${m.name}`}
+                        title="Sửa danh mục"
+                        disabled={busyId === m.id}
+                        onClick={() => setEditing(m)}
+                      >
+                        <Pencil />
+                      </Button>
+                    </div>
                   </TableCell>
                   <TableCell className="font-mono">{m.reviewedCount}</TableCell>
                   <TableCell>
@@ -137,11 +185,8 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" disabled={busyId === m.id} onClick={() => setEditing(m)}>
-                        Sửa danh mục
-                      </Button>
                       <Button size="sm" variant="outline" disabled={busyId === m.id} onClick={() => resend(m)}>
-                        Gửi lại mail mời
+                        Gửi lại thư mời
                       </Button>
                       <Button
                         size="sm"
@@ -174,6 +219,18 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
         />
       )}
 
+      {contactTarget && (
+        <ContactEmailDialog
+          key={contactTarget.id}
+          target={contactTarget}
+          onClose={() => setContactTarget(null)}
+          onSaved={(m) => {
+            upsert(m);
+            setContactTarget(null);
+          }}
+        />
+      )}
+
       <AlertDialog open={!!lockTarget} onOpenChange={(o) => !o && setLockTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -198,7 +255,62 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
   );
 }
 
-// Dùng chung cho tạo mới (tên + email + danh mục) và sửa danh mục (chỉ danh mục).
+function ContactEmailDialog({ target, onClose, onSaved }: { target: Moderator; onClose: () => void; onSaved: (m: Moderator) => void }) {
+  const [value, setValue] = useState(target.contactEmail);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      onSaved(await setModeratorContactEmail(target.id, value.trim()));
+      toast.success('Đã đổi email liên hệ');
+    } catch (err) {
+      setError(fieldErrors(err).contactEmail ?? 'Không thể đổi email liên hệ, vui lòng thử lại');
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
+      <DialogContent>
+        <form onSubmit={save} className="flex flex-col gap-4">
+          <DialogHeader>
+            <DialogTitle>Đổi email liên hệ</DialogTitle>
+            <DialogDescription>{target.name}</DialogDescription>
+          </DialogHeader>
+          <Field data-invalid={!!error}>
+            <FieldLabel htmlFor="contact-email">Email liên hệ</FieldLabel>
+            <Input
+              id="contact-email"
+              type="email"
+              required
+              value={value}
+              aria-invalid={!!error}
+              aria-describedby={error ? 'contact-email-error' : undefined}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setError(null);
+              }}
+            />
+            <FieldError id="contact-email-error">{error}</FieldError>
+          </Field>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={saving} onClick={onClose}>
+              Huỷ
+            </Button>
+            <Button type="submit" isLoading={saving} disabled={!value.trim() || value.trim() === target.contactEmail}>
+              Lưu
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Dùng chung cho tạo mới (đủ các ô) và sửa danh mục (chỉ danh mục).
 function ModeratorDialog({
   target,
   categories,
@@ -212,24 +324,30 @@ function ModeratorDialog({
 }) {
   const isNew = target === 'new';
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState<string | null>(null);
+  // null = chưa sửa tay → theo gợi ý từ tên.
+  const [typedUsername, setTypedUsername] = useState<string | null>(null);
+  const username = typedUsername ?? suggestUsername(name);
+  const [contactEmail, setContactEmail] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const clearError = (field: keyof FieldErrors) => setErrors((prev) => ({ ...prev, [field]: undefined }));
   const [selected, setSelected] = useState<string[]>(isNew ? [] : target.categories.map((c) => c.id));
   const [saving, setSaving] = useState(false);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setEmailError(null);
+    setErrors({});
     try {
       const m = isNew
-        ? await createModerator({ name: name.trim(), email: email.trim(), categoryIds: selected })
+        ? await createModerator({ name: name.trim(), username: username.trim(), contactEmail: contactEmail.trim(), categoryIds: selected })
         : await setModeratorCategories(target.id, selected);
-      toast.success(isNew ? `Đã tạo moderator và gửi mail mời tới ${m.email}` : 'Đã cập nhật danh mục');
+      toast.success(isNew ? `Đã tạo tài khoản và gửi thư mời tới ${m.contactEmail}` : 'Đã cập nhật danh mục');
       onSaved(m);
     } catch (err) {
       const code = errorCode(err);
-      if (code === 'EMAIL_TAKEN') setEmailError(apiMessage(err, 'Email này đã được sử dụng'));
+      const byField = fieldErrors(err);
+      if (code === 'USERNAME_TAKEN') setErrors({ username: 'Tên đăng nhập này đã được sử dụng' });
+      else if (byField.name || byField.username || byField.contactEmail) setErrors(byField);
       else toast.error(code === 'INVALID_CATEGORY' ? INVALID_CATEGORY : apiMessage(err, 'Lưu thất bại, vui lòng thử lại'));
     } finally {
       setSaving(false);
@@ -242,39 +360,69 @@ function ModeratorDialog({
         <form onSubmit={save} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{isNew ? 'Thêm moderator' : 'Sửa danh mục'}</DialogTitle>
-            <DialogDescription>
-              {isNew
-                ? 'Moderator nhận email mời để thiết lập mật khẩu và chỉ duyệt khoá học thuộc danh mục được phân công.'
-                : `Chọn các danh mục ${target.name} được duyệt.`}
-            </DialogDescription>
+            {!isNew && <DialogDescription>Chọn các danh mục {target.name} được duyệt.</DialogDescription>}
           </DialogHeader>
 
           {isNew && (
             <>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="mod-name">Tên</Label>
-                <Input id="mod-name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="mod-email">Email</Label>
+              <Field data-invalid={!!errors.name}>
+                <FieldLabel htmlFor="mod-name">Tên</FieldLabel>
                 <Input
-                  id="mod-email"
-                  type="email"
+                  id="mod-name"
                   required
-                  value={email}
-                  aria-invalid={!!emailError}
-                  aria-describedby={emailError ? 'mod-email-error' : undefined}
+                  maxLength={100}
+                  value={name}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'mod-name-error' : undefined}
                   onChange={(e) => {
-                    setEmail(e.target.value);
-                    setEmailError(null);
+                    setName(e.target.value);
+                    clearError('name');
+                    if (typedUsername === null) clearError('username');
                   }}
                 />
-                {emailError && (
-                  <p id="mod-email-error" className="text-xs text-destructive">
-                    {emailError}
-                  </p>
-                )}
-              </div>
+                <FieldError id="mod-name-error">{errors.name}</FieldError>
+              </Field>
+              <Field data-invalid={!!errors.username}>
+                <FieldLabel htmlFor="mod-username">Tên đăng nhập</FieldLabel>
+                <div className="flex overflow-hidden rounded-md border border-input bg-muted transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20">
+                  <Input
+                    id="mod-username"
+                    required
+                    maxLength={30}
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="h-8.5 rounded-none border-0 focus-visible:ring-0 aria-invalid:ring-0"
+                    value={username}
+                    aria-invalid={!!errors.username}
+                    aria-describedby={errors.username ? 'mod-username-suffix mod-username-error' : 'mod-username-suffix'}
+                    onChange={(e) => {
+                      setTypedUsername(e.target.value.toLowerCase());
+                      clearError('username');
+                    }}
+                  />
+                  <span id="mod-username-suffix" className="flex shrink-0 items-center border-l px-3 text-sm text-muted-foreground">
+                    {STAFF_DOMAIN}
+                  </span>
+                </div>
+                <FieldError id="mod-username-error">{errors.username}</FieldError>
+              </Field>
+              <Field data-invalid={!!errors.contactEmail}>
+                <FieldLabel htmlFor="mod-contact">Email liên hệ</FieldLabel>
+                <Input
+                  id="mod-contact"
+                  type="email"
+                  required
+                  value={contactEmail}
+                  aria-invalid={!!errors.contactEmail}
+                  aria-describedby={errors.contactEmail ? 'mod-contact-error' : undefined}
+                  onChange={(e) => {
+                    setContactEmail(e.target.value);
+                    clearError('contactEmail');
+                  }}
+                />
+                <FieldError id="mod-contact-error">{errors.contactEmail}</FieldError>
+              </Field>
             </>
           )}
 
@@ -304,8 +452,8 @@ function ModeratorDialog({
             <Button type="button" variant="outline" disabled={saving} onClick={onClose}>
               Huỷ
             </Button>
-            <Button type="submit" isLoading={saving} disabled={isNew && (!name.trim() || !email.trim())}>
-              {isNew ? 'Tạo & gửi mail mời' : 'Lưu'}
+            <Button type="submit" isLoading={saving} disabled={isNew && (!name.trim() || !username.trim() || !contactEmail.trim())}>
+              {isNew ? 'Tạo và gửi thư mời' : 'Lưu'}
             </Button>
           </DialogFooter>
         </form>

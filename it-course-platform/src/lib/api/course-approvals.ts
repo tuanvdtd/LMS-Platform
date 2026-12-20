@@ -18,6 +18,10 @@ export const getApprovalExercise = (id: string, itemId: string) =>
 export const getApprovalAssetUrl = (id: string, assetId: string) =>
   api.get<{ url: string }>(`${base}/${id}/assets/${assetId}/url`).then((r) => r.data);
 
+export const claimApproval = (id: string) => api.post<AdminApprovalDetail>(`${base}/${id}/claim`).then((r) => r.data);
+
+export const unclaimApproval = (id: string) => api.delete(`${base}/${id}/claim`).then(() => undefined);
+
 export const approveCourse = (id: string) => api.post<AdminApprovalDetail>(`${base}/${id}/approve`).then((r) => r.data);
 
 export const rejectCourse = (id: string, reason: string) =>

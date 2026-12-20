@@ -59,7 +59,6 @@ export async function cleanSeed(prisma: PrismaClient, r2: R2 | null, log: (s: st
     }
     await tx.$executeRawUnsafe(`DELETE FROM payouts WHERE "instructorId" IN (${U})`);
     await tx.$executeRawUnsafe(`DELETE FROM coupons WHERE "createdById" IN (${U})`);
-    await tx.$executeRawUnsafe(`DELETE FROM announcements WHERE "authorId" IN (${U})`);
     await tx.$executeRawUnsafe(`DELETE FROM course_approvals WHERE "submittedById" IN (${U})`);
     await tx.$executeRawUnsafe(`DELETE FROM courses WHERE id IN (${C})`);
     const assets = await tx.$executeRawUnsafe(`DELETE FROM assets WHERE "ownerId" IN (${U})`);

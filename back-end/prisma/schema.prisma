@@ -81,6 +81,7 @@ model User {
   courses               Course[]                @relation("courseInstructor")
   approvalsSubmitted    CourseApproval[]        @relation("approvalSubmitter")
   approvalsReviewed     CourseApproval[]        @relation("approvalReviewer")
+  approvalsClaimed      CourseApproval[]        @relation("approvalClaimer")
   reportsFiled          ContentReport[]         @relation("reporter")
   reportsHandled        ContentReport[]         @relation("reportHandler")
   reviews               CourseReview[]
@@ -104,15 +105,14 @@ model User {
   conversationsB        Conversation[]          @relation("conversationB")
   conversationsBlocked  Conversation[]          @relation("conversationBlocker")
   messagesSent          Message[]
-  emailLogs             EmailLog[]
   assets                Asset[]
   skillAttempts         SkillAttempt[]
   topicSkills           UserTopicSkill[]
   couponsCreated        Coupon[]
-  announcementsAuthored Announcement[]
   qaQuestions           CourseQuestion[]
   qaAnswers             CourseAnswer[]          @relation("qaAnswerAuthor")
   qaRepliesReceived     CourseAnswer[]          @relation("qaAnswerReplyTo")
+  moderatorProfile      ModeratorProfile?
   moderatorCategories   ModeratorCategory[]
   notifications         Notification[]
   posts                 Post[]
@@ -289,11 +289,14 @@ model CourseApproval {
   reviewedById  String?        @db.Uuid
   reviewedAt    DateTime?
   reason        String?
+  claimedById   String?        @db.Uuid // đang xem để duyệt; chỉ nhắc người khác, không chặn
+  claimedAt     DateTime?
   createdAt     DateTime       @default(now())
 
   course      Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   submittedBy User   @relation("approvalSubmitter", fields: [submittedById], references: [id])
   reviewedBy  User?  @relation("approvalReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  claimedBy   User?  @relation("approvalClaimer", fields: [claimedById], references: [id], onDelete: SetNull)
 
   @@index([courseId, createdAt])
   @@index([status, createdAt])
@@ -409,7 +412,6 @@ model Course {
   events        CourseEvent[]
   nudges        CourseNudge[]
   coupons       Coupon[]
-  announcements Announcement[]
   qaQuestions   CourseQuestion[]
   posts         Post[]
   similarFrom   CourseSimilarity[] @relation("SimilarFrom")
@@ -479,7 +481,6 @@ model CurriculumItem {
   documentAsset    Asset?              @relation("ItemDocument", fields: [documentAssetId], references: [id], onDelete: Restrict)
   resources        LectureResource[]
   progress         ItemProgress[]
-  watchSegments    VideoWatchSegment[]
   notes            Note[]
   quiz             Quiz?
   exercise         Exercise?           @relation("ExerciseItem")
@@ -579,7 +580,6 @@ model Enrollment {
   coupon        Coupon?             @relation(fields: [couponId], references: [id], onDelete: SetNull)
   lastItem      CurriculumItem?     @relation("EnrollmentLastItem", fields: [lastItemId], references: [id], onDelete: SetNull)
   progress      ItemProgress[]
-  watchSegments VideoWatchSegment[]
   notes         Note[]
 
   @@unique([userId, courseId]) // idempotency cho Stripe webhook
@@ -861,6 +861,16 @@ model CategoryTopic {
   @@id([categoryId, topicId])
   @@index([categoryId, position])
   @@map("category_topics")
+}
+
+// user.email của moderator là tên đăng nhập, không phải hộp thư thật → thư gửi tới contactEmail.
+model ModeratorProfile {
+  userId       String @id @db.Uuid
+  contactEmail String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("moderator_profiles")
 }
 
 // Danh mục cấp 1 moderator được duyệt khoá. "Chỉ cấp 1" kiểm ở ModeratorsService.
@@ -1327,42 +1337,6 @@ model CourseEvent {
   @@map("course_events")
 }
 
-// Không còn đọc hay ghi; giữ model tới khi có migration xoá bảng.
-model VideoWatchSegment {
-  id           String   @id @db.Uuid // uuidv7 sinh ở app
-  enrollmentId String   @db.Uuid
-  itemId       String   @db.Uuid
-  viewId       String   @db.Uuid // một lần mở trình phát
-  seq          Int      @db.SmallInt
-  startSec     Int
-  endSec       Int
-  createdAt    DateTime @default(now())
-
-  enrollment Enrollment     @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  item       CurriculumItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
-
-  @@index([itemId])
-  @@index([enrollmentId, createdAt])
-  @@map("video_watch_segments")
-}
-
-model EmailLog {
-  id                String      @id @default(uuid(7)) @db.Uuid
-  userId            String      @db.Uuid
-  template          String // "risk_nudge" | "certificate_issued" | ...
-  subject           String
-  providerMessageId String?     @unique
-  status            EmailStatus @default(queued)
-  error             String?
-  sentAt            DateTime?
-  createdAt         DateTime    @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, createdAt])
-  @@map("email_logs")
-}
-
 enum NudgeKind {
   reminder
   encourage
@@ -1392,23 +1366,6 @@ model CourseNudge {
 // ============================================================================
 //  11. TƯƠNG TÁC — thông báo, ghi chú, hỏi đáp
 // ============================================================================
-
-model Announcement {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  courseId  String   @db.Uuid
-  authorId  String   @db.Uuid
-  title     String
-  bodyHtml  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
-
-  @@index([courseId, createdAt(sort: Desc)])
-  @@index([authorId])
-  @@map("announcements")
-}
 
 // Ghi chú riêng của học viên, gắn mốc thời gian video.
 model Note {
@@ -1776,14 +1733,6 @@ enum SubmissionStatus {
   runtime_error
   compile_error
   internal_error
-}
-
-enum EmailStatus {
-  queued
-  sent
-  delivered
-  bounced
-  failed
 }
 
 enum CurriculumItemType {

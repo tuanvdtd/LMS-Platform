@@ -25,7 +25,8 @@ export const markPayoutPaid = (id: string, bankTxnRef: string) =>
 export type Moderator = {
   id: string;
   name: string;
-  email: string;
+  email: string; // tên đăng nhập, không phải hộp thư
+  contactEmail: string;
   createdAt: string;
   status: 'active' | 'locked';
   categories: { id: string; name: string }[];
@@ -34,11 +35,14 @@ export type Moderator = {
 
 export const listModerators = () => api.get<{ items: Moderator[] }>('/admin/moderators').then((r) => r.data.items);
 
-export const createModerator = (body: { name: string; email: string; categoryIds: string[] }) =>
+export const createModerator = (body: { name: string; username: string; contactEmail: string; categoryIds: string[] }) =>
   api.post<Moderator>('/admin/moderators', body).then((r) => r.data);
 
 export const setModeratorCategories = (id: string, categoryIds: string[]) =>
   api.put<Moderator>(`/admin/moderators/${id}/categories`, { categoryIds }).then((r) => r.data);
+
+export const setModeratorContactEmail = (id: string, contactEmail: string) =>
+  api.put<Moderator>(`/admin/moderators/${id}/contact-email`, { contactEmail }).then((r) => r.data);
 
 export const lockModerator = (id: string) => api.post<Moderator>(`/admin/moderators/${id}/lock`).then((r) => r.data);
 

@@ -197,6 +197,14 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
             </div>
           )}
 
+          {target.approvedBy && (
+            <div className="flex flex-col gap-1 border-t pt-4 text-sm">
+              <p className="text-xs font-medium text-muted-foreground">Người duyệt</p>
+              <span className="font-medium">{target.approvedBy.name}</span>
+              <span className="text-xs text-muted-foreground">Duyệt lúc {fmtDateTime(target.approvedBy.at)}</span>
+            </div>
+          )}
+
           {author?.record && (
             <div className="border-t pt-4">
               <AuthorRecord userId={author.id} record={author.record} />
