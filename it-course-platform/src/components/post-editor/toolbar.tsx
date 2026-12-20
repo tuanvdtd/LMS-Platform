@@ -238,7 +238,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
     const problem = imageProblem(file);
     if (problem) return void toast.error(problem);
     const upload = uploadPostImage(file);
-    toast.promise(upload, { loading: 'Đang tải ảnh…', success: 'Đã chèn ảnh', error: 'Tải ảnh thất bại, thử lại' });
+    toast.promise(upload, { loading: 'Đang tải ảnh…', success: 'Đã chèn ảnh', error: 'Tải ảnh thất bại, vui lòng thử lại' });
     upload.then((src) => run().setImage({ src, alt: '' }).run(), () => undefined);
   }
 
@@ -358,7 +358,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
           validate={(v) => (LINK_RE.test(v) ? null : 'Link phải bắt đầu bằng http://, https:// hoặc mailto:')}
           onApply={(href) => run().extendMarkRange('link').setLink({ href }).run()}
           onClear={s.link ? () => run().extendMarkRange('link').unsetLink().run() : undefined}
-          clearLabel="Gỡ link"
+          clearLabel="Gỡ liên kết"
         />
         <Button variant="ghost" size="icon-sm" aria-label="Chèn ảnh" title="Chèn ảnh (JPG, PNG, WebP, tối đa 5 MB)" onClick={() => fileRef.current?.click()}>
           <ImagePlus />

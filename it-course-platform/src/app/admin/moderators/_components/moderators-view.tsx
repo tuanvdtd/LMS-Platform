@@ -33,7 +33,7 @@ import {
 import { apiMessage } from '@/lib/api/checkout';
 import type { CategoryNode } from '@/types';
 
-const INVALID_CATEGORY = 'Danh mục không hợp lệ, tải lại trang rồi chọn lại';
+const INVALID_CATEGORY = 'Danh mục không hợp lệ, vui lòng tải lại trang và chọn lại';
 const errorCode = (e: unknown) => (axios.isAxiosError(e) ? e.response?.data?.code : undefined);
 
 export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
@@ -50,7 +50,7 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
         if (!stale) setItems(d);
       },
       () => {
-        if (!stale) toast.error('Không tải được danh sách');
+        if (!stale) toast.error('Không thể tải danh sách');
       },
     );
     return () => {
@@ -68,7 +68,7 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
       toast.success(m.status === 'locked' ? 'Đã mở khoá' : 'Đã khoá tài khoản');
       setLockTarget(null);
     } catch (e) {
-      toast.error(apiMessage(e, 'Thao tác thất bại, thử lại'));
+      toast.error(apiMessage(e, 'Thao tác thất bại, vui lòng thử lại'));
     } finally {
       setBusyId(null);
     }
@@ -80,7 +80,7 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
       await resendModeratorInvite(m.id);
       toast.success(`Đã gửi lại mail mời tới ${m.email}`);
     } catch (e) {
-      toast.error(apiMessage(e, 'Không gửi được mail mời, thử lại'));
+      toast.error(apiMessage(e, 'Không thể gửi mail mời, vui lòng thử lại'));
     } finally {
       setBusyId(null);
     }
@@ -182,8 +182,8 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {lockTarget?.status === 'locked'
-                ? 'Moderator sẽ đăng nhập lại được.'
-                : 'Moderator bị đăng xuất ngay và không đăng nhập được cho tới khi mở khoá.'}
+                ? 'Moderator có thể đăng nhập trở lại.'
+                : 'Moderator sẽ bị đăng xuất ngay và không thể đăng nhập cho đến khi được mở khoá.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -230,7 +230,7 @@ function ModeratorDialog({
     } catch (err) {
       const code = errorCode(err);
       if (code === 'EMAIL_TAKEN') setEmailError(apiMessage(err, 'Email này đã được sử dụng'));
-      else toast.error(code === 'INVALID_CATEGORY' ? INVALID_CATEGORY : apiMessage(err, 'Lưu thất bại, thử lại'));
+      else toast.error(code === 'INVALID_CATEGORY' ? INVALID_CATEGORY : apiMessage(err, 'Lưu thất bại, vui lòng thử lại'));
     } finally {
       setSaving(false);
     }
@@ -244,7 +244,7 @@ function ModeratorDialog({
             <DialogTitle>{isNew ? 'Thêm moderator' : 'Sửa danh mục'}</DialogTitle>
             <DialogDescription>
               {isNew
-                ? 'Moderator nhận mail mời để tự đặt mật khẩu, chỉ duyệt khoá thuộc danh mục được gán.'
+                ? 'Moderator nhận email mời để thiết lập mật khẩu và chỉ duyệt khoá học thuộc danh mục được phân công.'
                 : `Chọn các danh mục ${target.name} được duyệt.`}
             </DialogDescription>
           </DialogHeader>
@@ -281,7 +281,7 @@ function ModeratorDialog({
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium">Danh mục cấp 1</legend>
             {categories.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Không tải được danh mục</p>
+              <p className="text-sm text-muted-foreground">Không thể tải danh mục</p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {categories.map((c) => (

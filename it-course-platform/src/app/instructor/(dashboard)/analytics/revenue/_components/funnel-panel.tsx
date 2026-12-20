@@ -31,7 +31,7 @@ export function FunnelPanel({ courses, range }: { courses: Sales['courses']; ran
   return (
     <Panel
       title="Phễu chuyển đổi"
-      description="Người xem trang khoá đi tiếp tới từng bước cho đến khi ghi danh."
+      description="Tỉ lệ chuyển đổi qua từng bước, từ xem trang khoá học đến ghi danh."
       action={
         courseId && (
           <Select items={items} value={courseId} onValueChange={(v) => v && setPicked(v)}>
@@ -50,11 +50,11 @@ export function FunnelPanel({ courses, range }: { courses: Sales['courses']; ran
       }
     >
       {!courseId ? (
-        <AnalyticsEmpty icon={Info} title="Chưa có khoá học">Phễu xuất hiện khi bạn có khoá học.</AnalyticsEmpty>
+        <AnalyticsEmpty icon={Info} title="Chưa có khoá học">Dữ liệu sẽ được hiển thị khi bạn có khoá học.</AnalyticsEmpty>
       ) : error ? (
         <AnalyticsEmpty
           icon={AlertTriangle}
-          title="Không tải được phễu"
+          title="Không thể tải phễu"
           action={
             <Button variant="outline" size="sm" onClick={reload}>
               <RotateCw data-icon="inline-start" /> Thử lại
@@ -112,7 +112,7 @@ function FunnelBody({ funnel, busy }: { funnel: Funnel; busy: boolean }) {
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
             <div className="flex flex-col gap-0.5">
               <p className="font-semibold text-foreground">
-                Bước rơi nhiều nhất: {FUNNEL_STEP_META[steps[weakIdx - 1].key].label} → {FUNNEL_STEP_META[weakest.key].label}: chỉ {fmtShare(weakest.rate)} đi tiếp.
+                Bước giảm nhiều nhất: {FUNNEL_STEP_META[steps[weakIdx - 1].key].label} → {FUNNEL_STEP_META[weakest.key].label}: chỉ {fmtShare(weakest.rate)} đi tiếp.
               </p>
               <p className="text-muted-foreground">{advice}</p>
             </div>
@@ -120,7 +120,7 @@ function FunnelBody({ funnel, busy }: { funnel: Funnel; busy: boolean }) {
         )
       )}
       <p className="text-xs text-muted-foreground">
-        Số người xem là ước lượng: khách chưa đồng ý cookie được đếm theo lượt tải trang.
+        Số người xem là ước tính. Khách chưa đồng ý cookie được tính theo lượt tải trang.
         {showSince && ` Dữ liệu lượt xem ghi từ ${fmtDate(funnel.trackedSince!)}.`}
       </p>
     </div>

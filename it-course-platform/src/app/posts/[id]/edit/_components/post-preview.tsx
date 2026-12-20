@@ -117,8 +117,8 @@ export function PostPreview({ input }: { input: PreviewInput }) {
   return (
     <>
       <p className="border-b bg-primary-soft px-4 py-2 text-center text-sm text-primary">
-        Bản xem trước: đây là trang người đọc thấy sau khi bài xuất bản.
-        {sections < 2 && ' Bài có từ 2 "Tiêu đề lớn" trở lên thì bên phải sẽ hiện mục lục.'}
+        Bản xem trước của bài viết sau khi xuất bản.
+        {sections < 2 && ' Mục lục được hiển thị khi bài có từ 2 "Tiêu đề lớn" trở lên.'}
       </p>
       <PostArticle post={post} preview />
     </>

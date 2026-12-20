@@ -8,9 +8,10 @@ import { MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 import { getPeer, openConversation } from '@/lib/api/messages';
-import { conversationHref } from '@/lib/messages';
+import { conversationHref, INBOX } from '@/lib/messages';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import type { Side } from '@/types/message';
 
 type Props = {
   userId: string;
@@ -32,25 +33,25 @@ export function useOpenConversation(basePath = '/messages') {
     try {
       router.push(conversationHref(basePath, await openConversation(userId)));
     } catch (e) {
-      toast.error((axios.isAxiosError(e) && (e.response?.data as { message?: string } | undefined)?.message) || 'Không mở được cuộc trò chuyện.');
+      toast.error((axios.isAxiosError(e) && (e.response?.data as { message?: string } | undefined)?.message) || 'Không thể mở cuộc trò chuyện.');
       setBusy(false);
     }
   };
   return { open, busy };
 }
 
-export function MessageButton({ userId, basePath = '/messages', canMessage, label = 'Nhắn tin', variant = 'outline', size = 'sm', compact, className }: Props) {
+export function MessageButton({ userId, basePath, canMessage, label = 'Nhắn tin', variant = 'outline', size = 'sm', compact, className }: Props) {
   const me = authClient.useSession().data?.user.id;
-  const [fetched, setFetched] = useState<boolean | null>(null);
-  const { open, busy } = useOpenConversation(basePath);
-  const allowed = canMessage ?? fetched;
+  const [peer, setPeer] = useState<{ canMessage: boolean; as: Side } | null>(null);
+  const { open, busy } = useOpenConversation(basePath ?? INBOX[peer?.as ?? 'student']);
+  const allowed = canMessage ?? peer?.canMessage;
 
   useEffect(() => {
     if (!me || me === userId || canMessage !== undefined) return;
     let live = true;
     getPeer(userId)
-      .then((r) => live && setFetched(r.canMessage))
-      .catch(() => live && setFetched(false));
+      .then((r) => live && setPeer(r))
+      .catch(() => {});
     return () => {
       live = false;
     };

@@ -112,7 +112,7 @@ export function CurriculumEditor() {
 
   // Xử lý lỗi: 409 → khoá trang (banner ở shell); 404 → tải lại cây; 400 → câu lỗi đầu; còn lại → toast.
   const run = useCallback<CurriculumContextValue['run']>(
-    async (fn, failMessage = 'Lưu thất bại, thử lại') => {
+    async (fn, failMessage = 'Lưu thất bại, vui lòng thử lại') => {
       setPending((n) => n + 1);
       try {
         apply(await fn());
@@ -124,7 +124,7 @@ export function CurriculumEditor() {
           toast.error('Không tìm thấy, đã tải lại khung chương trình');
           void reload();
         } else if (res?.status === 400) toast.error(res.data?.errors?.[0]?.message ?? 'Dữ liệu không hợp lệ');
-        else toast.error(res?.status === 502 ? 'Lưu trữ đang lỗi, thử lại' : failMessage);
+        else toast.error(res?.status === 502 ? 'Lưu trữ đang lỗi, vui lòng thử lại' : failMessage);
         return false;
       } finally {
         setPending((n) => n - 1);
@@ -185,7 +185,7 @@ export function CurriculumEditor() {
   if (loadFailed) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-muted-foreground">Không tải được khung chương trình.</p>
+        <p className="text-sm text-muted-foreground">Không thể tải khung chương trình.</p>
         <Button onClick={() => void reload()}>Thử lại</Button>
       </div>
     );
@@ -298,7 +298,7 @@ export function CurriculumEditor() {
         <div className="flex items-start justify-between gap-4">
           <PageHeader
             title="Khung chương trình"
-            description="Chia khoá thành các phần, mỗi phần gồm bài giảng, trắc nghiệm, bài thi thử hoặc bài tập lập trình. Mọi thay đổi được lưu ngay."
+            description="Chia khoá thành các phần, mỗi phần gồm bài giảng, trắc nghiệm, bài thi thử hoặc bài tập lập trình. Các thay đổi được lưu tự động."
           />
           {/* Kéo thả / đổi tên / xoá không có nút để quay → báo tạm ở đây; lỗi đã toast. */}
           {pending > 0 && (

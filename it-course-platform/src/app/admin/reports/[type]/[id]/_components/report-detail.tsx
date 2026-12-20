@@ -59,8 +59,8 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">{loadError === 'notFound' ? <FileX /> : <TriangleAlert />}</EmptyMedia>
-              <EmptyTitle>{loadError === 'notFound' ? 'Không tìm thấy nội dung' : 'Không tải được chi tiết báo cáo'}</EmptyTitle>
-              {loadError === 'failed' && <EmptyDescription>Kiểm tra kết nối rồi thử lại.</EmptyDescription>}
+              <EmptyTitle>{loadError === 'notFound' ? 'Không tìm thấy nội dung' : 'Không thể tải chi tiết báo cáo'}</EmptyTitle>
+              {loadError === 'failed' && <EmptyDescription>Vui lòng kiểm tra kết nối và thử lại.</EmptyDescription>}
             </EmptyHeader>
             {loadError === 'failed' && (
               <EmptyContent>
@@ -223,7 +223,7 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
                 disabled={busy}
                 onClick={() =>
                   isCourse
-                    ? run(() => adminRestoreCourse(id), 'Đã đăng lại khoá học', 'Khoá hiện lại trên catalog sau tối đa 1 phút.')
+                    ? run(() => adminRestoreCourse(id), 'Đã đăng lại khoá học', 'Thay đổi có hiệu lực trong vòng 1 phút.')
                     : run(() => adminRestorePost(id), 'Đã mở lại bài về bản nháp')
                 }
               >
@@ -266,8 +266,8 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
         title={isCourse ? 'Gỡ khoá học này?' : 'Gỡ bài viết này?'}
         description={
           isCourse
-            ? 'Khoá sẽ ngừng bán và ẩn khỏi catalog. Học viên đã ghi danh vẫn học bình thường. Giảng viên thấy lý do và có thể sửa rồi gửi duyệt lại.'
-            : 'Bài sẽ ẩn khỏi trang Bài viết. Tác giả thấy lý do và không tự xuất bản lại được; quản trị viên có thể mở lại về nháp.'
+            ? 'Khoá học sẽ ngừng bán và không còn hiển thị trong danh mục. Học viên đã ghi danh vẫn tiếp tục học. Giảng viên nhận được lý do để chỉnh sửa và gửi duyệt lại.'
+            : 'Bài viết sẽ không còn hiển thị công khai. Tác giả nhận được lý do và không thể tự xuất bản lại. Quản trị viên có thể khôi phục bài về bản nháp.'
         }
         presets={isCourse ? COURSE_REMOVE_PRESETS : POST_REMOVE_PRESETS}
         max={500}
@@ -277,8 +277,8 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
         confirmLabel="Gỡ nội dung"
         onConfirm={(reason) =>
           isCourse
-            ? run(() => adminRemoveCourse(id, reason), 'Đã gỡ khoá học', 'Khoá biến khỏi catalog sau tối đa 1 phút.')
-            : run(() => adminRemovePost(id, reason), 'Đã gỡ bài', 'Bài biến khỏi trang Bài viết sau tối đa 1 phút.')
+            ? run(() => adminRemoveCourse(id, reason), 'Đã gỡ khoá học', 'Thay đổi có hiệu lực trong vòng 1 phút.')
+            : run(() => adminRemovePost(id, reason), 'Đã gỡ bài', 'Thay đổi có hiệu lực trong vòng 1 phút.')
         }
       />
       <LockDialog

@@ -10,12 +10,10 @@ import {
 } from '@nestjs/common';
 import { type IdentityStatus, Prisma, type Notification } from '@prisma/client';
 import * as Sentry from '@sentry/nestjs';
-import { AVATAR_MIN, imageProblem, THUMBNAIL_MAX_BYTES } from '../assets/file-check.js';
 import { AUTH, type Auth } from '../auth/auth.js';
-import { isGuid, validationError } from '../common/zod.pipe.js';
+import { isGuid } from '../common/zod.pipe.js';
 import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { StorageService } from '../infra/storage.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import type { PayoutAccountInput } from '../revenue/revenue.schemas.js';
@@ -55,7 +53,7 @@ const locked = () =>
   new ConflictException({
     statusCode: 409,
     code: 'APPLICATION_LOCKED',
-    message: 'Đơn đang chờ duyệt hoặc đã duyệt, không sửa được',
+    message: 'Không thể chỉnh sửa đơn đang chờ duyệt hoặc đã được duyệt',
   });
 const alreadyPremium = (message = 'Bạn đã là giảng viên cao cấp') =>
   new ConflictException({ statusCode: 409, code: 'ALREADY_PREMIUM', message });
@@ -75,7 +73,7 @@ const providerError = (err: unknown) => {
   return new BadGatewayException({
     statusCode: 502,
     code: 'IDENTITY_PROVIDER_ERROR',
-    message: 'Không kết nối được dịch vụ xác minh, thử lại sau',
+    message: 'Không thể kết nối dịch vụ xác minh, vui lòng thử lại sau',
   });
 };
 // Chỉ ghi đè khi chưa approved. Viết bằng `in`, không dùng `not: 'approved'`, vì `not` của Prisma loại luôn dòng NULL.
@@ -88,7 +86,6 @@ export class InstructorApplicationsService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: StorageService,
     private readonly revenue: RevenueService,
     private readonly mail: MailService,
     private readonly notifications: NotificationsGateway,
@@ -146,34 +143,6 @@ export class InstructorApplicationsService {
       website: info.website ?? null,
       socials: info.socials,
     });
-    return this.view(userId);
-  }
-
-  // Key do POST /instructor/assets/uploads (kind avatar) sinh, ảnh đã nằm trên R2 public.
-  async saveAvatar(userId: string, key: string) {
-    const ext = new RegExp(`^avatars/${userId}/[0-9a-f-]{36}\\.(jpg|png|webp)$`).exec(key)?.[1];
-    // Key sai / của người khác: không xoá gì — avatar public nên ai cũng đọc được key người khác.
-    if (!ext) throw validationError([{ path: ['key'], message: 'Ảnh không hợp lệ' }]);
-    try {
-      await this.assertEditable(userId);
-    } catch (e) {
-      // Key chắc chắn của user này → dọn object vừa tải để khỏi thành rác.
-      await this.storage.delete('public', key).catch(() => undefined);
-      throw e;
-    }
-    const problem = await this.checkAvatar(key, ext);
-    if (problem) {
-      await this.storage.delete('public', key).catch(() => undefined);
-      throw validationError([{ path: ['key'], message: problem }]);
-    }
-    const { image: old } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { image: true } });
-    await this.updateUser(userId, { image: this.storage.publicUrl(key) });
-    await this.write(userId, {});
-    // Chỉ xoá ảnh cũ do mình sinh; ảnh Google OAuth là URL ngoài → keyOfPublicUrl trả null.
-    const oldKey = this.storage.keyOfPublicUrl(old);
-    if (oldKey?.startsWith(`avatars/${userId}/`) && oldKey !== key) {
-      await this.storage.delete('public', oldKey).catch(() => undefined);
-    }
     return this.view(userId);
   }
 
@@ -360,7 +329,7 @@ export class InstructorApplicationsService {
             userId: app.userId,
             type: 'instructor_application',
             title: 'Bạn đã là giảng viên cao cấp',
-            body: 'Đơn đăng ký đã được duyệt. Giờ bạn có thể đặt giá cho khoá học.',
+            body: 'Đơn đăng ký đã được duyệt. Bạn có thể đặt giá cho khoá học.',
             link: '/instructor/verification',
             data: { applicationId: id, approved: true },
           },
@@ -410,7 +379,7 @@ export class InstructorApplicationsService {
   }
 
   // Có profile → 409; chưa có đơn → tạo nháp; đơn pending / approved → 409.
-  // Gọi trước mọi lệnh ghi user.name / user.image (2 lệnh đó nằm ngoài transaction).
+  // Gọi trước lệnh ghi user.name (lệnh đó nằm ngoài transaction).
   // Chỉ best-effort: internalAdapter.updateUser chạy ngoài transaction nên submit từ tab khác vẫn có thể chen vào giữa.
   private async assertEditable(userId: string) {
     const profile = await this.prisma.instructorProfile.findUnique({ where: { userId }, select: { userId: true } });
@@ -498,7 +467,7 @@ export class InstructorApplicationsService {
           ? `Họ tên trên giấy tờ: ${app.identityName ?? 'không đọc được'}. Bạn có thể khai tài khoản nhận tiền.`
           : app.identityIssue === 'duplicate_document'
             ? 'Giấy tờ này đã được dùng để xác minh một tài khoản khác trên Aolumi.'
-            : 'Hãy thử lại với ảnh giấy tờ rõ nét, đủ sáng.',
+            : 'Vui lòng thử lại với ảnh giấy tờ rõ nét, đủ sáng.',
         link: '/instructor/verification',
         data: { identity: app.identityStatus, approved },
       },
@@ -520,15 +489,9 @@ export class InstructorApplicationsService {
   }
 
   // Qua internalAdapter để cache {session, user} trong Redis được làm mới (như become-instructor).
-  private async updateUser(userId: string, data: { name?: string; image?: string }) {
+  private async updateUser(userId: string, data: { name: string }) {
     const ctx = await this.auth.$context;
     await ctx.internalAdapter.updateUser(userId, data);
   }
 
-  private async checkAvatar(key: string, ext: string): Promise<string | null> {
-    const head = await this.storage.head('public', key);
-    if (!head) return 'Chưa tải ảnh lên';
-    if (head.size > THUMBNAIL_MAX_BYTES) return 'Ảnh tối đa 5 MB';
-    return imageProblem(await this.storage.read('public', key), ext, AVATAR_MIN);
-  }
 }

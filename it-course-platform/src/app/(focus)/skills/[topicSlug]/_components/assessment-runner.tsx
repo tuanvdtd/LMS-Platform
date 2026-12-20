@@ -207,7 +207,7 @@ function Question({
               <Button variant="outline" className="h-11" onClick={onExpire}>Thử lại</Button>
             </div>
           ) : (
-            <p role="status" className="text-sm text-muted-foreground">Hết giờ — đang tính kết quả…</p>
+            <p role="status" className="text-sm text-muted-foreground">Hết giờ, đang tính kết quả…</p>
           ))}
         </div>
       </div>

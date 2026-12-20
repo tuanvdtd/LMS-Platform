@@ -178,7 +178,7 @@ export function StatementTab({
         <FieldLegend variant="label">
           Gợi ý ({hints.fields.length}/{MAX_HINTS})
         </FieldLegend>
-        <FieldDescription>Học viên mở dần từng gợi ý theo thứ tự khi bí. Mỗi gợi ý tối đa {MAX_HINT} ký tự.</FieldDescription>
+        <FieldDescription>Học viên có thể mở lần lượt từng gợi ý. Mỗi gợi ý tối đa {MAX_HINT} ký tự.</FieldDescription>
         <ol className="flex flex-col gap-3">
           {hints.fields.map((f, i) => {
             const error = errors.hints?.[i]?.value;
@@ -231,7 +231,7 @@ export function StatementTab({
 
       <Field data-invalid={!!errors.solutionExplanation}>
         <FieldLabel htmlFor="exercise-explanation">Giải thích lời giải</FieldLabel>
-        <FieldDescription>Học viên chỉ thấy sau khi làm đúng bài (Accepted). Tối đa {n(MAX_SOLUTION_EXPLANATION)} ký tự.</FieldDescription>
+        <FieldDescription>Chỉ hiển thị với học viên đã làm đúng bài. Tối đa {n(MAX_SOLUTION_EXPLANATION)} ký tự.</FieldDescription>
         <Controller
           control={control}
           name="solutionExplanation"

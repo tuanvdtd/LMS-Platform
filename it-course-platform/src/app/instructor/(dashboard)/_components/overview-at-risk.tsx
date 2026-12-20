@@ -39,7 +39,7 @@ export function OverviewAtRisk({ data }: { data: InstructorOverview }) {
           Học viên nguy cơ cao
           {count > 0 && <span className="ml-2 font-semibold text-muted-foreground tabular-nums">{fmtNum(count)}</span>}
         </h2>
-        {count > 0 && <p className="text-sm text-muted-foreground">Chưa vào học hơn 21 ngày, người mới vắng xếp trước</p>}
+        {count > 0 && <p className="text-sm text-muted-foreground">Chưa vào học hơn 21 ngày, ưu tiên học viên mới vắng</p>}
       </div>
       {count === 0 ? (
         <p className="text-sm text-muted-foreground">Không có học viên nguy cơ cao</p>

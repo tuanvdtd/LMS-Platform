@@ -51,7 +51,7 @@ export function checklistRows(view: ApplicationView): Row[] {
       items: [
         view.bank
           ? { tone: 'done', text: `${view.bank.bankAccountName} · ${lastFour(view.bank.bankAccountNo)}` }
-          : { tone: 'todo', text: 'Chưa khai tài khoản nhận tiền' },
+          : { tone: 'todo', text: 'Chưa có tài khoản nhận tiền' },
       ],
     },
   ];

@@ -20,7 +20,7 @@ export function OwnerBar({ id, learningPublic }: { id: string; learningPublic: b
           <span>
             Đây là trang cá nhân của bạn.{' '}
             <span className="text-muted-foreground">
-              {learningPublic ? 'Phần học tập đang công khai.' : 'Phần học tập đang riêng tư, người khác không thấy.'}
+              {learningPublic ? 'Phần học tập đang công khai.' : 'Phần học tập đang ở chế độ riêng tư.'}
             </span>
           </span>
         </p>

@@ -30,7 +30,7 @@ export function payoutSteps(s: EarningsSummary) {
       note:
         s.deductions > 0
           ? `Đã trừ ${formatVnd(s.deductions)} của khoá bị hoàn tiền sau khi đã vào kỳ trước`
-          : `Chốt ngày ${nextCloseDate()}. Từ ${formatVnd(PAYOUT_MIN_VND)} mới chuyển khoản`,
+          : `Chốt ngày ${nextCloseDate()}. Từ ${formatVnd(PAYOUT_MIN_VND)} sẽ được chuyển khoản`,
     },
     { label: 'Chờ chuyển khoản', value: formatVnd(s.pending), note: 'Đã chốt, đang chuyển vào tài khoản của bạn' },
     { label: 'Đã nhận', value: formatVnd(s.paid), note: 'Tổng tiền đã vào tài khoản của bạn' },

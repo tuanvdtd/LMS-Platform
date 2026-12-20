@@ -46,7 +46,7 @@ export function OrdersView() {
       {!orders ? (
         <div role="alert" className="mt-6 flex flex-col items-start gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
           <CircleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
-          <p className="flex-1 text-sm text-foreground">Không tải được lịch sử mua hàng. Kiểm tra kết nối mạng rồi thử lại.</p>
+          <p className="flex-1 text-sm text-foreground">Không thể tải lịch sử mua hàng. Vui lòng kiểm tra kết nối mạng và thử lại.</p>
           <Button variant="outline" onClick={() => { setError(false); setNonce((n) => n + 1); }}>
             <RotateCw aria-hidden /> Thử lại
           </Button>
@@ -58,7 +58,7 @@ export function OrdersView() {
           </div>
           <h2 className="mt-5 text-lg font-semibold text-foreground">Bạn chưa mua khoá học nào</h2>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-            Đơn hàng và hoá đơn của bạn sẽ xuất hiện ở đây sau khi thanh toán thành công.
+            Đơn hàng và hoá đơn của bạn sẽ được hiển thị tại đây sau khi thanh toán thành công.
           </p>
           <Link href="/courses" className={buttonVariants({ size: 'lg', className: 'mt-6' })}>Khám phá khoá học</Link>
         </section>

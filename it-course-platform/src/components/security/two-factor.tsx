@@ -23,7 +23,7 @@ const COPY: Record<Mode, { title: string; description: string; submit: string }>
   },
   disable: {
     title: 'Tắt xác thực hai lớp',
-    description: 'Sau khi tắt, đăng nhập chỉ cần mật khẩu. Các mã dự phòng hiện có sẽ bị huỷ.',
+    description: 'Sau khi tắt, bạn chỉ cần mật khẩu để đăng nhập. Các mã dự phòng hiện có sẽ bị huỷ.',
     submit: 'Tắt xác thực hai lớp',
   },
   codes: {
@@ -58,7 +58,7 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
         Microsoft Authenticator hoặc Authy. Đăng nhập bằng Google hay GitHub dùng lớp bảo vệ của chính dịch vụ đó.
       </p>
       {!hasPassword ? (
-        <p className="text-sm text-muted-foreground">Tài khoản chưa có mật khẩu. Hãy tạo mật khẩu ở mục trên rồi bật xác thực hai lớp.</p>
+        <p className="text-sm text-muted-foreground">Tài khoản chưa có mật khẩu. Vui lòng tạo mật khẩu ở mục trên trước khi bật xác thực hai lớp.</p>
       ) : enabled ? (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setMode('codes')}>
@@ -166,14 +166,14 @@ function Flow({ mode, onClose }: { mode: Mode; onClose: () => void }) {
       <form onSubmit={(e) => submit(e, () => confirmCode(step.codes))} className="grid gap-4">
         <DialogHeader>
           <DialogTitle>Quét mã bằng ứng dụng xác thực</DialogTitle>
-          <DialogDescription>Mở ứng dụng, chọn thêm tài khoản rồi quét mã QR. Sau đó nhập mã 6 số ứng dụng hiển thị.</DialogDescription>
+          <DialogDescription>Mở ứng dụng, chọn thêm tài khoản và quét mã QR, sau đó nhập mã 6 số được hiển thị.</DialogDescription>
         </DialogHeader>
         {/* Mã QR luôn đen trên trắng: máy quét cần tương phản cố định, kể cả ở theme tối. */}
         <div className="mx-auto rounded-lg border bg-white p-3">
           <QRCodeSVG value={step.uri} size={176} title="Mã QR thiết lập xác thực hai lớp" />
         </div>
         <div className="grid gap-1 text-center">
-          <p className="text-sm text-muted-foreground">Không quét được? Nhập khoá này vào ứng dụng:</p>
+          <p className="text-sm text-muted-foreground">Nếu không thể quét mã, hãy nhập khoá này vào ứng dụng:</p>
           <div className="flex items-center justify-center gap-1">
             <code className="rounded-md bg-muted px-2 py-1 font-mono text-[0.8125rem] break-all">{secret}</code>
             <CopyButton text={secret} label="Sao chép khoá" iconOnly />
@@ -202,7 +202,7 @@ function Flow({ mode, onClose }: { mode: Mode; onClose: () => void }) {
       <DialogHeader>
         <DialogTitle>Lưu mã dự phòng</DialogTitle>
         <DialogDescription>
-          Mỗi mã đăng nhập được một lần khi bạn không có điện thoại bên cạnh. Aolumi không hiện lại các mã này, hãy lưu ở nơi an toàn.
+          Mỗi mã dùng được một lần, khi bạn không có điện thoại để nhận mã xác thực. Hãy lưu ở nơi an toàn vì các mã này sẽ không được hiển thị lại.
         </DialogDescription>
       </DialogHeader>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg border bg-muted px-4 py-3 font-mono text-[0.8125rem]">
@@ -227,7 +227,7 @@ function Flow({ mode, onClose }: { mode: Mode; onClose: () => void }) {
             Tải tệp .txt
           </Button>
         </div>
-        <FieldDescription>Tạo lại bộ mã bất cứ lúc nào ở mục Xác thực hai lớp.</FieldDescription>
+        <FieldDescription>Bạn có thể tạo lại bộ mã trong mục Xác thực hai lớp.</FieldDescription>
       </Field>
       <DialogFooter>
         <Button onClick={onClose}>Tôi đã lưu mã</Button>
@@ -251,7 +251,7 @@ function CopyButton({ text, label, iconOnly }: { text: string; label: string; ic
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
           },
-          () => toast.error('Không sao chép được, hãy chọn và sao chép thủ công'),
+          () => toast.error('Không thể sao chép tự động, vui lòng chọn và sao chép thủ công'),
         )
       }
     >

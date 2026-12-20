@@ -17,7 +17,7 @@ const VI: Record<string, string> = {
   hr: 'Đường kẻ ngang (Ctrl+H)',
   title: 'Tiêu đề',
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`heading${i}`, `Tiêu đề ${i} (Ctrl+${i})`])),
-  link: 'Chèn link (Ctrl+L)',
+  link: 'Chèn liên kết (Ctrl+L)',
   quote: 'Trích dẫn (Ctrl+Q)',
   code: 'Code trong dòng (Ctrl+J)',
   codeBlock: 'Khối code (Ctrl+Shift+J)',

@@ -22,8 +22,8 @@ describe('infoSchema', () => {
     expect(bioError(words(50))).toBeNull();
   });
   it('bio chứa link → lỗi', () => {
-    expect(bioError(`${words(50)} https://x.com`)).toBe('Giới thiệu không được chứa link');
-    expect(bioError(`${words(50)} www.x.com`)).toBe('Giới thiệu không được chứa link');
+    expect(bioError(`${words(50)} https://x.com`)).toBe('Giới thiệu không được chứa liên kết');
+    expect(bioError(`${words(50)} www.x.com`)).toBe('Giới thiệu không được chứa liên kết');
   });
   it('name 1 ký tự → lỗi; trường lạ → lỗi (strict)', () => {
     expect(infoSchema.safeParse({ ...base, name: 'A' }).success).toBe(false);
@@ -35,7 +35,7 @@ describe('infoSchema', () => {
     expect(infoSchema.safeParse({ ...base, website: 'https://example.com' }).success).toBe(true);
   });
   it('link chữ hoa bị chặn, www. giữa từ thì không', () => {
-    expect(bioError(`${words(50)} HTTPS://X.COM`)).toBe('Giới thiệu không được chứa link');
+    expect(bioError(`${words(50)} HTTPS://X.COM`)).toBe('Giới thiệu không được chứa liên kết');
     expect(bioError(`${words(49)} awww.great`)).toBeNull();
   });
 });

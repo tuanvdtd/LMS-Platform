@@ -6,8 +6,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 type Audience = 'student' | 'instructor';
 
 const NONE_HINT: Record<Audience, string> = {
-  student: 'Bấm “Nhắn tin” ở trang giảng viên để bắt đầu trao đổi về khoá học.',
-  instructor: 'Khi học viên nhắn cho bạn, cuộc trò chuyện sẽ hiện ở đây. Bạn cũng có thể nhắn trước từ trang Học viên.',
+  student: 'Chọn “Nhắn tin” trên trang giảng viên để bắt đầu trao đổi về khoá học.',
+  instructor: 'Tin nhắn từ học viên được hiển thị tại đây. Bạn cũng có thể chủ động nhắn tin từ trang Học viên.',
 };
 
 function NoneEmpty({ audience }: { audience: Audience }) {
@@ -36,7 +36,7 @@ export function MessagesEmpty({ variant = 'select', audience = 'student' }: { va
               <MessageSquareText />
             </EmptyMedia>
             <EmptyTitle className="text-base">Chọn một cuộc trò chuyện</EmptyTitle>
-            <EmptyDescription>Chọn một người ở danh sách bên trái để xem và gửi tin nhắn.</EmptyDescription>
+            <EmptyDescription>Nội dung tin nhắn sẽ được hiển thị tại đây.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       </div>

@@ -77,7 +77,7 @@ export function OrderDetail({ id }: { id: string }) {
     try {
       const r = (await fn()) as { status?: string } | undefined;
       if (r?.status === 'pending') toast.info('Stripe đang xử lý lần hoàn này, trạng thái sẽ tự cập nhật khi Stripe xác nhận.');
-      else if (r?.status === 'failed') toast.error('Stripe không hoàn được khoản này. Xem lý do trong lịch sử hoàn tiền.');
+      else if (r?.status === 'failed') toast.error('Stripe không thể hoàn khoản tiền này. Xem lý do trong lịch sử hoàn tiền.');
       else toast.success(done);
       setAction(null);
     } catch (e) {
@@ -97,8 +97,8 @@ export function OrderDetail({ id }: { id: string }) {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">{loadError === 'notFound' ? <FileX /> : <TriangleAlert />}</EmptyMedia>
-              <EmptyTitle>{loadError === 'notFound' ? 'Không tìm thấy đơn hàng' : 'Không tải được đơn hàng'}</EmptyTitle>
-              {loadError === 'failed' && <EmptyDescription>Kiểm tra kết nối rồi thử lại.</EmptyDescription>}
+              <EmptyTitle>{loadError === 'notFound' ? 'Không tìm thấy đơn hàng' : 'Không thể tải đơn hàng'}</EmptyTitle>
+              {loadError === 'failed' && <EmptyDescription>Vui lòng kiểm tra kết nối và thử lại.</EmptyDescription>}
             </EmptyHeader>
             {loadError === 'failed' && (
               <EmptyContent>
@@ -250,7 +250,7 @@ export function OrderDetail({ id }: { id: string }) {
         open={action?.kind === 'reject'}
         onOpenChange={(o) => !o && setAction(null)}
         title="Từ chối yêu cầu hoàn tiền"
-        description={`Học viên nhận lý do qua thông báo và email, vẫn học khoá “${a?.course.title ?? ''}” bình thường và không gửi lại yêu cầu được.`}
+        description={`Học viên nhận được lý do qua thông báo và email, vẫn tiếp tục học khoá “${a?.course.title ?? ''}” và không thể gửi lại yêu cầu.`}
         presets={REJECT_PRESETS}
         max={500}
         busy={busy}
@@ -263,7 +263,7 @@ export function OrderDetail({ id }: { id: string }) {
         open={action?.kind === 'refund'}
         onOpenChange={(o) => !o && setAction(null)}
         title={`Hoàn ${a ? formatVnd(a.unitPriceAmount) : ''} cho “${a?.course.title ?? ''}”`}
-        description={`Học viên mất quyền học khoá này${a?.certificate && !a.certificate.revokedAt ? ', chứng chỉ bị thu hồi' : ''}. ${a ? earnNote(a) : ''} Không hoàn tác được.`}
+        description={`Học viên mất quyền học khoá này${a?.certificate && !a.certificate.revokedAt ? ', chứng chỉ bị thu hồi' : ''}. ${a ? earnNote(a) : ''} Không thể hoàn tác.`}
         presets={REFUND_PRESETS}
         max={500}
         busy={busy}

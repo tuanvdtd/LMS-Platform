@@ -29,7 +29,7 @@ export function QuizStart({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const outOfAttempts = !resume && overview.attemptsLeft === 0;
   const note = resume
-    ? 'Bạn đang có một lượt làm dở — tiếp tục từ chỗ đã dừng.'
+    ? 'Bạn có một lượt làm bài chưa hoàn thành và có thể tiếp tục.'
     : outOfAttempts && overview.nextAttemptAt
       ? `Bạn đã dùng hết ${overview.maxAttempts} lượt. Có thể làm lại lúc ${formatNextAttempt(overview.nextAttemptAt)}.`
       : overview.timeLimitMin
@@ -76,7 +76,7 @@ export function QuizStart({
         <h2 id="history-heading" className="text-lg font-semibold text-foreground">Lịch sử làm bài</h2>
         {attempts.length === 0 ? (
           <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Chưa có lượt nào. Bấm “Bắt đầu” để làm bài đầu tiên.
+            Bạn chưa làm bài kiểm tra này.
           </p>
         ) : (
           <div className="rounded-xl border bg-card">

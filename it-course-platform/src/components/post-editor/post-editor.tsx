@@ -19,7 +19,7 @@ function insertFiles(editor: Editor | null, files: File[]): boolean {
       continue;
     }
     const upload = uploadPostImage(file);
-    toast.promise(upload, { loading: 'Đang tải ảnh…', success: 'Đã chèn ảnh', error: 'Tải ảnh thất bại, thử lại' });
+    toast.promise(upload, { loading: 'Đang tải ảnh…', success: 'Đã chèn ảnh', error: 'Tải ảnh thất bại, vui lòng thử lại' });
     upload.then((src) => editor.chain().focus().setImage({ src, alt: '' }).run(), () => undefined);
   }
   return true;

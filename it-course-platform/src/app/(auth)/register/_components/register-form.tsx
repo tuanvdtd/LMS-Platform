@@ -16,7 +16,7 @@ import { Banner, Field, PasswordToggle } from '../../_components/form-parts';
 import { fallbackError, NETWORK, onboardingUrl, resendVerification } from '../../_components/auth-messages';
 import { registerSchema, type RegisterInput, type RegisterValues } from './register-form.schema';
 
-const VERIFY_STEPS = ['Tạo tài khoản', 'Mở link xác minh trong email, link còn hiệu lực 24 giờ', 'Đăng nhập và bắt đầu học'];
+const VERIFY_STEPS = ['Tạo tài khoản', 'Mở liên kết xác minh trong email (hiệu lực 24 giờ)', 'Đăng nhập và bắt đầu học'];
 
 // Lỗi 400 của Better Auth lọt qua zod → gắn vào đúng ô
 const FIELD_ERRORS: Record<string, { field: 'email' | 'password'; message: string }> = {
@@ -91,7 +91,7 @@ export function RegisterForm({ redirect }: { redirect?: string }) {
         }
       >
         <p className="text-sm" style={{ color: 'var(--foreground)' }}>
-          Chúng tôi đã gửi link xác minh tới <strong>{sentTo}</strong>.
+          Chúng tôi đã gửi liên kết xác minh tới <strong>{sentTo}</strong>.
         </p>
         <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
           Nếu email này đã có tài khoản, hãy{' '}

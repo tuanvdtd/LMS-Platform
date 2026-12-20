@@ -29,7 +29,7 @@ function Legend({ hasCurrent }: { hasCurrent: boolean }) {
 
 export function ActivityChart({ weekly }: { weekly: Week[] }) {
   return (
-    <Panel title="Hoạt động 12 tuần" description="Số học viên hoạt động và số ghi danh mới theo tuần. Hoạt động là bắt đầu một video, hoàn thành bài, làm quiz hoặc nộp bài code.">
+    <Panel title="Hoạt động 12 tuần" description="Số học viên hoạt động và số ghi danh mới theo tuần. Hoạt động bao gồm bắt đầu video, hoàn thành bài học, làm quiz hoặc nộp bài code.">
       <Legend hasCurrent={weekly.some((w) => w.current)} />
       <div className="h-60" role="img" aria-label={`Học viên hoạt động và ghi danh mới theo tuần, ${weekly.length} tuần gần nhất`}>
         <ResponsiveContainer width="100%" height="100%">

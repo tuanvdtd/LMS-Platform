@@ -10,5 +10,6 @@ import { StorageUsageService } from './usage.service.js';
   imports: [HlsModule],
   controllers: [AssetsController],
   providers: [AssetsService, StorageUsageService, LibraryService, AssetsCleanupService],
+  exports: [AssetsService],
 })
 export class AssetsModule {}

@@ -36,7 +36,7 @@ export function PendingScreen({ view }: { view: ApplicationView }) {
             Đơn đang chờ duyệt
           </h1>
           <p className="text-sm text-muted-foreground text-pretty">
-            Trong lúc chờ, bạn vẫn tạo và xuất bản khoá miễn phí. Trang này tự cập nhật khi có kết quả.
+            Trong thời gian chờ, bạn vẫn có thể tạo và xuất bản khoá miễn phí. Kết quả sẽ được cập nhật tại trang này.
           </p>
         </div>
       </div>
@@ -111,7 +111,7 @@ function PriceNext() {
   const open = courses.filter((c) => c.status === 'draft' && !c.publishedAt);
   const hasPublished = courses.some((c) => c.publishedAt);
   const lockedNote = hasPublished && (
-    <p className="text-sm text-muted-foreground">Khoá đã xuất bản giữ nguyên giá, vì giá được cố định từ lần xuất bản đầu tiên.</p>
+    <p className="text-sm text-muted-foreground">Không thể thay đổi giá của khoá học đã xuất bản.</p>
   );
 
   if (open.length === 0) {
@@ -121,8 +121,8 @@ function PriceNext() {
         <div className="flex flex-col gap-1">
           <p className="text-sm text-foreground/85">
             {selling > 0
-              ? `Bạn có ${selling} khoá đang bán. Muốn bán thêm, hãy tạo khoá mới và đặt giá trước khi gửi duyệt.`
-              : 'Bạn chưa có khoá nào đang soạn. Tạo khoá mới rồi đặt giá trước khi gửi duyệt.'}
+              ? `Bạn có ${selling} khoá đang bán. Để bán thêm, hãy tạo khoá mới và đặt giá trước khi gửi duyệt.`
+              : 'Bạn chưa có khoá nào đang soạn. Vui lòng tạo khoá mới và đặt giá trước khi gửi duyệt.'}
           </p>
           {lockedNote}
         </div>
@@ -171,7 +171,7 @@ export function ApprovedScreen({ view }: { view: ApplicationView }) {
           Bạn là giảng viên cao cấp
         </h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          Từ giờ bạn đặt được giá trả phí cho khoá học và nhận {view.revenueSharePct}% doanh thu mỗi lượt bán.
+          Bạn có thể đặt giá trả phí cho khoá học và nhận {view.revenueSharePct}% doanh thu mỗi lượt bán.
         </p>
       </div>
     </div>
@@ -187,7 +187,7 @@ export function ApprovedScreen({ view }: { view: ApplicationView }) {
     <div className="flex flex-col gap-3">
       <p className="flex items-center gap-2 text-sm font-semibold text-warning">
         <TriangleAlert className="size-4 shrink-0" aria-hidden />
-        Còn một bước: khai tài khoản nhận tiền để đặt được giá trả phí.
+        Bổ sung tài khoản nhận tiền để bắt đầu đặt giá trả phí.
       </p>
       <Link href="/instructor/payout" className={cn(buttonVariants(), 'w-fit')}>
         Khai tài khoản nhận tiền
@@ -200,11 +200,11 @@ export function ApprovedScreen({ view }: { view: ApplicationView }) {
       icon: CalendarClock,
       tone: 'text-primary',
       title: 'Chốt kỳ ngày 1 hằng tháng',
-      sub: `Từ ${formatVnd(PAYOUT_MIN_VND)} mới chuyển khoản, dưới mức đó cộng dồn kỳ sau`,
+      sub: `Từ ${formatVnd(PAYOUT_MIN_VND)} được chuyển khoản, phần chưa đủ được cộng dồn sang kỳ sau`,
     },
     view.payoutReady
       ? { icon: CircleCheck, tone: 'text-success', title: 'Đã khai tài khoản nhận tiền', sub: 'Doanh thu chuyển vào tài khoản này', href: true }
-      : { icon: TriangleAlert, tone: 'text-warning', title: 'Chưa khai tài khoản nhận tiền', sub: 'Cần khai trước khi đặt giá trả phí' },
+      : { icon: TriangleAlert, tone: 'text-warning', title: 'Chưa có tài khoản nhận tiền', sub: 'Cần bổ sung trước khi đặt giá trả phí' },
   ];
   return (
     <section aria-labelledby="approved-title" className="flex flex-col gap-6 rounded-2xl border bg-card p-6 sm:p-8">

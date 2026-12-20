@@ -1,19 +1,18 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import axios from 'axios';
 import { UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { saveAvatar, saveInfo } from '@/lib/api/instructor-application';
+import { AvatarField } from '@/components/shared/avatar-field';
+import { saveInfo } from '@/lib/api/instructor-application';
 import { authClient } from '@/lib/auth-client';
-import { uploadAvatar, uploadErrorMessage } from '@/lib/upload';
 import { cn } from '@/lib/utils';
-import { AVATAR_MAX_BYTES, AVATAR_TYPES, BIO_MIN_WORDS, wordCount } from '@/types/instructor-application';
+import { BIO_MIN_WORDS, wordCount } from '@/types/instructor-application';
 import { StepFooter } from './step-footer';
 import { handleStepError, type StepProps, useStepSave } from './step-shared';
 
@@ -32,7 +31,7 @@ function validate(f: Form): Record<string, string> {
   if (name.length < 2 || name.length > 60) e.name = 'Tên hiển thị 2–60 ký tự';
   if (!f.headline.trim()) e.headline = 'Nhập chức danh';
   if (wordCount(f.bio) < BIO_MIN_WORDS) e.bio = `Giới thiệu tối thiểu ${BIO_MIN_WORDS} từ`;
-  else if (LINK_IN_BIO.test(f.bio)) e.bio = 'Giới thiệu không được chứa link, hãy dùng các ô liên kết bên dưới';
+  else if (LINK_IN_BIO.test(f.bio)) e.bio = 'Giới thiệu không được chứa liên kết, vui lòng dùng các ô liên kết bên dưới';
   return e;
 }
 
@@ -50,7 +49,7 @@ export function ProfileStep({ view, onSaved, onUpdate, registerSave }: StepProps
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarMissing, setAvatarMissing] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const { refetch } = authClient.useSession();
   const dirty = (Object.keys(initial) as (keyof Form)[]).some((k) => form[k] !== initial[k]);
@@ -88,7 +87,7 @@ export function ProfileStep({ view, onSaved, onUpdate, registerSave }: StepProps
     e.preventDefault();
     const found = validate(form);
     setErrors(found);
-    if (!view.image) setAvatarError('Cần một ảnh hồ sơ rõ mặt');
+    setAvatarMissing(!view.image);
     const first = Object.keys(found)[0] ?? (view.image ? null : 'avatar');
     if (first) formRef.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
     if (Object.keys(found).length) return;
@@ -97,71 +96,31 @@ export function ProfileStep({ view, onSaved, onUpdate, registerSave }: StepProps
     else if (view.image) onSaved(view);
   }
 
-  async function pick(file: File | undefined) {
-    if (!file) return;
-    if (!AVATAR_TYPES.includes(file.type)) return setAvatarError('Chỉ nhận ảnh JPG, PNG hoặc WebP');
-    if (file.size > AVATAR_MAX_BYTES) return setAvatarError('Ảnh tối đa 5 MB');
-    setUploading(true);
-    setAvatarError(null);
-    try {
-      onUpdate(await saveAvatar(await uploadAvatar(file)));
-      void refetch(); // ảnh mới lên header
-      toast.success('Đã lưu ảnh hồ sơ');
-    } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.status === 409) handleStepError(err, () => undefined);
-      else setAvatarError(uploadErrorMessage(err));
-    } finally {
-      setUploading(false);
-    }
-  }
-
   return (
     <form ref={formRef} onSubmit={submit} noValidate>
       <div className="flex flex-col gap-8 p-5 sm:p-6">
-        <Field data-invalid={!!avatarError || undefined}>
-          <FieldLabel htmlFor="avatar">Ảnh hồ sơ</FieldLabel>
-          <div className="flex items-center gap-4">
+        <AvatarField
+          hasImage={!!view.image}
+          onSaved={(image) => onUpdate({ ...view, image, missing: view.missing.filter((m) => m.step !== 'avatar') })}
+          onConflict={(e) => handleStepError(e, () => undefined)}
+          onUploading={setUploading}
+          error={avatarMissing && !view.image ? 'Cần một ảnh hồ sơ rõ mặt' : null}
+          label={<FieldLabel htmlFor="avatar">Ảnh hồ sơ</FieldLabel>}
+          preview={
             <Avatar className="size-20">
               {view.image && <AvatarImage src={view.image} alt="Ảnh hồ sơ" />}
               <AvatarFallback>
                 <UserRound className="size-8 text-muted-foreground" aria-hidden />
               </AvatarFallback>
             </Avatar>
-            <div className="flex flex-col items-start gap-1.5">
-              {/* Input ẩn nằm trong label nên vòng focus phải vẽ lên label */}
-              <label
-                className={cn(
-                  buttonVariants({ variant: 'outline', size: 'sm' }),
-                  'cursor-pointer has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-                  uploading && 'pointer-events-none opacity-50',
-                )}
-              >
-                <input
-                  id="avatar"
-                  type="file"
-                  accept={AVATAR_TYPES.join(',')}
-                  className="sr-only"
-                  disabled={uploading}
-                  aria-describedby="avatar-hint"
-                  aria-invalid={!!avatarError}
-                  onChange={(e) => {
-                    void pick(e.target.files?.[0]);
-                    e.target.value = '';
-                  }}
-                />
-                {uploading ? 'Đang tải lên…' : view.image ? 'Đổi ảnh' : 'Chọn ảnh'}
-              </label>
-              <FieldDescription id="avatar-hint">Rõ mặt, nền gọn, tối thiểu 200×200 px, tối đa 5 MB. Chọn là lưu luôn.</FieldDescription>
-            </div>
-          </div>
-          {avatarError && <FieldError>{avatarError}</FieldError>}
-        </Field>
+          }
+        />
 
         <FieldGroup>
           <Field data-invalid={!!errors.name || undefined}>
             <FieldLabel htmlFor="name">Tên hiển thị</FieldLabel>
             <Input id="name" maxLength={60} value={form.name} onChange={set('name')} aria-invalid={!!errors.name} aria-describedby="name-hint" />
-            <FieldDescription id="name-hint">Hiện trên trang giảng viên và khoá học. Không cần trùng tên trên giấy tờ.</FieldDescription>
+            <FieldDescription id="name-hint">Hiển thị trên trang giảng viên và trang khoá học. Có thể khác với tên trên giấy tờ.</FieldDescription>
             {errors.name && <FieldError>{errors.name}</FieldError>}
           </Field>
           <Field data-invalid={!!errors.headline || undefined}>
@@ -199,7 +158,7 @@ export function ProfileStep({ view, onSaved, onUpdate, registerSave }: StepProps
               className="min-h-40"
             />
             <FieldDescription id="bio-hint">
-              Tối thiểu {BIO_MIN_WORDS} từ: bạn đã làm gì, giỏi mảng nào, vì sao muốn dạy. Không chèn link hay mã giảm giá.
+              Tối thiểu {BIO_MIN_WORDS} từ. Nêu kinh nghiệm, chuyên môn và lý do bạn muốn giảng dạy. Không bao gồm liên kết hoặc mã giảm giá.
             </FieldDescription>
             {errors.bio && <FieldError>{errors.bio}</FieldError>}
           </Field>
@@ -207,7 +166,7 @@ export function ProfileStep({ view, onSaved, onUpdate, registerSave }: StepProps
 
         <FieldSet>
           <FieldLegend>Liên kết hồ sơ</FieldLegend>
-          <FieldDescription>Không bắt buộc, nhưng giúp người duyệt xác nhận chuyên môn nhanh hơn.</FieldDescription>
+          <FieldDescription>Không bắt buộc. Liên kết giúp quá trình xét duyệt chuyên môn nhanh hơn.</FieldDescription>
           <FieldGroup className="grid gap-4 sm:grid-cols-2">
             {LINKS.map((f) => (
               <Field key={f.key} data-invalid={!!errors[f.key] || undefined} className={cn(f.key === 'website' && 'sm:col-span-2')}>

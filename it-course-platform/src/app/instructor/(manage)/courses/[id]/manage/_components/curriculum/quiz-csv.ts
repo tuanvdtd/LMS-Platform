@@ -43,7 +43,7 @@ export function parseCsv(text: string): string[][] {
 // rows[i] = dòng Excel của questions[i].
 export function csvToQuestions(text: string): { questions: QuestionPayload[]; rows: number[]; errors: CsvError[] } {
   if (text.includes('\uFFFD')) {
-    return { questions: [], rows: [], errors: [{ row: 0, message: 'File không phải UTF-8 — lưu lại bằng kiểu CSV UTF-8' }] };
+    return { questions: [], rows: [], errors: [{ row: 0, message: 'File không đúng định dạng UTF-8. Vui lòng lưu lại dưới dạng CSV UTF-8' }] };
   }
   const [header = [], ...rows] = parseCsv(text);
   const col = new Map(header.map((h, i) => [h.trim().toLowerCase(), i]));
@@ -63,7 +63,7 @@ export function csvToQuestions(text: string): { questions: QuestionPayload[]; ro
     if (!Object.hasOwn(TYPES, typeKey)) return fail('Cột type phải là single hoặc multiple');
     const type = TYPES[typeKey];
     const correctCells = get('correct').split(',').map((x) => x.trim()).filter(Boolean);
-    if (!correctCells.length) return fail('Cột correct trống — ghi số thứ tự đáp án đúng, ví dụ 2 hoặc 1,3');
+    if (!correctCells.length) return fail('Cột correct đang trống. Vui lòng nhập số thứ tự đáp án đúng, ví dụ 2 hoặc 1,3');
     const correct = new Set<number>();
     for (const c of correctCells) {
       const k = Number(c);

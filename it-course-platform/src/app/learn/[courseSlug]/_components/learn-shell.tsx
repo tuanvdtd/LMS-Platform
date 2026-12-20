@@ -166,7 +166,7 @@ export function LearnShell({ children }: { children: React.ReactNode }) {
       );
     }
     return (
-      <StateMessage icon={TriangleAlert} title="Không tải được khoá học" text={error.message}>
+      <StateMessage icon={TriangleAlert} title="Không thể tải khoá học" text={error.message}>
         <Button className="h-11" onClick={() => { setError(null); setNonce((n) => n + 1); }}>Thử lại</Button>
         {courseLink}
       </StateMessage>

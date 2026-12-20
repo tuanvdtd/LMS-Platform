@@ -34,7 +34,7 @@ export default function CartView() {
   const load = () =>
     useCartStore.getState().load(applied).catch(() => {
       // Đang có giỏ cũ trên màn thì giữ nguyên và báo nhẹ; chưa có gì thì hiện khối lỗi.
-      if (useCartStore.getState().cart) toast.error('Không cập nhật được giỏ hàng');
+      if (useCartStore.getState().cart) toast.error('Không thể cập nhật giỏ hàng');
       else setLoadError(true);
     });
   useEffect(() => { load(); }, [applied]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -55,7 +55,7 @@ export default function CartView() {
     try {
       await useCartStore.getState().remove(item.course.id);
     } catch {
-      toast.error(`Không xoá được “${item.course.title}”`);
+      toast.error(`Không thể xoá “${item.course.title}”`);
     }
   }
 
@@ -86,7 +86,7 @@ export default function CartView() {
       {!cart ? (
         <div role="alert" className="mt-6 flex flex-col items-start gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
           <CircleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
-          <p className="flex-1 text-sm text-foreground">Không tải được giỏ hàng. Kiểm tra kết nối mạng rồi thử lại.</p>
+          <p className="flex-1 text-sm text-foreground">Không thể tải giỏ hàng. Vui lòng kiểm tra kết nối mạng và thử lại.</p>
           <Button variant="outline" onClick={() => { setLoadError(false); load(); }}>
             <RotateCw aria-hidden /> Thử lại
           </Button>
@@ -276,7 +276,7 @@ function EmptyCart() {
       <EmptyArt scene="Cart" />
       <h2 className="mt-4 text-lg font-semibold text-foreground">Giỏ hàng đang trống</h2>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-        Thêm những khoá bạn muốn học vào giỏ để thanh toán một lần cho tất cả.
+        Thêm các khoá học bạn quan tâm vào giỏ để thanh toán cùng lúc.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link href="/courses" className={buttonVariants({ size: 'lg' })}>Khám phá khoá học</Link>

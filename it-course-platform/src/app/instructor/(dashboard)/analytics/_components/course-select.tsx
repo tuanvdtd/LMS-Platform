@@ -47,7 +47,7 @@ export function CourseScopedPage({
     return (
       <div className={PAGE}>
         <RetryEmpty
-          title="Không tải được danh sách khoá học"
+          title="Không thể tải danh sách khoá học"
           onRetry={() => {
             setError(false);
             load();
@@ -107,9 +107,9 @@ export function CourseScopedPage({
               Tới khoá học của tôi
             </Link>
           }
-        >Số liệu xuất hiện khi khoá được duyệt và có học viên ghi danh.</AnalyticsEmpty>
+        >Số liệu sẽ được hiển thị khi khoá học được duyệt và có học viên ghi danh.</AnalyticsEmpty>
       ) : course.enrolled === 0 ? (
-        <AnalyticsEmpty icon={Users} title={course.id === ALL_COURSES ? 'Chưa có học viên nào' : 'Khoá này chưa có học viên'}>Số liệu xuất hiện khi có học viên ghi danh và làm bài.</AnalyticsEmpty>
+        <AnalyticsEmpty icon={Users} title={course.id === ALL_COURSES ? 'Chưa có học viên nào' : 'Khoá này chưa có học viên'}>Số liệu sẽ được hiển thị khi có học viên ghi danh và làm bài.</AnalyticsEmpty>
       ) : (
         children(course)
       )}

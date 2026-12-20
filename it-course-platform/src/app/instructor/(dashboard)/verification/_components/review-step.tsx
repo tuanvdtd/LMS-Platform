@@ -21,7 +21,7 @@ export function ReviewStep({ view, onSaved, onUpdate, go }: StepProps) {
   const left = missingScreens(view);
   const terms = [
     `Doanh thu chốt hằng tháng, chuyển khoản khi đủ ${formatVnd(PAYOUT_MIN_VND)}. Khoản thuộc đơn hàng bị hoàn tiền sẽ được khấu trừ.`,
-    'Giá khoá học cố định từ lần xuất bản đầu tiên; muốn giảm giá sau đó thì dùng mã giảm giá.',
+    'Giá khoá học cố định từ lần xuất bản đầu tiên; để giảm giá sau đó, vui lòng dùng mã giảm giá.',
     'Bạn cam kết sở hữu hoặc có quyền sử dụng toàn bộ nội dung đăng lên khoá học.',
     'Bạn tự chịu trách nhiệm về nghĩa vụ thuế với thu nhập nhận từ Aolumi.',
   ];
@@ -42,7 +42,7 @@ export function ReviewStep({ view, onSaved, onUpdate, go }: StepProps) {
         toast.error(list ? `Đơn còn thiếu: ${list}` : 'Đơn còn thiếu thông tin');
         getApplication().then(onUpdate, () => undefined);
       } else {
-        handleStepError(e, () => undefined, { failMessage: 'Không gửi được đơn, thử lại' });
+        handleStepError(e, () => undefined, { failMessage: 'Không thể gửi đơn, vui lòng thử lại' });
       }
     } finally {
       setSending(false);

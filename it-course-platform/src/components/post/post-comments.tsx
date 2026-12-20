@@ -17,14 +17,14 @@ const COMMENT_COPY: QaCopy = {
   askPlaceholder: 'Chia sẻ suy nghĩ của bạn về bài viết…',
   askSubmit: 'Gửi bình luận',
   more: 'Xem thêm bình luận',
-  loadError: 'Không tải được bình luận',
-  moreError: 'Không tải thêm được bình luận',
-  sendError: 'Không gửi được bình luận',
-  openError: 'Không mở được bình luận',
+  loadError: 'Không thể tải bình luận',
+  moreError: 'Không thể tải thêm bình luận',
+  sendError: 'Không thể gửi bình luận',
+  openError: 'Không thể mở bình luận',
   notFound: 'Bình luận này đã bị xoá',
   notFoundCode: 'COMMENT_NOT_FOUND',
   deleteRootTitle: 'Xoá bình luận này?',
-  deleteRootDescription: 'Các trả lời của bình luận cũng bị xoá. Không hoàn tác được.',
+  deleteRootDescription: 'Mọi phản hồi của bình luận này cũng sẽ bị xoá. Không thể hoàn tác.',
 };
 
 // Nhãn "Tác giả" cho người viết bài. Bài của tài khoản quản trị (không id) thì không gắn.

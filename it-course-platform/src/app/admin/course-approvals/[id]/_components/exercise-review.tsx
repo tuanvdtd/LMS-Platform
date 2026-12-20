@@ -30,7 +30,7 @@ export function ExerciseReview({ approvalId, itemId, verified }: { approvalId: s
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
         <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden />
-        <span>Không tải được bài code.</span>
+        <span>Không thể tải bài code.</span>
         <Button size="sm" variant="outline" onClick={reload}>
           <RotateCw data-icon="inline-start" />
           Thử lại

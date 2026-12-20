@@ -402,7 +402,7 @@ describe('SubmissionConsumer chấm bài (e2e)', () => {
         expect(runner.calls).toBe(calls);
         const all = await notifications();
         expect(all).toHaveLength(ns + 1);
-        expect(all.at(-1)?.body).toBe(`Bài "${TITLE}": Bài tập đang được cập nhật, hãy nộp lại`);
+        expect(all.at(-1)?.body).toBe(`Bài "${TITLE}": Bài tập đang được cập nhật, vui lòng nộp lại`);
       } finally {
         await prisma.curriculumItem.update({ where: { id: item }, data: { isPublished: true } });
       }

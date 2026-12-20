@@ -23,7 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (error && !data && !signedOut) {
     return (
       <Centered>
-        <p className="text-sm text-muted-foreground">Không kiểm tra được phiên đăng nhập.</p>
+        <p className="text-sm text-muted-foreground">Không thể kiểm tra phiên đăng nhập.</p>
         <Button onClick={() => refetch()}>Thử lại</Button>
       </Centered>
     );
@@ -65,7 +65,7 @@ function ShellSkeleton() {
 
 const MODERATOR_PATHS = ['/admin/course-approvals', '/admin/skill-bank', '/admin/security'];
 
-// Moderator chỉ dùng hàng đợi duyệt khoá, ngân hàng câu kỹ năng và bảo mật tài khoản của chính mình. Chỉ render sau khi có session (không chạy lúc prerender)
+// Moderator chỉ dùng hàng đợi duyệt khoá, ngân hàng câu kỹ năng và trang tài khoản của chính mình. Chỉ render sau khi có session (không chạy lúc prerender)
 // nên usePathname không cần Suspense; /admin điều hướng theo vai trò ở đây vì page không biết session.
 function RoleGate({ admin, user, children }: { admin: boolean; user: { email: string }; children: React.ReactNode }) {
   const pathname = usePathname();

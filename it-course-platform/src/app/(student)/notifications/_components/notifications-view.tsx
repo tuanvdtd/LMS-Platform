@@ -44,7 +44,7 @@ export function NotificationsView() {
     let cancelled = false;
     listNotifications(query(filter)).then(
       (p) => { if (!cancelled) setList({ filter, items: p.items, nextCursor: p.nextCursor }); },
-      (e) => { if (!cancelled) setError(apiMessage(e, 'Không tải được thông báo')); },
+      (e) => { if (!cancelled) setError(apiMessage(e, 'Không thể tải thông báo')); },
     );
     return () => { cancelled = true; };
   }, [filter, nonce]);
@@ -93,7 +93,7 @@ export function NotificationsView() {
           : l,
       );
     } catch (e) {
-      toast.error(apiMessage(e, 'Không tải thêm được thông báo'));
+      toast.error(apiMessage(e, 'Không thể tải thêm thông báo'));
     } finally {
       setLoadingMore(false);
     }

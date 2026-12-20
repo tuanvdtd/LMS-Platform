@@ -24,7 +24,7 @@ export const getOrderBySession = (sessionId: string) =>
 export const getMyEnrollments = () => api.get<MyEnrollment[]>('/me/enrollments').then((r) => r.data);
 
 // Lỗi nghiệp vụ BE có dạng { code, message } → lấy message để toast.
-export function apiMessage(e: unknown, fallback = 'Có lỗi xảy ra, thử lại sau') {
+export function apiMessage(e: unknown, fallback = 'Có lỗi xảy ra, vui lòng thử lại sau') {
   const data = (e as { response?: { data?: { message?: unknown; errors?: { message?: unknown }[] } } }).response?.data;
   const first = data?.errors?.[0]?.message;
   if (typeof first === 'string') return first;

@@ -10,7 +10,7 @@ const MESSAGES: Record<string, string> = {
   TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: 'Bạn nhập sai quá nhiều lần. Hãy đăng nhập lại.',
   ACCOUNT_TEMPORARILY_LOCKED: 'Bạn nhập sai quá nhiều lần. Tài khoản tạm khoá xác thực trong 15 phút.',
   INVALID_TWO_FACTOR_COOKIE: 'Phiên xác thực đã hết hạn. Hãy đăng nhập lại.',
-  FAILED_TO_UNLINK_LAST_ACCOUNT: 'Đây là cách đăng nhập duy nhất của bạn nên không huỷ liên kết được',
+  FAILED_TO_UNLINK_LAST_ACCOUNT: 'Không thể huỷ liên kết vì đây là cách đăng nhập duy nhất của bạn',
   STAFF_OAUTH_FORBIDDEN: 'Tài khoản nghiệp vụ chỉ đăng nhập bằng email và mật khẩu',
 };
 

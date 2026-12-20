@@ -64,8 +64,8 @@ export function ReportsView() {
               <EmptyMedia variant="icon">
                 <TriangleAlert />
               </EmptyMedia>
-              <EmptyTitle>Không tải được danh sách báo cáo</EmptyTitle>
-              <EmptyDescription>Kiểm tra kết nối rồi thử lại.</EmptyDescription>
+              <EmptyTitle>Không thể tải danh sách báo cáo</EmptyTitle>
+              <EmptyDescription>Vui lòng kiểm tra kết nối và thử lại.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button variant="outline" onClick={reload}>

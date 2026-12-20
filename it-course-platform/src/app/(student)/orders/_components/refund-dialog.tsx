@@ -50,8 +50,7 @@ export function RefundDialog({
         <DialogHeader>
           <DialogTitle>Yêu cầu hoàn tiền</DialogTitle>
           <DialogDescription>
-            Khoá <span className="font-medium text-foreground">{item.title}</span> · {formatVnd(item.amount)}. Nếu được duyệt, tiền về
-            lại phương thức thanh toán bạn đã dùng và quyền học khoá này kết thúc. Mỗi khoá chỉ gửi yêu cầu một lần.
+            Khoá <span className="font-medium text-foreground">{item.title}</span> · {formatVnd(item.amount)}. Nếu yêu cầu được duyệt, tiền sẽ được hoàn về phương thức thanh toán ban đầu và bạn không còn quyền truy cập khoá học. Mỗi khoá học chỉ được gửi yêu cầu một lần.
           </DialogDescription>
         </DialogHeader>
         <RadioGroup value={reason ?? ''} onValueChange={(v) => setReason(v as RefundReason)} aria-label="Lý do hoàn tiền">

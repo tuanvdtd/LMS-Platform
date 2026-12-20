@@ -92,7 +92,7 @@ function SheetBody({
       else await createSkillQuestion(topicId, payload);
     } catch (e) {
       const code = axios.isAxiosError(e) ? e.response?.data?.code : undefined;
-      toast.error(code === 'SKILL_TYPE_LOCKED' ? 'Không đổi được loại của câu đã lưu' : 'Lưu thất bại, thử lại');
+      toast.error(code === 'SKILL_TYPE_LOCKED' ? 'Không thể thay đổi loại câu hỏi đã lưu' : 'Lưu thất bại, vui lòng thử lại');
       return false;
     }
     toast.success(question ? 'Đã lưu câu hỏi' : 'Đã thêm câu hỏi');
@@ -120,7 +120,7 @@ function SheetBody({
         {changed && (
           <Alert>
             <TriangleAlert />
-            Đổi độ khó sẽ đưa R của câu về mốc của nhãn mới và xoá thống kê lượt trả lời.
+            Thay đổi độ khó sẽ đặt lại điểm R và thống kê lượt trả lời của câu hỏi.
           </Alert>
         )}
       </Field>
@@ -141,7 +141,7 @@ function SheetBody({
             <option key={d} value={d} />
           ))}
         </datalist>
-        <FieldDescription>Phần kiến thức trong topic, ghi tiếng Anh. Để trống nếu topic chưa chia domain.</FieldDescription>
+        <FieldDescription>Nhóm kiến thức trong topic, nhập bằng tiếng Anh. Để trống nếu topic chưa chia domain.</FieldDescription>
       </Field>
       <QuestionForm
         question={question ? toQuizQuestion(question) : undefined}

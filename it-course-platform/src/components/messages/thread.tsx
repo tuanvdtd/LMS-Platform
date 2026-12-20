@@ -4,15 +4,15 @@
 import Link from 'next/link';
 import axios from 'axios';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, Ellipsis, Info } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Ellipsis } from 'lucide-react';
 import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 import { blockConversation, getConversation, listMessages, markConversationRead, sendMessage, unblockConversation } from '@/lib/api/messages';
 import { useMessageStore } from '@/lib/message-store';
-import { groupMessages } from '@/lib/messages';
+import { groupMessages, timeLabel } from '@/lib/messages';
 import { usePointerFocus } from '@/lib/use-pointer-focus';
 import { cn } from '@/lib/utils';
-import { Badge, badgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -31,7 +31,7 @@ import { ThreadSkeleton } from '@/components/messages/messages-skeleton';
 import { UserAvatar } from '@/components/messages/user-avatar';
 import type { CannotSend, ConversationDetail } from '@/types/message';
 
-const NOTICE = 'Tin nhắn chỉ dành cho trao đổi riêng về khoá học. Không trao đổi quyền lợi để đổi đánh giá.';
+const NOTICE = 'Tin nhắn dùng để trao đổi riêng về khoá học. Không trao đổi lợi ích để nhận đánh giá.';
 const BOTTOM_GAP = 80; // px: coi là "đang ở đáy"
 
 const errorMessage = (e: unknown, fallback: string) =>
@@ -47,7 +47,7 @@ function mergeMessages(prev: LocalMessage[], incoming: LocalMessage[]): LocalMes
 
 const CANNOT_SEND_TEXT: Record<Exclude<CannotSend, 'BLOCKED_BY_ME'>, string> = {
   BLOCKED_BY_OTHER: 'Không thể gửi tin trong cuộc trò chuyện này.',
-  NO_PAID_LINK: 'Hai bạn không còn khoá trả phí nào chung nên không gửi tin được.',
+  NO_PAID_LINK: 'Không thể gửi tin nhắn vì hai bạn không còn khoá học trả phí chung.',
 };
 
 // key theo cuộc → đổi cuộc là dựng lại toàn bộ state.
@@ -154,7 +154,7 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
       setMessages((prev) => mergeMessages(prev, [...page.items].reverse()));
       setHasMore(page.hasMore);
     } catch (e) {
-      toast.error(errorMessage(e, 'Không tải được tin cũ hơn'));
+      toast.error(errorMessage(e, 'Không thể tải tin cũ hơn'));
     } finally {
       olderBusy.current = false;
       setLoadingOlder(false);
@@ -249,7 +249,7 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
       setMessages((prev) => prev.map((p) => (p.id === tmpId ? { ...p, status: 'failed' } : p)));
       const code = axios.isAxiosError(e) ? (e.response?.data as { code?: string } | undefined)?.code : undefined;
       if (axios.isAxiosError(e) && e.response?.status === 403 && code) void reloadDetail();
-      else if (axios.isAxiosError(e) && e.response?.status === 429) toast.error(errorMessage(e, 'Bạn gửi quá nhanh, thử lại sau ít phút'));
+      else if (axios.isAxiosError(e) && e.response?.status === 429) toast.error(errorMessage(e, 'Bạn gửi quá nhanh, vui lòng thử lại sau ít phút'));
     }
   }
 
@@ -299,8 +299,8 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
     const nf = status === 'notfound';
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="font-semibold">{nf ? 'Không tìm thấy cuộc trò chuyện' : 'Không tải được cuộc trò chuyện'}</p>
-        <p className="text-sm text-muted-foreground">{nf ? 'Cuộc trò chuyện không tồn tại hoặc bạn không thuộc cuộc này.' : 'Kiểm tra kết nối rồi thử lại.'}</p>
+        <p className="font-semibold">{nf ? 'Không tìm thấy cuộc trò chuyện' : 'Không thể tải cuộc trò chuyện'}</p>
+        <p className="text-sm text-muted-foreground">{nf ? 'Cuộc trò chuyện không tồn tại hoặc bạn không có quyền truy cập.' : 'Vui lòng kiểm tra kết nối và thử lại.'}</p>
         {nf ? (
           <Link href={basePath} className={buttonVariants({ variant: 'outline' })}>
             Về danh sách tin nhắn
@@ -329,21 +329,6 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
           <Link href={`/u/${other.id}`} className="block truncate text-sm font-bold hover:text-primary hover:underline">
             {other.name}
           </Link>
-          {detail.courses.length > 0 && (
-            <ul className="mt-1 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Khoá học chung">
-              {detail.courses.map((c) => (
-                <li key={c.id} className="min-w-24">
-                  <Link
-                    href={`/course/${c.slug}`}
-                    title={c.title}
-                    className={cn(badgeVariants({ variant: 'secondary' }), 'max-w-full truncate hover:bg-secondary/70')}
-                  >
-                    <span className="truncate">{c.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
         {contextSlot?.(detail)}
         <DropdownMenu>
@@ -358,7 +343,7 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
         </DropdownMenu>
       </header>
 
-      <div className="relative min-h-0 flex-1 bg-muted/40">
+      <div className="relative min-h-0 flex-1 bg-background">
         <div
           ref={scroller}
           onScroll={onScroll}
@@ -366,16 +351,14 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
           aria-label="Tin nhắn"
           tabIndex={0}
           {...pointer}
-          className="h-full overflow-y-auto overscroll-contain px-3 py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-5"
+          className="flex h-full flex-col overflow-y-auto overscroll-contain px-3 py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-5"
         >
           {loadingOlder && <p className="pb-3 text-center text-xs text-muted-foreground">Đang tải tin cũ hơn…</p>}
           {!hasMore && (
-            <p className="mx-auto mb-4 flex max-w-md items-start gap-2 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground">
-              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              {NOTICE}
-            </p>
+            <p className="mx-auto mb-4 text-center text-xs text-balance text-muted-foreground">{NOTICE}</p>
           )}
-          <div className="flex flex-col gap-4">
+          {/* mt-auto: ít tin thì nằm sát ô soạn */}
+          <div className="mx-auto mt-auto flex w-full max-w-3xl shrink-0 flex-col gap-4">
             {groups.map((g) => (
               <section key={g.day} className="flex flex-col gap-3" aria-label={g.dayLabel}>
                 <div className="flex justify-center">
@@ -400,7 +383,12 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
                           }}
                           onImageError={refreshImages}
                         />
-                        {m.id === seenId && <p className="pr-1 text-right text-xs text-muted-foreground">Đã xem</p>}
+                        {!(m as LocalMessage).status && i === run.messages.length - 1 && (
+                          <p className={cn('mt-0.5 text-xs text-muted-foreground tabular-nums', run.mine ? 'pr-1 text-right' : 'pl-8')}>
+                            <time dateTime={m.createdAt}>{timeLabel(m.createdAt)}</time>
+                            {m.id === seenId && ' · Đã xem'}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -448,8 +436,8 @@ function ThreadInner({ conversationId, basePath, contextSlot, asideSlot }: { con
             <AlertDialogTitle>{confirm === 'unblock' ? `Bỏ chặn ${other.name}?` : `Chặn ${other.name}?`}</AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === 'unblock'
-                ? 'Hai bạn sẽ nhắn tin lại được nếu vẫn còn khoá trả phí chung.'
-                : `${other.name} sẽ không gửi được tin cho bạn nữa. Bạn có thể bỏ chặn bất cứ lúc nào.`}
+                ? 'Hai bạn có thể tiếp tục nhắn tin nếu vẫn còn khoá học trả phí chung.'
+                : `${other.name} sẽ không thể gửi tin nhắn cho bạn. Bạn có thể bỏ chặn bất cứ lúc nào.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

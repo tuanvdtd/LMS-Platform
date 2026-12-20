@@ -243,7 +243,7 @@ async function CatalogResults({ base, params, category, topic }: Scope) {
         <div className="flex min-w-0 flex-1 flex-col gap-8">
           {!data ? (
             <Alert variant="destructive">
-              <AlertTitle>Không tải được danh sách khoá học</AlertTitle>
+              <AlertTitle>Không thể tải danh sách khoá học</AlertTitle>
               <AlertDescription>
                 <Link href={href({})} className={cn('rounded-sm font-medium underline', focusRing)}>
                   Thử lại

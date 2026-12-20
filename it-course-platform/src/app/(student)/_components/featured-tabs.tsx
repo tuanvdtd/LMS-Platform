@@ -77,8 +77,8 @@ export function FeaturedTabs({ initial, categories }: { initial: CourseCard[] | 
             ) : state === 'error' ? (
               <div className="flex flex-col items-center gap-3 rounded-2xl border px-6 py-12 text-center">
                 <span className="grid size-12 place-items-center rounded-full bg-secondary"><WifiOff className="size-5 text-muted-foreground" aria-hidden /></span>
-                <p className="font-semibold">Không tải được khoá học</p>
-                <p className="max-w-sm text-sm text-muted-foreground">Kết nối tới máy chủ gặp sự cố. Bấm thử lại, hoặc quay lại sau ít phút.</p>
+                <p className="font-semibold">Không thể tải khoá học</p>
+                <p className="max-w-sm text-sm text-muted-foreground">Không thể kết nối đến máy chủ. Vui lòng thử lại sau ít phút.</p>
                 <Button variant="outline" onClick={() => load(tab)}><RotateCw data-icon="inline-start" />Thử lại</Button>
               </div>
             ) : state.length === 0 ? (

@@ -90,7 +90,7 @@ export function ReviewActions({
       toast.success(done);
     } catch (e) {
       const data = axios.isAxiosError(e) ? e.response?.data : undefined;
-      toast.error(data?.message ?? 'Thao tác thất bại, thử lại');
+      toast.error(data?.message ?? 'Thao tác thất bại, vui lòng thử lại');
       // 409 ALREADY_REVIEWED: người khác đã xử lý → đóng hộp thoại, tải lại để thấy kết quả.
       if (data?.code === 'ALREADY_REVIEWED') {
         setConfirmOpen(false);
@@ -117,7 +117,7 @@ export function ReviewActions({
           <p className="text-2xl font-extrabold text-foreground tabular-nums">{formatPrice(course.priceAmount)}</p>
           {pending && course.priceAmount > 0 && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Lock className="size-3.5" aria-hidden /> Giá bị khoá vĩnh viễn sau khi duyệt.
+              <Lock className="size-3.5" aria-hidden /> Không thể thay đổi giá sau khi duyệt.
             </p>
           )}
         </div>
@@ -169,7 +169,7 @@ export function ReviewActions({
           <AlertDialogHeader>
             <AlertDialogTitle>Duyệt &amp; xuất bản “{course.title}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              Khoá lên catalog ngay và giá {formatPrice(course.priceAmount)} bị khoá vĩnh viễn. Giảng viên nhận thông báo đã duyệt.
+              Khoá học được xuất bản ngay và giá {formatPrice(course.priceAmount)} không thể thay đổi. Giảng viên sẽ nhận được thông báo.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {warnings.length > 0 && (
@@ -202,7 +202,7 @@ export function ReviewActions({
         open={rejectOpen}
         onOpenChange={setRejectOpen}
         title="Từ chối khoá học"
-        description="Giảng viên sẽ thấy lý do này để chỉnh sửa khoá và gửi duyệt lại."
+        description="Lý do này được gửi đến giảng viên để chỉnh sửa và gửi duyệt lại."
         presets={PRESETS}
         max={REASON_MAX}
         busy={busy === 'reject'}

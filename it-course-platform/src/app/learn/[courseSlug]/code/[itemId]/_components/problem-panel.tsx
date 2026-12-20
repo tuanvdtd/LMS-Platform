@@ -117,7 +117,7 @@ function Hints({ hints, shown, onShowMore }: { hints: string[]; shown: number; o
   if (hints.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">Bài này không có gợi ý.</p>;
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">Thử tự giải trước, mở từng gợi ý khi thật sự cần.</p>
+      <p className="text-sm text-muted-foreground">Hãy thử tự giải trước khi mở gợi ý.</p>
       {shown > 0 && (
         <ol className="flex flex-col gap-2">
           {hints.slice(0, shown).map((h, i) => (

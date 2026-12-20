@@ -186,7 +186,7 @@ export function CodeTab({ form, locked }: { form: UseFormReturn<CodeValues>; loc
                 name={`starters.${l}.code`}
                 language={l}
                 label="Code khởi đầu (học viên thấy)"
-                description="Học viên bắt đầu từ đoạn code này. Nên có sẵn khung đọc input và in kết quả."
+                description="Đoạn code được điền sẵn cho học viên, nên bao gồm phần đọc input và in kết quả."
                 readOnly={locked}
               />
               <CodeField
@@ -194,14 +194,14 @@ export function CodeTab({ form, locked }: { form: UseFormReturn<CodeValues>; loc
                 name={`starters.${l}.solutionCode`}
                 language={l}
                 label="Lời giải mẫu (ẩn với học viên)"
-                description="Dùng để kiểm tra bộ test trước khi xuất bản. Học viên chỉ thấy sau khi làm đúng bài."
+                description="Dùng để kiểm tra bộ test trước khi xuất bản. Chỉ hiển thị với học viên đã làm đúng bài."
                 readOnly={locked}
               />
             </TabsContent>
           ))}
         </Tabs>
       )}
-      <p className="-mt-2 text-xs text-muted-foreground">Trong ô code, nhấn Esc rồi Tab để rời khỏi ô.</p>
+      <p className="-mt-2 text-xs text-muted-foreground">Trong ô code, nhấn Esc, sau đó Tab để rời khỏi ô.</p>
 
       <p className="text-sm text-muted-foreground">
         Giới hạn mỗi test: {LANGUAGE_IDS.map((l) => `${LANGUAGES[l]} ${n(CPU_LIMIT_MS[l] / 1000)} s`).join(' · ')} CPU ·{' '}
@@ -215,7 +215,7 @@ export function CodeTab({ form, locked }: { form: UseFormReturn<CodeValues>; loc
           <AlertDialogHeader>
             <AlertDialogTitle>Bỏ ngôn ngữ {removing && LANGUAGES[removing]}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Code khởi đầu và lời giải mẫu {removing && LANGUAGES[removing]} sẽ bị xoá khỏi form. Thay đổi chỉ áp dụng khi bạn lưu.
+              Code khởi đầu và lời giải mẫu {removing && LANGUAGES[removing]} sẽ bị xoá. Thay đổi có hiệu lực sau khi lưu.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

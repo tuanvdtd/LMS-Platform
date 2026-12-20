@@ -51,7 +51,7 @@ export function PdfViewer({ lecture, onRefreshUrl }: { lecture: Lecture; onRefre
   const [src, setSrc] = useState({ url: lecture.mediaUrl, n: 0 });
 
   if (!src.url) {
-    return <MediaState icon={FileText} title="Tài liệu chưa sẵn sàng" text="Tài liệu đang được xử lý, quay lại sau ít phút nhé." />;
+    return <MediaState icon={FileText} title="Tài liệu chưa sẵn sàng" text="Tài liệu đang được xử lý. Vui lòng quay lại sau ít phút." />;
   }
 
   async function retry() {
@@ -200,7 +200,7 @@ function PdfDocument({
 
   if (failed) {
     return (
-      <MediaState icon={TriangleAlert} title="Không tải được tài liệu" text="Kiểm tra kết nối mạng rồi thử lại.">
+      <MediaState icon={TriangleAlert} title="Không thể tải tài liệu" text="Vui lòng kiểm tra kết nối mạng và thử lại.">
         <Button className="h-11" onClick={() => { setFailed(false); void onRetry(); }}>
           Thử lại
         </Button>

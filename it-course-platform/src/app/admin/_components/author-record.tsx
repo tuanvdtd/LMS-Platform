@@ -41,7 +41,7 @@ export function RemovalsStatus({ error, empty, onRetry, onFirst }: { error: bool
     return (
       <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <TriangleAlert className="size-4 shrink-0" aria-hidden />
-        Không tải được danh sách.
+        Không thể tải danh sách.
         <Button variant="outline" size="sm" onClick={onRetry}>
           Thử lại
         </Button>

@@ -51,11 +51,11 @@ export function VideoPlayer({
   }
 
   if (!src) {
-    return <MediaState icon={Clapperboard} title="Video chưa sẵn sàng" text="Video đang được xử lý, quay lại sau ít phút nhé." />;
+    return <MediaState icon={Clapperboard} title="Video chưa sẵn sàng" text="Video đang được xử lý. Vui lòng quay lại sau ít phút." />;
   }
   if (failed) {
     return (
-      <MediaState icon={TriangleAlert} title="Không tải được video" text="Kiểm tra kết nối mạng rồi thử lại.">
+      <MediaState icon={TriangleAlert} title="Không thể tải video" text="Vui lòng kiểm tra kết nối mạng và thử lại.">
         <Button className="h-11" onClick={() => { retried.current = false; setFailed(false); void recover(); }}>
           Thử lại
         </Button>

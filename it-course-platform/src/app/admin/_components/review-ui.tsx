@@ -143,7 +143,7 @@ export function RejectDialog({
   busy,
   onConfirm,
   reasonLabel = 'Lý do từ chối',
-  placeholder = 'Người gửi sẽ đọc lý do này để sửa và gửi lại.',
+  placeholder = 'Nêu rõ lý do để người gửi chỉnh sửa và gửi lại.',
   confirmLabel = 'Xác nhận từ chối',
 }: {
   open: boolean;

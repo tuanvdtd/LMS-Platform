@@ -21,7 +21,7 @@ export function CertificateImage({ serial, alt, className }: { serial: string; a
       {state === 'loading' && <Skeleton className="absolute inset-0 rounded-none" />}
       {state === 'error' ? (
         <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted-foreground">
-          Không tải được ảnh chứng chỉ. Bạn vẫn có thể tải bản PDF.
+          Không thể tải ảnh chứng chỉ. Bạn vẫn có thể tải bản PDF.
         </p>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- ảnh do API dựng theo từng chứng chỉ, không qua next/image

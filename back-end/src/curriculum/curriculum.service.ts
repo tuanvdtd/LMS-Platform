@@ -304,7 +304,7 @@ export class CurriculumService {
     if (!asset) throw validationError([{ path: ['assetId'], message: 'File không dùng được' }]);
     if (onSale && asset.status === 'processing') {
       throw validationError([
-        { path: ['assetId'], message: 'Video đang xử lý, đợi xử lý xong rồi gắn vào bài (khoá đang bán)' },
+        { path: ['assetId'], message: 'Không thể gắn video đang được xử lý vào khoá học đang bán' },
       ]);
     }
     return asset;

@@ -78,7 +78,10 @@ describe('Tin nhắn (e2e)', () => {
     ]);
     [paidCourse, freeCourse] = await Promise.all([makeCourse(inst.id, 500_000), makeCourse(inst.id, 0)]);
     const order = await prisma.order.create({
-      data: { userId: stu.id, status: 'paid', subtotalAmount: 500_000, totalAmount: 500_000, paidAt: new Date() },
+      data: {
+        userId: stu.id, status: 'paid', subtotalAmount: 500_000, totalAmount: 500_000, paidAt: new Date(),
+        items: { create: { courseId: paidCourse.id, instructorId: inst.id, listPriceAmount: 500_000, unitPriceAmount: 500_000, platformFeeAmount: 0, instructorEarnAmount: 500_000 } },
+      },
     });
     await prisma.enrollment.createMany({
       data: [
@@ -108,8 +111,9 @@ describe('Tin nhắn (e2e)', () => {
   }, SLOW);
 
   it('peer cho biết có nhắn được không', async () => {
-    expect((await call('get', `/api/conversations/peer/${inst.id}`, stu).expect(200)).body).toEqual({ conversationId: convId, canMessage: true });
-    expect((await call('get', `/api/conversations/peer/${inst.id}`, freeStu).expect(200)).body).toEqual({ conversationId: null, canMessage: false });
+    expect((await call('get', `/api/conversations/peer/${inst.id}`, stu).expect(200)).body).toEqual({ conversationId: convId, canMessage: true, as: 'student' });
+    expect((await call('get', `/api/conversations/peer/${stu.id}`, inst).expect(200)).body.as).toBe('instructor');
+    expect((await call('get', `/api/conversations/peer/${inst.id}`, freeStu).expect(200)).body).toEqual({ conversationId: null, canMessage: false, as: 'student' });
   }, SLOW);
 
   it('cuộc chưa có tin không hiện trong danh sách', async () => {
@@ -122,16 +126,43 @@ describe('Tin nhắn (e2e)', () => {
     await call('post', `/api/conversations/${convId}/messages`, stu).send({ body: 'Thầy ơi' }).expect(201);
     const list = (await call('get', '/api/conversations', inst).expect(200)).body;
     expect(list.items[0]).toMatchObject({ id: convId, other: { id: stu.id }, unreadCount: 2, blocked: 'none', lastMessage: { body: 'Thầy ơi', senderIsMe: false, hasImages: false } });
-    expect((await call('get', '/api/conversations/unread-count', inst).expect(200)).body).toEqual({ count: 1 });
-    expect((await call('get', '/api/conversations/unread-count', stu).expect(200)).body).toEqual({ count: 0 }); // người gửi tự coi là đã đọc
+    expect((await call('get', '/api/conversations/unread-count', inst).expect(200)).body).toEqual({ count: 1, student: 0, instructor: 1 });
+    expect((await call('get', '/api/conversations/unread-count', stu).expect(200)).body).toEqual({ count: 0, student: 0, instructor: 0 }); // người gửi tự coi là đã đọc
     await call('post', `/api/conversations/${convId}/read`, inst).expect(204);
-    expect((await call('get', '/api/conversations/unread-count', inst).expect(200)).body).toEqual({ count: 0 });
+    expect((await call('get', '/api/conversations/unread-count', inst).expect(200)).body).toEqual({ count: 0, student: 0, instructor: 0 });
     const detail = (await call('get', `/api/conversations/${convId}`, stu).expect(200)).body;
     expect(detail.otherLastReadAt).not.toBeNull();
     expect(detail).toMatchObject({ canSend: true, reason: null, blocked: 'none' });
     expect(detail.courses).toEqual([expect.objectContaining({ slug: paidCourse.slug, otherIsStudent: false, progressPct: null, review: null })]);
     const instView = (await call('get', `/api/conversations/${convId}`, inst).expect(200)).body;
     expect(instView.courses[0]).toMatchObject({ otherIsStudent: true, progressPct: expect.any(Number) });
+  }, SLOW);
+
+  it('hộp thư tách theo vai: mỗi bên chỉ thấy cuộc ở đúng phía, kể cả khi ghi danh đã bị xoá vì hoàn tiền', async () => {
+    const ids = async (u: TestUser, as: string) =>
+      (await call('get', `/api/conversations?as=${as}`, u).expect(200)).body.items.map((i: { id: string }) => i.id);
+    const check = async () => {
+      expect(await ids(inst, 'instructor')).toEqual([convId]);
+      expect(await ids(inst, 'student')).toEqual([]);
+      expect(await ids(stu, 'student')).toEqual([convId]);
+      expect(await ids(stu, 'instructor')).toEqual([]);
+    };
+    await check();
+    const row = (await call('get', '/api/conversations?as=instructor', inst).expect(200)).body.items[0];
+    expect(row.courses).toEqual([expect.objectContaining({ slug: paidCourse.slug })]);
+    const counts = async (u: TestUser, qs: string) => (await call('get', `/api/conversations/counts?as=instructor${qs}`, u).expect(200)).body;
+    const filtered = async (u: TestUser, qs: string) =>
+      (await call('get', `/api/conversations?as=instructor${qs}`, u).expect(200)).body.items.length;
+    expect(await counts(inst, '')).toEqual({ all: 1, unread: 0 });
+    expect(await counts(inst, `&courseId=${paidCourse.id}`)).toEqual({ all: 1, unread: 0 });
+    expect(await counts(inst, `&courseId=${freeCourse.id}`)).toEqual({ all: 0, unread: 0 });
+    expect([await filtered(inst, ''), await filtered(inst, '&filter=unread'), await filtered(inst, `&courseId=${freeCourse.id}`)]).toEqual([1, 0, 0]);
+    await call('get', '/api/conversations?as=admin', inst).expect(400);
+
+    const { orderId } = await prisma.enrollment.findFirstOrThrow({ where: { userId: stu.id, courseId: paidCourse.id } });
+    await prisma.enrollment.deleteMany({ where: { userId: stu.id, courseId: paidCourse.id } });
+    await check();
+    await prisma.enrollment.create({ data: { userId: stu.id, courseId: paidCourse.id, orderId } });
   }, SLOW);
 
   it('phân trang tin cũ hơn', async () => {

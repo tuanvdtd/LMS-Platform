@@ -20,7 +20,7 @@ const broken = (): Prisma.AssetWhereInput => ({
 const REFERENCED: Prisma.AssetWhereInput = {
   OR: [{ videoItems: { some: {} } }, { documentItems: { some: {} } }, { resources: { some: {} } }],
 };
-const IN_USE = () => conflict('ASSET_IN_USE', 'File đang được dùng ở bài giảng, gỡ khỏi bài giảng trước');
+const IN_USE = () => conflict('ASSET_IN_USE', 'File đang được dùng trong bài giảng. Vui lòng gỡ khỏi bài giảng trước khi xoá');
 
 // Xoá file gốc và, với video, cả thư mục HLS. Ném lỗi khi lưu trữ lỗi để nơi gọi tự quyết bỏ qua hay thử lại.
 export async function removeAssetObjects(
@@ -151,7 +151,7 @@ export class LibraryService {
     if (videoItems + documentItems + resources > 0) throw IN_USE();
     // Job chuyển mã còn chạy (upload mới hoặc video cũ đang bổ sung HLS) sẽ ghi tiếp vào thư mục HLS sau khi xoá.
     if (asset.status === 'processing' || (asset.hlsJobId !== null && asset.hlsKey === null)) {
-      throw conflict('ASSET_PROCESSING', 'Video đang xử lý, đợi xử lý xong rồi xoá');
+      throw conflict('ASSET_PROCESSING', 'Không thể xoá video đang được xử lý');
     }
     try {
       await this.prisma.asset.delete({ where: { id } });

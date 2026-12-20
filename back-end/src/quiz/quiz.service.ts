@@ -161,7 +161,7 @@ export class QuizService {
     if (count + adding > QUIZ_MAX_QUESTIONS) {
       const room = Math.max(0, QUIZ_MAX_QUESTIONS - count);
       throw validationError([
-        { path: ['questions'], message: `Quiz tối đa ${QUIZ_MAX_QUESTIONS} câu, chỉ còn chỗ cho ${room} câu` },
+        { path: ['questions'], message: `Quiz tối đa ${QUIZ_MAX_QUESTIONS} câu, chỉ có thể thêm ${room} câu` },
       ]);
     }
   }

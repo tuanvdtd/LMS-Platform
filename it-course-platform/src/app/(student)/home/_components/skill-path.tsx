@@ -24,7 +24,7 @@ export function SkillPath({ overview, gapTopicId }: { overview: SkillsOverview; 
       <SectionHead
         id="path-heading"
         title="Lộ trình của bạn"
-        sub={measured ? `Đã đo ${measured} trên ${measurable.length} kỹ năng có bài đánh giá.` : 'Làm bài đánh giá đầu tiên để biết bạn đang đứng ở đâu.'}
+        sub={measured ? `Đã đo ${measured} trên ${measurable.length} kỹ năng có bài đánh giá.` : 'Làm bài đánh giá đầu tiên để xác định năng lực hiện tại của bạn.'}
         href="/skills"
         linkLabel="Hồ sơ năng lực"
       />

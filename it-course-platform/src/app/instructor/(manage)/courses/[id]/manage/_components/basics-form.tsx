@@ -98,7 +98,7 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
       <PageHeader
         title="Trang giới thiệu khoá"
-        description="Trang giới thiệu quyết định học viên có bấm vào khoá của bạn hay không. Điền đủ để khoá dễ được tìm thấy."
+        description="Thông tin đầy đủ giúp học viên dễ tìm thấy và lựa chọn khoá học của bạn."
       />
 
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -117,7 +117,7 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
                 <Input
                   id="subtitle"
                   maxLength={SUBTITLE_MAX}
-                  placeholder="Một câu nói rõ học viên đạt được gì"
+                  placeholder="Tóm tắt kết quả học viên đạt được"
                   className="h-10"
                   aria-invalid={!!errors.subtitle}
                   {...register('subtitle')}
@@ -189,7 +189,7 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
                 label="Chủ đề"
                 htmlFor="topic-search"
                 error={errors.topics?.message}
-                hint="Tối đa 3 chủ đề. Chủ đề chính là thứ khoá dạy nhiều nhất, các chủ đề còn lại giúp học viên tìm thấy khoá."
+                hint="Tối đa 3 chủ đề. Chủ đề chính là nội dung trọng tâm, các chủ đề còn lại giúp học viên dễ tìm thấy khoá học."
               >
                 <Controller
                   control={control}
@@ -232,7 +232,7 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
               )}
             </div>
           </Card>
-          <p className="text-[12.5px]/normal text-muted-foreground">Cập nhật theo nội dung bạn đang nhập, kể cả khi chưa lưu.</p>
+          <p className="text-[12.5px]/normal text-muted-foreground">Xem trước nội dung bạn đang soạn.</p>
         </aside>
       </div>
 

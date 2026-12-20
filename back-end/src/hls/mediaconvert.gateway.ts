@@ -29,7 +29,7 @@ export class MediaConvertGateway {
       return Job.Id;
     } catch (err) {
       Sentry.captureException(err);
-      throw new BadGatewayException({ statusCode: 502, message: 'Dịch vụ xử lý video đang lỗi, thử lại' });
+      throw new BadGatewayException({ statusCode: 502, message: 'Dịch vụ xử lý video đang gián đoạn, vui lòng thử lại' });
     }
   }
 

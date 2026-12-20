@@ -102,7 +102,7 @@ export default function QuizView({ courseSlug, itemId }: { courseSlug: string; i
         closed(attemptId);
         return true;
       }
-      if (!auto) toast.error(apiMessage(e, 'Nộp bài thất bại, đáp án vẫn được giữ — thử lại'));
+      if (!auto) toast.error(apiMessage(e, 'Nộp bài thất bại, đáp án của bạn đã được giữ lại. Vui lòng thử lại'));
       return false;
     } finally {
       setBusy(false);
@@ -177,7 +177,7 @@ export default function QuizView({ courseSlug, itemId }: { courseSlug: string; i
     );
   }
   return (
-    <StateMessage icon={TriangleAlert} title="Không tải được bài kiểm tra" text={loaded.message}>
+    <StateMessage icon={TriangleAlert} title="Không thể tải bài kiểm tra" text={loaded.message}>
       <Button onClick={() => { setLoaded(null); setReloadNonce((n) => n + 1); }}>Thử lại</Button>
       {courseLink}
     </StateMessage>

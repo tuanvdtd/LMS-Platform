@@ -40,7 +40,7 @@ export function toDetail({ item, testCases, languages, starters, ...e }: Prisma.
 }
 
 export const runnerUnavailable = () =>
-  new ServiceUnavailableException({ statusCode: 503, code: 'RUNNER_UNAVAILABLE', message: 'Hệ thống chạy code đang bận, thử lại sau' });
+  new ServiceUnavailableException({ statusCode: 503, code: 'RUNNER_UNAVAILABLE', message: 'Hệ thống chạy code đang bận, vui lòng thử lại sau' });
 
 // Mỗi user chỉ 1 lần chạy Piston đồng bộ cùng lúc (không để 1 người chiếm hết slot). TTL > thời gian chạy tối đa 1 lượt.
 export async function withRunLock<T>(redis: RedisService, userId: string, fn: () => Promise<T>): Promise<T> {
@@ -186,7 +186,7 @@ export class ExerciseService {
       await tx.curriculumItem.update({ where: { id: itemId }, data: { isPublished: true } });
     });
     return stale
-      ? { passed: false, problems: ['Bài vừa bị sửa trong lúc kiểm tra, hãy kiểm tra lại'], languages }
+      ? { passed: false, problems: ['Bài tập đã thay đổi trong lúc kiểm tra, vui lòng kiểm tra lại'], languages }
       : { passed, problems, languages };
   }
 

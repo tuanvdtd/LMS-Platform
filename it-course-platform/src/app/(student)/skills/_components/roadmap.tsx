@@ -41,7 +41,7 @@ export function Roadmap({ view, overview, now, onBranch, onFollowed }: {
       toast.success(`Đã chuyển lộ trình sang hướng ${branch.label}`);
       onFollowed();
     } catch {
-      toast.error('Không lưu được hướng này. Vui lòng thử lại.');
+      toast.error('Không thể lưu hướng này. Vui lòng thử lại.');
     } finally {
       setSaving(false);
     }
@@ -65,7 +65,7 @@ export function Roadmap({ view, overview, now, onBranch, onFollowed }: {
       <div className="flex flex-col gap-1">
         <h2 id="roadmap-title" className="text-lg font-bold text-foreground">Lộ trình theo mục tiêu</h2>
         <p className="text-sm text-muted-foreground">
-          {profile.occupation && profile.occupation !== 'other' ? OCCUPATION_LABEL[profile.occupation] : 'Dựng từ các kỹ năng bạn theo dõi'}
+          {profile.occupation && profile.occupation !== 'other' ? OCCUPATION_LABEL[profile.occupation] : 'Dựa trên các kỹ năng bạn theo dõi'}
           {branch.label && `, hướng ${branch.label}`}. Đã đo {measured} trên {measurable} kỹ năng có bài đánh giá.
         </p>
       </div>

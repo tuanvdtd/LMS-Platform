@@ -82,7 +82,7 @@ export function CurriculumReview({
       }
     } catch {
       tab?.close();
-      toast.error('Không mở được tệp, thử lại');
+      toast.error('Không thể mở tệp, vui lòng thử lại');
     }
   }
 

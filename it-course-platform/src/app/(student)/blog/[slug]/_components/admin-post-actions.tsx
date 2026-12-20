@@ -24,7 +24,7 @@ export function AdminPostActions({ postId }: { postId: string }) {
     setBusy(true);
     try {
       await adminRemovePost(postId, reason);
-      toast.success('Đã gỡ bài', { description: 'Bài biến khỏi trang Bài viết sau tối đa 1 phút.' });
+      toast.success('Đã gỡ bài', { description: 'Thay đổi có hiệu lực trong vòng 1 phút.' });
       router.push('/blog');
     } catch (err) {
       toast.error(apiMessage(err));
@@ -42,7 +42,7 @@ export function AdminPostActions({ postId }: { postId: string }) {
         open={open}
         onOpenChange={setOpen}
         title="Gỡ bài viết này?"
-        description="Bài sẽ ẩn khỏi trang Bài viết. Tác giả thấy lý do và không tự xuất bản lại được; quản trị viên có thể mở lại về nháp."
+        description="Bài viết sẽ không còn hiển thị công khai. Tác giả nhận được lý do và không thể tự xuất bản lại. Quản trị viên có thể khôi phục bài về bản nháp."
         presets={POST_REMOVE_PRESETS}
         max={500}
         busy={busy}

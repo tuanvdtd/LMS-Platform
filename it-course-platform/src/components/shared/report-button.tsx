@@ -77,7 +77,7 @@ export function ReportButton({
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Báo cáo vi phạm</DialogTitle>
-            <DialogDescription>Đội ngũ Aolumi sẽ xem xét. Người bị báo cáo không biết ai đã báo cáo.</DialogDescription>
+            <DialogDescription>Đội ngũ Aolumi sẽ xem xét báo cáo. Danh tính của bạn không được tiết lộ cho người bị báo cáo.</DialogDescription>
           </DialogHeader>
           <RadioGroup value={reason ?? ''} onValueChange={(v) => setReason(v as ReportReason)} aria-label="Lý do báo cáo">
             {REPORT_REASONS.map((r) => (

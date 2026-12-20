@@ -68,7 +68,7 @@ export default async function VerifyCertificatePage({ params }: PageProps<'/veri
           <BadgeCheck className="mt-0.5 size-6 shrink-0 text-success" aria-hidden />
           <div>
             <h1 className="text-lg font-extrabold text-success">Chứng chỉ hợp lệ</h1>
-            <p className="text-sm text-foreground">Aolumi xác nhận chứng chỉ này là thật.</p>
+            <p className="text-sm text-foreground">Aolumi xác nhận chứng chỉ này hợp lệ.</p>
           </div>
         </div>
       )}

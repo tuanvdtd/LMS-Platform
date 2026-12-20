@@ -224,7 +224,7 @@ function LibraryTab({ kind, onPick }: Pick<Props, 'onPick'> & { kind: AssetKind 
   }
 
   let body: React.ReactNode;
-  if (failed) body = <p className="text-sm text-destructive">Không tải được thư viện.</p>;
+  if (failed) body = <p className="text-sm text-destructive">Không thể tải thư viện.</p>;
   else if (items === null) body = <p className="text-sm text-muted-foreground">Đang tải…</p>;
   else if (items.length === 0) {
     body = (

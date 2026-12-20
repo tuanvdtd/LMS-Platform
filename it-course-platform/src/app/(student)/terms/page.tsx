@@ -123,7 +123,7 @@ const SECTIONS: LegalSection[] = [
           <li>Tài khoản nhận tiền nên đứng tên bạn. Nếu bạn khai tài khoản của người khác, bạn tự chịu trách nhiệm với khoản tiền đã chuyển vào đó. Mỗi lần đổi tài khoản nhận tiền, Aolumi gửi email và thông báo cho bạn.</li>
           <li>Doanh thu chia theo tỉ lệ hiển thị tại bước đồng ý điều khoản giảng viên (hiện là 70% cho giảng viên), tính trên số tiền học viên thực trả sau mã giảm giá.</li>
           <li>Doanh thu được chốt và chuyển khoản hằng tháng vào tài khoản ngân hàng bạn đã khai. Khoản thuộc đơn hàng bị hoàn tiền sẽ được khấu trừ.</li>
-          <li>Giá khoá học cố định từ lần xuất bản đầu tiên; muốn giảm giá sau đó thì dùng mã giảm giá.</li>
+          <li>Giá khoá học cố định từ lần xuất bản đầu tiên; để giảm giá sau đó, vui lòng dùng mã giảm giá.</li>
           <li>Bạn cam kết sở hữu hoặc có quyền sử dụng toàn bộ nội dung đăng lên (video, hình ảnh, mã nguồn, tài liệu, đề bài) và tự chịu trách nhiệm nếu có khiếu nại về bản quyền.</li>
           <li>Bạn tự chịu trách nhiệm về nghĩa vụ thuế đối với thu nhập nhận được từ Aolumi.</li>
           <li>File bạn tải lên phải phục vụ khoá học trên Aolumi. Mỗi tài khoản có hạn mức dung lượng và hạn mức thời lượng video tải lên mỗi tháng, hiển thị trong Thư viện file. Tài khoản dùng Aolumi làm nơi lưu trữ cá nhân có thể bị khoá.</li>

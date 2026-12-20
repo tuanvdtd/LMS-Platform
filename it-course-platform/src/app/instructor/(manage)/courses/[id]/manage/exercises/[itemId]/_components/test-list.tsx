@@ -35,7 +35,7 @@ export function TestList({ form, locked }: { form: UseFormReturn<CodeValues>; lo
         </span>
       </div>
       <FieldDescription>
-        Học viên được điểm của các test chạy đúng. Cần ít nhất 1 test công khai để xuất bản.
+        Học viên nhận điểm của các test đạt. Cần ít nhất 1 test công khai để xuất bản.
       </FieldDescription>
       {fields.length === 0 && (
         <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
@@ -107,7 +107,7 @@ export function TestList({ form, locked }: { form: UseFormReturn<CodeValues>; lo
                       <Checkbox checked={field.value} disabled={locked} onCheckedChange={(v) => field.onChange(v === true)} />
                       <span className="flex flex-col">
                         <span className="text-sm font-medium">Công khai</span>
-                        <span className="text-xs text-muted-foreground">Học viên thấy và chạy thử được</span>
+                        <span className="text-xs text-muted-foreground">Hiển thị với học viên và dùng để chạy thử</span>
                       </span>
                     </label>
                   )}

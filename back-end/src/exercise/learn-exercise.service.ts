@@ -156,7 +156,7 @@ export class LearnExerciseService {
     } catch (err) {
       Sentry.captureException(err, { tags: { queue: 'submission.grade' } });
       await this.prisma.submission.update({ where: { id }, data: { status: 'internal_error', gradedAt: new Date() } });
-      throw new ServiceUnavailableException({ statusCode: 503, code: 'GRADER_UNAVAILABLE', message: 'Hệ thống chấm đang bận, thử lại sau' });
+      throw new ServiceUnavailableException({ statusCode: 503, code: 'GRADER_UNAVAILABLE', message: 'Hệ thống chấm bài đang bận, vui lòng thử lại sau' });
     }
     return { id };
   }
@@ -211,7 +211,7 @@ export class LearnExerciseService {
 
   private checkLanguage(ex: LearnRow, language: Language) {
     if (!ex.languages.includes(language)) {
-      throw validationError([{ path: ['language'], message: 'Bài này không dùng ngôn ngữ đã chọn' }]);
+      throw validationError([{ path: ['language'], message: 'Bài tập không hỗ trợ ngôn ngữ đã chọn' }]);
     }
   }
 

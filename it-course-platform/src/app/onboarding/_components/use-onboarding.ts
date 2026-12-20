@@ -98,7 +98,7 @@ export function useOnboarding() {
       await updatePreferences(body);
       return true;
     } catch (err) {
-      if (!(isAxiosError(err) && err.response?.status === 401)) toast.error('Lưu thất bại, thử lại');
+      if (!(isAxiosError(err) && err.response?.status === 401)) toast.error('Lưu thất bại, vui lòng thử lại');
       return false;
     } finally {
       setSaving(false);

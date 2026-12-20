@@ -2,7 +2,7 @@ import { HttpException } from '@nestjs/common';
 import type { Request } from 'express';
 
 export const tooManyRequests = () =>
-  new HttpException({ statusCode: 429, code: 'RATE_LIMITED', message: 'Bạn thao tác quá nhanh, thử lại sau ít phút' }, 429);
+  new HttpException({ statusCode: 429, code: 'RATE_LIMITED', message: 'Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút' }, 429);
 
 // 409 có mã riêng để giao diện chọn câu báo.
 export const conflict = (code: string, message: string) => new HttpException({ statusCode: 409, code, message }, 409);

@@ -16,7 +16,7 @@ export function SellEmpty({ status }: { status: SellStatus }) {
           </Link>
         }
       >
-        Giảng viên cao cấp mới đặt được giá trả phí cho khoá học.
+        Chỉ giảng viên cao cấp có thể đặt giá trả phí cho khoá học.
       </AnalyticsEmpty>
     );
   }
@@ -30,7 +30,7 @@ export function SellEmpty({ status }: { status: SellStatus }) {
           </Link>
         }
       >
-        Bạn đã là giảng viên cao cấp. Khai tài khoản ngân hàng là đặt được giá trả phí cho khoá học.
+        Bạn đã là giảng viên cao cấp. Bổ sung tài khoản ngân hàng để đặt giá trả phí cho khoá học.
       </AnalyticsEmpty>
     );
   }
@@ -43,7 +43,7 @@ export function SellEmpty({ status }: { status: SellStatus }) {
         </Link>
       }
     >
-      Đặt giá cho khoá trong trang quản lý khoá học (giá khoá cố định sau lần xuất bản đầu).
+      Đặt giá cho khoá trong trang quản lý khoá học (không thể thay đổi sau lần xuất bản đầu tiên).
     </AnalyticsEmpty>
   );
 }
@@ -53,7 +53,7 @@ export function PayoutMissingNote() {
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
       <TriangleAlert className="size-4 shrink-0" aria-hidden />
-      <span>Chưa có tài khoản nhận tiền nên doanh thu chưa chuyển được cho bạn.</span>
+      <span>Vui lòng bổ sung tài khoản ngân hàng để nhận doanh thu.</span>
       <Link href="/instructor/payout" className="font-semibold underline underline-offset-2">
         Khai tài khoản
       </Link>

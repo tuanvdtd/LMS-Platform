@@ -14,7 +14,7 @@ export function AccountLine({ email }: { email: string }) {
     const { error } = await authClient.signOut().catch(() => ({ error: true }));
     if (error) {
       setPending(false);
-      toast.error('Đăng xuất thất bại, thử lại');
+      toast.error('Đăng xuất thất bại, vui lòng thử lại');
       return;
     }
     window.location.replace(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);

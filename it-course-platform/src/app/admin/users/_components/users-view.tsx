@@ -127,8 +127,8 @@ export function UsersView() {
               <EmptyMedia variant="icon">
                 <TriangleAlert />
               </EmptyMedia>
-              <EmptyTitle>Không tải được danh sách người dùng</EmptyTitle>
-              <EmptyDescription>Kiểm tra kết nối rồi thử lại.</EmptyDescription>
+              <EmptyTitle>Không thể tải danh sách người dùng</EmptyTitle>
+              <EmptyDescription>Vui lòng kiểm tra kết nối và thử lại.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button variant="outline" onClick={reload}>

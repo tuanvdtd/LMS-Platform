@@ -55,7 +55,7 @@ export function StartConfirm({
         <AlertDialogHeader>
           <AlertDialogTitle>Bắt đầu làm bài?</AlertDialogTitle>
           <AlertDialogDescription>
-            Bài làm có {timeLimitMin} phút. Đồng hồ bắt đầu chạy ngay và không dừng khi bạn rời trang.
+            Bài làm có {timeLimitMin} phút. Thời gian được tính ngay khi bắt đầu và không tạm dừng khi bạn rời trang.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -141,7 +141,7 @@ export function QuizResult({
         {!result.answersRevealed && (
           <p className="flex items-start gap-2 rounded-lg border bg-(--primary-light) p-3 text-sm text-foreground">
             <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-            Đáp án đúng và giải thích sẽ hiện khi bạn đạt bài này. Xem lại bài giảng liên quan rồi làm lại nhé.
+            Đáp án và giải thích được hiển thị sau khi bạn đạt bài kiểm tra. Hãy xem lại bài giảng liên quan và thử lại.
           </p>
         )}
         <ol className="flex flex-col gap-4">

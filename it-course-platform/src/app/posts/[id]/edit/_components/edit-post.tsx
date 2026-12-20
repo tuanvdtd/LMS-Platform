@@ -102,7 +102,7 @@ function Editor({ initial }: { initial: MyPost }) {
       setStatus(p.status);
       setSlug(p.slug);
       toast.success('Đã xuất bản', {
-        description: 'Bài hiện ở trang Bài viết sau tối đa 1 phút.',
+        description: 'Bài viết sẽ được hiển thị trong vòng 1 phút.',
         action: { label: 'Xem bài', onClick: () => window.open(`/blog/${p.slug}`, '_blank', 'noopener') },
       });
     });
@@ -110,7 +110,7 @@ function Editor({ initial }: { initial: MyPost }) {
   const update = () =>
     run(async () => {
       await save();
-      toast.success('Đã cập nhật bài viết', { description: 'Trang Bài viết hiện bản mới sau tối đa 1 phút.' });
+      toast.success('Đã cập nhật bài viết', { description: 'Thay đổi sẽ được hiển thị trong vòng 1 phút.' });
     });
 
   const saveLabel = status === 'published' ? (dirty ? 'Có thay đổi chưa cập nhật' : 'Đang công khai') : SAVE_LABEL[state];
@@ -190,7 +190,7 @@ function Editor({ initial }: { initial: MyPost }) {
             <Alert variant="destructive">
               <AlertTitle>Bài đã bị quản trị viên gỡ</AlertTitle>
               <AlertDescription>
-                {initial.removedReason ? `Lý do: ${initial.removedReason}. ` : ''}Bạn vẫn sửa được nội dung nhưng không tự xuất bản lại.
+                {initial.removedReason ? `Lý do: ${initial.removedReason}. ` : ''}Bạn có thể chỉnh sửa nội dung nhưng không thể tự xuất bản lại.
               </AlertDescription>
             </Alert>
           )}
@@ -277,7 +277,7 @@ function Editor({ initial }: { initial: MyPost }) {
               value={excerpt}
               maxLength={EXCERPT_MAX}
               rows={3}
-              placeholder="Bỏ trống thì lấy đoạn đầu bài"
+              placeholder="Mặc định là đoạn đầu của bài viết"
               aria-label="Tóm tắt"
               aria-invalid={!!errors.excerpt || undefined}
               onChange={(e) => {
@@ -286,7 +286,7 @@ function Editor({ initial }: { initial: MyPost }) {
               }}
             />
             <p className={cn('mt-2 text-xs', errors.excerpt ? 'text-destructive' : 'text-muted-foreground')}>
-              {errors.excerpt ?? 'Hiện trên thẻ bài và khi chia sẻ link.'}
+              {errors.excerpt ?? 'Hiển thị trong danh sách bài viết và khi chia sẻ liên kết.'}
             </p>
           </Panel>
 
@@ -337,7 +337,7 @@ export function EditPost({ id }: { id: string }) {
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-16">
         <EmptyState
           icon={PenLine}
-          title={error === 'notFound' ? 'Không tìm thấy bài viết' : 'Không tải được bài viết'}
+          title={error === 'notFound' ? 'Không tìm thấy bài viết' : 'Không thể tải bài viết'}
           description={error === 'notFound' ? 'Bài không tồn tại hoặc không phải của bạn.' : 'Hãy tải lại trang.'}
           action={
             <Link href={myPostsHref(user)} className={buttonVariants({ variant: 'outline' })}>

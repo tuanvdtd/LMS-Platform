@@ -9,9 +9,9 @@ export function ShareButton({ slug }: { slug: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/blog/${slug}`);
-      toast.success('Đã chép link bài viết');
+      toast.success('Đã sao chép liên kết bài viết');
     } catch {
-      toast.error('Không chép được link, hãy mở bài và chép từ thanh địa chỉ');
+      toast.error('Không thể sao chép liên kết. Vui lòng mở bài viết và sao chép từ thanh địa chỉ.');
     }
   }
 

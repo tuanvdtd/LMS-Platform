@@ -59,7 +59,7 @@ export function PromotionsView() {
   const [toDisable, setToDisable] = useState<Coupon | null>(null);
 
   const load = useCallback(
-    () => listCoupons(course.id).then(setData, () => toast.error('Không tải được coupon')),
+    () => listCoupons(course.id).then(setData, () => toast.error('Không thể tải coupon')),
     [course.id],
   );
   useEffect(() => {
@@ -110,7 +110,7 @@ export function PromotionsView() {
 
   async function copyLink(c: string) {
     await navigator.clipboard.writeText(`${window.location.origin}/course/${data!.courseSlug}?couponCode=${c}`);
-    toast.success('Đã sao chép link');
+    toast.success('Đã sao chép liên kết');
   }
 
   if (course.status !== 'published' || course.priceAmount === 0) {
@@ -118,7 +118,7 @@ export function PromotionsView() {
       <>
         <PageHeader title="Khuyến mại" description="Tạo mã giảm giá để chia sẻ khoá học." />
         <Alert>
-          <AlertDescription className="text-foreground">Chỉ tạo được coupon cho khoá có phí đã xuất bản.</AlertDescription>
+          <AlertDescription className="text-foreground">Coupon chỉ áp dụng cho khoá có phí đã xuất bản.</AlertDescription>
         </Alert>
       </>
     );
@@ -128,13 +128,13 @@ export function PromotionsView() {
     <>
       <PageHeader
         title="Khuyến mại"
-        description="Tạo mã giảm giá (giá cố định hoặc miễn phí) và chia sẻ link. Tối đa 3 coupon mỗi tháng."
+        description="Tạo mã giảm giá (giá cố định hoặc miễn phí) và chia sẻ liên kết. Tối đa 3 coupon mỗi tháng."
       />
       <form onSubmit={submit}>
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Tạo coupon</CardTitle>
-          <CardDescription>Học viên mở link kèm mã sẽ thấy giá sau giảm ngay trên trang khoá.</CardDescription>
+          <CardDescription>Giá sau giảm được hiển thị trên trang khoá học khi học viên mở liên kết kèm mã.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
@@ -241,7 +241,7 @@ export function PromotionsView() {
           {data && (
             <p className={outOfQuota ? 'text-sm font-medium text-warning' : 'text-sm text-muted-foreground'}>
               {outOfQuota
-                ? `Đã dùng hết ${data.monthlyLimit} mã của tháng ${fmt(nowVN(), 'M')}. Tháng sau tạo tiếp được.`
+                ? `Đã dùng hết ${data.monthlyLimit} mã của tháng ${fmt(nowVN(), 'M')}. Bạn có thể tạo thêm vào tháng sau.`
                 : `Còn ${data.monthlyLeft}/${data.monthlyLimit} mã trong tháng ${fmt(nowVN(), 'M')}`}
             </p>
           )}
@@ -262,7 +262,7 @@ export function PromotionsView() {
               <TicketPercent className="size-5" aria-hidden />
             </span>
             <p className="text-sm font-semibold">Chưa có coupon nào</p>
-            <p className="max-w-sm text-sm text-muted-foreground">Coupon bạn tạo ở trên sẽ hiện ở đây kèm số lượt đã dùng và link chia sẻ.</p>
+            <p className="max-w-sm text-sm text-muted-foreground">Coupon đã tạo được hiển thị tại đây cùng số lượt sử dụng và liên kết chia sẻ.</p>
           </CardContent>
         ) : (
           <Table>
@@ -326,7 +326,7 @@ export function PromotionsView() {
           <AlertDialogHeader>
             <AlertDialogTitle>Tắt coupon {toDisable?.code}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Coupon đã có {toDisable?.redeemedCount ?? 0} lượt dùng. Sau khi tắt, link đã chia sẻ sẽ hết giảm giá và không bật lại được.
+              Coupon đã có {toDisable?.redeemedCount ?? 0} lượt dùng. Sau khi tắt, liên kết đã chia sẻ không còn được giảm giá và không thể bật lại coupon.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

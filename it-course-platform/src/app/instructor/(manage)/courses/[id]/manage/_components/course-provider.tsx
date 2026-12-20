@@ -184,7 +184,7 @@ export function CourseProvider({ children }: { children: React.ReactNode }) {
   if (error === 'failed') {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-sm text-muted-foreground">Không tải được khoá học.</p>
+        <p className="text-sm text-muted-foreground">Không thể tải khoá học.</p>
         <Button
           onClick={() => {
             setError(null);

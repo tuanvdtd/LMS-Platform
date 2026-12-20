@@ -26,8 +26,8 @@ const h2 = 'text-3xl font-extrabold tracking-tight text-foreground md:text-4xl';
 const lead = 'mt-3 max-w-2xl text-lg/relaxed text-pretty text-secondary-foreground';
 
 const PAINS: [string, string][] = [
-  ['Xem hết video nhưng không chắc mình làm được', 'Nộp bài code, máy chấm trả kết quả từng test trong vài giây.'],
-  ['Không biết mình yếu ở topic nào', 'Bài đánh giá 12 câu cho ra mức thành thạo của bạn ở từng topic.'],
+  ['Xem hết video nhưng không chắc mình làm được', 'Bài code được chấm tự động, kết quả từng test có sau vài giây.'],
+  ['Không biết mình yếu ở topic nào', 'Bài đánh giá 12 câu xác định mức thành thạo của bạn ở từng topic.'],
   ['Không biết nên học gì tiếp', 'Gợi ý khoá kèm lý do, dựa trên chính kết quả của bạn.'],
 ];
 
@@ -98,7 +98,7 @@ function AssessmentFragment() {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">Trả lời đúng thì câu sau khó hơn.</p>
+        <p className="mt-4 text-xs text-muted-foreground">Độ khó tăng dần khi bạn trả lời đúng.</p>
       </div>
     </figure>
   );
@@ -141,21 +141,21 @@ const FEATURES: { id: string; title: string; body: string; facts: string[]; visu
   {
     id: 'grading',
     title: 'Nộp bài code, biết đúng sai từng test',
-    body: 'Lời giải chạy trong sandbox cô lập với bộ test của giảng viên. Kết quả về sau vài giây, điểm tính theo số test đạt.',
-    facts: ['Accepted, Wrong Answer, Time Limit, Runtime Error, Compile Error', 'Quiz trắc nghiệm cũng chấm ngay khi nộp', 'Xem lại từng lần nộp và kết quả'],
+    body: 'Bài nộp được kiểm tra bằng bộ test của giảng viên trong môi trường cô lập. Kết quả có sau vài giây, điểm tính theo số test đạt.',
+    facts: ['Accepted, Wrong Answer, Time Limit, Runtime Error, Compile Error', 'Bài trắc nghiệm được chấm ngay sau khi nộp', 'Xem lại từng lần nộp và kết quả'],
     visual: <VerdictDemo />,
   },
   {
     id: 'assessment',
     title: '15 phút để biết mình đang ở đâu',
-    body: 'Bài đánh giá kỹ năng gồm 12 câu thích ứng: đúng thì câu sau khó hơn, sai thì dễ hơn. Điểm tính theo Elo, cách xếp hạng kỳ thủ cờ vua: trả lời đúng câu khó được cộng nhiều hơn. Kết quả là mức thành thạo của bạn ở từng topic.',
-    facts: ['Câu hỏi do Aolumi soạn theo từng topic', 'Kết quả vào hồ sơ kỹ năng của bạn', 'Điểm quiz và bài code trong khoá không cộng vào, ai cũng được đo cùng một thước'],
+    body: 'Bài đánh giá kỹ năng gồm 12 câu hỏi, độ khó điều chỉnh theo câu trả lời của bạn. Điểm được tính theo Elo, hệ thống xếp hạng dùng trong cờ vua: trả lời đúng câu khó được cộng nhiều điểm hơn. Kết quả là mức thành thạo của bạn ở từng topic.',
+    facts: ['Câu hỏi do Aolumi soạn theo từng topic', 'Kết quả vào hồ sơ kỹ năng của bạn', 'Không tính điểm quiz và bài code trong khoá, để mọi người được đánh giá như nhau'],
     visual: <AssessmentFragment />,
   },
   {
     id: 'recommend',
     title: 'Biết nên học gì tiếp, kèm lý do bằng con số',
-    body: 'Topic nào bạn còn yếu trong hồ sơ kỹ năng, Aolumi gợi ý khoá dạy đúng topic đó và nói rõ vì sao. Gợi ý nào không nêu được lý do thì không hiện.',
+    body: 'Aolumi gợi ý khoá học cho những topic bạn cần cải thiện trong hồ sơ kỹ năng. Mỗi gợi ý đều kèm lý do cụ thể.',
     facts: ['Có xét topic cần học trước topic bạn đang yếu', 'Mục tiêu và nghề bạn chọn lúc đăng ký cũng được tính', 'Lý do là con số của chính bạn, ví dụ mức thành thạo 35%'],
     visual: <RecommendFragment />,
   },
@@ -219,7 +219,7 @@ export function TeachSection() {
         <div>
           <Reveal>
             <h2 id="guest-teach" className={h2}>Chia sẻ kiến thức IT của bạn</h2>
-            <p className={lead}>Ai cũng trở thành giảng viên được ngay khi bấm một nút.</p>
+            <p className={lead}>Mọi tài khoản đều có thể trở thành giảng viên.</p>
           </Reveal>
           <RevealList className="mt-8 grid gap-3 text-secondary-foreground">
             {TEACH_POINTS.map((t) => (
@@ -275,19 +275,19 @@ const FAQ: [string, string][] = [
   ],
   [
     'Điểm quiz và bài code trong khoá có tính vào hồ sơ kỹ năng không?',
-    'Không. Chúng được chấm để bạn biết từng bài đúng hay sai. Mức thành thạo chỉ đến từ bài đánh giá kỹ năng, để mọi người được đo bằng cùng một thước.',
+    'Không. Chúng được chấm để bạn biết từng bài đúng hay sai. Mức thành thạo chỉ đến từ bài đánh giá kỹ năng, để mọi người được đánh giá như nhau.',
   ],
   [
     'Chứng chỉ được cấp khi nào?',
-    'Khi bạn hoàn thành mọi bài trong khoá. Chứng chỉ là file PDF có mã QR, ai quét mã cũng mở được trang xác thực.',
+    'Khi bạn hoàn thành mọi bài trong khoá. Chứng chỉ là file PDF có mã QR, quét mã để mở trang xác thực.',
   ],
   [
-    'Ai cũng dạy được trên Aolumi?',
-    'Đúng vậy. Bấm "Trở thành giảng viên" ở trang Dạy học là tạo được khoá miễn phí. Muốn bán khoá có phí, bạn cần hồ sơ chuyên môn được duyệt, xác minh danh tính bằng giấy tờ tuỳ thân và khai tài khoản ngân hàng nhận doanh thu.',
+    'Ai có thể dạy trên Aolumi?',
+    'Mọi tài khoản đều có thể dạy. Chọn "Trở thành giảng viên" ở trang Dạy học để tạo khoá miễn phí. Để bán khoá có phí, bạn cần hồ sơ chuyên môn được duyệt, xác minh danh tính bằng giấy tờ tuỳ thân và cung cấp tài khoản ngân hàng nhận doanh thu.',
   ],
   [
     'Khoá học được kiểm duyệt ra sao?',
-    'Mọi khoá học đều được kiểm duyệt trước khi đến với học viên, kể cả khoá miễn phí. Nếu chưa đạt, giảng viên nhận lại khoá kèm lý do cụ thể để sửa rồi gửi duyệt lại.',
+    'Mọi khoá học đều được kiểm duyệt trước khi đến với học viên, kể cả khoá miễn phí. Nếu chưa đạt, giảng viên nhận lại khoá kèm lý do cụ thể để chỉnh sửa và gửi duyệt lại.',
   ],
 ];
 
@@ -320,7 +320,7 @@ export function FaqSection() {
 }
 
 const START_STEPS: [string, string, string, LucideIcon][] = [
-  ['Tạo tài khoản', 'Xác minh email rồi chọn mục tiêu học (3 câu).', '3 phút', UserPlus],
+  ['Tạo tài khoản', 'Xác minh email và chọn mục tiêu học (3 câu).', '3 phút', UserPlus],
   ['Làm bài đánh giá kỹ năng', '12 câu, chấm mức thành thạo theo từng topic.', '15 phút', ClipboardCheck],
   ['Nhận gợi ý khoá học', 'Kèm lý do, dựa trên topic bạn còn yếu.', 'Ngay sau bài', Sparkles],
 ];

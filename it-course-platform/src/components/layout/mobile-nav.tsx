@@ -84,7 +84,7 @@ export function MobileNav({
             )}
             <SectionTitle>Danh mục</SectionTitle>
             {categories.length === 0 && (
-              <p className="px-4 py-2 text-sm text-muted-foreground">Không tải được danh mục</p>
+              <p className="px-4 py-2 text-sm text-muted-foreground">Không thể tải danh mục</p>
             )}
             {categories.map((c) =>
               c.children.length > 0 ? (

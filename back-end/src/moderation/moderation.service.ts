@@ -75,7 +75,7 @@ export class ModerationService {
       const { count } = await tx.post.updateMany({ where: { id, status: 'published' }, data: { status: 'removed', removedReason: reason, removedAt: now } });
       const p = await tx.post.findUnique({ where: { id }, select: { title: true, authorId: true, author: { select: { email: true } } } });
       if (!p) throw notFound();
-      if (count === 0) throw wrongState('Chỉ gỡ được bài đang xuất bản');
+      if (count === 0) throw wrongState('Chỉ có thể gỡ bài viết đang xuất bản');
       const resolved = await this.resolveReports(tx, 'post', id, actorId, now);
       const n = await this.notify(tx, 'post', id, p.authorId, 'removed', `"${p.title}": ${reason}`);
       return { p, n, resolved };
@@ -94,7 +94,7 @@ export class ModerationService {
       const p = await tx.post.findUnique({ where: { id }, select: { title: true, authorId: true } });
       if (!p) throw notFound();
       if (count === 0) throw wrongState('Bài không ở trạng thái bị gỡ');
-      return this.notify(tx, 'post', id, p.authorId, 'restored', `"${p.title}" đã về bản nháp, bạn có thể xuất bản lại.`);
+      return this.notify(tx, 'post', id, p.authorId, 'restored', `"${p.title}" đã được chuyển về bản nháp. Bạn có thể xuất bản lại.`);
     }, TX_OPTIONS);
     this.notifications.push(r);
     await this.audit.record({ actorId, action: 'post_restore', targetId: id });

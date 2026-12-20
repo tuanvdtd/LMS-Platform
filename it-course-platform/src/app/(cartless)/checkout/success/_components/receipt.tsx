@@ -143,7 +143,7 @@ function Heading({ order }: { order: SessionOrder | null }) {
     <div aria-live="polite">
       <h1 className="text-2xl font-extrabold text-balance">{paid ? 'Thanh toán thành công' : 'Đang xác nhận thanh toán…'}</h1>
       <p className="mt-2 text-base text-muted-foreground">
-        {paid ? 'Đơn hàng đã được xác nhận. Bạn có thể vào học ngay.' : 'Thường chỉ mất vài giây, bạn đừng đóng trang.'}
+        {paid ? 'Đơn hàng đã được xác nhận. Bạn có thể vào học ngay.' : 'Quá trình này thường mất vài giây. Vui lòng không đóng trang.'}
       </p>
     </div>
   );

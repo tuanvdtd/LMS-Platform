@@ -27,7 +27,7 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
   if (error && !data && !signedOut) {
     return (
       <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-sm text-muted-foreground">Không kiểm tra được phiên đăng nhập.</p>
+        <p className="text-sm text-muted-foreground">Không thể kiểm tra phiên đăng nhập.</p>
         <Button onClick={() => refetch()}>Thử lại</Button>
       </main>
     );

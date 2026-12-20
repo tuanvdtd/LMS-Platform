@@ -86,7 +86,7 @@ export class SkillBankService {
   async update(id: string, input: SkillQuestionInput) {
     const q = await this.question(id);
     if (input.type !== q.type) {
-      throw new BadRequestException({ statusCode: 400, code: 'SKILL_TYPE_LOCKED', message: 'Không đổi được loại của câu đã lưu' });
+      throw new BadRequestException({ statusCode: 400, code: 'SKILL_TYPE_LOCKED', message: 'Không thể thay đổi loại của câu hỏi đã lưu' });
     }
     const reset = input.difficulty !== q.difficulty;
     const row = await this.prisma.$transaction(async (tx) => {

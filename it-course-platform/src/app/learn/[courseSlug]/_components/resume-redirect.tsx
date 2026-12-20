@@ -23,7 +23,7 @@ export function ResumeRedirect() {
   }, [href, router]);
 
   if (!href) {
-    return <StateMessage icon={BookOpen} title="Khoá học chưa có bài nào" text="Giảng viên chưa xuất bản bài học, quay lại sau nhé." />;
+    return <StateMessage icon={BookOpen} title="Khoá học chưa có bài nào" text="Khoá học chưa có bài học nào được xuất bản. Vui lòng quay lại sau." />;
   }
   return (
     <div className="p-4" role="status" aria-busy="true" aria-label="Đang mở bài học">

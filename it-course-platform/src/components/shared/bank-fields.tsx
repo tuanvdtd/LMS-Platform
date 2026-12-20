@@ -41,7 +41,7 @@ export function BankFields({
         <Label htmlFor="bank">Ngân hàng</Label>
         {banksError ? (
           <div className="flex items-center gap-2 text-sm text-destructive">
-            Không tải được danh sách ngân hàng.
+            Không thể tải danh sách ngân hàng.
             <Button
               size="sm"
               variant="outline"

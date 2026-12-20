@@ -56,7 +56,7 @@ export function useStepSave(dirty: boolean, save: StepSave, registerSave: StepPr
 export function handleStepError(
   e: unknown,
   setErrors: (errors: Record<string, string>) => void,
-  { fields = [], failMessage = 'Không lưu được, thử lại' }: { fields?: readonly string[]; failMessage?: string } = {},
+  { fields = [], failMessage = 'Không thể lưu, vui lòng thử lại' }: { fields?: readonly string[]; failMessage?: string } = {},
 ) {
   const res = axios.isAxiosError(e) ? e.response : undefined;
   const list = res?.status === 400 ? (res.data?.errors as { path: string[]; message: string }[] | undefined) : undefined;
@@ -65,7 +65,7 @@ export function handleStepError(
     setErrors(errors);
     if (!Object.keys(errors).some((k) => fields.includes(k))) toast.error(list[0].message);
   } else if (res?.status === 409) {
-    toast.error(res.data?.message ?? 'Đơn không sửa được nữa');
+    toast.error(res.data?.message ?? 'Không thể chỉnh sửa đơn này');
     window.location.reload();
   } else {
     toast.error(failMessage);

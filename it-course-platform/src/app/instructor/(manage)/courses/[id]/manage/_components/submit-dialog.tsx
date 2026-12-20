@@ -51,7 +51,7 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
       toast.success('Đã gửi duyệt. Bạn sẽ nhận thông báo và email khi có kết quả.');
     } catch (e) {
       const data = axios.isAxiosError(e) ? e.response?.data : undefined;
-      toast.error(data?.message ?? 'Gửi duyệt thất bại, thử lại');
+      toast.error(data?.message ?? 'Gửi duyệt thất bại, vui lòng thử lại');
       // Checklist/trạng thái có thể đã đổi (tab khác) → tải lại cho khớp.
       getCourse(course.id).then(setCourse, () => undefined);
     } finally {
@@ -65,7 +65,7 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         <AlertDialogHeader>
           <AlertDialogTitle>Gửi duyệt khoá học</AlertDialogTitle>
           <AlertDialogDescription>
-            Trong lúc chờ duyệt bạn không sửa được khoá học. Bạn sẽ nhận thông báo và email khi có kết quả.
+            Không thể chỉnh sửa khoá học trong thời gian chờ duyệt. Bạn sẽ nhận thông báo và email khi có kết quả.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col gap-4">
@@ -73,8 +73,7 @@ export function SubmitDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             <div className="flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-soft p-3 text-sm">
               <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
               <p>
-                Giá <span className="font-semibold tabular-nums">{formatPrice(course.priceAmount)}</span> sẽ cố định sau khi khoá được
-                duyệt, không đổi lại được.{' '}
+                Giá <span className="font-semibold tabular-nums">{formatPrice(course.priceAmount)}</span> không thể thay đổi sau khi khoá học được duyệt.{' '}
                 <GuardedLink
                   href={`/instructor/courses/${course.id}/manage/pricing`}
                   onClick={() => changeOpen(false)}

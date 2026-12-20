@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeCheck, ChevronDown, ClipboardCheck, Flag, House, LayoutDashboard, Library, LockKeyhole, LogOut, Menu, PenLine, Receipt, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, ChevronDown, CircleUser, ClipboardCheck, Flag, House, LayoutDashboard, Library, LogOut, Menu, PenLine, Receipt, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -54,7 +54,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     label: 'Hệ thống',
     links: [
       { href: '/admin/settings', label: 'Cài đặt', icon: Settings, adminOnly: true },
-      { href: '/admin/security', label: 'Bảo mật tài khoản', icon: LockKeyhole },
+      { href: '/admin/security', label: 'Tài khoản của tôi', icon: CircleUser },
     ],
   },
 ];
@@ -166,6 +166,10 @@ export function AdminShell({ user, admin, children }: { user: ShellUser; admin: 
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href="/admin/security" />}>
+              <CircleUser className="text-muted-foreground" />
+              Tài khoản của tôi
+            </DropdownMenuItem>
             <DropdownMenuItem render={<Link href="/" />}>
               <House className="text-muted-foreground" />
               Về trang chủ Aolumi

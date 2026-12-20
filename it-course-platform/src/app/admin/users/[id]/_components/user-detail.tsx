@@ -79,9 +79,9 @@ export function UserDetail() {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">{loadError === 'notFound' ? <UserX /> : <TriangleAlert />}</EmptyMedia>
-              <EmptyTitle>{loadError === 'notFound' ? 'Không tìm thấy người dùng' : 'Không tải được thông tin người dùng'}</EmptyTitle>
+              <EmptyTitle>{loadError === 'notFound' ? 'Không tìm thấy người dùng' : 'Không thể tải thông tin người dùng'}</EmptyTitle>
               <EmptyDescription>
-                {loadError === 'notFound' ? 'Người dùng không tồn tại hoặc không phải học viên / giảng viên.' : 'Kiểm tra kết nối rồi thử lại.'}
+                {loadError === 'notFound' ? 'Người dùng không tồn tại hoặc không phải học viên / giảng viên.' : 'Vui lòng kiểm tra kết nối và thử lại.'}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -117,7 +117,7 @@ export function UserDetail() {
       toast.success(okMsg);
       setConfirm(null);
     } catch (e) {
-      toast.error(apiMessage(e, 'Thao tác thất bại, thử lại'));
+      toast.error(apiMessage(e, 'Thao tác thất bại, vui lòng thử lại'));
     } finally {
       setBusy(false);
     }
@@ -342,8 +342,8 @@ export function UserDetail() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === 'unlock'
-                ? 'Người dùng đăng nhập lại được ngay. Không có email thông báo.'
-                : `${user.sessions.length} phiên đang mở sẽ bị đóng. Người dùng vẫn đăng nhập lại được.`}
+                ? 'Người dùng có thể đăng nhập lại ngay và không nhận được email thông báo.'
+                : `${user.sessions.length} phiên đang mở sẽ bị đóng. Người dùng có thể đăng nhập lại.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

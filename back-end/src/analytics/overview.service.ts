@@ -102,7 +102,7 @@ export class OverviewAnalyticsService {
         },
         toNudge: high.filter((s) => needsNudge(s.risk.inactiveDays, s.lastNudge?.at ?? null, s.lastActiveAt)).length,
         lowReviews: kp.lowReviews,
-        unreadMessages: unread.count,
+        unreadMessages: unread.instructor,
       },
       revenue12m,
       highRisk: {

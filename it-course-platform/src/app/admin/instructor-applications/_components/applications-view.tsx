@@ -14,9 +14,9 @@ import { fmtDate, WaitingChip } from '../../_components/review-ui';
 const COLS = 'md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_8.5rem_1rem]';
 
 const EMPTY = {
-  pending: { title: 'Không có đơn chờ duyệt', text: 'Đơn đăng ký giảng viên cao cấp sẽ hiện ở đây, đơn chờ lâu nhất ở trên cùng.' },
-  approved: { title: 'Chưa duyệt đơn nào', text: 'Giảng viên đã được duyệt sẽ hiện ở đây.' },
-  rejected: { title: 'Chưa từ chối đơn nào', text: 'Đơn bị từ chối kèm lý do sẽ hiện ở đây.' },
+  pending: { title: 'Không có đơn chờ duyệt', text: 'Đơn đăng ký giảng viên cao cấp được hiển thị tại đây, sắp xếp theo thời gian chờ.' },
+  approved: { title: 'Chưa duyệt đơn nào', text: 'Các giảng viên đã được duyệt được hiển thị tại đây.' },
+  rejected: { title: 'Chưa từ chối đơn nào', text: 'Các đơn bị từ chối và lý do được hiển thị tại đây.' },
 };
 
 export function ApplicationsView() {
@@ -27,7 +27,7 @@ export function ApplicationsView() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Duyệt giảng viên cao cấp"
-        description="Giảng viên được duyệt sẽ đặt được giá trả phí cho khoá học và nhận doanh thu hằng tháng. Kiểm tra hồ sơ chuyên môn và tài khoản nhận tiền trước khi duyệt."
+        description="Giảng viên được duyệt có thể đặt giá trả phí cho khoá học và nhận doanh thu hằng tháng. Kiểm tra hồ sơ chuyên môn và tài khoản nhận tiền trước khi duyệt."
       />
 
       <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -36,7 +36,7 @@ export function ApplicationsView() {
         </div>
 
         {q.failed ? (
-          <QueueMessage kind="error" title="Không tải được danh sách đơn" text="Kiểm tra kết nối rồi thử lại." onRetry={q.retry} />
+          <QueueMessage kind="error" title="Không thể tải danh sách đơn" text="Vui lòng kiểm tra kết nối và thử lại." onRetry={q.retry} />
         ) : !data ? (
           <RowsSkeleton />
         ) : data.items.length === 0 ? (

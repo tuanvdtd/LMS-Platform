@@ -183,7 +183,7 @@ describe('Video HLS qua MediaConvert (e2e)', () => {
     expect(item.video).toMatchObject({ id: body.id, status: 'processing' });
     const curriculum = after.checklist.find((c: { key: string }) => c.key === 'curriculum');
     expect(curriculum.missing.map((m: { message: string }) => m.message)).toContain(
-      'Còn 1 video đang xử lý, đợi xử lý xong rồi gửi duyệt',
+      'Còn 1 video đang được xử lý, chưa thể gửi duyệt',
     );
     // Gửi duyệt dùng cùng checklist → 400.
     const submit = await as('post', '/submit', { copyrightConfirmed: true });
@@ -203,7 +203,7 @@ describe('Video HLS qua MediaConvert (e2e)', () => {
     const { body } = await complete(mp4(10), 200);
 
     const res = await as('put', `/items/${lecture.id}/content`, { assetId: body.id }).expect(400);
-    expect(res.body.errors[0].message).toBe('Video đang xử lý, đợi xử lý xong rồi gắn vào bài (khoá đang bán)');
+    expect(res.body.errors[0].message).toBe('Không thể gắn video đang được xử lý vào khoá học đang bán');
 
     await webhook((await assetOf(body.id)).hlsJobId!, 'COMPLETE').expect(200);
     await as('put', `/items/${lecture.id}/content`, { assetId: body.id }).expect(200);

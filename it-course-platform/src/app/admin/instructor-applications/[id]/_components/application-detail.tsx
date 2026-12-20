@@ -30,7 +30,7 @@ const LIST = '/admin/instructor-applications';
 const PRESETS = [
   'Phần giới thiệu chưa nêu rõ kinh nghiệm chuyên môn hoặc giảng dạy.',
   'Ảnh hồ sơ chưa rõ mặt hoặc không phù hợp.',
-  'Liên kết hồ sơ không truy cập được.',
+  'Không thể truy cập liên kết hồ sơ.',
   'Chức danh chưa phản ánh đúng chuyên môn.',
 ];
 
@@ -88,7 +88,7 @@ export function ApplicationDetail() {
       toast.success(done);
     } catch (e) {
       const data = axios.isAxiosError(e) ? e.response?.data : undefined;
-      toast.error(data?.message ?? 'Thao tác thất bại, thử lại');
+      toast.error(data?.message ?? 'Thao tác thất bại, vui lòng thử lại');
       // Admin khác vừa xử lý đơn → đóng hộp thoại và tải lại để thấy kết quả.
       if (data?.code === 'APPLICATION_NOT_PENDING') {
         setConfirmOpen(false);
@@ -110,8 +110,8 @@ export function ApplicationDetail() {
           ) : (
             <QueueMessage
               kind="error"
-              title="Không tải được đơn"
-              text="Kiểm tra kết nối rồi thử lại."
+              title="Không thể tải đơn"
+              text="Vui lòng kiểm tra kết nối và thử lại."
               onRetry={() => {
                 setLoadError(null);
                 setReloadKey((k) => k + 1);
@@ -362,7 +362,7 @@ export function ApplicationDetail() {
           <AlertDialogHeader>
             <AlertDialogTitle>Duyệt {user.name} làm giảng viên cao cấp?</AlertDialogTitle>
             <AlertDialogDescription>
-              Giảng viên sẽ đặt được giá trả phí cho khoá học và nhận doanh thu hằng tháng từ Aolumi.
+              Giảng viên có thể đặt giá trả phí cho khoá học và nhận doanh thu hằng tháng từ Aolumi.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {warnings.length > 0 && (
@@ -389,7 +389,7 @@ export function ApplicationDetail() {
         open={rejectOpen}
         onOpenChange={setRejectOpen}
         title="Từ chối đơn"
-        description="Người nộp sẽ thấy lý do này để sửa đơn và gửi lại."
+        description="Lý do này được gửi đến người nộp để chỉnh sửa và gửi lại đơn."
         presets={PRESETS}
         max={REASON_MAX}
         busy={busy === 'reject'}

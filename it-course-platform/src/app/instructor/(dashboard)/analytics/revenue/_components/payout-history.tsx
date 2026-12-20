@@ -42,7 +42,7 @@ export function PayoutHistory() {
       </div>
       {error ? (
         <div className="p-5">
-          <RetryEmpty title="Không tải được lịch sử thanh toán" onRetry={reload} />
+          <RetryEmpty title="Không thể tải lịch sử thanh toán" onRetry={reload} />
         </div>
       ) : !data ? (
         <div className="p-5"><Skeleton className="h-32 w-full" /></div>

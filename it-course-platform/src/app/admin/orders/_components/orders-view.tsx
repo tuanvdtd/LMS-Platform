@@ -53,8 +53,7 @@ export function OrdersView() {
       <div>
         <h1 className="text-2xl font-extrabold">Đơn hàng & hoàn tiền</h1>
         <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">
-          Học viên gửi yêu cầu hoàn tiền trong 7 ngày kể từ lúc thanh toán. Hoàn tiền sẽ thu quyền học, thu hồi chứng chỉ và trừ doanh
-          thu giảng viên.
+          Học viên gửi yêu cầu hoàn tiền trong 7 ngày kể từ lúc thanh toán. Khi hoàn tiền, quyền học và chứng chỉ bị thu hồi, doanh thu của giảng viên được khấu trừ.
         </p>
       </div>
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
@@ -189,7 +188,7 @@ function AllOrdersPane() {
           <Input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Mã đơn, email hoặc tên rồi Enter"
+            placeholder="Nhập mã đơn, email hoặc tên"
             aria-label="Tìm đơn theo mã đơn, email hoặc tên học viên"
             maxLength={200}
             className="pl-8"
@@ -287,8 +286,8 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
         <EmptyMedia variant="icon">
           <TriangleAlert />
         </EmptyMedia>
-        <EmptyTitle>Không tải được danh sách</EmptyTitle>
-        <EmptyDescription>Kiểm tra kết nối rồi thử lại.</EmptyDescription>
+        <EmptyTitle>Không thể tải danh sách</EmptyTitle>
+        <EmptyDescription>Vui lòng kiểm tra kết nối và thử lại.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" onClick={onRetry}>

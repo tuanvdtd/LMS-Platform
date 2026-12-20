@@ -130,7 +130,7 @@ export function AssessmentView({ topicSlug }: { topicSlug: string }) {
   }
   if (view.state === 'error') {
     return (
-      <StateMessage icon={TriangleAlert} title="Không tải được bài đánh giá">
+      <StateMessage icon={TriangleAlert} title="Không thể tải bài đánh giá">
         <Button onClick={() => { setView({ state: 'loading' }); setNonce((n) => n + 1); }}>Thử lại</Button>
         <Link href="/skills" className={buttonVariants({ variant: 'outline' })}>{BACK_LINK}</Link>
       </StateMessage>

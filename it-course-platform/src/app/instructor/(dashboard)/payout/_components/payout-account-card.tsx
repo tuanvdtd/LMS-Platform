@@ -90,7 +90,7 @@ export function PayoutAccountCard({ pending }: { pending: number | null }) {
       if (Array.isArray(list)) {
         setErrors(Object.fromEntries(list.map((x: { path: string[]; message: string }) => [x.path[0], x.message])));
       } else {
-        toast.error('Không lưu được, thử lại');
+        toast.error('Không thể lưu, vui lòng thử lại');
       }
     } finally {
       setSaving(false);
@@ -102,13 +102,13 @@ export function PayoutAccountCard({ pending }: { pending: number | null }) {
       <div>
         <h2 className="font-bold">Thông tin nhận tiền</h2>
         <p className="text-sm text-muted-foreground">
-          Doanh thu được chuyển khoản vào tài khoản này mỗi tháng. Bắt buộc trước khi đặt giá cho khoá học.
+          Doanh thu được chuyển khoản vào tài khoản này mỗi tháng. Cần có tài khoản này để đặt giá cho khoá học.
         </p>
       </div>
 
       {loadError ? (
         <RetryEmpty
-          title="Không tải được thông tin nhận tiền"
+          title="Không thể tải thông tin nhận tiền"
           onRetry={() => {
             setLoadError(false);
             load();
@@ -118,7 +118,7 @@ export function PayoutAccountCard({ pending }: { pending: number | null }) {
         <Skeleton className="h-32 w-full" />
       ) : !state.verified ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted p-4 text-sm">
-          <span>Bạn cần đăng ký giảng viên cao cấp trước khi khai thông tin nhận tiền.</span>
+          <span>Bạn cần đăng ký giảng viên cao cấp trước khi cung cấp thông tin nhận tiền.</span>
           <Link href="/instructor/verification" className={buttonVariants({ size: 'sm' })}>
             Đăng ký ngay
           </Link>
@@ -130,8 +130,7 @@ export function PayoutAccountCard({ pending }: { pending: number | null }) {
             <Alert variant="warning">
               <TriangleAlert aria-hidden />
               <AlertDescription>
-                Tên chủ tài khoản khác họ tên đã xác minh ({toAccountName(state.identityName!)}). Aolumi chuyển khoản theo tên bạn khai,
-                hãy kiểm tra kỹ trước khi lưu.
+                Tên chủ tài khoản khác họ tên đã xác minh ({toAccountName(state.identityName!)}). Aolumi chuyển khoản theo tên bạn cung cấp, vui lòng kiểm tra kỹ trước khi lưu.
               </AlertDescription>
             </Alert>
           )}
@@ -148,9 +147,9 @@ export function PayoutAccountCard({ pending }: { pending: number | null }) {
               <AlertDialogTitle>Đổi tài khoản nhận tiền?</AlertDialogTitle>
               <AlertDialogDescription>
                 {pending
-                  ? `${formatVnd(pending)} đang chờ chuyển khoản sẽ chuyển vào tài khoản mới.`
-                  : 'Các lần chuyển khoản từ giờ sẽ vào tài khoản mới.'}{' '}
-                Aolumi gửi email báo cho bạn sau khi đổi.
+                  ? `${formatVnd(pending)} đang chờ chuyển khoản sẽ được chuyển vào tài khoản mới.`
+                  : 'Các lần chuyển khoản tiếp theo sẽ được thực hiện vào tài khoản mới.'}{' '}
+                Bạn sẽ nhận được email xác nhận sau khi thay đổi.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex flex-col gap-1.5">

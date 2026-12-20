@@ -25,10 +25,10 @@ import type { StepSave } from './step-shared';
 
 const STEP_OF = { profile: ProfileStep, identity: IdentityStep, payout: PayoutStep, review: ReviewStep };
 const INTRO: Record<Screen, string> = {
-  profile: 'Học viên thấy phần này trên trang giảng viên và trang khoá học.',
-  identity: 'Aolumi cần biết đúng người bán khoá trả phí và nhận doanh thu.',
-  payout: 'Nơi Aolumi chuyển doanh thu của bạn hằng tháng.',
-  review: 'Kiểm tra lần cuối, đồng ý điều khoản rồi gửi cho Aolumi duyệt.',
+  profile: 'Thông tin hiển thị với học viên trên trang giảng viên và trang khoá học.',
+  identity: 'Xác minh danh tính của người bán khoá trả phí và nhận doanh thu.',
+  payout: 'Tài khoản ngân hàng nhận doanh thu hằng tháng.',
+  review: 'Kiểm tra thông tin, đồng ý điều khoản và gửi đơn để xét duyệt.',
 };
 // 3 phần cần chuẩn bị; màn cuối chỉ là gửi.
 const PARTS = SCREENS.length - 1;
@@ -131,13 +131,13 @@ export function PremiumFlow() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Đăng ký giảng viên cao cấp"
-        description="Giảng viên cao cấp đặt được giá trả phí cho khoá học và nhận doanh thu hằng tháng. Khoá miễn phí không cần đăng ký."
+        description="Giảng viên cao cấp có thể đặt giá trả phí cho khoá học và nhận doanh thu hằng tháng. Khoá miễn phí không yêu cầu đăng ký."
       />
       {loadFailed ? (
         <Alert variant="destructive">
-          <AlertTitle>Không tải được đơn đăng ký</AlertTitle>
+          <AlertTitle>Không thể tải đơn đăng ký</AlertTitle>
           <AlertDescription className="flex flex-col items-start gap-3">
-            Kiểm tra kết nối rồi thử lại.
+            Vui lòng kiểm tra kết nối và thử lại.
             <Button
               size="sm"
               variant="outline"
@@ -201,7 +201,7 @@ export function PremiumFlow() {
             </AlertTitle>
             <AlertDescription className="whitespace-pre-line">
               Lý do: {view.rejectReason}
-              {'\n'}Sửa phần liên quan rồi gửi lại ở màn cuối.
+              {'\n'}Vui lòng chỉnh sửa phần liên quan và gửi lại ở bước cuối.
             </AlertDescription>
           </Alert>
         )}

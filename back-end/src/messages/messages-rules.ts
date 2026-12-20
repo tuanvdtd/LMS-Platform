@@ -6,13 +6,16 @@ export const IMAGE_MIME = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export type ImageMime = (typeof IMAGE_MIME)[number];
 
 export type CannotSend = 'BLOCKED_BY_ME' | 'BLOCKED_BY_OTHER' | 'NO_PAID_LINK';
+// Vai của người xem trong cuộc: học viên (đã mua khoá của người kia) hoặc giảng viên (người kia mua khoá của mình).
+export const SIDES = ['student', 'instructor'] as const;
+export type Side = (typeof SIDES)[number];
 export type BlockedState = 'none' | 'me' | 'other';
 export type ConvRow = { userAId: string; userBId: string; aLastReadAt: Date | null; bLastReadAt: Date | null; blockedById: string | null };
 
 export const CANNOT_SEND_MESSAGE: Record<CannotSend, string> = {
   BLOCKED_BY_ME: 'Bạn đã chặn người này',
   BLOCKED_BY_OTHER: 'Không thể gửi tin trong cuộc trò chuyện này',
-  NO_PAID_LINK: 'Hai bạn không còn khoá trả phí nào chung nên không gửi tin được',
+  NO_PAID_LINK: 'Không thể gửi tin nhắn vì hai bạn không còn khoá học trả phí chung',
 };
 
 // uuid Prisma trả về chữ thường → so chuỗi khớp thứ tự byte của Postgres (CHECK "userAId" < "userBId").

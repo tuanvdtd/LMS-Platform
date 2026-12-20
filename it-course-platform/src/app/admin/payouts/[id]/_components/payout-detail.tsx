@@ -27,7 +27,7 @@ export function PayoutDetail() {
 
   useEffect(() => {
     getPayout(id).then(setPayout, (e) =>
-      axios.isAxiosError(e) && e.response?.status === 404 ? setNotFound(true) : toast.error('Không tải được payout'),
+      axios.isAxiosError(e) && e.response?.status === 404 ? setNotFound(true) : toast.error('Không thể tải payout'),
     );
   }, [id]);
 
@@ -42,7 +42,7 @@ export function PayoutDetail() {
         toast.error('Payout này đã được trả trước đó');
         getPayout(id).then(setPayout, () => {});
       } else {
-        toast.error('Không cập nhật được, thử lại');
+        toast.error('Không thể cập nhật, vui lòng thử lại');
       }
     } finally {
       setPaying(false);
@@ -149,7 +149,7 @@ export function PayoutDetail() {
         <section className="rounded-2xl border bg-card p-5">
           <h2 className="font-bold">Khấu trừ do hoàn tiền ({payout.clawbacks.length})</h2>
           <p className="mt-1 mb-4 text-sm text-muted-foreground">
-            Khoá đã được trả ở kỳ trước rồi mới bị hoàn tiền. Số tiền kỳ này đã trừ các khoản dưới đây.
+            Các khoá dưới đây được hoàn tiền sau khi đã chi trả ở kỳ trước. Số tiền kỳ này đã trừ các khoản tương ứng.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

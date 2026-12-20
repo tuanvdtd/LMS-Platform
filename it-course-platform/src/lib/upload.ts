@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { completeUpload, createUpload, type CreateUploadPayload } from '@/lib/api/assets';
+import { completeUpload, createUpload, type CreateUploadPayload, type UploadTicket } from '@/lib/api/assets';
+import { createAvatarUpload } from '@/lib/api/profile';
 import type { LibraryAsset } from '@/types/curriculum';
 
 type Options = { onProgress?: (percent: number) => void; signal?: AbortSignal };
@@ -9,13 +10,17 @@ type Options = { onProgress?: (percent: number) => void; signal?: AbortSignal };
 async function putToStorage(
   file: File,
   kind: CreateUploadPayload['kind'],
-  { onProgress, signal }: Options,
+  options: Options,
   extra?: { durationSec?: number },
 ) {
   const ticket = await createUpload(
     { kind, fileName: file.name, mimeType: file.type, sizeBytes: file.size, ...extra },
-    signal,
+    options.signal,
   );
+  return putFile(file, ticket, options);
+}
+
+async function putFile(file: File, ticket: UploadTicket, { onProgress, signal }: Options = {}) {
   await axios.put(ticket.uploadUrl, file, {
     headers: ticket.headers,
     signal,
@@ -35,9 +40,9 @@ export async function uploadThumbnail(file: File, options: Options = {}): Promis
   return (await putToStorage(file, 'thumbnail', options)).key;
 }
 
-// Ảnh hồ sơ lên R2 public; trả key để lưu bằng saveAvatar (BE kiểm ảnh ở bước đó).
-export async function uploadAvatar(file: File, options: Options = {}): Promise<string> {
-  return (await putToStorage(file, 'avatar', options)).key;
+// Ảnh hồ sơ lên R2 public; trả key để lưu bằng saveMyAvatar (BE kiểm ảnh ở bước đó).
+export async function uploadAvatar(file: File): Promise<string> {
+  return (await putFile(file, await createAvatarUpload({ fileName: file.name, mimeType: file.type, sizeBytes: file.size }))).key;
 }
 
 // Video bài giảng lên S3; thời lượng FE đo gửi kèm, complete = BE kiểm cỡ + cấu trúc MP4.
@@ -52,7 +57,7 @@ export async function uploadPromo(file: File, options: Options = {}): Promise<st
   return (await putToStorage(file, 'promo', options)).key;
 }
 
-const UNPLAYABLE = 'Trình duyệt không phát được file này. Hãy xuất lại MP4 (H.264)';
+const UNPLAYABLE = 'Trình duyệt không thể phát file này. Vui lòng xuất lại MP4 (H.264)';
 
 // Kiểm ở FE trước khi tải: loại, cỡ, trình duyệt đọc được metadata và có hình.
 // Thời lượng lấy từ video.duration (làm tròn giây) và gửi lên BE — BE không đo.
@@ -101,8 +106,8 @@ export function uploadErrorMessage(err: unknown): string | null {
   const res = axios.isAxiosError(err) ? err.response : undefined;
   const first = (res?.data as { errors?: { message: string }[] } | undefined)?.errors?.[0]?.message;
   if (res?.status === 400 && first) return first;
-  if (res?.status === 409) return 'Khoá học đang chờ duyệt, không sửa được';
-  if (res?.status === 429) return 'Bạn tải lên quá nhiều lượt, thử lại sau ít phút';
-  if (res?.status === 502) return 'Lưu trữ đang lỗi, thử lại';
-  return 'Tải lên thất bại, thử lại';
+  if (res?.status === 409) return 'Không thể chỉnh sửa khoá học đang chờ duyệt';
+  if (res?.status === 429) return 'Bạn tải lên quá nhiều lượt, vui lòng thử lại sau ít phút';
+  if (res?.status === 502) return 'Lưu trữ đang lỗi, vui lòng thử lại';
+  return 'Tải lên thất bại, vui lòng thử lại';
 }

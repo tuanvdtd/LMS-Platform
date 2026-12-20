@@ -1,6 +1,6 @@
 export type RefundReason = 'charged_not_enrolled' | 'duplicate_charge' | 'not_as_described';
 export const REFUND_REASONS: { value: RefundReason; label: string }[] = [
-  { value: 'charged_not_enrolled', label: 'Bị trừ tiền nhưng không vào học được' },
+  { value: 'charged_not_enrolled', label: 'Đã thanh toán nhưng không thể vào học' },
   { value: 'duplicate_charge', label: 'Bị trừ tiền trùng' },
   { value: 'not_as_described', label: 'Khoá học sai lệch nghiêm trọng so với mô tả' },
 ];

@@ -42,14 +42,14 @@ const QA_COPY: QaCopy = {
   askPlaceholder: 'Đặt câu hỏi về bài học…',
   askSubmit: 'Gửi câu hỏi',
   more: 'Xem thêm câu hỏi',
-  loadError: 'Không tải được hỏi đáp',
-  moreError: 'Không tải thêm được câu hỏi',
-  sendError: 'Không gửi được câu hỏi',
-  openError: 'Không mở được câu hỏi',
+  loadError: 'Không thể tải hỏi đáp',
+  moreError: 'Không thể tải thêm câu hỏi',
+  sendError: 'Không thể gửi câu hỏi',
+  openError: 'Không thể mở câu hỏi',
   notFound: 'Câu hỏi này đã bị xoá',
   notFoundCode: 'QUESTION_NOT_FOUND',
   deleteRootTitle: 'Xoá câu hỏi này?',
-  deleteRootDescription: 'Mọi trả lời của câu hỏi cũng bị xoá. Không hoàn tác được.',
+  deleteRootDescription: 'Mọi câu trả lời cũng sẽ bị xoá. Không thể hoàn tác.',
 };
 
 // Cùng một UI cho học viên và giảng viên, khác nhau ở bộ hàm gọi API.
@@ -197,7 +197,7 @@ export function QaBoard({
         if (countReplies) setTotal((n) => n + 1);
       } catch (e) {
         patchAnswer(q.key, a.key, (x) => ({ ...x, status: 'failed' }));
-        toast.error(apiMessage(e, 'Không gửi được câu trả lời'));
+        toast.error(apiMessage(e, 'Không thể gửi câu trả lời'));
       }
     });
 
@@ -269,7 +269,7 @@ export function QaBoard({
       }
       setConfirming(false);
     } catch (e) {
-      toast.error(apiMessage(e, 'Không xoá được'));
+      toast.error(apiMessage(e, 'Không thể xoá nội dung'));
     } finally {
       setDeleting(false);
     }
@@ -388,7 +388,7 @@ export function QaBoard({
           <AlertDialogHeader>
             <AlertDialogTitle>{target?.answer ? 'Xoá bình luận này?' : t.deleteRootTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              {target?.answer ? 'Không hoàn tác được.' : t.deleteRootDescription}
+              {target?.answer ? 'Không thể hoàn tác.' : t.deleteRootDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

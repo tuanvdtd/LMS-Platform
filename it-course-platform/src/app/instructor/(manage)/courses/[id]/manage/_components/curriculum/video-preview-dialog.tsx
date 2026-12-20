@@ -54,7 +54,7 @@ function Player({ assetId, fileName, loadUrl }: { assetId: string; fileName: str
   if (failed) {
     return (
       <p role="alert" className="text-sm text-destructive">
-        Không mở được video. Đóng rồi mở lại để thử.
+        Không thể mở video. Vui lòng đóng và mở lại.
       </p>
     );
   }

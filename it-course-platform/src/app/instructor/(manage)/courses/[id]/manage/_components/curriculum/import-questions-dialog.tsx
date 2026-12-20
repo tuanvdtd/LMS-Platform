@@ -72,8 +72,7 @@ export function ImportQuestionsDialog<Q extends QuestionPayload = QuestionPayloa
         <DialogHeader>
           <DialogTitle>Nhập câu hỏi từ CSV</DialogTitle>
           <DialogDescription>
-            {scope === 'quiz' ? `Câu hỏi được thêm vào cuối quiz (tối đa ${max} câu/quiz).` : `Câu hỏi được thêm vào topic này (tối đa ${max} câu mỗi lần nhập).`} Sửa file
-            bằng Excel thì lưu lại bằng kiểu <strong>CSV UTF-8</strong>.
+            {scope === 'quiz' ? `Câu hỏi được thêm vào cuối quiz (tối đa ${max} câu/quiz).` : `Câu hỏi được thêm vào topic này (tối đa ${max} câu mỗi lần nhập).`} Nếu chỉnh sửa bằng Excel, hãy lưu theo định dạng <strong>CSV UTF-8</strong>.
           </DialogDescription>
         </DialogHeader>
         <a
@@ -116,7 +115,7 @@ export function ImportQuestionsDialog<Q extends QuestionPayload = QuestionPayloa
           <Alert variant="destructive">
             <AlertDescription>
               {scope === 'quiz'
-                ? `Quiz đang có ${current} câu, chỉ còn chỗ cho ${Math.max(0, room)} câu, nhưng file có ${n} câu. Bớt câu trong file hoặc xoá câu cũ rồi nhập lại.`
+                ? `Quiz đang có ${current} câu, chỉ có thể thêm ${Math.max(0, room)} câu, nhưng file có ${n} câu. Vui lòng giảm số câu trong file hoặc xoá bớt câu hiện có.`
                 : `File có ${n} câu, nhiều hơn mức tối đa ${max} câu mỗi lần nhập. Chia file thành nhiều lần.`}
             </AlertDescription>
           </Alert>

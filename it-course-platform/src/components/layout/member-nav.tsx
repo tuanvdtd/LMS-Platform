@@ -256,7 +256,7 @@ const RAIL_EASE = 'duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] rail-open:dela
 function Rail({ pathname }: { pathname: string }) {
   // Bấm xong thì thu lại ngay, không che trang vừa mở; chuột rời đi rồi vào lại mới bung tiếp.
   const [shut, setShut] = useState(false);
-  const unread = useMessageStore((s) => s.unreadCount);
+  const unread = useMessageStore((s) => s.unread.student);
   const label = cn('whitespace-nowrap opacity-0 transition-opacity rail-open:opacity-100', RAIL_EASE);
 
   const item = (l: NavLink) => {
@@ -323,7 +323,7 @@ function BottomTabs({
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const unread = useMessageStore((s) => s.unreadCount);
+  const unread = useMessageStore((s) => s.unread.student);
   const close = () => setOpen(false);
   const tab = `flex flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset`;
   const tone = (active: boolean) => (active ? 'font-semibold text-primary' : 'font-medium text-muted-foreground');

@@ -1,6 +1,8 @@
 // src/lib/messages.ts — Helper thuần của tin nhắn (không React): link, xem trước, nhóm theo ngày, nhãn giờ, badge.
 import { fmt } from './date.ts';
-import type { MessageDto } from '@/types/message';
+import type { MessageDto, Side } from '@/types/message';
+
+export const INBOX: Record<Side, string> = { student: '/messages', instructor: '/instructor/messages' };
 
 export type LinkPart = { type: 'text'; value: string } | { type: 'link'; href: string; value: string };
 

@@ -93,7 +93,7 @@ export class SubmissionConsumer implements OnApplicationBootstrap {
     if (!sub || (sub.status !== 'pending' && sub.status !== 'running')) return;
     const ex = sub.exercise;
     // Giảng viên sửa đề lúc bài còn trong hàng đợi → bộ test chưa verify, không chấm.
-    if (!ex.item.isPublished) return this.fail(submissionId, 'Bài tập đang được cập nhật, hãy nộp lại');
+    if (!ex.item.isPublished) return this.fail(submissionId, 'Bài tập đang được cập nhật, vui lòng nộp lại');
     // Có điều kiện: giữa lúc đọc và ghi, nộp bài mới có thể đã đánh dấu bài kẹt này internal_error (và học viên đã có bài pending mới)
     // → update trần sẽ chạm uq_submissions_inflight_user hoặc hồi sinh bài đã chết.
     // ponytail: 2 lần giao song song cùng một job đều chạy Piston (running → running vẫn count = 1); DB chỉ ghi 1 lần nhờ FOR UPDATE. Nâng cấp: lease/token mỗi lần giao.

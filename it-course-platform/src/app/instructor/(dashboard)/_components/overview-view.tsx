@@ -45,7 +45,7 @@ export function OverviewView() {
       <div className={PAGE}>
         <AnalyticsEmpty
           icon={AlertTriangle}
-          title="Không tải được tổng quan"
+          title="Không thể tải tổng quan"
           action={
             <Button variant="outline" size="sm" onClick={retry}>
               <RotateCw data-icon="inline-start" /> Thử lại

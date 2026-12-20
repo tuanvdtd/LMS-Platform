@@ -67,7 +67,7 @@ export function PostLikeButton({
         } catch (e) {
           if (want.current === null) {
             setState((p) => (p.liked === target ? { liked: !target, likeCount: p.likeCount + (target ? -1 : 1) } : p));
-            toast.error(apiMessage(e, 'Chưa lưu được lượt thích, thử lại sau'));
+            toast.error(apiMessage(e, 'Không thể lưu lượt thích, vui lòng thử lại sau'));
           }
         }
       }

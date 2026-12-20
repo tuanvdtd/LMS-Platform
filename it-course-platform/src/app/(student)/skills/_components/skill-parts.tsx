@@ -102,7 +102,7 @@ export function SkillAction({
   const cls = 'min-h-11 min-w-24 shrink-0 sm:min-h-9';
   if (isWaiting(t, now)) {
     const label = formatWait(new Date(t.nextAvailableAt!).getTime() - now);
-    const why = 'Làm lại sau 24 giờ kể từ lần bắt đầu trước';
+    const why = 'Có thể làm lại sau 24 giờ kể từ khi bắt đầu lần gần nhất';
     return (
       <Button locked variant="outline" className={cls} title={why} aria-label={`${label}: ${t.name}. ${why}`}>
         {label}

@@ -59,7 +59,7 @@ export function SuccessView() {
   if (gaveUp && order?.status !== 'paid') {
     return (
       <Notice icon={<Loader2 className="size-8" />} tone="text-primary bg-primary/10" title="Đang xử lý thanh toán">
-        <p className="mb-8 text-muted-foreground">Hệ thống chưa nhận được xác nhận. Kiểm tra lại ở Đơn hàng sau ít phút.</p>
+        <p className="mb-8 text-muted-foreground">Chưa nhận được xác nhận thanh toán. Vui lòng kiểm tra lại trong mục Đơn hàng sau ít phút.</p>
         <Link href="/orders" className={buttonVariants({ size: 'lg' })}>Xem đơn hàng</Link>
       </Notice>
     );

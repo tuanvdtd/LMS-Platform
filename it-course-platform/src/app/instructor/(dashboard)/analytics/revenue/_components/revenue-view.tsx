@@ -63,12 +63,12 @@ export function RevenueView() {
         description={
           summary
             ? `Bạn nhận ${summary.sharePct}% số tiền học viên thanh toán. Doanh thu được chốt và chuyển khoản hằng tháng.`
-            : 'Doanh thu, khoá nào bán tốt và học viên rời đi ở bước nào.'
+            : 'Theo dõi doanh thu, hiệu quả bán hàng và tỉ lệ chuyển đổi của từng khoá học.'
         }
       />
 
       {summaryError ? (
-        <RetryEmpty title="Không tải được doanh thu" onRetry={reloadSummary} />
+        <RetryEmpty title="Không thể tải doanh thu" onRetry={reloadSummary} />
       ) : summary && next ? (
         <Scorecard
           lead={revenueLead(summary)}
@@ -91,7 +91,7 @@ export function RevenueView() {
       </div>
 
       {error ? (
-        <RetryEmpty title="Không tải được số liệu bán hàng" onRetry={reload} />
+        <RetryEmpty title="Không thể tải số liệu bán hàng" onRetry={reload} />
       ) : !sales ? (
         <Loading />
       ) : (

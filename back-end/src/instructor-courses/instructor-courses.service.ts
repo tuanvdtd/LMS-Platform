@@ -46,12 +46,12 @@ export type CourseRow = Prisma.CourseGetPayload<{ select: typeof COURSE_SELECT }
 export type LectureStats = { published: number; videoSeconds: number; processingVideos: number; failedVideos: number };
 
 // 409 COURSE_LOCKED: khoá đang chờ duyệt / không ở trạng thái cho phép thao tác.
-export const courseLocked = (message = 'Khoá học đang chờ duyệt, không sửa được') =>
+export const courseLocked = (message = 'Không thể chỉnh sửa khoá học đang chờ duyệt') =>
   new ConflictException({ statusCode: 409, code: 'COURSE_LOCKED', message });
 
 const PRICE_MESSAGES: Record<string, string> = {
-  PRICE_LOCKED: 'Giá đã khoá sau lần xuất bản đầu, đổi giá bằng coupon',
-  COURSE_LOCKED: 'Chỉ đổi giá khi khoá ở bản nháp',
+  PRICE_LOCKED: 'Giá không thể thay đổi sau lần xuất bản đầu tiên. Vui lòng dùng coupon để giảm giá',
+  COURSE_LOCKED: 'Chỉ có thể đổi giá khi khoá học là bản nháp',
   INSTRUCTOR_NOT_VERIFIED: 'Cần đăng ký giảng viên cao cấp để bán khoá trả phí',
   PAYOUT_ACCOUNT_REQUIRED: 'Cần khai tài khoản ngân hàng trước khi bán khoá trả phí',
 };
@@ -245,7 +245,7 @@ export class InstructorCoursesService {
       where: { id, status: 'draft', publishedAt: null },
       data: { priceAmount, updatedAt: new Date() },
     });
-    if (res.count === 0) throw courseLocked('Chỉ đổi giá khi khoá ở bản nháp');
+    if (res.count === 0) throw courseLocked('Chỉ có thể đổi giá khi khoá học là bản nháp');
     return this.detail(id, instructorId);
   }
 

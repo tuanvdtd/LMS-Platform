@@ -142,7 +142,7 @@ export class ProfilesService {
         throw new ForbiddenException({
           statusCode: 403,
           code: 'LINKS_REQUIRE_VERIFICATION',
-          message: 'Chỉ giảng viên đã xác minh mới thêm được liên kết',
+          message: 'Chỉ giảng viên đã xác minh mới có thể thêm liên kết',
         });
       }
     }

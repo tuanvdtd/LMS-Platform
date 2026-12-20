@@ -102,7 +102,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
       toast.success(q.archivedAt ? 'Đã hiện lại câu hỏi' : 'Đã ẩn câu hỏi');
       refresh();
     } catch {
-      toast.error('Không cập nhật được câu hỏi, thử lại');
+      toast.error('Không thể cập nhật câu hỏi, vui lòng thử lại');
     }
   }
 
@@ -165,7 +165,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
             </Link>
           </div>
         ) : failed ? (
-          <QueueMessage kind="error" title="Không tải được câu hỏi" text="Kiểm tra kết nối rồi thử lại." onRetry={refresh} />
+          <QueueMessage kind="error" title="Không thể tải câu hỏi" text="Vui lòng kiểm tra kết nối và thử lại." onRetry={refresh} />
         ) : !data ? (
           <div role="status" aria-busy="true" aria-label="Đang tải" className="divide-y">
             {[0, 1, 2, 3, 4].map((i) => (
@@ -182,7 +182,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
           <QueueMessage
             kind="empty"
             title={status === 'active' ? 'Chưa có câu nào đang dùng' : 'Không có câu nào bị ẩn'}
-            text={status === 'active' ? 'Bấm Thêm câu hoặc Nhập CSV để soạn câu hỏi cho topic này.' : 'Câu bị ẩn sẽ hiện ở đây, hiện lại được bất cứ lúc nào.'}
+            text={status === 'active' ? 'Chọn Thêm câu hoặc Nhập CSV để thêm câu hỏi cho topic này.' : 'Các câu hỏi đã ẩn được hiển thị tại đây và có thể khôi phục bất cứ lúc nào.'}
           />
         ) : (
           <Table>
@@ -266,7 +266,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
             refresh();
             return true;
           } catch {
-            toast.error('Nhập thất bại, thử lại');
+            toast.error('Nhập thất bại, vui lòng thử lại');
             return false;
           }
         }}

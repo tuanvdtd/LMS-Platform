@@ -13,6 +13,6 @@ export const certificatePdfUrl = (serial: string) => `${BASE}/${encodeURICompone
 export async function getCertificate(serial: string): Promise<CertificateInfo | null> {
   const res = await fetch(`${BASE}/${encodeURIComponent(serial)}`, { cache: 'no-store' });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Không tải được chứng chỉ (${res.status})`);
+  if (!res.ok) throw new Error(`Không thể tải chứng chỉ (${res.status})`);
   return (await res.json()) as CertificateInfo;
 }

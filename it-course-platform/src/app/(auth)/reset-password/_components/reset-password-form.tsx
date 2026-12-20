@@ -75,7 +75,7 @@ export function ResetPasswordForm({ token, invite }: { token: string | null; inv
             Link đặt lại đã hết hạn hoặc không hợp lệ.
           </p>
           <Btn variant="primary" size="lg" className="w-full" onClick={() => router.push('/forgot-password')}>
-            Yêu cầu link mới
+            Yêu cầu liên kết mới
           </Btn>
           <Link href="/login" className="block text-sm text-primary hover:underline">Quay lại đăng nhập</Link>
         </div>

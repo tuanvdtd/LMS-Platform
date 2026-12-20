@@ -36,7 +36,7 @@ export function SkillSummary({ overview }: { overview: SkillsOverview }) {
               <span className="text-success">Tăng {improved.to - improved.from} điểm từ lần đầu</span>
             </Skill>
           ) : (
-            <p className="text-sm text-muted-foreground">Có từ lần đo thứ hai của cùng một kỹ năng, khi điểm tăng.</p>
+            <p className="text-sm text-muted-foreground">Hiển thị khi điểm của một kỹ năng tăng so với lần đánh giá trước.</p>
           )}
         </Fact>
         {latest && (

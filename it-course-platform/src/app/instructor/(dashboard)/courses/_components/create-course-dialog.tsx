@@ -60,7 +60,7 @@ export function CreateCourseDialog() {
           ? (err.response.data?.errors?.[0]?.message as string | undefined)
           : undefined;
       if (message) setError('title', { message });
-      else toast.error('Tạo khoá học thất bại, thử lại');
+      else toast.error('Tạo khoá học thất bại, vui lòng thử lại');
     }
   }
 
@@ -81,7 +81,7 @@ export function CreateCourseDialog() {
           <DialogHeader>
             <DialogTitle className="text-xl">Đặt tên cho khoá học</DialogTitle>
             <DialogDescription>
-              Chưa nghĩ ra tên hay? Cứ đặt tạm, bạn đổi được bất cứ lúc nào trong Trang giới thiệu khoá.
+              Bạn có thể thay đổi tên bất cứ lúc nào trong Trang giới thiệu khoá.
             </DialogDescription>
           </DialogHeader>
           <Field data-invalid={!!errors.title || undefined}>

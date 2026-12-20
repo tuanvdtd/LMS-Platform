@@ -66,7 +66,7 @@ export function CouponField({ code, state, onChange }: Props) {
         {invalid && (
           <span className="mt-1.5 flex items-start gap-1.5">
             <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {state === 'offline' ? 'Chưa kiểm tra được mã. Thử bấm Áp dụng lần nữa.' : `Mã ${code} không dùng được cho khoá này hoặc đã hết hạn.`}
+            {state === 'offline' ? 'Không thể kiểm tra mã giảm giá. Vui lòng thử lại.' : `Mã ${code} không áp dụng cho khoá này hoặc đã hết hạn.`}
           </span>
         )}
       </p>

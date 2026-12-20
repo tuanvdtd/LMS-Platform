@@ -76,7 +76,7 @@ export function PromoVideoUpload({ disabled }: { disabled: boolean }) {
       toast.success('Đã gỡ video giới thiệu');
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 409) patchCourse({ status: 'in_review' });
-      else toast.error('Gỡ video thất bại, thử lại');
+      else toast.error('Gỡ video thất bại, vui lòng thử lại');
     } finally {
       setRemoving(false);
       setConfirmRemove(false);
@@ -140,7 +140,7 @@ export function PromoVideoUpload({ disabled }: { disabled: boolean }) {
           Video quảng cáo <span className="font-normal text-muted-foreground">(không bắt buộc)</span>
         </p>
         <p className="text-[13px]/relaxed text-muted-foreground">
-          1–2 phút giới thiệu khoá. Học viên xem video này dễ đăng ký hơn.
+          Video giới thiệu dài 1–2 phút, giúp học viên hiểu rõ khoá học trước khi ghi danh.
         </p>
         {action}
         <input
@@ -170,7 +170,7 @@ export function PromoVideoUpload({ disabled }: { disabled: boolean }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Gỡ video giới thiệu?</AlertDialogTitle>
-            <AlertDialogDescription>Video sẽ bị xoá khỏi trang khoá học và không khôi phục được.</AlertDialogDescription>
+            <AlertDialogDescription>Video sẽ bị xoá khỏi trang khoá học và không thể khôi phục.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="ghost" disabled={removing}>

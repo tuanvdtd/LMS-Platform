@@ -20,7 +20,7 @@ const HOW = [
   { icon: Undo2, title: 'Quay lại Aolumi', text: 'Xong là tự quay về đây' },
 ];
 const NOTICE = [
-  'Aolumi cần biết đúng người bán khoá trả phí và nhận doanh thu, để chi trả và chống mạo danh.',
+  'Aolumi xác minh danh tính của người bán khoá trả phí và nhận doanh thu để chi trả và chống mạo danh.',
   'Việc chụp và kiểm tra do đối tác xác minh danh tính của Aolumi thực hiện, trên trang xác minh riêng.',
   'Ảnh chân dung được dùng để so khớp khuôn mặt với ảnh trên giấy tờ, đây là dữ liệu sinh trắc học.',
   'Aolumi không giữ ảnh của bạn. Aolumi chỉ lưu kết quả, họ tên trên giấy tờ và một mã băm của số giấy tờ để mỗi giấy tờ chỉ dùng cho một tài khoản.',
@@ -82,7 +82,7 @@ export function IdentityStep({ view, onSaved, onUpdate, go, returning }: StepPro
       window.location.assign(url);
     } catch (e) {
       setBusy(false);
-      if (providerDown(e)) toast.error('Không kết nối được dịch vụ xác minh, thử lại sau ít phút');
+      if (providerDown(e)) toast.error('Không thể kết nối dịch vụ xác minh, vui lòng thử lại sau ít phút');
       else handleStepError(e, () => undefined);
     }
   }
@@ -98,8 +98,7 @@ export function IdentityStep({ view, onSaved, onUpdate, go, returning }: StepPro
             <BadgeCheck aria-hidden />
             <AlertTitle>Đã xác minh danh tính</AlertTitle>
             <AlertDescription>
-              Họ tên trên giấy tờ: <span className="font-semibold text-foreground">{name ?? 'không đọc được tên'}</span>. Tên này
-              chỉ người duyệt đơn thấy, không hiện công khai.
+              Họ tên trên giấy tờ: <span className="font-semibold text-foreground">{name ?? 'không đọc được tên'}</span>. Thông tin này không công khai, chỉ người duyệt đơn xem được.
             </AlertDescription>
           </Alert>
         )}
@@ -108,8 +107,7 @@ export function IdentityStep({ view, onSaved, onUpdate, go, returning }: StepPro
             <Clock aria-hidden />
             <AlertTitle>Hồ sơ đang được xem xét thêm</AlertTitle>
             <AlertDescription>
-              Một số hồ sơ cần người kiểm tra lại. Có kết quả, bạn sẽ nhận thông báo. Trong lúc chờ, bạn khai tài khoản nhận
-              tiền được.
+              Hồ sơ cần được kiểm tra thêm. Bạn sẽ nhận được thông báo khi có kết quả. Trong thời gian chờ, bạn có thể bổ sung tài khoản nhận tiền.
             </AlertDescription>
           </Alert>
         )}
@@ -117,7 +115,7 @@ export function IdentityStep({ view, onSaved, onUpdate, go, returning }: StepPro
           <Alert>
             <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden />
             <AlertTitle>Đang lấy kết quả xác minh…</AlertTitle>
-            <AlertDescription>Thường mất vài giây. Bạn cứ để trang mở.</AlertDescription>
+            <AlertDescription>Quá trình này thường mất vài giây. Vui lòng không đóng trang.</AlertDescription>
           </Alert>
         )}
         {status === 'pending' && !polling && (
@@ -126,8 +124,8 @@ export function IdentityStep({ view, onSaved, onUpdate, go, returning }: StepPro
             <AlertTitle>{gaveUp ? 'Chưa có kết quả xác minh' : 'Bạn chưa hoàn tất xác minh'}</AlertTitle>
             <AlertDescription>
               {gaveUp
-                ? 'Nếu bạn đã làm xong các bước xác minh, kết quả sẽ tự cập nhật và bạn sẽ nhận thông báo. Nếu chưa, tiếp tục xác minh.'
-                : 'Phiên xác minh vẫn còn. Tiếp tục từ chỗ đã dừng.'}
+                ? 'Nếu bạn đã hoàn tất các bước xác minh, kết quả sẽ được cập nhật tự động và gửi qua thông báo. Nếu chưa, vui lòng tiếp tục xác minh.'
+                : 'Phiên xác minh vẫn còn hiệu lực. Bạn có thể tiếp tục từ bước đang thực hiện.'}
             </AlertDescription>
           </Alert>
         )}
@@ -172,7 +170,7 @@ export function IdentityStep({ view, onSaved, onUpdate, go, returning }: StepPro
                 </li>
               ))}
             </ol>
-            <p className="text-sm text-muted-foreground">Khoảng 2–3 phút, cần thiết bị có camera.</p>
+            <p className="text-sm text-muted-foreground">Thời gian khoảng 2–3 phút. Yêu cầu thiết bị có camera.</p>
 
             <details className="group rounded-lg border px-4 py-3 text-sm">
               <summary className="cursor-pointer font-medium outline-none select-none focus-visible:underline">

@@ -22,7 +22,7 @@ export default function MyLearningView() {
   useEffect(() => {
     getMyEnrollments().then(
       (i) => { setItems(i); setError(false); },
-      () => { setError(true); toast.error('Không tải được danh sách khoá học'); },
+      () => { setError(true); toast.error('Không thể tải danh sách khoá học'); },
     );
   }, [nonce]);
 
@@ -42,7 +42,7 @@ export default function MyLearningView() {
       {!items ? (
         error ? (
           <p className="text-muted-foreground">
-            Không tải được danh sách khoá học. <Button variant="outline" size="sm" onClick={() => setNonce((n) => n + 1)}>Thử lại</Button>
+            Không thể tải danh sách khoá học. <Button variant="outline" size="sm" onClick={() => setNonce((n) => n + 1)}>Thử lại</Button>
           </p>
         ) : (
           <EnrollmentListSkeleton />

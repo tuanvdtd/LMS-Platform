@@ -65,7 +65,7 @@ export function PasswordForm({ hasPassword, onDone }: { hasPassword: boolean; on
         toast.success('Đã đổi mật khẩu', { description: v.revokeOthers ? 'Các thiết bị khác đã bị đăng xuất.' : undefined });
       } else {
         await api.post('/me/password', { newPassword: v.newPassword });
-        toast.success('Đã tạo mật khẩu', { description: 'Từ giờ bạn đăng nhập được bằng email và mật khẩu.' });
+        toast.success('Đã tạo mật khẩu', { description: 'Bạn có thể đăng nhập bằng email và mật khẩu.' });
       }
       reset();
       onDone();

@@ -224,7 +224,7 @@ export function MyPosts() {
   if (error && !data) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Không tải được danh sách bài viết</AlertTitle>
+        <AlertTitle>Không thể tải danh sách bài viết</AlertTitle>
         <AlertDescription>Hãy tải lại trang.</AlertDescription>
       </Alert>
     );
@@ -252,7 +252,7 @@ export function MyPosts() {
   async function unpublish(p: MyPostListItem) {
     try {
       await unpublishPost(p.id);
-      toast.success('Đã gỡ bài về nháp', { description: 'Bài biến khỏi trang Bài viết sau tối đa 1 phút.' });
+      toast.success('Đã gỡ bài về nháp', { description: 'Thay đổi có hiệu lực trong vòng 1 phút.' });
       reload();
     } catch (err) {
       toast.error(apiMessage(err));
@@ -277,7 +277,7 @@ export function MyPosts() {
   const header = (
     <PageHeader
       title="Bài viết của tôi"
-      description="Bài đã xuất bản hiện ở trang Bài viết. Bản nháp chỉ mình bạn thấy."
+      description="Quản lý bài viết đã xuất bản và bản nháp của bạn."
       actions={
         canWrite && (
           <Button onClick={() => void create()} disabled={creating}>
@@ -297,7 +297,7 @@ export function MyPosts() {
           <EmptyState
             icon={PencilLine}
             title="Bạn chưa có bài viết nào"
-            description="Chia sẻ kinh nghiệm, mẹo hay lời giải cho học viên. Bài xuất bản sẽ hiện ở trang Bài viết."
+            description="Chia sẻ kinh nghiệm, kiến thức và lời giải với học viên."
           />
         ) : (
           <EmptyState
@@ -367,7 +367,7 @@ export function MyPosts() {
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá bài viết này?</AlertDialogTitle>
             <AlertDialogDescription>
-              {target?.title ? `“${target.title}” sẽ bị xoá vĩnh viễn.` : 'Bài sẽ bị xoá vĩnh viễn.'} Không khôi phục được.
+              {target?.title ? `“${target.title}” sẽ bị xoá vĩnh viễn.` : 'Bài sẽ bị xoá vĩnh viễn.'} Không thể khôi phục.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

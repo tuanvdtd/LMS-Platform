@@ -83,7 +83,7 @@ export function LinkedAccounts({ accounts, onChange }: { accounts: LinkedAccount
       </ul>
       {only && accounts[0].providerId !== 'credential' && (
         <p className="text-sm text-muted-foreground">
-          Đây là cách đăng nhập duy nhất của bạn. Muốn huỷ liên kết, hãy tạo mật khẩu hoặc liên kết thêm một tài khoản
+          Đây là cách đăng nhập duy nhất của bạn. Để huỷ liên kết, hãy tạo mật khẩu hoặc liên kết thêm một tài khoản
           khác trước.
         </p>
       )}

@@ -11,7 +11,7 @@ export interface UploadTicket {
 }
 
 export interface CreateUploadPayload {
-  kind: 'document' | 'thumbnail' | 'avatar' | 'video' | 'promo';
+  kind: 'document' | 'thumbnail' | 'video' | 'promo';
   fileName: string;
   mimeType: string;
   sizeBytes: number;

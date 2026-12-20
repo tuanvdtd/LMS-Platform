@@ -20,7 +20,7 @@ export class ReportsService {
     const recent = await this.prisma.contentReport.count({ where: { reporterId, createdAt: { gte: new Date(now.getTime() - DAY_MS) } } });
     if (recent >= REPORT_DAILY_LIMIT) {
       throw new HttpException(
-        { statusCode: 429, code: 'REPORT_LIMIT', message: 'Bạn đã gửi quá nhiều báo cáo hôm nay, hãy thử lại sau' },
+        { statusCode: 429, code: 'REPORT_LIMIT', message: 'Bạn đã gửi quá nhiều báo cáo hôm nay, vui lòng thử lại sau' },
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }

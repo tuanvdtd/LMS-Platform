@@ -23,7 +23,7 @@ const STAFF_OAUTH_FORBIDDEN = 'Tài khoản nghiệp vụ chỉ đăng nhập b�
 const BANNED = 'Tài khoản đã bị khoá. Lý do và thời hạn đã được gửi tới email của bạn.';
 // Better Auth không liên kết OAuth vào tài khoản email chưa xác minh (chống chiếm tài khoản)
 const ACCOUNT_NOT_LINKED =
-  'Email này đã được đăng ký nhưng chưa xác minh. Hãy mở link xác minh trong email (hoặc đăng nhập bằng mật khẩu để gửi lại link), sau đó mới liên kết được Google/GitHub.';
+  'Email này đã được đăng ký nhưng chưa xác minh. Vui lòng mở liên kết xác minh trong email (hoặc đăng nhập bằng mật khẩu để nhận lại liên kết), sau đó mới liên kết được Google/GitHub.';
 
 /** oauthError: mã lỗi ?error= do back-end gắn khi OAuth thất bại */
 type Props = { redirect?: string; reset?: boolean; oauthError?: string };

@@ -2,7 +2,7 @@ import { authClient } from '@/lib/auth-client';
 import { safeRedirect } from '@/lib/safe-redirect';
 
 export const RATE_LIMITED = 'Bạn thử quá nhiều lần, vui lòng đợi vài phút';
-export const NETWORK = 'Không kết nối được máy chủ, thử lại sau';
+export const NETWORK = 'Không thể kết nối máy chủ, vui lòng thử lại sau';
 // Khoá 60s giữa 2 lần gửi lại. Gửi lại xác minh: BE cho 3 lần/60s; quên mật khẩu: 3 lần/10 phút → lần thứ 4 vẫn có thể 429
 export const RESEND_COOLDOWN = 60;
 

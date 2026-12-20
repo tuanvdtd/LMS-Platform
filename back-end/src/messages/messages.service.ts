@@ -6,8 +6,8 @@ import { RedisService, rateLimit } from '../infra/redis.js';
 import { StorageService } from '../infra/storage.service.js';
 import { STAFF_ROLES } from '../auth/auth.js';
 import { v7 as uuidv7 } from 'uuid';
-import { blockedState, cannotSend, CANNOT_SEND_MESSAGE, IMAGE_MAX_BYTES, isMessageImageKey, orderPair, otherOf, readField, readMarks, type CannotSend, type ImageMime } from './messages-rules.js';
-import type { ImageUploadBody, ListConversationsQuery, SendMessageBody } from './messages.schemas.js';
+import { blockedState, cannotSend, CANNOT_SEND_MESSAGE, IMAGE_MAX_BYTES, isMessageImageKey, orderPair, otherOf, readField, readMarks, type CannotSend, type ImageMime, type Side } from './messages-rules.js';
+import type { ImageUploadBody, InboxQuery, ListConversationsQuery, SendMessageBody } from './messages.schemas.js';
 
 const IMAGE_EXT: Record<ImageMime, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -19,6 +19,27 @@ const notFound = () => new NotFoundException({ statusCode: 404, code: 'CONVERSAT
 const CONV = { id: true, userAId: true, userBId: true, aLastReadAt: true, bLastReadAt: true, blockedById: true } as const;
 const USER = { id: true, name: true, image: true } as const;
 
+// Theo đơn đã thanh toán chứ không theo ghi danh: hoàn tiền xoá ghi danh nhưng cuộc trò chuyện vẫn phải nằm đúng hộp thư.
+const sideWhere = (me: string, as: Side, courseId?: string): Prisma.ConversationWhereInput => {
+  const other: Prisma.UserWhereInput =
+    as === 'student'
+      ? { courses: { some: { id: courseId, orderItems: { some: { order: { userId: me, paidAt: { not: null } } } } } } }
+      : { orders: { some: { paidAt: { not: null }, items: { some: { course: { id: courseId, instructorId: me } } } } } };
+  return { OR: [{ userAId: me, userB: other }, { userBId: me, userA: other }] };
+};
+
+const inboxWhere = (me: string, { q, as, courseId }: InboxQuery): Prisma.ConversationWhereInput => {
+  const other: Prisma.UserWhereInput = q ? { name: { contains: q, mode: 'insensitive' } } : {};
+  return {
+    AND: [
+      { OR: [{ userAId: me, userB: other }, { userBId: me, userA: other }] },
+      ...(as ? [sideWhere(me, as, courseId)] : []),
+      { lastMessageAt: { not: null } },
+    ],
+  };
+};
+
+type CourseRef = { id: string; title: string; slug: string };
 export type MessageDto = { id: string; conversationId: string; senderId: string; body: string; images: { key: string; url: string }[]; createdAt: string };
 
 @Injectable()
@@ -64,13 +85,17 @@ export class MessagesService {
     };
   }
 
-  async list(me: string, { cursor, q }: ListConversationsQuery) {
-    const mine: Prisma.ConversationWhereInput = q
-      ? { OR: [
-          { userAId: me, userB: { name: { contains: q, mode: 'insensitive' } } },
-          { userBId: me, userA: { name: { contains: q, mode: 'insensitive' } } },
-        ] }
-      : { OR: [{ userAId: me }, { userBId: me }] };
+  private async inboxIds(me: string, query: InboxQuery) {
+    return (await this.prisma.conversation.findMany({ where: inboxWhere(me, query), select: { id: true } })).map((c) => c.id);
+  }
+
+  async counts(me: string, query: InboxQuery) {
+    const ids = await this.inboxIds(me, query);
+    return { all: ids.length, unread: (await this.unreadByConversation(me, ids)).size };
+  }
+
+  async list(me: string, { cursor, filter, ...query }: ListConversationsQuery) {
+    const picked: Prisma.ConversationWhereInput = filter ? { id: { in: [...(await this.unreadByConversation(me, await this.inboxIds(me, query))).keys()] } } : {};
     let after: Prisma.ConversationWhereInput = {};
     if (cursor) {
       const [iso, id] = cursor.split('|');
@@ -78,7 +103,7 @@ export class MessagesService {
       after = { OR: [{ lastMessageAt: { lt: t } }, { lastMessageAt: t, id: { lt: id } }] };
     }
     const rows = await this.prisma.conversation.findMany({
-      where: { AND: [mine, { lastMessageAt: { not: null } }, after] },
+      where: { AND: [inboxWhere(me, query), picked, after] },
       orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
       take: LIST_PAGE + 1,
       select: {
@@ -90,8 +115,11 @@ export class MessagesService {
     });
     const page = rows.slice(0, LIST_PAGE);
     const ids = page.map((c) => c.id);
-    const unread = await this.unreadByConversation(me, ids);
-    const lasts = await this.lastMessages(ids);
+    const [unread, lasts, courses] = await Promise.all([
+      this.unreadByConversation(me, ids),
+      this.lastMessages(ids),
+      query.as === 'instructor' ? this.boughtCourses(me, page.map((c) => otherOf(c, me))) : new Map<string, CourseRef[]>(),
+    ]);
     return {
       items: page.map((c) => {
         const last = lasts.get(c.id);
@@ -103,10 +131,26 @@ export class MessagesService {
             : null,
           unreadCount: unread.get(c.id) ?? 0,
           blocked: blockedState(c, me),
+          courses: courses.get(otherOf(c, me)) ?? [],
         };
       }),
       nextCursor: rows.length > LIST_PAGE ? `${page[LIST_PAGE - 1].lastMessageAt!.toISOString()}|${page[LIST_PAGE - 1].id}` : null,
     };
+  }
+
+  // Khoá của tôi mà từng học viên đã mua.
+  private async boughtCourses(me: string, students: string[]) {
+    const map = new Map<string, CourseRef[]>();
+    if (!students.length) return map;
+    const rows = await this.prisma.orderItem.findMany({
+      where: { order: { userId: { in: students }, paidAt: { not: null } }, course: { instructorId: me } },
+      select: { order: { select: { userId: true } }, course: { select: { id: true, title: true, slug: true } } },
+    });
+    for (const { order, course } of rows) {
+      const list = map.get(order.userId) ?? [];
+      if (!list.some((c) => c.id === course.id)) map.set(order.userId, [...list, course]);
+    }
+    return map;
   }
 
   // Tin cuối mỗi cuộc: một truy vấn DISTINCT ON (dùng index conversationId, createdAt), cắt xem trước ở DB.
@@ -131,23 +175,36 @@ export class MessagesService {
     return new Map(rows.map((r) => [r.id, r.n]));
   }
 
-  // Số CUỘC có tin chưa đọc (badge header, kiểu Messenger).
+  // Số CUỘC có tin chưa đọc theo từng hộp thư. Hai người mua khoá của nhau thì cuộc đó nằm ở cả hai hộp.
   async unreadCount(me: string) {
-    const [{ count }] = await this.prisma.$queryRaw<{ count: number }[]>`
-      SELECT COUNT(*)::int AS count FROM conversations c
-      WHERE (c."userAId" = ${me}::uuid OR c."userBId" = ${me}::uuid) AND c."lastMessageAt" IS NOT NULL
-        AND EXISTS (
-          SELECT 1 FROM messages m WHERE m."conversationId" = c.id AND m."senderId" <> ${me}::uuid
-            AND m."createdAt" > COALESCE(CASE WHEN c."userAId" = ${me}::uuid THEN c."aLastReadAt" ELSE c."bLastReadAt" END, 'epoch'))`;
-    return { count };
+    const bought = (student: Prisma.Sql, teacher: Prisma.Sql) => Prisma.sql`EXISTS (
+      SELECT 1 FROM orders o JOIN order_items i ON i."orderId" = o.id JOIN courses k ON k.id = i."courseId"
+      WHERE o."userId" = ${student} AND o."paidAt" IS NOT NULL AND k."instructorId" = ${teacher})`;
+    const mine = Prisma.sql`${me}::uuid`;
+    const other = Prisma.sql`u.other`;
+    const [row] = await this.prisma.$queryRaw<{ count: number; student: number; instructor: number }[]>`
+      WITH u AS (
+        SELECT CASE WHEN c."userAId" = ${me}::uuid THEN c."userBId" ELSE c."userAId" END AS other
+        FROM conversations c
+        WHERE (c."userAId" = ${me}::uuid OR c."userBId" = ${me}::uuid) AND c."lastMessageAt" IS NOT NULL
+          AND EXISTS (
+            SELECT 1 FROM messages m WHERE m."conversationId" = c.id AND m."senderId" <> ${me}::uuid
+              AND m."createdAt" > COALESCE(CASE WHEN c."userAId" = ${me}::uuid THEN c."aLastReadAt" ELSE c."bLastReadAt" END, 'epoch')))
+      SELECT COUNT(*)::int AS count,
+        COUNT(*) FILTER (WHERE ${bought(mine, other)})::int AS student,
+        COUNT(*) FILTER (WHERE ${bought(other, mine)})::int AS instructor
+      FROM u`;
+    return row;
   }
 
   async peer(me: string, userId: string) {
-    if (userId === me) return { conversationId: null, canMessage: false };
+    if (userId === me) return { conversationId: null, canMessage: false, as: 'student' as Side };
     const [a, b] = orderPair(me, userId);
     const c = await this.prisma.conversation.findUnique({ where: { userAId_userBId: { userAId: a, userBId: b } }, select: CONV });
-    const paid = await this.hasPaidLink(me, userId);
-    return { conversationId: c?.id ?? null, canMessage: c ? cannotSend(c, me, paid) === null : paid };
+    const links = await this.paidLinks(me, userId);
+    const paid = links.length > 0;
+    const as: Side = links.some((l) => l.userId === me) || !paid ? 'student' : 'instructor';
+    return { conversationId: c?.id ?? null, canMessage: c ? cannotSend(c, me, paid) === null : paid, as };
   }
 
   async open(me: string, userId: string) {
@@ -277,7 +334,7 @@ export class MessagesService {
   async unblock(me: string, id: string) {
     const c = await this.member(me, id);
     if (!c.blockedById) return c;
-    if (c.blockedById !== me) throw forbidden('NOT_BLOCKER', 'Chỉ người chặn mới bỏ chặn được');
+    if (c.blockedById !== me) throw forbidden('NOT_BLOCKER', 'Chỉ người đã chặn mới có thể bỏ chặn');
     await this.prisma.conversation.updateMany({ where: { id, blockedById: me }, data: { blockedById: null, blockedAt: null } });
     return c;
   }

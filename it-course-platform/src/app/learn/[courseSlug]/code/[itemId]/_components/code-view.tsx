@@ -138,7 +138,7 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
     let cancelled = false;
     getSubmission(courseSlug, itemId, submissionParam).then(
       (d) => { if (!cancelled) applyDetail(d); },
-      (e) => { if (!cancelled) toast.error(apiMessage(e, 'Không mở được bài nộp')); },
+      (e) => { if (!cancelled) toast.error(apiMessage(e, 'Không thể mở bài nộp')); },
     );
     return () => { cancelled = true; };
   }, [ready, submissionParam, courseSlug, itemId, applyDetail]);
@@ -173,7 +173,7 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
     if (!justAccepted) return;
     markCompleted(itemId);
     getLearnExercise(courseSlug, itemId).then(setExercise, () =>
-      toast.error('Không tải lại được bài tập, tải lại trang để xem lời giải'),
+      toast.error('Không thể cập nhật bài tập, vui lòng tải lại trang để xem lời giải'),
     );
   }, [justAccepted, courseSlug, itemId, markCompleted]);
 
@@ -199,7 +199,7 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
       );
     }
     return (
-      <StateMessage icon={TriangleAlert} title="Không tải được bài tập" text={error.message}>
+      <StateMessage icon={TriangleAlert} title="Không thể tải bài tập" text={error.message}>
         <Button className="h-11" onClick={() => { setError(null); setReloadNonce((n) => n + 1); }}>Thử lại</Button>
         {courseLink}
       </StateMessage>
@@ -235,7 +235,7 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
       setResult({ type: 'run', run: await runCode(courseSlug, itemId, { language, sourceCode: code }) });
       setResultTab('result');
     } catch (e) {
-      toast.error(apiMessage(e, 'Không chạy thử được, thử lại sau'));
+      toast.error(apiMessage(e, 'Không thể chạy thử, vui lòng thử lại sau'));
     } finally {
       setBusy(null);
     }
@@ -261,7 +261,7 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
       setResultTab('result');
     } catch (e) {
       if (apiErrorCode(e) !== 'SUBMISSION_IN_PROGRESS') {
-        toast.error(apiMessage(e, 'Nộp bài thất bại, thử lại sau'));
+        toast.error(apiMessage(e, 'Nộp bài thất bại, vui lòng thử lại sau'));
         return;
       }
       const body = (e as { response?: { data?: InProgressError } }).response?.data;
@@ -273,8 +273,8 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
         toast.info('Bài nộp trước của bạn vẫn đang được chấm');
       } else {
         const href = body?.courseSlug && body.itemId ? `/learn/${body.courseSlug}/code/${body.itemId}` : null;
-        toast.error('Bạn đang có bài chờ chấm ở bài khác', {
-          description: 'Chờ bài đó chấm xong rồi nộp lại.',
+        toast.error('Bạn đang có một bài khác chờ chấm', {
+          description: 'Vui lòng nộp lại sau khi bài đó được chấm xong.',
           action: href ? { label: 'Mở bài đó', onClick: () => router.push(href) } : undefined,
         });
       }
@@ -289,10 +289,10 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
     try {
       const d = await getSubmission(courseSlug, itemId, grading.id);
       applyDetail(d);
-      if (isGrading(d.status)) toast.info('Bài vẫn đang được chấm, thử lại sau ít phút');
+      if (isGrading(d.status)) toast.info('Bài vẫn đang được chấm, vui lòng thử lại sau ít phút');
       else if (d.status === 'accepted') toast.success('Chúc mừng! Bài nộp đã Accepted');
     } catch (e) {
-      toast.error(apiMessage(e, 'Không tải được kết quả, thử lại sau'));
+      toast.error(apiMessage(e, 'Không thể tải kết quả, vui lòng thử lại sau'));
     } finally {
       setRefreshing(false);
     }
@@ -303,7 +303,7 @@ export default function CodeView({ courseSlug, itemId }: { courseSlug: string; i
     try {
       applyDetail(await getSubmission(courseSlug, itemId, id));
     } catch (e) {
-      toast.error(apiMessage(e, 'Không mở được bài nộp'));
+      toast.error(apiMessage(e, 'Không thể mở bài nộp'));
     } finally {
       setOpeningId(null);
     }

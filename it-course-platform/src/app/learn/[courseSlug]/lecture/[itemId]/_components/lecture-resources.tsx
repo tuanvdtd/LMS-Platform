@@ -18,7 +18,7 @@ export function LectureResources({ courseSlug, resources }: { courseSlug: string
     try {
       window.location.assign(await getResourceUrl(courseSlug, id));
     } catch (e) {
-      toast.error(apiMessage(e, 'Không tải được tài liệu'));
+      toast.error(apiMessage(e, 'Không thể tải tài liệu'));
     } finally {
       setBusy(null);
     }

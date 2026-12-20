@@ -6,6 +6,7 @@ import axios from 'axios';
 import { ImagePlus, LoaderCircle, RotateCw, SendHorizontal, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { requestImageUpload } from '@/lib/api/messages';
+import { drafts } from '@/lib/message-store';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -21,7 +22,12 @@ type Pending = { id: number; file: File; preview: string; state: 'uploading' | '
 export type SendImage = { key: string; preview: string };
 
 export function Composer({ conversationId, onSend }: { conversationId: string; onSend: (body: string, images: SendImage[]) => void }) {
-  const [value, setValue] = useState('');
+  const [value, setText] = useState(() => drafts.get(conversationId) ?? '');
+  const setValue = (text: string) => {
+    if (text) drafts.set(conversationId, text);
+    else drafts.delete(conversationId);
+    setText(text);
+  };
   const [items, setItems] = useState<Pending[]>([]);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -52,7 +58,7 @@ export function Composer({ conversationId, onSend }: { conversationId: string; o
       patch(id, { state: 'done', key });
     } catch (e) {
       patch(id, { state: 'error' });
-      if (axios.isAxiosError(e) && e.response?.status === 429) toast.error('Bạn tải ảnh quá nhiều, thử lại sau ít phút');
+      if (axios.isAxiosError(e) && e.response?.status === 429) toast.error('Bạn tải ảnh quá nhiều, vui lòng thử lại sau ít phút');
     }
   }
 
@@ -91,7 +97,8 @@ export function Composer({ conversationId, onSend }: { conversationId: string; o
   }
 
   return (
-    <div className="border-t bg-card p-3">
+    // Đệm hai bên canh ô soạn thẳng với cột tin nhắn rộng 48rem ở giữa khung.
+    <div className="border-t bg-card px-[max(0.75rem,calc((100%-48rem)/2))] py-3">
       {items.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-2" aria-label="Ảnh chờ gửi">
           {items.map((p, i) => (
@@ -116,7 +123,7 @@ export function Composer({ conversationId, onSend }: { conversationId: string; o
           ))}
         </ul>
       )}
-      {failed && <p className="mb-2 text-xs text-destructive">Có ảnh tải lên chưa được. Thử lại hoặc bỏ ảnh đó để gửi.</p>}
+      {failed && <p className="mb-2 text-xs text-destructive">Một số ảnh chưa tải lên được. Vui lòng thử lại hoặc bỏ ảnh để gửi tin nhắn.</p>}
       <div className="flex items-end gap-2">
         <input
           ref={fileInput}

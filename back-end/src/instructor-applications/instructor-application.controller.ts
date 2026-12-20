@@ -2,7 +2,6 @@ import { Body, Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
 import type { AuthSession } from '../auth/auth.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
-import { mediaKeySchema, type MediaKeyInput } from '../instructor-courses/instructor-courses.schemas.js';
 import { payoutAccountSchema, type PayoutAccountInput } from '../revenue/revenue.schemas.js';
 import { identityConsentSchema, infoSchema, type InfoInput, termsSchema } from './instructor-applications.schemas.js';
 import { InstructorApplicationsService } from './instructor-applications.service.js';
@@ -23,11 +22,6 @@ export class InstructorApplicationController {
   @Put('info')
   saveInfo(@CurrentUser() user: User, @Body(new ZodValidationPipe(infoSchema)) body: InfoInput) {
     return this.apps.saveInfo(user.id, body);
-  }
-
-  @Put('avatar')
-  saveAvatar(@CurrentUser() user: User, @Body(new ZodValidationPipe(mediaKeySchema)) body: MediaKeyInput) {
-    return this.apps.saveAvatar(user.id, body.key);
   }
 
   @Put('terms')

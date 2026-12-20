@@ -30,7 +30,7 @@ export function todoItems(todo: InstructorOverview['todo']): TodoItem[] {
       sub: 'Hỏi thăm học viên', cta: 'Xem', href: '#reviews',
     },
     todo.unreadMessages > 0 && {
-      key: 'msg', icon: Mail, tone: 'text-muted-foreground', label: `${fmtNum(todo.unreadMessages)} tin nhắn chưa đọc`, cta: 'Đọc tin', href: '/instructor/messages',
+      key: 'msg', icon: Mail, tone: 'text-muted-foreground', label: `${fmtNum(todo.unreadMessages)} cuộc trò chuyện chưa đọc`, cta: 'Đọc tin', href: '/instructor/messages',
     },
   ];
   return all.filter((x): x is TodoItem => !!x);

@@ -103,7 +103,7 @@ export function EditorPanel({
             Code dài quá {MAX_CODE_BYTES.toLocaleString('vi-VN')} ký tự, hãy rút gọn trước khi chạy.
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground max-md:hidden">Trong ô code, nhấn Esc rồi Tab để rời khỏi ô.</p>
+          <p className="text-xs text-muted-foreground max-md:hidden">Trong ô code, nhấn Esc, sau đó Tab để rời khỏi ô.</p>
         )}
         <div className="ml-auto flex gap-2">
           <Button
@@ -134,7 +134,7 @@ export function EditorPanel({
           <AlertDialogHeader>
             <AlertDialogTitle>Đặt lại code?</AlertDialogTitle>
             <AlertDialogDescription>
-              Code {LANGUAGES[language]} hiện tại và bản nháp sẽ bị xoá, editor quay về code khởi đầu.
+              Code {LANGUAGES[language]} hiện tại và bản nháp sẽ bị xoá, thay bằng code khởi đầu.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

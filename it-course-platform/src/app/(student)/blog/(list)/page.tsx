@@ -144,7 +144,7 @@ async function Body({ searchParams }: PageProps<'/blog'>) {
             {filtered ? (
               <EmptyState media={<EmptyArt scene="Search" />} title="Không có bài viết phù hợp" description="Thử từ khoá khác hoặc chọn chủ đề khác." />
             ) : (
-              <EmptyState icon={FileText} title="Chưa có bài viết nào" description="Bài viết của giảng viên sẽ xuất hiện ở đây." />
+              <EmptyState icon={FileText} title="Chưa có bài viết nào" description="Bài viết của giảng viên sẽ được hiển thị tại đây." />
             )}
           </div>
         ) : (

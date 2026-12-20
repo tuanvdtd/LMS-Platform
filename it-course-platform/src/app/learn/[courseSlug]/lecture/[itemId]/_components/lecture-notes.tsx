@@ -50,7 +50,7 @@ export function LectureNotes({
     let cancelled = false;
     listNotes(courseSlug, itemId).then(
       (l) => { if (!cancelled) setNotes(l); },
-      (e) => { if (!cancelled) setLoadError(apiMessage(e, 'Không tải được ghi chú')); },
+      (e) => { if (!cancelled) setLoadError(apiMessage(e, 'Không thể tải ghi chú')); },
     );
     return () => { cancelled = true; };
   }, [courseSlug, itemId]);
@@ -76,7 +76,7 @@ export function LectureNotes({
       setNotes((l) => sortNotes([...(l ?? []), note]));
       setDraft(''); // ô trống → mốc lại chạy theo video cho ghi chú kế tiếp
     } catch (e) {
-      toast.error(apiMessage(e, 'Không lưu được ghi chú'));
+      toast.error(apiMessage(e, 'Không thể lưu ghi chú'));
     } finally {
       setSaving(false);
     }
@@ -92,7 +92,7 @@ export function LectureNotes({
       setNotes((l) => l && l.map((n) => (n.id === note.id ? note : n)));
       setEditing(null);
     } catch (e) {
-      toast.error(apiMessage(e, 'Không sửa được ghi chú'));
+      toast.error(apiMessage(e, 'Không thể sửa ghi chú'));
     } finally {
       setSaving(false);
     }
@@ -106,7 +106,7 @@ export function LectureNotes({
       await deleteNote(courseSlug, target.id);
       setNotes((l) => l && l.filter((n) => n.id !== target.id));
     } catch (e) {
-      toast.error(apiMessage(e, 'Không xoá được ghi chú'));
+      toast.error(apiMessage(e, 'Không thể xoá ghi chú'));
     }
   }
 
@@ -164,7 +164,7 @@ export function LectureNotes({
           value={draft}
           maxLength={NOTE_MAX}
           rows={3}
-          placeholder={videoRef ? 'Điều bạn muốn nhớ ở đoạn này… Mốc chốt khi bạn bắt đầu gõ.' : 'Điều bạn muốn nhớ ở tài liệu này…'}
+          placeholder={videoRef ? 'Nhập ghi chú cho đoạn video này…' : 'Nhập ghi chú cho tài liệu này…'}
           onChange={(e) => {
             if (!draft && e.target.value) setMark(currentSec()); // ký tự đầu tiên chốt mốc
             setDraft(e.target.value);
@@ -250,7 +250,7 @@ export function LectureNotes({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá ghi chú này?</AlertDialogTitle>
-            <AlertDialogDescription>Ghi chú bị xoá không khôi phục được.</AlertDialogDescription>
+            <AlertDialogDescription>Không thể khôi phục ghi chú đã xoá.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Huỷ</AlertDialogCancel>

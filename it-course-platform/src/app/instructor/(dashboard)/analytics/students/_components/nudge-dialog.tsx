@@ -46,7 +46,7 @@ export function NudgeDialog({
       onSent();
       onClose();
     } catch {
-      toast.error('Không gửi được lời nhắn, thử lại sau');
+      toast.error('Không thể gửi lời nhắn, vui lòng thử lại sau');
     } finally {
       setBusy(false);
     }
@@ -57,7 +57,7 @@ export function NudgeDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{students?.length === 1 ? `Nhắc ${first!.name}` : `Nhắc ${students?.length ?? 0} học viên`}</DialogTitle>
-          <DialogDescription>Học viên nhận thông báo trong Aolumi và email. Mỗi học viên được nhắc tối đa 1 lần mỗi 7 ngày.{about && ' Lời nhắn dẫn tới khoá chưa xong mà từng người học gần nhất.'}</DialogDescription>
+          <DialogDescription>Học viên nhận lời nhắn qua thông báo trên Aolumi và email. Mỗi học viên được nhắc tối đa 1 lần trong 7 ngày.{about && ' Lời nhắn kèm liên kết đến khoá học gần nhất chưa hoàn thành của từng học viên.'}</DialogDescription>
         </DialogHeader>
         <ToggleGroup
           variant="outline"

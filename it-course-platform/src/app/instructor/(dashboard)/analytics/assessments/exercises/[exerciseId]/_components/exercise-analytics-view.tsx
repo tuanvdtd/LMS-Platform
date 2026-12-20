@@ -28,7 +28,7 @@ function StuckPanel({ learners }: { learners: ExerciseAnalytics['stuck'] }) {
   const [all, setAll] = useState(false);
   const shown = all ? learners : learners.slice(0, STUCK_SHOWN);
   return (
-    <Panel title="Học viên đang mắc kẹt" description="Nộp từ 3 lần vẫn chưa đạt. Người nộp gần nhất ở trên.">
+    <Panel title="Học viên đang mắc kẹt" description="Học viên đã nộp từ 3 lần nhưng chưa đạt, sắp xếp theo lần nộp gần nhất.">
       <ul className="flex flex-col divide-y">
         {shown.map((l) => (
           <li key={l.userId} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
@@ -122,7 +122,7 @@ export function ExerciseAnalyticsView({ exerciseId }: { exerciseId: string }) {
           <AlertTitle>
             Chưa đủ dữ liệu ({summary.learners}/{minSample} học viên đã nộp)
           </AlertTitle>
-          <AlertDescription>Tỉ lệ từng test chỉ để tham khảo. Lớp nhỏ thì vài bài nộp sai cũng đủ đẩy tỉ lệ lên cao.</AlertDescription>
+          <AlertDescription>Tỉ lệ từng test chỉ mang tính tham khảo khi số học viên còn ít.</AlertDescription>
         </Alert>
       )}
       {enough && worst && worst.failRatePct !== null && worst.failRatePct >= 30 && (
@@ -133,8 +133,8 @@ export function ExerciseAnalyticsView({ exerciseId }: { exerciseId: string }) {
           </AlertTitle>
           <AlertDescription>
             {worst.isPublic
-              ? 'Học viên thấy test này mà vẫn sai: xem đề đã mô tả đủ trường hợp này chưa.'
-              : 'Học viên không thấy test ẩn: có thể đề chưa nói rõ trường hợp biên mà test này kiểm. Cân nhắc thêm gợi ý hoặc ví dụ.'}
+              ? 'Đây là test công khai. Nên kiểm tra đề bài đã mô tả đầy đủ trường hợp này chưa.'
+              : 'Đây là test ẩn. Đề bài có thể chưa nêu rõ trường hợp biên được kiểm tra, nên cân nhắc bổ sung gợi ý hoặc ví dụ.'}
           </AlertDescription>
         </Alert>
       )}

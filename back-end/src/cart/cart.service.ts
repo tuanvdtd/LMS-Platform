@@ -27,7 +27,7 @@ export class CartService {
     let couponError: string | undefined;
     if (couponCode && !lines.some((l) => l.couponId)) {
       couponError = coupons.some((c) => c.type === 'free')
-        ? 'Mã miễn phí — hãy dùng ở trang khoá học'
+        ? 'Mã miễn phí chỉ áp dụng tại trang khoá học'
         : 'Mã không áp dụng cho khoá nào trong giỏ';
     }
     return {
@@ -62,7 +62,7 @@ export class CartService {
   async add(userId: string, courseId: string) {
     const course = await loadBuyable(this.prisma, userId, courseId);
     if (course.priceAmount === 0) {
-      throw new BadRequestException({ statusCode: 400, code: 'FREE_COURSE', message: 'Khoá miễn phí — hãy ghi danh trực tiếp' });
+      throw new BadRequestException({ statusCode: 400, code: 'FREE_COURSE', message: 'Khoá học miễn phí, vui lòng ghi danh trực tiếp' });
     }
     try {
       await this.prisma.cartItem.create({ data: { userId, courseId } });

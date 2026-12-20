@@ -45,7 +45,7 @@ export class CheckoutService {
       return await fn();
     } catch (e) {
       Sentry.captureException(e);
-      throw new BadGatewayException({ statusCode: 502, code: 'PAYMENT_PROVIDER_ERROR', message: 'Không kết nối được cổng thanh toán' });
+      throw new BadGatewayException({ statusCode: 502, code: 'PAYMENT_PROVIDER_ERROR', message: 'Không thể kết nối cổng thanh toán' });
     }
   }
 
@@ -81,7 +81,7 @@ export class CheckoutService {
         s = await this.stripeCall(() => this.stripe.retrieveSession(s.id)); // vừa trả xong giữa retrieve và expire
         // Vẫn mở = expire lỗi mạng → không huỷ đơn khi session còn trả được; TX-A rollback, học viên bấm lại.
         if (s.status === 'open') {
-          throw new BadGatewayException({ statusCode: 502, code: 'PAYMENT_PROVIDER_ERROR', message: 'Không kết nối được cổng thanh toán' });
+          throw new BadGatewayException({ statusCode: 502, code: 'PAYMENT_PROVIDER_ERROR', message: 'Không thể kết nối cổng thanh toán' });
         }
       }
     }
@@ -120,7 +120,7 @@ export class CheckoutService {
       if (input.courseId) {
         const c = await loadBuyable(tx, userId, input.courseId);
         if (c.priceAmount === 0) {
-          throw new BadRequestException({ statusCode: 400, code: 'FREE_COURSE', message: 'Khoá miễn phí — hãy ghi danh trực tiếp' });
+          throw new BadRequestException({ statusCode: 400, code: 'FREE_COURSE', message: 'Khoá học miễn phí, vui lòng ghi danh trực tiếp' });
         }
         courses = [c];
       } else {
@@ -186,7 +186,7 @@ export class CheckoutService {
         const [c] = input.couponCode ? await activeCoupons(tx, input.couponCode, [course.id]) : [];
         if (!c || c.type !== 'free') {
           if (input.couponCode) throw couponUnavailable();
-          throw new BadRequestException({ statusCode: 400, code: 'PAYMENT_REQUIRED', message: 'Khoá có phí — hãy thanh toán' });
+          throw new BadRequestException({ statusCode: 400, code: 'PAYMENT_REQUIRED', message: 'Khoá học có phí, vui lòng thanh toán để ghi danh' });
         }
         await reserveCoupon(tx, c.id);
         couponId = c.id;

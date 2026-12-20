@@ -7,16 +7,16 @@ import { StepFooter } from './step-footer';
 const PREPARE = [
   { icon: IdCard, text: 'Căn cước hoặc hộ chiếu còn hạn' },
   { icon: Camera, text: 'Điện thoại hoặc máy tính có camera để chụp giấy tờ và khuôn mặt' },
-  { icon: Landmark, text: 'Một tài khoản ngân hàng để nhận doanh thu, nên đứng tên bạn' },
-  { icon: PenLine, text: 'Đoạn giới thiệu bản thân từ 50 từ: bạn đã làm gì, giỏi mảng nào' },
+  { icon: Landmark, text: 'Tài khoản ngân hàng nhận doanh thu, khuyến nghị đứng tên bạn' },
+  { icon: PenLine, text: 'Phần giới thiệu tối thiểu 50 từ về kinh nghiệm và chuyên môn' },
 ];
 
 // Màn mở đầu khi chưa có đơn: nói trước cần gì và được gì, để không ai bỏ ngang giữa chừng vì bất ngờ.
 export function StartScreen({ view, onStart }: { view: ApplicationView; onStart: () => void }) {
   const gets = [
     'Đặt giá trả phí cho khoá học của bạn',
-    `Chi trả hằng tháng khi đủ ${formatVnd(PAYOUT_MIN_VND)}, chưa đủ thì cộng dồn`,
-    'Khoá miễn phí vẫn xuất bản như cũ trong lúc chờ duyệt',
+    `Thanh toán hằng tháng khi đạt ${formatVnd(PAYOUT_MIN_VND)}, phần chưa đủ được cộng dồn`,
+    'Vẫn xuất bản được khoá miễn phí trong thời gian chờ duyệt',
   ];
   return (
     <section aria-labelledby="start-title" className="rounded-2xl border bg-card">

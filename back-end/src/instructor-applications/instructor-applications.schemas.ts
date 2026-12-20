@@ -18,7 +18,7 @@ export const infoSchema = z
       .trim()
       .max(2000, 'Tối đa 2000 ký tự')
       .refine((s) => wordCount(s) >= BIO_MIN_WORDS, `Giới thiệu tối thiểu ${BIO_MIN_WORDS} từ`)
-      .refine((s) => !LINK.test(s), 'Giới thiệu không được chứa link'),
+      .refine((s) => !LINK.test(s), 'Giới thiệu không được chứa liên kết'),
     website: optionalUrl,
     socials: z.object({ linkedin: optionalUrl, github: optionalUrl }).strict().default({}),
   })

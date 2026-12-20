@@ -57,7 +57,7 @@ function Station({ index, muted, copy, demo, onActive }: { index: number; muted?
           <span
             aria-hidden
             className={cn(
-              'absolute top-11 left-4 hidden -translate-x-1/2 px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-muted-foreground lg:block',
+              'absolute top-11 left-0 hidden py-0.5 pr-1.5 text-xs font-semibold whitespace-nowrap text-muted-foreground lg:block',
               muted ? 'bg-muted' : 'bg-background',
             )}
           >
@@ -141,7 +141,7 @@ const VERDICTS = [
 const PREMIUM = [
   'Hồ sơ chuyên môn được duyệt',
   'Xác minh danh tính bằng giấy tờ qua Didit, mỗi giấy tờ chỉ cho một tài khoản',
-  'Khai tài khoản ngân hàng nhận tiền',
+  'Cung cấp tài khoản ngân hàng nhận doanh thu',
 ];
 
 export function TeachStations({ terms, course }: { terms: RevenueTerms | null; course: ShowcaseCourse }) {
@@ -157,10 +157,9 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
         copy={
           <Copy index={0} title="Một chương, đủ ba kiểu bài">
             <p>
-              Tải video lên là hệ thống tự xử lý sang 1080p, 720p và 480p. Quiz soạn một lần, học viên nộp là thấy điểm và giải thích.
-              Bài code có test case, nộp là được chấm.
+              Video được tự động chuyển đổi sang 1080p, 720p và 480p. Học viên nhận điểm và giải thích ngay sau khi nộp quiz. Bài code được chấm tự động theo test case.
             </p>
-            <Facts items={['Học viên xem tiếp từ chỗ dừng', 'Video quay ngang, từ 720p trở lên', 'Chương sau soạn dần, lưu nháp lúc nào cũng được']} />
+            <Facts items={['Học viên xem tiếp từ chỗ dừng', 'Video quay ngang, từ 720p trở lên', 'Soạn từng chương và lưu nháp bất cứ lúc nào']} />
           </Copy>
         }
         demo={<ChapterDemo />}
@@ -172,10 +171,9 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
         copy={
           <Copy index={1} title="Người cùng chuyên môn duyệt khoá của bạn">
             <p>
-              Khoá chỉ gửi được khi đủ checklist, kể cả khoá miễn phí. Moderator phụ trách đúng danh mục sẽ duyệt. Chưa đạt thì bạn
-              nhận lý do cụ thể để sửa rồi gửi lại.
+              Mọi khoá học, kể cả khoá miễn phí, cần hoàn thành checklist trước khi gửi duyệt. Moderator phụ trách danh mục sẽ xét duyệt và nêu lý do cụ thể nếu khoá học cần chỉnh sửa.
             </p>
-            <Facts items={['Người gửi và người duyệt không bao giờ là một người']} />
+            <Facts items={['Người gửi và người duyệt luôn là hai người khác nhau']} />
           </Copy>
         }
         demo={<ChecklistDemo />}
@@ -184,8 +182,8 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
         index={2}
         onActive={setActive}
         copy={
-          <Copy index={2} title="Dạy miễn phí ngay. Muốn bán khoá thì lên giảng viên cao cấp.">
-            <p>Ai cũng bật được vai trò giảng viên bằng một nút. Đặt giá cho khoá thì cần thêm ba điều kiện.</p>
+          <Copy index={2} title="Dạy miễn phí ngay hôm nay. Bán khoá học khi trở thành giảng viên cao cấp.">
+            <p>Mọi tài khoản đều có thể trở thành giảng viên. Để đặt giá cho khoá học, bạn cần đáp ứng thêm ba điều kiện.</p>
           </Copy>
         }
         demo={
@@ -193,7 +191,7 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
             <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
               <div className="border-t-2 pt-4">
                 <h3 className="text-lg font-extrabold">Giảng viên</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Bật bằng một nút ở trang này</p>
+                <p className="mt-1 text-sm text-muted-foreground">Kích hoạt ngay tại trang này</p>
                 <ul className="mt-4 grid gap-3 text-sm">
                   {['Soạn và xuất bản khoá miễn phí', 'Quiz, bài code, hỏi đáp với học viên', 'Không cần hồ sơ trước'].map((t) => (
                     <li key={t} className="flex gap-2.5">
@@ -227,10 +225,9 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
         muted
         onActive={setActive}
         copy={
-          <Copy index={3} title="Bạn viết test một lần. Máy chấm mọi bài nộp.">
+          <Copy index={3} title="Viết test một lần, mọi bài nộp được chấm tự động.">
             <p>
-              Bài nộp chạy trong sandbox cô lập, kết quả trả về dần từng test. Học viên biết ngay mình sai ở đâu, bạn không phải chấm
-              tay.
+              Bài nộp được chạy trong môi trường cô lập và trả kết quả theo từng test. Học viên biết chính xác phần cần sửa, bạn không cần chấm thủ công.
             </p>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground" aria-label="Các kết quả chấm khác">
               {VERDICTS.map(({ icon: Icon, label, tone }) => (
@@ -253,8 +250,8 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
             title={terms ? `Bạn nhận ${terms.sharePct}% số tiền học viên thực trả` : 'Bạn nhận phần lớn số tiền học viên thực trả'}
           >
             <p>
-              Tính trên số tiền sau mã giảm giá, cùng một tỷ lệ cho mọi giảng viên. Cuối mỗi tháng hệ thống chốt kỳ; số dư
-              {terms ? ` từ ${formatVnd(terms.payoutMinVnd)}` : ' đủ ngưỡng'} được chuyển khoản, dưới mức đó cộng dồn sang kỳ sau.
+              Tính trên số tiền sau mã giảm giá, áp dụng cùng một tỷ lệ cho mọi giảng viên. Doanh thu được chốt vào cuối mỗi tháng; số dư
+              {terms ? ` từ ${formatVnd(terms.payoutMinVnd)}` : ' đủ ngưỡng'} được chuyển khoản, phần chưa đủ được cộng dồn sang kỳ sau.
             </p>
           </Copy>
         }

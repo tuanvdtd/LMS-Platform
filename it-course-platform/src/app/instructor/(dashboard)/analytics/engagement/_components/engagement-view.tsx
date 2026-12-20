@@ -16,7 +16,7 @@ export function EngagementView() {
   return (
     <CourseScopedPage
       title="Hành vi học"
-      description="Học viên có học đều không và bài nào khiến họ dừng lại."
+      description="Mức độ học tập của học viên và những bài học có nhiều người dừng lại."
       skeleton={<EngagementSkeleton />}
     >
       {(course) => <EngagementBody key={course.id} courseId={course.id} />}
@@ -28,7 +28,7 @@ function EngagementBody({ courseId }: { courseId: string }) {
   const { data, error, reload } = useKeyed(courseId, getEngagement);
   if (error) {
     return (
-      <AnalyticsEmpty icon={AlertTriangle} title="Không tải được số liệu">
+      <AnalyticsEmpty icon={AlertTriangle} title="Không thể tải số liệu">
         <Button variant="outline" size="sm" onClick={reload}>
           <RotateCw data-icon="inline-start" /> Thử lại
         </Button>
@@ -39,7 +39,7 @@ function EngagementBody({ courseId }: { courseId: string }) {
   if (data.enrolled === 0) {
     return (
       <AnalyticsEmpty icon={Users} title="Khoá chưa có học viên">
-        Số liệu xuất hiện khi có học viên ghi danh và học.
+        Số liệu sẽ được hiển thị khi có học viên ghi danh và học.
       </AnalyticsEmpty>
     );
   }

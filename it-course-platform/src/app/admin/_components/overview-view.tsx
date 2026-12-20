@@ -88,7 +88,7 @@ export function OverviewView() {
 
       {error && (
         <div role="alert" className={`${CARD} flex flex-wrap items-center justify-between gap-3`}>
-          <span className="font-semibold">Không tải được số liệu tổng quan</span>
+          <span className="font-semibold">Không thể tải số liệu tổng quan</span>
           <Button variant="outline" size="sm" onClick={() => { setError(false); setReloadKey((k) => k + 1); }}>Thử lại</Button>
         </div>
       )}

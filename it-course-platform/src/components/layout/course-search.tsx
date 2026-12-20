@@ -174,7 +174,7 @@ export function CourseSearch({
       </div>
 
       <span className="sr-only" role="status">
-        {!expanded ? '' : error ? 'Không tải được gợi ý' : result === null ? 'Đang tìm khoá học' : listShown ? `${topics.length + items.length} gợi ý` : 'Không tìm thấy khoá học'}
+        {!expanded ? '' : error ? 'Không thể tải gợi ý' : result === null ? 'Đang tìm khoá học' : listShown ? `${topics.length + items.length} gợi ý` : 'Không tìm thấy khoá học'}
       </span>
 
       {expanded && (
@@ -185,7 +185,7 @@ export function CourseSearch({
         >
           {error ? (
             <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-              Không tải được gợi ý. Nhấn Enter để xem trang kết quả.
+              Không thể tải gợi ý. Nhấn Enter để xem trang kết quả.
             </p>
           ) : result === null ? (
             <ul aria-busy="true" className="p-1.5">

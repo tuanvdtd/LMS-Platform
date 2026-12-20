@@ -6,6 +6,12 @@ const fileName = z.string().trim().min(1).max(255);
 const mp4 = z.literal('video/mp4', 'Chỉ nhận video MP4');
 const image = z.enum(['image/jpeg', 'image/png', 'image/webp'], 'Chỉ nhận ảnh JPG, PNG hoặc WebP');
 
+// Ảnh hồ sơ: POST /me/avatar/uploads, mọi tài khoản đều dùng được.
+export const avatarUploadSchema = z
+  .object({ fileName, mimeType: image, sizeBytes: z.int().min(1).max(THUMBNAIL_MAX_BYTES, 'Ảnh tối đa 5 MB') })
+  .strict();
+export type AvatarUploadInput = z.output<typeof avatarUploadSchema>;
+
 export const createUploadSchema = z.discriminatedUnion('kind', [
   z
     .object({
@@ -18,14 +24,6 @@ export const createUploadSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('thumbnail'),
-      fileName,
-      mimeType: image,
-      sizeBytes: z.int().min(1).max(THUMBNAIL_MAX_BYTES, 'Ảnh tối đa 5 MB'),
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal('avatar'),
       fileName,
       mimeType: image,
       sizeBytes: z.int().min(1).max(THUMBNAIL_MAX_BYTES, 'Ảnh tối đa 5 MB'),

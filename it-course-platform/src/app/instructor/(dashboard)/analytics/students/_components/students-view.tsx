@@ -43,11 +43,11 @@ function loadStudents(key: string) {
 }
 
 function studentsLead({ high, watch }: StudentsAnalytics['summary']) {
-  if (!high && !watch) return <>Chưa có học viên nào cần để ý thêm.</>;
+  if (!high && !watch) return <>Chưa có học viên nào cần theo dõi.</>;
   if (!high) {
     return (
       <>
-        Không có ai nguy cơ cao. <Num>{fmtNum(watch)}</Num> học viên cần theo dõi.
+        Không có học viên nguy cơ cao. <Num>{fmtNum(watch)}</Num> học viên cần theo dõi.
       </>
     );
   }
@@ -57,7 +57,7 @@ function studentsLead({ high, watch }: StudentsAnalytics['summary']) {
       {watch > 0 && (
         <>
           {' '}
-          <Num>{fmtNum(watch)}</Num> người khác cần theo dõi.
+          <Num>{fmtNum(watch)}</Num> học viên khác cần theo dõi.
         </>
       )}
     </>
@@ -68,7 +68,7 @@ export function StudentsView() {
   return (
     <CourseScopedPage
       title="Học viên"
-      description="Ai lâu chưa vào học. Vắng 7–21 ngày là cần theo dõi, trên 21 ngày là nguy cơ cao."
+      description="Danh sách học viên theo thời gian chưa vào học. Vắng từ 7 đến 21 ngày cần theo dõi, trên 21 ngày có nguy cơ cao."
       allowAll
       skeleton={<AnalyticsStudentsSkeleton />}
     >
@@ -105,7 +105,7 @@ function Students({ courseId }: { courseId: string }) {
   const [picked, setPicked] = useState<Map<string, StudentRow>>(() => new Map());
   const [nudging, setNudging] = useState<StudentRow[] | null>(null);
   const [viewing, setViewing] = useState<StudentRow | null>(null);
-  if (error) return <RetryEmpty title="Không tải được danh sách học viên" onRetry={reload} />;
+  if (error) return <RetryEmpty title="Không thể tải danh sách học viên" onRetry={reload} />;
   if (!data) return <AnalyticsStudentsBody />;
 
   const { summary, counts, students: rows, total, pageSize } = data;

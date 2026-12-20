@@ -20,7 +20,7 @@ export function RevenueShareForm() {
         setSaved(r.sharePct);
         setValue(String(r.sharePct));
       },
-      () => toast.error('Không tải được cài đặt'),
+      () => toast.error('Không thể tải cài đặt'),
     );
   }, []);
 
@@ -34,7 +34,7 @@ export function RevenueShareForm() {
       setSaved(r.sharePct);
       toast.success('Đã lưu tỷ lệ chia');
     } catch {
-      toast.error('Không lưu được, thử lại');
+      toast.error('Không thể lưu, vui lòng thử lại');
     } finally {
       setSaving(false);
     }
@@ -63,7 +63,7 @@ export function RevenueShareForm() {
             <span className="text-sm text-muted-foreground">Platform nhận {valid ? 100 - n : '—'}%</span>
           </div>
         )}
-        <p className="text-xs text-muted-foreground">Chỉ áp dụng cho đơn hàng mới. Đơn cũ giữ số tiền lúc mua.</p>
+        <p className="text-xs text-muted-foreground">Chỉ áp dụng cho đơn hàng mới, không ảnh hưởng đến các đơn hàng trước đó.</p>
         <Button onClick={save} disabled={!valid || n === saved || saving}>
           {saving ? 'Đang lưu…' : 'Lưu'}
         </Button>

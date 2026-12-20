@@ -24,9 +24,9 @@ const LEVEL_HINT: Record<LearnerLevel, string> = {
 };
 
 const STEPS = [
-  { name: 'Nghề', title: 'Bạn đang học để làm nghề gì?', lead: 'Chúng tôi dùng câu trả lời để gợi ý khoá học hợp với bạn.' },
-  { name: 'Kỹ năng', title: 'Bạn quan tâm kỹ năng nào?', lead: 'Chọn bao nhiêu cũng được, có thể để trống.' },
-  { name: 'Trình độ', title: 'Bạn đang ở trình độ nào?', lead: 'Giúp chúng tôi gợi ý khoá học không quá dễ, không quá khó.' },
+  { name: 'Nghề', title: 'Bạn đang học để làm nghề gì?', lead: 'Câu trả lời giúp chúng tôi gợi ý khoá học phù hợp với bạn.' },
+  { name: 'Kỹ năng', title: 'Bạn quan tâm kỹ năng nào?', lead: 'Có thể chọn nhiều kỹ năng hoặc bỏ qua.' },
+  { name: 'Trình độ', title: 'Bạn đang ở trình độ nào?', lead: 'Giúp chúng tôi gợi ý khoá học đúng với trình độ của bạn.' },
 ] as const;
 
 // Khớp artboard Trail 420×820 và TrailWide 400×120 (rive/trail.mjs): nhãn đứng cạnh cột mốc của cảnh
@@ -101,7 +101,7 @@ export function OnboardingView() {
       onClick={ob.saveAndExit}
       className={onInk ? 'text-ink-foreground hover:bg-ink-hover hover:text-ink-foreground' : undefined}
     >
-      {ob.occupation ? 'Lưu rồi thoát' : 'Để sau'}
+      {ob.occupation ? 'Lưu và thoát' : 'Để sau'}
     </Button>
   );
 

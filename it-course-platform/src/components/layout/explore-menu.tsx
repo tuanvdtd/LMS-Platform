@@ -42,7 +42,7 @@ export function ExploreMenu({ categories, label = 'Khám phá', triggerClassName
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={8} positionMethod="fixed" aria-label="Danh mục khoá học" className="flex w-auto flex-row gap-0 overflow-hidden p-0">
         {categories.length === 0 ? (
-          <p className="w-72 px-4 py-3 text-sm text-muted-foreground">Không tải được danh mục</p>
+          <p className="w-72 px-4 py-3 text-sm text-muted-foreground">Không thể tải danh mục</p>
         ) : (
           <>
             <MenuColumn level={1}>

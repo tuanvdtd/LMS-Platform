@@ -83,7 +83,7 @@ export function UsagePopover({ file, className }: { file: LibraryFile; className
             ))}
           </div>
         ) : usages === 'error' ? (
-          <p className="px-2 py-1.5 text-sm text-muted-foreground">Không tải được danh sách bài giảng.</p>
+          <p className="px-2 py-1.5 text-sm text-muted-foreground">Không thể tải danh sách bài giảng.</p>
         ) : (
           usages.map((u) => (
             <Link
@@ -114,7 +114,7 @@ async function openFile(file: LibraryFile, download: boolean) {
     else window.location.assign(url);
   } catch {
     tab?.close();
-    toast.error('Không mở được file, thử lại');
+    toast.error('Không thể mở file, vui lòng thử lại');
   }
 }
 
@@ -155,7 +155,7 @@ export function FileRowMenu({ file, onDelete }: { file: LibraryFile; onDelete: (
         </DropdownMenuItem>
         {inUse && (
           <p className="px-1.5 pb-1.5 text-xs text-pretty text-muted-foreground">
-            Đang dùng ở {file.usageCount} bài giảng, gỡ khỏi bài giảng trước.
+            Đang dùng ở {file.usageCount} bài giảng. Vui lòng gỡ khỏi bài giảng trước khi xoá.
           </p>
         )}
       </DropdownMenuContent>

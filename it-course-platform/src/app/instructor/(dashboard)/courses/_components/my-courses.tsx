@@ -203,7 +203,7 @@ export function MyCourses() {
     body = (
       <AnalyticsEmpty
         icon={AlertTriangle}
-        title="Không tải được danh sách khoá học"
+        title="Không thể tải danh sách khoá học"
         action={
           <Button variant="outline" size="sm" onClick={reload}>
             <RotateCw data-icon="inline-start" /> Thử lại
@@ -224,7 +224,7 @@ export function MyCourses() {
           <ImageIcon />
         </div>
         <p className="font-semibold">Bạn chưa có khoá học nào</p>
-        <p className="text-sm text-muted-foreground">Bắt đầu bằng một cái tên, phần còn lại soạn dần sau.</p>
+        <p className="text-sm text-muted-foreground">Đặt tên khoá học để bắt đầu, nội dung có thể bổ sung sau.</p>
         <CreateCourseDialog />
       </div>
     );

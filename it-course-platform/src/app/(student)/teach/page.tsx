@@ -20,7 +20,7 @@ function faq(terms: RevenueTerms | null): [string, string][] {
     ['Dạy trên Aolumi có mất phí không?', 'Không. Bật vai trò giảng viên, soạn khoá và xuất bản khoá miễn phí đều không mất phí.'],
     [
       'Khi nào tôi cần lên giảng viên cao cấp?',
-      'Khi bạn muốn đặt giá cho khoá. Bạn gửi hồ sơ chuyên môn, xác minh danh tính bằng giấy tờ qua Didit và khai tài khoản ngân hàng nhận tiền. Hồ sơ được duyệt thì đặt giá được.',
+      'Khi bạn muốn đặt giá cho khoá. Bạn gửi hồ sơ chuyên môn, xác minh danh tính bằng giấy tờ qua Didit và khai tài khoản ngân hàng nhận tiền. Bạn có thể đặt giá sau khi hồ sơ được duyệt.',
     ],
     [
       'Doanh thu được chia thế nào?',
@@ -32,7 +32,7 @@ function faq(terms: RevenueTerms | null): [string, string][] {
       'Khi nào tôi nhận được tiền?',
       `Hệ thống chốt kỳ lúc 00:00 ngày 1 hằng tháng (giờ Việt Nam). Số dư${terms ? ` từ ${formatVnd(terms.payoutMinVnd)}` : ' đủ ngưỡng'} được chuyển khoản vào tài khoản bạn đã khai; dưới mức đó cộng dồn sang kỳ sau.`,
     ],
-    ['Khoá bị từ chối thì sao?', 'Bạn nhận lý do cụ thể từ người duyệt, sửa khoá rồi gửi duyệt lại.'],
+    ['Khoá bị từ chối thì sao?', 'Bạn nhận lý do cụ thể từ người duyệt, chỉnh sửa khoá và gửi duyệt lại.'],
   ];
 }
 

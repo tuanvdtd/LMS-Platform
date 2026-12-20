@@ -24,7 +24,7 @@ export function CategoryPicker({
   const parentId = categories.find((c) => c.children.some((s) => s.id === value))?.id ?? picked;
 
   if (categories.length === 0) {
-    return <p className="text-sm text-muted-foreground">Không tải được danh mục, thử tải lại trang.</p>;
+    return <p className="text-sm text-muted-foreground">Không thể tải danh mục, vui lòng tải lại trang.</p>;
   }
   const children = categories.find((c) => c.id === parentId)?.children ?? [];
 

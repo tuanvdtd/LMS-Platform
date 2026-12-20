@@ -13,7 +13,6 @@ const mine = '/instructor/application';
 
 export const getApplication = () => api.get<ApplicationView>(mine).then((r) => r.data);
 export const saveInfo = (body: InfoPayload) => api.put<ApplicationView>(`${mine}/info`, body).then((r) => r.data);
-export const saveAvatar = (key: string) => api.put<ApplicationView>(`${mine}/avatar`, { key }).then((r) => r.data);
 export const acceptTerms = () => api.put<ApplicationView>(`${mine}/terms`, { accepted: true }).then((r) => r.data);
 export const savePayout = (body: BankAccount) => api.put<ApplicationView>(`${mine}/payout`, body).then((r) => r.data);
 export const startIdentity = () =>

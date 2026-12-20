@@ -62,11 +62,11 @@ export function buildChecklist(c: ChecklistInput): ChecklistItem[] {
 
   if (c.processingVideos > 0)
     curriculum.push({
-      message: `Còn ${c.processingVideos} video đang xử lý, đợi xử lý xong rồi gửi duyệt`,
+      message: `Còn ${c.processingVideos} video đang được xử lý, chưa thể gửi duyệt`,
       anchor: 'curriculum',
     });
   if (c.failedVideos > 0)
-    curriculum.push({ message: `${c.failedVideos} video xử lý thất bại, hãy thay video khác`, anchor: 'curriculum' });
+    curriculum.push({ message: `${c.failedVideos} video xử lý thất bại, vui lòng thay video khác`, anchor: 'curriculum' });
 
   // Tiêu đề luôn có (tạo/PATCH đều bắt 1–60 ký tự) nên không có dòng "thiếu tiêu đề".
   const basics: ChecklistMissing[] = [];

@@ -15,9 +15,9 @@ import { fmtDate, WaitingChip } from '../../_components/review-ui';
 const COLS = 'md:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_7rem_8.5rem_1rem]';
 
 const EMPTY = {
-  pending: { title: 'Hàng đợi trống', text: 'Không có khoá nào chờ duyệt. Khoá giảng viên gửi sẽ hiện ở đây, khoá chờ lâu nhất ở trên cùng.' },
-  approved: { title: 'Chưa duyệt khoá nào', text: 'Khoá đã duyệt và xuất bản sẽ hiện ở đây.' },
-  rejected: { title: 'Chưa từ chối khoá nào', text: 'Khoá bị từ chối kèm lý do sẽ hiện ở đây.' },
+  pending: { title: 'Hàng đợi trống', text: 'Không có khoá nào chờ duyệt. Các khoá học gửi duyệt được hiển thị tại đây, sắp xếp theo thời gian chờ.' },
+  approved: { title: 'Chưa duyệt khoá nào', text: 'Các khoá học đã duyệt được hiển thị tại đây.' },
+  rejected: { title: 'Chưa từ chối khoá nào', text: 'Các khoá học bị từ chối và lý do được hiển thị tại đây.' },
 };
 
 export function ApprovalsView() {
@@ -28,7 +28,7 @@ export function ApprovalsView() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Duyệt khoá học"
-        description="Kiểm tra nội dung, giá và cam kết bản quyền trước khi khoá lên catalog. Người gửi và người duyệt không bao giờ là cùng một người."
+        description="Kiểm tra nội dung, giá và cam kết bản quyền trước khi xuất bản. Người gửi và người duyệt luôn là hai người khác nhau."
       />
 
       <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -37,7 +37,7 @@ export function ApprovalsView() {
         </div>
 
         {q.failed ? (
-          <QueueMessage kind="error" title="Không tải được hàng đợi" text="Kiểm tra kết nối rồi thử lại." onRetry={q.retry} />
+          <QueueMessage kind="error" title="Không thể tải hàng đợi" text="Vui lòng kiểm tra kết nối và thử lại." onRetry={q.retry} />
         ) : !data ? (
           <RowsSkeleton />
         ) : data.items.length === 0 ? (

@@ -18,7 +18,7 @@ export function useSignOut() {
     if (error) {
       setSigningOut(false);
       setPending(false);
-      toast.error('Đăng xuất thất bại, thử lại');
+      toast.error('Đăng xuất thất bại, vui lòng thử lại');
       return;
     }
     setMemberFlag(false);

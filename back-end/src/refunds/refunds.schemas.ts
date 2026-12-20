@@ -5,7 +5,7 @@ const BAD_CHAR = 'Nội dung chứa ký tự không hợp lệ';
 
 export const REFUND_REASONS = ['charged_not_enrolled', 'duplicate_charge', 'not_as_described'] as const;
 export const REFUND_REASON_LABEL: Record<(typeof REFUND_REASONS)[number], string> = {
-  charged_not_enrolled: 'Bị trừ tiền nhưng không vào học được',
+  charged_not_enrolled: 'Đã thanh toán nhưng không thể vào học',
   duplicate_charge: 'Bị trừ tiền trùng',
   not_as_described: 'Khoá học sai lệch nghiêm trọng so với mô tả',
 };

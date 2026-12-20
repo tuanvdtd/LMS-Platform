@@ -101,7 +101,7 @@ export function PersonalHome({ popular }: { popular: CourseCard[] }) {
         <section aria-labelledby="continue-heading">
           <SectionHead id="continue-heading" title="Tiếp tục học" />
           <div role="alert" className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-card p-4">
-            <p className="text-sm text-foreground">Chưa tải được khoá đang học. Tiến độ của bạn vẫn được giữ.</p>
+            <p className="text-sm text-foreground">Không thể tải khoá đang học. Tiến độ của bạn không bị ảnh hưởng.</p>
             <Button variant="outline" onClick={loadEnrollments}><RotateCw data-icon="inline-start" />Thử lại</Button>
           </div>
         </section>
@@ -150,7 +150,7 @@ function groupSub(g: RecommendationGroup) {
   return (
     <>
       {topicShortName(r.topic.name)} của bạn mới đạt <b className="font-semibold text-foreground">{r.pct}%</b>
-      {r.blockedTopic && <>, nên vững trước khi học {topicShortName(r.blockedTopic.name)}</>}.
+      {r.blockedTopic && <>, cần nắm vững trước khi học {topicShortName(r.blockedTopic.name)}</>}.
       {unmeasured.length > 0 && (
         <>
           {' '}Bạn chưa đo {unmeasured.join(', ')}. <Link href="/skills" className={textLink}>Làm bài đánh giá</Link> để nhận gợi ý chính xác hơn.

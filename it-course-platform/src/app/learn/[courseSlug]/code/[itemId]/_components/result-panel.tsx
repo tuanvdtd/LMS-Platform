@@ -212,7 +212,7 @@ export function ResultPanel({
                   <LoaderCircle className="motion-safe:animate-spin" aria-hidden />
                   <AlertTitle>Đang chấm…</AlertTitle>
                   <AlertDescription className="flex flex-col items-start gap-2">
-                    Kết quả sẽ tự hiện khi chấm xong. Chưa thấy sau 30 giây? Bấm Làm mới.
+                    Kết quả sẽ được cập nhật tự động. Nếu chưa có sau 30 giây, hãy chọn Làm mới.
                     <Button variant="outline" size="sm" className="max-md:h-11" isLoading={refreshing} onClick={onRefresh}>
                       <RefreshCw data-icon="inline-start" aria-hidden />
                       Làm mới

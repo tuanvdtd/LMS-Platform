@@ -49,7 +49,7 @@ export function SecuritySettings() {
   if (failed) {
     return (
       <Alert variant="destructive">
-        <AlertDescription>Không tải được thông tin bảo mật. Hãy tải lại trang.</AlertDescription>
+        <AlertDescription>Không thể tải thông tin bảo mật. Vui lòng tải lại trang.</AlertDescription>
       </Alert>
     );
   }
@@ -64,8 +64,8 @@ export function SecuritySettings() {
         title={hasPassword ? 'Mật khẩu' : 'Tạo mật khẩu'}
         hint={
           hasPassword
-            ? 'Dùng để đăng nhập bằng email.'
-            : 'Tài khoản này đang chỉ đăng nhập bằng mạng xã hội. Tạo mật khẩu để đăng nhập được bằng email và bật xác thực hai lớp.'
+            ? 'Mật khẩu dùng khi đăng nhập bằng email.'
+            : 'Tài khoản hiện chỉ đăng nhập bằng mạng xã hội. Tạo mật khẩu để đăng nhập bằng email và bật xác thực hai lớp.'
         }
       >
         <PasswordForm
@@ -79,16 +79,16 @@ export function SecuritySettings() {
       </Row>
 
       {!isStaff(user) && (
-        <Row title="Tài khoản liên kết" hint="Đăng nhập nhanh bằng Google hoặc GitHub, vào cùng một tài khoản Aolumi.">
+        <Row title="Tài khoản liên kết" hint="Đăng nhập nhanh vào tài khoản Aolumi bằng Google hoặc GitHub.">
           <LinkedAccounts accounts={accounts} onChange={loadAccounts} />
         </Row>
       )}
 
-      <Row title="Xác thực hai lớp" hint="Thêm một bước mã 6 số, kẻ biết mật khẩu vẫn không đăng nhập được.">
+      <Row title="Xác thực hai lớp" hint="Yêu cầu thêm mã 6 số khi đăng nhập để tăng cường bảo vệ tài khoản.">
         <TwoFactor enabled={!!user.twoFactorEnabled} hasPassword={hasPassword} />
       </Row>
 
-      <Row title="Phiên đăng nhập" hint="Thiết bị đang đăng nhập vào tài khoản. Thấy thiết bị lạ thì đăng xuất nó rồi đổi mật khẩu.">
+      <Row title="Phiên đăng nhập" hint="Các thiết bị đang đăng nhập vào tài khoản. Nếu phát hiện thiết bị lạ, hãy đăng xuất thiết bị đó và đổi mật khẩu.">
         <SessionsList key={sessionsKey} currentId={session.id} />
       </Row>
     </div>

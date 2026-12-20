@@ -8,7 +8,7 @@ import { Delta } from '../analytics/_components/scorecard';
 
 const SELL_SUB = {
   not_premium: 'Chưa là giảng viên cao cấp',
-  missing_payout: 'Chưa khai tài khoản nhận tiền',
+  missing_payout: 'Chưa có tài khoản nhận tiền',
   no_paid_course: 'Chưa có khoá có phí',
   ready: undefined,
 };

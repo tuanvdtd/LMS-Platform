@@ -40,7 +40,7 @@ export function VerifyReportView({
         {report.passed ? (
           <Alert className="border-(--skill-strong) bg-(--skill-strong-bg) text-foreground">
             <CircleCheck />
-            <AlertTitle>Lời giải pass toàn bộ test — bài đã được xuất bản</AlertTitle>
+            <AlertTitle>Lời giải đạt toàn bộ test. Bài tập đã được xuất bản.</AlertTitle>
           </Alert>
         ) : (
           <Alert variant="destructive">
@@ -48,7 +48,7 @@ export function VerifyReportView({
             <AlertTitle>Bài chưa được xuất bản</AlertTitle>
             <AlertDescription>
               {(failing || report.problems.length === 0) && (
-                <p>Lời giải mẫu chưa pass toàn bộ test. Sửa lời giải hoặc output mong đợi rồi lưu và kiểm tra lại.</p>
+                <p>Lời giải mẫu chưa đạt toàn bộ test. Vui lòng chỉnh sửa lời giải hoặc output mong đợi, sau đó lưu và kiểm tra lại.</p>
               )}
               {report.problems.length > 0 && (
                 <ul className="list-disc pl-4">

@@ -159,7 +159,7 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
       {l && l.skills.length > 0 && (
         <Section id="ky-nang" title="Kỹ năng" count={l.skills.length}>
           <p className="mb-5 max-w-[68ch] text-sm text-muted-foreground">
-            Điểm đo bằng bài đánh giá kỹ năng trên Aolumi, không phải tự khai.
+            Điểm dựa trên kết quả bài đánh giá kỹ năng của Aolumi.
           </p>
           <ul className="grid gap-x-12 gap-y-5 sm:grid-cols-2">
             {/* Trang công khai: thanh một màu + con số. Không gắn nhãn Yếu / Vững hay tô đỏ lên hồ sơ của người khác. */}
@@ -230,7 +230,7 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
 
       {l && l.certificates.length > 0 && (
         <Section id="chung-chi" title="Chứng chỉ" count={l.certificates.length}>
-          <p className="mb-4 text-sm text-muted-foreground">Bấm vào một chứng chỉ để mở trang xác thực của nó.</p>
+          <p className="mb-4 text-sm text-muted-foreground">Chọn một chứng chỉ để xem trang xác thực.</p>
           <ul className={CERT_GRID}>
             {l.certificates.slice(0, CERT_FIRST).map((c) => (
               <CertCard key={c.serialNo} c={c} />
@@ -257,7 +257,7 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
           ) : (
             <>
               <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {p.name} để phần học tập ở chế độ riêng tư. Khoá đang học, chứng chỉ và điểm kỹ năng không hiển thị ở đây.
+              {p.name} để phần học tập ở chế độ riêng tư. Khoá đang học, chứng chỉ và điểm kỹ năng không được hiển thị.
             </>
           )}
         </p>

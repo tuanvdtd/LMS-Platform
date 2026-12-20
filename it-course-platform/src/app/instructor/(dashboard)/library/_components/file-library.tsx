@@ -137,10 +137,10 @@ export function FileLibrary() {
       const code = (res?.data as { code?: string } | undefined)?.code;
       toast.error(
         code === 'ASSET_PROCESSING'
-          ? 'Video đang xử lý, đợi xử lý xong rồi xoá'
+          ? 'Không thể xoá khi video đang được xử lý'
           : res?.status === 409
-            ? 'File đang được dùng ở bài giảng, gỡ khỏi bài giảng trước'
-            : 'Xoá thất bại, thử lại',
+            ? 'File đang được sử dụng trong bài giảng. Vui lòng gỡ khỏi bài giảng trước khi xoá.'
+            : 'Xoá thất bại, vui lòng thử lại',
       );
     } finally {
       setDeleting(false);
@@ -161,7 +161,7 @@ export function FileLibrary() {
   if (failed) {
     body = (
       <div className="flex flex-col items-center gap-3 px-4 py-6 text-center">
-        <p className="text-sm text-muted-foreground">Không tải được thư viện file.</p>
+        <p className="text-sm text-muted-foreground">Không thể tải thư viện file.</p>
         <Button variant="outline" onClick={reload}>
           <RotateCw data-icon="inline-start" />
           Thử lại
@@ -195,7 +195,7 @@ export function FileLibrary() {
             <FileText aria-hidden />
           </EmptyMedia>
           <EmptyTitle className="text-base">Chưa có file nào</EmptyTitle>
-          <EmptyDescription>Tải PDF lên ở đây hoặc ngay trong khung chương trình của khoá học.</EmptyDescription>
+          <EmptyDescription>Tải PDF lên tại đây hoặc trong khung chương trình của khoá học.</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -266,7 +266,7 @@ export function FileLibrary() {
     <div className={PAGE}>
       <PageHeader
         title="Thư viện file"
-        description="File đã tải lên dùng lại được ở mọi khoá học của bạn. Video tải lên ngay trong bài giảng, ở trang Khung chương trình của khoá."
+        description="File đã tải lên có thể sử dụng cho mọi khoá học của bạn. Video được tải lên tại từng bài giảng trong trang Khung chương trình."
         actions={
           <label className={cn(buttonVariants(), 'cursor-pointer has-focus-visible:ring-3 has-focus-visible:ring-ring/50')}>
             <input
@@ -481,7 +481,7 @@ export function FileLibrary() {
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá file?</AlertDialogTitle>
             <AlertDialogDescription>
-              <span className="break-all">“{toDelete?.fileName}”</span> sẽ bị xoá khỏi thư viện và không khôi phục được.
+              <span className="break-all">“{toDelete?.fileName}”</span> sẽ bị xoá khỏi thư viện và không thể khôi phục.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

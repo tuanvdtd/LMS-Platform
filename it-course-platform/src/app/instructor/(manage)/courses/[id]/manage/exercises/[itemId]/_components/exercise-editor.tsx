@@ -69,7 +69,7 @@ export function ExerciseEditor({ courseId, itemId }: { courseId: string; itemId:
   useEffect(() => {
     getCurriculum(courseId).then(
       (res) => setLectures(lectureOptions(res.sections)),
-      () => toast.error('Không tải được danh sách bài giảng'),
+      () => toast.error('Không thể tải danh sách bài giảng'),
     );
   }, [courseId]);
 
@@ -88,7 +88,7 @@ export function ExerciseEditor({ courseId, itemId }: { courseId: string; itemId:
   if (error === 'failed') {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-muted-foreground">Không tải được bài tập.</p>
+        <p className="text-sm text-muted-foreground">Không thể tải bài tập.</p>
         <Button onClick={() => void load()}>Thử lại</Button>
       </div>
     );
@@ -136,7 +136,7 @@ function Editor({
       if (name) setError(name as Path<T>, { message: e.message });
       else unmapped = true;
     }
-    if (unmapped) toast.error(apiMessage(err, 'Lưu thất bại, thử lại'));
+    if (unmapped) toast.error(apiMessage(err, 'Lưu thất bại, vui lòng thử lại'));
   }
 
   async function saveStatement(values: StatementValues): Promise<boolean> {
@@ -159,7 +159,7 @@ function Editor({
       setExercise(ex);
       code.reset(toCodeValues(ex));
       setReport(null); // báo cáo cũ không còn đúng với code/test mới
-      toast.success(wasPublished ? 'Đã lưu code & test — bài đã gỡ xuất bản, hãy kiểm tra lại lời giải' : 'Đã lưu code & test');
+      toast.success(wasPublished ? 'Đã lưu code và test. Bài tập đã được gỡ xuất bản, vui lòng kiểm tra lại lời giải' : 'Đã lưu code & test');
       return true;
     } catch (err) {
       failSave(err, code.setError, (path) => codeField(path, values.languages));
@@ -203,7 +203,7 @@ function Editor({
     } catch (err) {
       const res = axios.isAxiosError(err) ? err.response : undefined;
       if (res?.status === 409 && res.data?.code === 'COURSE_LOCKED') patchCourse({ status: 'in_review' });
-      toast.error(apiMessage(err, 'Không kiểm tra được lời giải, thử lại'));
+      toast.error(apiMessage(err, 'Không thể kiểm tra lời giải, vui lòng thử lại'));
     } finally {
       setVerifying(false);
     }
@@ -213,7 +213,7 @@ function Editor({
   function applyOutput(testCaseId: string, stdout: string) {
     const index = code.getValues('tests').findIndex((t) => t.testId === testCaseId);
     if (index < 0) {
-      toast.error('Test này không còn trong form');
+      toast.error('Test này không còn tồn tại');
       return;
     }
     code.setValue(`tests.${index}.expectedOutput`, stdout, { shouldDirty: true, shouldValidate: true });
@@ -272,10 +272,10 @@ function Editor({
               {codeDirty
                 ? 'Lưu Code & test trước khi kiểm tra.'
                 : verifying
-                  ? 'Có thể mất tới vài chục giây với nhiều test.'
+                  ? 'Quá trình kiểm tra có thể mất vài chục giây.'
                   : exercise.isPublished
                     ? 'Chạy lại lời giải mẫu với mọi test.'
-                    : 'Chạy lời giải mẫu với mọi test; pass hết thì bài được xuất bản.'}
+                    : 'Bài tập được xuất bản khi lời giải mẫu đạt tất cả test.'}
             </p>
           </div>
         </div>
@@ -343,7 +343,7 @@ function Editor({
           <AlertDialogHeader>
             <AlertDialogTitle>Lưu code & test?</AlertDialogTitle>
             <AlertDialogDescription>
-              Lưu sẽ gỡ xuất bản bài này cho tới khi kiểm tra lại lời giải. Tiếp tục?
+              Bài tập sẽ bị gỡ xuất bản cho đến khi lời giải được kiểm tra lại. Bạn có muốn lưu?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

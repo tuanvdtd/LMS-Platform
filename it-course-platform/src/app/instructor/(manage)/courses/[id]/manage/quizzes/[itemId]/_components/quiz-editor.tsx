@@ -114,7 +114,7 @@ export function QuizEditor({ courseId, itemId }: { courseId: string; itemId: str
   if (error === 'failed') {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-muted-foreground">Không tải được quiz.</p>
+        <p className="text-sm text-muted-foreground">Không thể tải quiz.</p>
         <Button onClick={() => void load()}>Thử lại</Button>
       </div>
     );
@@ -188,7 +188,7 @@ function Editor({
   }, [formKey, isNew]);
 
   // Mọi ghi đi qua đây: cập nhật quiz + checklist; lỗi → toast (409 thì khoá trang) và tải lại quiz cho khớp server.
-  async function mutate(fn: () => Promise<QuizMutation>, failMessage = 'Lưu thất bại, thử lại') {
+  async function mutate(fn: () => Promise<QuizMutation>, failMessage = 'Lưu thất bại, vui lòng thử lại') {
     setBusy(true);
     try {
       const res = await fn();
@@ -428,7 +428,7 @@ function Editor({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{sel.kind === 'new' ? 'Câu mới chưa lưu' : `Câu ${index + 1} chưa lưu`}</AlertDialogTitle>
-            <AlertDialogDescription>Lưu trước khi chuyển câu? Nếu bỏ, nội dung vừa soạn sẽ mất.</AlertDialogDescription>
+            <AlertDialogDescription>Bạn có muốn lưu trước khi chuyển câu? Nội dung chưa lưu sẽ bị mất.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="ghost" disabled={switching}>

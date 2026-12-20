@@ -25,7 +25,7 @@ const INFO = { name: 'Nguyễn Văn A', headline: 'Senior Backend', bio: BIO, so
 const SLOW = 60_000;
 
 type TestUser = { id: string; cookie: string };
-type Step = 'info' | 'avatar' | 'terms' | 'payout';
+type Step = 'info' | 'terms' | 'payout';
 
 describe('Đơn giảng viên cao cấp (e2e)', () => {
   let app: INestApplication<App>;
@@ -61,12 +61,13 @@ describe('Đơn giảng viên cao cấp (e2e)', () => {
   const submit = (u: TestUser) => call('post', '/api/instructor/application/submit', u.cookie);
   // Ký URL rồi "upload" thẳng vào FakeStorage (thay trình duyệt PUT).
   const uploadAvatar = async (u: TestUser, body: Buffer) => {
-    const res = await call('post', '/api/instructor/assets/uploads', u.cookie)
-      .send({ kind: 'avatar', fileName: 'a.png', mimeType: 'image/png', sizeBytes: body.length })
+    const res = await call('post', '/api/me/avatar/uploads', u.cookie)
+      .send({ fileName: 'a.png', mimeType: 'image/png', sizeBytes: body.length })
       .expect(201);
     storage.put('public', res.body.key, body);
     return res.body.key as string;
   };
+  const saveAvatar = (u: TestUser, key: string) => call('put', '/api/me/avatar', u.cookie).send({ key });
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -133,20 +134,20 @@ describe('Đơn giảng viên cao cấp (e2e)', () => {
       'avatar: key người khác → 400 không xoá; ảnh nhỏ → 400 + xoá; hợp lệ → user.image; thay → xoá ảnh cũ',
       async () => {
         const foreign = await uploadAvatar(other, png(400, 400));
-        await step(teacher, 'avatar', { key: foreign }).expect(400);
+        await saveAvatar(teacher, foreign).expect(400);
         expect(storage.has('public', foreign)).toBe(true);
 
         const small = await uploadAvatar(teacher, png(100, 100));
-        const res = await step(teacher, 'avatar', { key: small }).expect(400);
+        const res = await saveAvatar(teacher, small).expect(400);
         expect(res.body.errors[0].message).toBe('Ảnh tối thiểu 200×200 px');
         expect(storage.has('public', small)).toBe(false);
 
         const first = await uploadAvatar(teacher, png(200, 200));
-        const a = await step(teacher, 'avatar', { key: first }).expect(200);
+        const a = await saveAvatar(teacher, first).expect(200);
         expect(a.body.image).toBe(`${FakeStorage.PUBLIC}/${first}`);
 
         const second = await uploadAvatar(teacher, png(300, 300));
-        await step(teacher, 'avatar', { key: second }).expect(200);
+        await saveAvatar(teacher, second).expect(200);
         expect(storage.has('public', first)).toBe(false);
       },
       SLOW,
@@ -168,9 +169,8 @@ describe('Đơn giảng viên cao cấp (e2e)', () => {
       expect(body).toMatchObject({ displayStatus: 'pending', submittedAt: expect.any(String) });
       expect((await step(teacher, 'info', INFO).expect(409)).body.code).toBe('APPLICATION_LOCKED');
       expect((await submit(teacher).expect(409)).body.code).toBe('APPLICATION_LOCKED');
-      const k = await uploadAvatar(teacher, png(300, 300));
-      expect((await step(teacher, 'avatar', { key: k }).expect(409)).body.code).toBe('APPLICATION_LOCKED');
-      expect(storage.has('public', k)).toBe(false);
+      const up = await call('post', '/api/me/avatar/uploads', teacher.cookie).send({ fileName: 'a.png', mimeType: 'image/png', sizeBytes: 500 }).expect(409);
+      expect(up.body.code).toBe('APPLICATION_LOCKED');
       appId = (await prisma.instructorApplication.findUniqueOrThrow({ where: { userId: teacher.id } })).id;
     });
 
@@ -179,6 +179,15 @@ describe('Đơn giảng viên cao cấp (e2e)', () => {
       expect(body).toMatchObject({ displayStatus: 'approved', missing: [] });
       expect((await step(legacy, 'info', INFO).expect(409)).body.code).toBe('ALREADY_PREMIUM');
     });
+
+    it('ảnh hồ sơ: học viên, giảng viên cao cấp, admin và moderator đều đổi được, không sinh đơn', async () => {
+      for (const u of [student, legacy, admin, moderator]) {
+        const { body } = await saveAvatar(u, await uploadAvatar(u, png(300, 300))).expect(200);
+        expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).image).toBe(body.image);
+        expect(await prisma.instructorApplication.findUnique({ where: { userId: u.id } })).toBeNull();
+      }
+      await call('put', '/api/me/avatar').send({ key: 'x' }).expect(401);
+    }, SLOW);
 
     it('better-auth update-user bị tắt', async () => {
       await call('post', '/api/auth/update-user', teacher.cookie).send({ name: 'Hack' }).expect(404);
@@ -278,7 +287,7 @@ describe('Đơn giảng viên cao cấp (e2e)', () => {
         expect(notes).toHaveLength(2);
         expect(notes[1]).toMatchObject({
           title: 'Bạn đã là giảng viên cao cấp',
-          body: 'Đơn đăng ký đã được duyệt. Giờ bạn có thể đặt giá cho khoá học.',
+          body: 'Đơn đăng ký đã được duyệt. Bạn có thể đặt giá cho khoá học.',
           link: '/instructor/verification',
           data: { applicationId: appId, approved: true },
         });

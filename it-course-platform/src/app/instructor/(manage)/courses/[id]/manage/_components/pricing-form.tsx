@@ -31,8 +31,8 @@ const ITEMS = Object.fromEntries(PRICE_TIERS.map((p) => [String(p), formatPrice(
 const APP_NOTE: Record<ApplicationDisplayStatus, string> = {
   none: 'Đăng ký giảng viên cao cấp để bán khoá trả phí. Khoá miễn phí không cần đăng ký.',
   draft: 'Bạn đang làm dở đơn giảng viên cao cấp. Hoàn tất để bán khoá trả phí.',
-  pending: 'Đơn giảng viên cao cấp đang chờ duyệt. Trong lúc chờ, khoá vẫn xuất bản miễn phí được.',
-  rejected: 'Đơn giảng viên cao cấp chưa được duyệt. Xem lý do, sửa rồi gửi lại.',
+  pending: 'Đơn giảng viên cao cấp đang chờ duyệt. Trong thời gian chờ, bạn vẫn có thể xuất bản khoá miễn phí.',
+  rejected: 'Đơn giảng viên cao cấp chưa được duyệt. Vui lòng xem lý do, chỉnh sửa và gửi lại.',
   approved: 'Bạn đã là giảng viên cao cấp.',
 };
 const APP_CTA: Record<ApplicationDisplayStatus, string> = {
@@ -131,7 +131,7 @@ export function PricingForm() {
   const canSell = !!account?.verified && !!account.account;
 
   useEffect(() => {
-    getPayoutAccount().then(setAccount, () => toast.error('Không tải được thông tin giảng viên'));
+    getPayoutAccount().then(setAccount, () => toast.error('Không thể tải thông tin giảng viên'));
     // Lỗi tải đơn bỏ qua: link vẫn hiện chữ mặc định.
     getApplication().then(
       (v) => {
@@ -152,7 +152,7 @@ export function PricingForm() {
     } catch (e) {
       const data = axios.isAxiosError(e) ? e.response?.data : undefined;
       if (data?.code === 'COURSE_LOCKED') patchCourse({ status: 'in_review' });
-      toast.error(data?.message ?? 'Lưu thất bại, thử lại');
+      toast.error(data?.message ?? 'Lưu thất bại, vui lòng thử lại');
       return false;
     } finally {
       setSaving(false);
@@ -167,8 +167,8 @@ export function PricingForm() {
         title="Định giá"
         description={
           priceLocked
-            ? 'Giá đã khoá từ lần xuất bản đầu tiên nên không đổi được nữa.'
-            : 'Chọn mức giá cho khoá học. Giá sẽ khoá sau lần xuất bản đầu tiên.'
+            ? 'Không thể thay đổi giá sau lần xuất bản đầu tiên.'
+            : 'Chọn mức giá cho khoá học. Không thể thay đổi giá sau lần xuất bản đầu tiên.'
         }
       />
       {priceLocked ? (
@@ -187,7 +187,7 @@ export function PricingForm() {
             <EarnNote price={course.priceAmount} share={share} />
             {course.priceAmount > 0 && (
               <p className="text-sm text-muted-foreground">
-                Muốn bán rẻ hơn thì tạo coupon ở mục{' '}
+                Để giảm giá, hãy tạo coupon trong mục{' '}
                 <Link href={`/instructor/courses/${course.id}/manage/promotions`} className="font-medium text-primary underline-offset-4 hover:underline">
                   Khuyến mại
                 </Link>
@@ -212,7 +212,7 @@ export function PricingForm() {
           {account?.verified && !account.account && (
             <Alert>
               <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-foreground">
-                Khai tài khoản ngân hàng để nhận doanh thu trước khi bán khoá trả phí.
+                Bổ sung tài khoản ngân hàng nhận doanh thu trước khi bán khoá trả phí.
                 <Link href="/instructor/payout" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
                   Khai tài khoản ngân hàng
                 </Link>
@@ -222,7 +222,7 @@ export function PricingForm() {
           <Card className="max-w-4xl">
             <CardHeader>
               <CardTitle className="text-base">Giá bán</CardTitle>
-              <CardDescription>Đơn vị VND. Giá trả phí cần giảng viên cao cấp và tài khoản ngân hàng.</CardDescription>
+              <CardDescription>Đơn vị VND. Giá trả phí dành cho giảng viên cao cấp đã có tài khoản ngân hàng.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
               <Label htmlFor="price">Mức giá</Label>
@@ -250,7 +250,7 @@ export function PricingForm() {
               <Alert variant="warning" className="mt-2">
                 <TriangleAlert aria-hidden />
                 <AlertDescription>
-                  Sau khi khoá được duyệt, giá này cố định và không đổi lại được. Muốn bán rẻ hơn về sau thì dùng coupon.
+                  Không thể thay đổi giá sau khi khoá học được duyệt. Bạn có thể dùng coupon để giảm giá.
                 </AlertDescription>
               </Alert>
             </CardContent>

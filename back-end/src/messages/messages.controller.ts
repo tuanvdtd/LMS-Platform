@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@ne
 import type { AuthSession } from '../auth/auth.js';
 import { CurrentUser } from '../auth/decorators.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
-import { conversationId, imageUploadBody, listConversationsQuery, listMessagesQuery, openConversationBody, sendMessageBody, userIdParam, type ImageUploadBody, type ListConversationsQuery, type SendMessageBody } from './messages.schemas.js';
+import { conversationId, imageUploadBody, inboxQuery, listConversationsQuery, listMessagesQuery, openConversationBody, sendMessageBody, userIdParam, type ImageUploadBody, type InboxQuery, type ListConversationsQuery, type SendMessageBody } from './messages.schemas.js';
 import { MessagesGateway } from './messages.gateway.js';
 import { MessagesService } from './messages.service.js';
 
@@ -26,6 +26,11 @@ export class MessagesController {
   @Get('unread-count')
   unread(@CurrentUser() u: User) {
     return this.messages.unreadCount(u.id);
+  }
+
+  @Get('counts')
+  counts(@CurrentUser() u: User, @Query(new ZodValidationPipe(inboxQuery)) q: InboxQuery) {
+    return this.messages.counts(u.id, q);
   }
 
   @Get('peer/:userId')

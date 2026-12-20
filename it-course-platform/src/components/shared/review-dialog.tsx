@@ -63,7 +63,7 @@ function Body({ courseSlug, my, onSaved, onDeleted, close }: Omit<Props, 'open' 
         <DialogHeader>
           <DialogTitle>Chưa thể đánh giá khoá học</DialogTitle>
           <DialogDescription>
-            Học được {my.minProgressPct}% khoá để đánh giá. Bạn đang ở {pct}%.
+            Hoàn thành {my.minProgressPct}% khoá học để viết đánh giá. Tiến độ hiện tại: {pct}%.
           </DialogDescription>
         </DialogHeader>
         <Progress value={pct} aria-label={`Tiến độ khoá học ${pct}%`} />
@@ -86,7 +86,7 @@ function Body({ courseSlug, my, onSaved, onDeleted, close }: Omit<Props, 'open' 
       if (apiErrorCode(e) === 'REVIEW_PROGRESS_REQUIRED') {
         const pct = (e as { response?: { data?: { progressPct?: unknown } } }).response?.data?.progressPct;
         setBlockedPct(typeof pct === 'number' ? pct : my.progressPct);
-      } else setError(apiMessage(e, 'Không gửi được đánh giá, thử lại sau'));
+      } else setError(apiMessage(e, 'Không thể gửi đánh giá, vui lòng thử lại sau'));
     } finally {
       setBusy(false);
     }
@@ -102,7 +102,7 @@ function Body({ courseSlug, my, onSaved, onDeleted, close }: Omit<Props, 'open' 
       close();
     } catch (e) {
       setConfirmDelete(false);
-      setError(apiMessage(e, 'Không xoá được đánh giá, thử lại sau'));
+      setError(apiMessage(e, 'Không thể xoá đánh giá, vui lòng thử lại sau'));
     } finally {
       setBusy(false);
     }

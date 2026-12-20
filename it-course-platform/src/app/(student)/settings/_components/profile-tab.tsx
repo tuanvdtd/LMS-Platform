@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { AvatarField } from '@/components/shared/avatar-field';
 import { SettingsRow as Row } from '@/components/shared/settings-row';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,7 +28,7 @@ const LINKS = [
 ] as const;
 
 // Tab Hồ sơ: nơi duy nhất sửa những gì hiện trên trang cá nhân /u/[id], cho cả học viên lẫn giảng viên.
-// Tên và ảnh lấy từ tài khoản (đổi qua đơn giảng viên), ở đây chỉ hiển thị.
+// Tên lấy từ tài khoản, ở đây chỉ hiển thị. Ảnh chọn là lưu ngay, không chờ nút Lưu thay đổi.
 export function ProfileTab() {
   const { data: session } = authClient.useSession();
   const user = session?.user;
@@ -42,7 +43,7 @@ export function ProfileTab() {
   if (failed) {
     return (
       <Alert variant="destructive">
-        <AlertDescription>Không tải được hồ sơ. Hãy tải lại trang.</AlertDescription>
+        <AlertDescription>Không thể tải hồ sơ. Vui lòng tải lại trang.</AlertDescription>
       </Alert>
     );
   }
@@ -58,7 +59,7 @@ export function ProfileTab() {
       const { verified, website, socials, ...own } = form;
       // Liên kết chỉ gửi khi đã xác minh: server từ chối (403) nếu tài khoản thường gửi.
       setForm(await updateMyProfile(verified ? { ...own, website, socials } : own));
-      toast.success('Đã lưu hồ sơ', { description: 'Trang cá nhân cập nhật sau tối đa 1 phút.' });
+      toast.success('Đã lưu hồ sơ', { description: 'Thay đổi sẽ hiển thị trên trang cá nhân trong vòng 1 phút.' });
     } catch (err) {
       toast.error(apiMessage(err));
     } finally {
@@ -90,7 +91,11 @@ export function ProfileTab() {
       </div>
 
       <div className="mt-2">
-        <Row title="Màu bìa" hint="Dải màu trên đầu trang cá nhân.">
+        <Row title="Ảnh hồ sơ" hint="Ảnh đại diện của bạn trên Aolumi.">
+          <AvatarField hasImage={!!user.image} />
+        </Row>
+
+        <Row title="Màu bìa" hint="Màu nền phía trên trang cá nhân.">
           <div role="radiogroup" aria-label="Màu bìa" className="flex flex-wrap gap-3">
             {COVER_TONES.map((tone) => (
               <label key={tone} className="cursor-pointer">
@@ -115,7 +120,7 @@ export function ProfileTab() {
           </div>
         </Row>
 
-        <Row title="Chức danh và giới thiệu" hint="Hiện ngay dưới tên bạn và ở đầu trang cá nhân.">
+        <Row title="Chức danh và giới thiệu" hint="Thông tin giới thiệu trên trang cá nhân.">
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="headline">Chức danh</FieldLabel>
@@ -139,7 +144,7 @@ export function ProfileTab() {
                 className="min-h-36"
               />
               <FieldDescription className="flex justify-between gap-4">
-                <span>Bạn đang làm gì, dạy gì, học gì. Không chèn link.</span>
+                <span>Công việc, chuyên môn và lĩnh vực bạn quan tâm. Không bao gồm liên kết.</span>
                 <span className="shrink-0 tabular-nums">
                   {(form.bio ?? '').length}/{BIO_MAX}
                 </span>
@@ -148,7 +153,7 @@ export function ProfileTab() {
           </FieldGroup>
         </Row>
 
-        <Row title="Liên kết" hint="Hiện cạnh tên bạn. Chỉ nhận địa chỉ http hoặc https.">
+        <Row title="Liên kết" hint="Website và mạng xã hội trên trang cá nhân. Liên kết cần bắt đầu bằng http:// hoặc https://.">
           {form.verified ? (
             <FieldGroup>
               <Field>
@@ -178,19 +183,19 @@ export function ProfileTab() {
           )}
         </Row>
 
-        <Row title="Quyền riêng tư" hint="Mặc định phần học tập chỉ mình bạn thấy.">
+        <Row title="Quyền riêng tư" hint="Quản lý thông tin học tập được hiển thị công khai.">
           <Field orientation="horizontal">
             <FieldContent>
               <FieldLabel htmlFor="learningPublic">Công khai phần học tập</FieldLabel>
               <FieldDescription>
-                Khi bật, ai mở trang cá nhân của bạn cũng thấy khoá đang học, khoá đã hoàn thành, chứng chỉ và điểm kỹ năng.
+                Cho phép mọi người xem khoá đang học, khoá đã hoàn thành, chứng chỉ và điểm kỹ năng trên trang cá nhân của bạn.
               </FieldDescription>
             </FieldContent>
             <Switch id="learningPublic" checked={form.learningPublic} onCheckedChange={(v) => set({ learningPublic: v })} />
           </Field>
         </Row>
 
-        <Row title="Sở thích học tập" hint="Nghề, kỹ năng quan tâm và trình độ, dùng để gợi ý khoá học.">
+        <Row title="Sở thích học tập" hint="Nghề nghiệp, kỹ năng quan tâm và trình độ, giúp gợi ý khoá học phù hợp.">
           <Link href="/onboarding" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             Chỉnh sửa
           </Link>
@@ -211,7 +216,7 @@ function ProfileTabSkeleton() {
     <div role="status" aria-busy="true" aria-label="Đang tải hồ sơ">
       <Skeleton className="h-[9.5rem] rounded-xl" />
       <div className="mt-2">
-        {[9, 56, 36].map((h, i) => (
+        {[14, 9, 56, 36].map((h, i) => (
           <div key={i} className="grid gap-x-10 gap-y-3 border-b py-6 md:grid-cols-[15rem_minmax(0,1fr)]">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="w-full" style={{ height: `${h * 0.25}rem` }} />

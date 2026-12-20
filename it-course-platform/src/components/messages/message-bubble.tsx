@@ -1,8 +1,8 @@
 'use client';
-// src/components/messages/message-bubble.tsx — Một bong bóng tin: chữ qua linkify, giờ khi rê/chạm, trạng thái gửi.
+// src/components/messages/message-bubble.tsx — Một bong bóng tin: chữ qua linkify, ảnh, trạng thái gửi.
 
 import { useState } from 'react';
-import { linkify, timeLabel } from '@/lib/messages';
+import { linkify } from '@/lib/messages';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ImageViewer } from '@/components/messages/image-viewer';
@@ -31,7 +31,6 @@ export function MessageBubble({
   onRemove: (id: string) => void;
   onImageError?: () => void; // link ảnh ký hết hạn → cha tải lại tin để lấy link mới
 }) {
-  const [timeOpen, setTimeOpen] = useState(false); // chạm trên màn cảm ứng; rê chuột dùng group-hover
   const [viewer, setViewer] = useState<number | null>(null);
   const parts = linkify(message.body);
   const imgs = message.images;
@@ -40,10 +39,9 @@ export function MessageBubble({
   return (
     <div className={cn('flex items-end gap-2', mine ? 'flex-row-reverse' : 'flex-row')}>
       {!mine && (showAvatar ? <UserAvatar user={other} size="sm" className="mb-0.5" /> : <span className="size-6 shrink-0" aria-hidden />)}
-      <div className={cn('group flex min-w-0 max-w-[80%] flex-col gap-1', mine ? 'items-end' : 'items-start')}>
+      <div className={cn('flex min-w-0 max-w-[80%] flex-col gap-1', mine ? 'items-end' : 'items-start')}>
         <div className={cn('flex items-center gap-2', mine && 'flex-row-reverse')}>
           <div
-            onClick={(e) => !(e.target instanceof HTMLAnchorElement) && setTimeOpen((o) => !o)}
             className={cn(
               'min-w-0 rounded-2xl text-sm leading-relaxed break-words whitespace-pre-wrap',
               imgs.length > 0 && !message.body ? 'p-1' : 'px-3.5 py-2',
@@ -59,10 +57,7 @@ export function MessageBubble({
                   <button
                     key={im.key}
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setViewer(i);
-                    }}
+                    onClick={() => setViewer(i)}
                     aria-label={`Xem ảnh ${i + 1}/${imgs.length}`}
                     className="overflow-hidden rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
@@ -94,17 +89,6 @@ export function MessageBubble({
               ),
             )}
           </div>
-          {!message.status && (
-            <time
-              dateTime={message.createdAt}
-              className={cn(
-                'shrink-0 text-xs text-muted-foreground tabular-nums transition-opacity group-hover:opacity-100',
-                timeOpen ? 'opacity-100' : 'opacity-0',
-              )}
-            >
-              {timeLabel(message.createdAt)}
-            </time>
-          )}
         </div>
         <ImageViewer images={imgs} index={viewer} sender={sender} onIndexChange={setViewer} onClose={() => setViewer(null)} onImageError={onImageError} />
         {message.status === 'failed' && (

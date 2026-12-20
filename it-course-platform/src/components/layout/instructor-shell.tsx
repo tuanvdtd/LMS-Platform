@@ -204,7 +204,7 @@ function Sidebar() {
 
 function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const unread = useMessageStore((s) => s.unreadCount);
+  const unread = useMessageStore((s) => s.unread.instructor);
   const unreadText = badgeText(unread);
 
   return (
@@ -308,7 +308,7 @@ function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
 
 function MobileNav() {
   const [open, setOpen] = useState(false);
-  const unread = useMessageStore((s) => s.unreadCount);
+  const unread = useMessageStore((s) => s.unread.instructor);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

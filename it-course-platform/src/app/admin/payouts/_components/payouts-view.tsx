@@ -37,7 +37,7 @@ export function PayoutsView() {
         if (!stale) setData(d);
       },
       () => {
-        if (!stale) toast.error('Không tải được danh sách');
+        if (!stale) toast.error('Không thể tải danh sách');
       },
     );
     return () => {
@@ -59,7 +59,7 @@ export function PayoutsView() {
       setData(null);
       setReloadKey((k) => k + 1);
     } catch {
-      toast.error('Không chốt được kỳ, thử lại');
+      toast.error('Không chốt được kỳ, vui lòng thử lại');
     } finally {
       setClosing(false);
     }

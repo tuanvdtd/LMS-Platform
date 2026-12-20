@@ -67,7 +67,7 @@ export function InlineTitle({
           }
         }}
       />
-      {failed && <p className="px-2 text-xs text-destructive">Chưa lưu được tên, sửa rồi thử lại</p>}
+      {failed && <p className="px-2 text-xs text-destructive">Không thể lưu tên, vui lòng thử lại</p>}
     </div>
   );
 }

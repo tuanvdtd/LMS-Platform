@@ -81,8 +81,8 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
                 <Users />
                 <AlertDescription className="text-foreground">
                   {course.enrollmentCount > 0
-                    ? `Khoá đang bán: thay đổi bạn lưu sẽ hiện ngay với ${fmtNum(course.enrollmentCount)} học viên đã ghi danh.`
-                    : 'Khoá đang bán: thay đổi bạn lưu sẽ hiện ngay trên trang khoá học.'}
+                    ? `Khoá học đang bán. Mọi thay đổi sẽ được áp dụng ngay cho ${fmtNum(course.enrollmentCount)} học viên đã ghi danh.`
+                    : 'Khoá học đang bán. Mọi thay đổi sẽ được hiển thị ngay trên trang khoá học.'}
                 </AlertDescription>
               </Alert>
             )}
@@ -95,7 +95,7 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
                   <p>
                     {course.status === 'in_review'
                       ? 'Khoá đang chờ duyệt lại.'
-                      : 'Sửa nội dung theo lý do trên rồi gửi duyệt lại. Học viên đã ghi danh vẫn học bình thường.'}
+                      : 'Vui lòng chỉnh sửa nội dung theo lý do trên và gửi duyệt lại. Học viên đã ghi danh vẫn tiếp tục học.'}
                   </p>
                 </AlertDescription>
               </Alert>

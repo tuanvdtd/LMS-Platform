@@ -13,7 +13,7 @@ export function CourseComparison({ courses, range }: { courses: Sales['courses']
   return (
     <Panel
       title="So sánh khoá"
-      description={`Trong ${range === '30d' ? '30 ngày' : '12 tháng'} gần nhất. Chuyển đổi = người ghi danh / người xem trang.`}
+      description={`Trong ${range === '30d' ? '30 ngày' : '12 tháng'} gần nhất. Tỉ lệ chuyển đổi: số người ghi danh trên số người xem trang.`}
     >
       {courses.length === 0 ? (
         <AnalyticsEmpty icon={BookOpen} title="Bạn chưa có khoá học nào">Tạo khoá để theo dõi bán hàng.</AnalyticsEmpty>

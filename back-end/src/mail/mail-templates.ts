@@ -160,9 +160,9 @@ ${status}<h1 class="h1" style="margin:0;font-family:${SANS};font-size:28px;line-
 <p style="${p}">${c.body}</p>
 ${reason}${c.steps ? route(c.steps) : ''}
 <table ${TABLE} style="margin:28px 0 0"><tr><td bgcolor="${C.primary}" style="background:${C.primary};border-radius:8px"><a href="${href}" target="_blank" style="display:inline-block;padding:13px 28px;font-family:${SANS};font-size:15px;font-weight:600;line-height:1.3;color:#ffffff;text-decoration:none">${ctaLabel}</a></td></tr></table>
-${c.expiry ? `<p style="${small};padding-top:12px">Link có hiệu lực trong <b style="color:${C.ink}">${c.expiry}</b>.</p>` : ''}
+${c.expiry ? `<p style="${small};padding-top:12px">Liên kết có hiệu lực trong <b style="color:${C.ink}">${c.expiry}</b>.</p>` : ''}
 <div style="margin:28px 0 20px;height:1px;background:${C.border};${BLANK}">&nbsp;</div>
-<p style="${small}">Nút không bấm được? Mở link này trong trình duyệt:</p>
+<p style="${small}">Nếu nút không hoạt động, vui lòng mở liên kết sau trong trình duyệt:</p>
 <p style="${small};padding-top:4px;font-family:${MONO};font-size:12px;word-break:break-all"><a href="${href}" target="_blank" style="color:${C.primary};text-decoration:none">${href}</a></p>
 ${c.note ? `<p style="${small};padding-top:16px">${c.note}</p>` : ''}
 </td></tr>
@@ -180,9 +180,9 @@ ${c.note ? `<p style="${small};padding-top:16px">${c.note}</p>` : ''}
 export const verificationMail = (url: string) =>
   render({
     subject: 'Xác minh email Aolumi',
-    preheader: 'Còn một bước nữa là tài khoản của bạn sẵn sàng.',
+    preheader: 'Xác minh email để kích hoạt tài khoản của bạn.',
     heading: 'Xác minh email để bắt đầu học',
-    body: 'Còn một bước nữa là tài khoản Aolumi của bạn sẵn sàng. Bấm nút bên dưới để xác nhận đây đúng là email của bạn.',
+    body: 'Cảm ơn bạn đã đăng ký Aolumi. Vui lòng xác minh địa chỉ email để kích hoạt tài khoản.',
     steps: [
       ['Tạo tài khoản', 'done'],
       ['Xác minh email', 'current'],
@@ -190,7 +190,7 @@ export const verificationMail = (url: string) =>
     ],
     cta: ['Xác minh email', url],
     expiry: '24 giờ',
-    note: 'Bạn không đăng ký Aolumi? Cứ bỏ qua email này, sẽ không có tài khoản nào được kích hoạt.',
+    note: 'Nếu bạn không đăng ký Aolumi, vui lòng bỏ qua email này. Tài khoản sẽ không được kích hoạt.',
   });
 
 export const resetPasswordMail = (url: string) =>
@@ -201,7 +201,7 @@ export const resetPasswordMail = (url: string) =>
     body: 'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Aolumi gắn với email này. Sau khi đổi mật khẩu, mọi thiết bị đang đăng nhập sẽ được đăng xuất.',
     cta: ['Đặt mật khẩu mới', url],
     expiry: '1 giờ',
-    note: 'Không phải bạn yêu cầu? Cứ bỏ qua email này, mật khẩu hiện tại vẫn giữ nguyên.',
+    note: 'Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này. Mật khẩu hiện tại không thay đổi.',
   });
 
 export const staffInviteMail = (url: string) =>
@@ -217,7 +217,7 @@ export const staffInviteMail = (url: string) =>
     ],
     cta: ['Đặt mật khẩu', url],
     expiry: '1 giờ',
-    note: 'Link hết hạn thì bạn nhờ quản trị viên gửi lại lời mời.',
+    note: 'Nếu liên kết hết hạn, vui lòng liên hệ quản trị viên để nhận lời mời mới.',
   });
 
 export function courseReviewedMail(
@@ -245,10 +245,10 @@ export function courseReviewedMail(
       })
     : render({
         subject: `Khoá học "${title}" chưa được duyệt`,
-        preheader: 'Xem nhận xét của người duyệt, chỉnh sửa rồi gửi duyệt lại.',
+        preheader: 'Xem nhận xét của người duyệt để chỉnh sửa và gửi duyệt lại.',
         status: ['danger', 'Chưa được duyệt'],
         heading: 'Khoá học cần chỉnh sửa thêm',
-        body: `${t} chưa đạt ở lần kiểm duyệt này. Bạn xem nhận xét bên dưới, chỉnh sửa rồi gửi duyệt lại bất cứ lúc nào.`,
+        body: `${t} chưa đạt ở lần kiểm duyệt này. Vui lòng xem nhận xét bên dưới để chỉnh sửa. Bạn có thể gửi duyệt lại bất cứ lúc nào.`,
         reason: reason ?? '',
         steps: [
           ['Gửi duyệt', 'done'],
@@ -268,10 +268,10 @@ export function instructorApplicationReviewedMail(
     ? render({
         subject: 'Bạn đã là giảng viên cao cấp Aolumi',
         preheader:
-          'Đơn của bạn đã được duyệt. Giờ bạn có thể đặt giá cho khoá học.',
+          'Đơn của bạn đã được duyệt. Bạn có thể đặt giá cho khoá học.',
         status: ['success', 'Đã duyệt'],
         heading: 'Bạn đã là giảng viên cao cấp',
-        body: 'Đơn đăng ký giảng viên cao cấp của bạn đã được duyệt. Từ giờ bạn có thể đặt giá trả phí cho các khoá học của mình.',
+        body: 'Đơn đăng ký giảng viên cao cấp của bạn đã được duyệt. Bạn có thể đặt giá cho các khoá học của mình ngay từ bây giờ.',
         steps: [
           ['Gửi đơn', 'done'],
           ['Xét duyệt', 'done'],
@@ -281,10 +281,10 @@ export function instructorApplicationReviewedMail(
       })
     : render({
         subject: 'Đơn giảng viên cao cấp chưa được duyệt',
-        preheader: 'Xem nhận xét của người duyệt, sửa đơn rồi gửi lại.',
+        preheader: 'Xem nhận xét của người duyệt để bổ sung và gửi lại đơn.',
         status: ['danger', 'Chưa được duyệt'],
         heading: 'Đơn giảng viên cao cấp cần bổ sung',
-        body: 'Đơn đăng ký giảng viên cao cấp của bạn chưa được duyệt ở lần này. Bạn xem nhận xét bên dưới, sửa đơn rồi gửi lại bất cứ lúc nào.',
+        body: 'Đơn đăng ký giảng viên cao cấp của bạn chưa được duyệt ở lần này. Vui lòng xem nhận xét bên dưới để bổ sung. Bạn có thể gửi lại đơn bất cứ lúc nào.',
         reason: reason ?? '',
         steps: [
           ['Gửi đơn', 'done'],
@@ -322,10 +322,10 @@ export function accountLockedMail(feUrl: string, reason: string, until: Date | n
   const when = until ? `đến ${vnDateTime(until)}` : 'vĩnh viễn';
   return render({
     subject: 'Tài khoản Aolumi của bạn đã bị khoá',
-    preheader: `Tài khoản bị khoá ${when}. Xem lý do bên trong.`,
+    preheader: `Tài khoản bị khoá ${when}. Xem lý do trong email.`,
     status: ['danger', 'Đã khoá'],
     heading: 'Tài khoản của bạn đã bị khoá',
-    body: `Quản trị viên đã khoá tài khoản của bạn ${when}. Trong thời gian này bạn không đăng nhập được, mọi phiên đang mở đã bị đăng xuất. Lý do:`,
+    body: `Quản trị viên đã khoá tài khoản của bạn ${when}. Trong thời gian này, bạn không thể đăng nhập và mọi thiết bị đã được đăng xuất. Lý do:`,
     reason,
     cta: ['Xem điều khoản sử dụng', `${feUrl}/terms`],
     note: 'Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ đội ngũ hỗ trợ của Aolumi.',
@@ -339,11 +339,11 @@ export function contentRemovedMail(feUrl: string, a: { kind: 'course' | 'post'; 
   const t = `<b style="color:${C.ink}">${escapeHtml(a.title)}</b>`;
   return render({
     subject: `${noun} "${a.title}" đã bị gỡ khỏi Aolumi`,
-    preheader: `${noun} không còn hiển thị công khai. Xem lý do bên trong.`,
+    preheader: `${noun} không còn hiển thị công khai. Xem lý do trong email.`,
     status: ['danger', 'Đã gỡ'],
     heading: `${noun} của bạn đã bị gỡ`,
     body: course
-      ? `${t} đã bị gỡ khỏi catalog và tạm ngừng bán. Học viên đã ghi danh vẫn học bình thường. Lý do:`
+      ? `${t} đã bị gỡ khỏi catalog và tạm ngừng bán. Học viên đã ghi danh vẫn có thể tiếp tục học. Lý do:`
       : `${t} không còn hiển thị ở trang Bài viết. Lý do:`,
     reason: a.reason,
     cta: course ? ['Chỉnh sửa và gửi duyệt lại', `${feUrl}/instructor/courses/${a.courseId}/manage/goals`] : ['Xem bài viết của tôi', `${feUrl}/posts`],
@@ -359,7 +359,7 @@ export function payoutAccountChangedMail(feUrl: string, a: { accountName: string
     heading: 'Tài khoản nhận tiền vừa được đổi',
     body: `Lúc ${vnDateTime(a.at)}, tài khoản nhận doanh thu của bạn đã được đổi sang <b style="color:${C.ink}">${escapeHtml(a.accountName)}</b> · <span style="font-family:${MONO}">${a.masked}</span>. Doanh thu các kỳ chưa chi sẽ chuyển vào tài khoản này.`,
     cta: ['Xem tài khoản nhận tiền', `${feUrl}/instructor/payout`],
-    note: 'Nếu không phải bạn đổi, hãy đổi mật khẩu ngay và liên hệ đội ngũ hỗ trợ của Aolumi trước kỳ chi trả.',
+    note: 'Nếu bạn không thực hiện thay đổi này, hãy đổi mật khẩu ngay và liên hệ đội ngũ hỗ trợ của Aolumi trước kỳ chi trả.',
   });
 }
 
@@ -368,10 +368,10 @@ const vnd = (n: number) => `${n.toLocaleString('vi-VN')} ₫`;
 export function refundIssuedMail(feUrl: string, a: { courseTitle: string; amount: number }) {
   return render({
     subject: `Đã hoàn ${vnd(a.amount)} cho khoá "${a.courseTitle}"`,
-    preheader: 'Tiền về lại phương thức thanh toán bạn đã dùng, thường trong 5–10 ngày làm việc.',
+    preheader: 'Khoản tiền được hoàn về phương thức thanh toán ban đầu, thường trong 5–10 ngày làm việc.',
     status: ['success', 'Đã hoàn tiền'],
     heading: 'Yêu cầu hoàn tiền đã được xử lý',
-    body: `Aolumi đã hoàn <b style="color:${C.ink}">${vnd(a.amount)}</b> cho khoá <b style="color:${C.ink}">${escapeHtml(a.courseTitle)}</b> về phương thức thanh toán bạn đã dùng. Tuỳ ngân hàng, tiền thường về tài khoản trong 5–10 ngày làm việc. Quyền học khoá này đã kết thúc.`,
+    body: `Aolumi đã hoàn <b style="color:${C.ink}">${vnd(a.amount)}</b> cho khoá <b style="color:${C.ink}">${escapeHtml(a.courseTitle)}</b> về phương thức thanh toán ban đầu. Tuỳ ngân hàng, khoản tiền thường về tài khoản trong 5–10 ngày làm việc. Quyền học khoá này đã kết thúc.`,
     cta: ['Xem đơn hàng', `${feUrl}/orders`],
   });
 }
@@ -380,10 +380,10 @@ export function refundIssuedMail(feUrl: string, a: { courseTitle: string; amount
 export function refundRejectedMail(feUrl: string, a: { courseTitle: string; reason: string }) {
   return render({
     subject: `Yêu cầu hoàn tiền khoá "${a.courseTitle}" chưa được chấp nhận`,
-    preheader: 'Xem lý do bên trong.',
+    preheader: 'Xem lý do trong email.',
     status: ['danger', 'Từ chối'],
     heading: 'Yêu cầu hoàn tiền chưa được chấp nhận',
-    body: `Yêu cầu hoàn tiền khoá <b style="color:${C.ink}">${escapeHtml(a.courseTitle)}</b> của bạn chưa được chấp nhận. Bạn vẫn học khoá này bình thường. Lý do:`,
+    body: `Yêu cầu hoàn tiền khoá <b style="color:${C.ink}">${escapeHtml(a.courseTitle)}</b> của bạn chưa được chấp nhận. Bạn vẫn có thể tiếp tục học khoá này. Lý do:`,
     reason: a.reason,
     cta: ['Xem đơn hàng', `${feUrl}/orders`],
     note: 'Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ đội ngũ hỗ trợ của Aolumi.',

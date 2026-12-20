@@ -124,7 +124,7 @@ export function QuestionForm({
             {question && question.answerCount > 0 && (
               <Alert>
                 <TriangleAlert />
-                Câu này đã có {question.answerCount} lượt trả lời. Sửa sẽ áp dụng cho các lượt làm sau, kết quả cũ giữ nguyên.
+                Câu này đã có {question.answerCount} lượt trả lời. Thay đổi chỉ áp dụng cho các lượt làm sau, không ảnh hưởng đến kết quả trước đó.
               </Alert>
             )}
 
@@ -156,7 +156,7 @@ export function QuestionForm({
                   </ToggleGroup>
                 )}
               />
-              {question && <FieldDescription>Loại câu cố định sau khi lưu.</FieldDescription>}
+              {question && <FieldDescription>Không thể thay đổi loại câu hỏi sau khi lưu.</FieldDescription>}
             </Field>
 
             <Field data-invalid={!!errors.stem}>
@@ -270,7 +270,7 @@ export function QuestionForm({
                     </Select>
                   )}
                 />
-                <FieldDescription>Học viên thấy liên kết tới bài giảng này khi xem lại câu hỏi.</FieldDescription>
+                <FieldDescription>Liên kết đến bài giảng này được hiển thị khi học viên xem lại câu hỏi.</FieldDescription>
               </Field>
             )}
           </fieldset>

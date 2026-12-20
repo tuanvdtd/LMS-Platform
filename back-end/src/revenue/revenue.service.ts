@@ -99,7 +99,7 @@ export class RevenueService {
           userId,
           type: 'payout_account',
           title: 'Tài khoản nhận tiền vừa được đổi',
-          body: `Doanh thu sẽ chuyển vào ${input.bankAccountName} · ${masked}. Không phải bạn đổi? Đổi mật khẩu ngay.`,
+          body: `Doanh thu sẽ chuyển vào ${input.bankAccountName} · ${masked}. Nếu bạn không thực hiện thay đổi này, hãy đổi mật khẩu ngay.`,
           link: '/instructor/payout',
           data: {},
         },
@@ -222,7 +222,7 @@ export class RevenueService {
 
   async closePeriod(period: string) {
     if (!isPeriodEnded(period)) {
-      throw validationError([{ path: ['period'], message: 'Chỉ chốt được tháng đã kết thúc' }]);
+      throw validationError([{ path: ['period'], message: 'Chỉ có thể chốt tháng đã kết thúc' }]);
     }
     // Retry bọc NGOÀI transaction: lỗi serialize / trùng unique khi 2 lần chốt chạy song song.
     for (let attempt = 0; ; attempt++) {
@@ -233,7 +233,7 @@ export class RevenueService {
           e instanceof Prisma.PrismaClientKnownRequestError && (e.code === 'P2034' || e.code === 'P2002');
         if (!retryable) throw e;
         if (attempt >= 1) {
-          throw new ConflictException({ statusCode: 409, code: 'PERIOD_CLOSING', message: 'Kỳ đang được chốt, thử lại sau' });
+          throw new ConflictException({ statusCode: 409, code: 'PERIOD_CLOSING', message: 'Kỳ doanh thu đang được chốt, vui lòng thử lại sau' });
         }
       }
     }

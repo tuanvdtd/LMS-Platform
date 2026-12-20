@@ -18,7 +18,7 @@ const topicNotFound = () =>
 const attemptNotFound = () =>
   new NotFoundException({ statusCode: 404, code: 'SKILL_ATTEMPT_NOT_FOUND', message: 'Không tìm thấy lượt làm bài' });
 const staleQuestion = () =>
-  new ConflictException({ statusCode: 409, code: 'SKILL_STALE_QUESTION', message: 'Câu hỏi đã thay đổi, hãy tải lại bài' });
+  new ConflictException({ statusCode: 409, code: 'SKILL_STALE_QUESTION', message: 'Câu hỏi đã thay đổi, vui lòng tải lại bài' });
 
 type TopicRef = { slug: string; name: string };
 export type AttemptState =
@@ -131,7 +131,7 @@ export class SkillsService {
           const next = elo.nextAvailableAt(skill.lastStartedAt);
           if (next.getTime() > Date.now()) {
             throw new ConflictException({
-              statusCode: 409, code: 'SKILL_COOLDOWN', message: 'Bạn vừa làm bài này, hãy quay lại sau', nextAvailableAt: next.toISOString(),
+              statusCode: 409, code: 'SKILL_COOLDOWN', message: 'Bạn vừa hoàn thành bài này, vui lòng quay lại sau', nextAvailableAt: next.toISOString(),
             });
           }
         }

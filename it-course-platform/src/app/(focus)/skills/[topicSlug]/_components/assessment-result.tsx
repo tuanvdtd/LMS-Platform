@@ -40,7 +40,7 @@ export function AssessmentResult({ result }: { result: AttemptResult }) {
         <h1 id="result-heading" className="text-sm font-medium text-muted-foreground">Kết quả đánh giá {result.topic.name}</h1>
 
         {result.answered === 0 ? (
-          <p className="text-base font-medium text-foreground">Bạn chưa trả lời câu nào nên chưa có kết quả đo.</p>
+          <p className="text-base font-medium text-foreground">Chưa có kết quả vì bạn chưa trả lời câu hỏi nào.</p>
         ) : (
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-3xl font-extrabold text-foreground sm:text-4xl">
           <span className="font-mono">
@@ -72,7 +72,7 @@ export function AssessmentResult({ result }: { result: AttemptResult }) {
         {result.status === 'expired' && (
           <Alert className="mt-2 text-left">
             <TriangleAlert aria-hidden />
-            <AlertTitle>Hết giờ — tính {result.answered} câu đã làm</AlertTitle>
+            <AlertTitle>Hết giờ, kết quả dựa trên {result.answered} câu đã làm</AlertTitle>
           </Alert>
         )}
 

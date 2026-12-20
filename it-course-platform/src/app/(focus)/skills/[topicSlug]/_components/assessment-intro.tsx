@@ -12,9 +12,9 @@ import { useCountdown } from './use-countdown';
 const RULES = [
   { icon: Timer, text: '12 câu · 15 phút' },
   { icon: Undo2, text: 'Không quay lại câu trước' },
-  { icon: ShieldQuestion, text: 'Không biết thì bấm "Tôi không biết" — đừng đoán, đoán bừa làm kết quả kém chính xác' },
-  { icon: LogOut, text: 'Rời trang thì đồng hồ vẫn chạy' },
-  { icon: Hourglass, text: 'Muốn làm lại phải chờ 24 giờ, tính từ lúc bấm "Bắt đầu"' },
+  { icon: ShieldQuestion, text: 'Chọn "Tôi không biết" nếu chưa chắc chắn, để kết quả phản ánh đúng năng lực của bạn' },
+  { icon: LogOut, text: 'Thời gian vẫn được tính khi bạn rời trang' },
+  { icon: Hourglass, text: 'Có thể làm lại sau 24 giờ kể từ khi bắt đầu' },
 ];
 
 export const BACK_LINK = 'Về hồ sơ năng lực';

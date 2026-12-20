@@ -46,7 +46,7 @@ export function SkillsView() {
       <div className="mx-auto max-w-screen-xl px-4 py-8">
         <h1 className="mb-4 text-2xl font-extrabold text-foreground">Hồ sơ năng lực</h1>
         <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="text-foreground">Không tải được hồ sơ năng lực.</p>
+          <p className="text-foreground">Không thể tải hồ sơ năng lực.</p>
           <Button variant="outline" className="min-h-11 sm:min-h-9" onClick={() => { setError(false); setNonce((n) => n + 1); }}>
             Thử lại
           </Button>
@@ -78,8 +78,7 @@ export function SkillsView() {
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
           <EmptyArt scene="Peak" className="mx-0 max-w-[260px] shrink-0" />
           <p className="max-w-prose text-sm text-muted-foreground">
-            Mỗi bài đánh giá gồm 12 câu trong 15 phút, cho biết bạn đang vững hay yếu ở kỹ năng nào để chọn khoá học phù hợp.
-            Làm xong một bài là hồ sơ này bắt đầu có điểm.
+            Mỗi bài đánh giá gồm 12 câu hỏi trong 15 phút, giúp xác định điểm mạnh và điểm cần cải thiện để chọn khoá học phù hợp. Kết quả được lưu vào hồ sơ năng lực của bạn.
           </p>
         </div>
       )}
@@ -91,7 +90,7 @@ export function SkillsView() {
           {resume && (
             <div className="flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary-soft p-4 sm:flex-row sm:items-center">
               <p className="flex-1 text-sm text-secondary-foreground">
-                <strong className="font-bold text-foreground">Bạn đang làm dở bài {resume.name}.</strong> Đồng hồ vẫn chạy khi bạn rời trang.
+                <strong className="font-bold text-foreground">Bạn đang làm dở bài {resume.name}.</strong> Thời gian vẫn được tính khi bạn rời trang.
               </p>
               <SkillAction t={resume} now={now} variant="default" />
             </div>

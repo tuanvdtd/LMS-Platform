@@ -48,8 +48,7 @@ export function PayoutStep({ view, onSaved, registerSave, go }: StepProps) {
     <form onSubmit={submit} noValidate>
       <div className="flex flex-col gap-6 p-5 sm:p-6">
         <p className="text-sm leading-relaxed text-foreground/85">
-          Doanh thu chốt hằng tháng và chuyển khoản khi đủ {formatVnd(PAYOUT_MIN_VND)}; chưa đủ thì cộng dồn sang tháng sau. Người duyệt
-          đơn chỉ thấy 4 số cuối của số tài khoản.
+          Doanh thu được chốt hằng tháng và chuyển khoản khi đạt {formatVnd(PAYOUT_MIN_VND)}, phần chưa đủ được cộng dồn sang tháng sau. Người duyệt đơn chỉ xem được 4 số cuối của tài khoản.
         </p>
         <BankFields value={bank} onChange={setBank} errors={errors} />
         {verifiedName && holder && (
@@ -62,8 +61,7 @@ export function PayoutStep({ view, onSaved, registerSave, go }: StepProps) {
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
-                Khác tên trên giấy tờ <span className="font-medium text-foreground">{verifiedName}</span>. Bạn vẫn lưu được, nhưng tài khoản
-                nên đứng tên bạn: tiền đã chuyển vào tài khoản người khác thì bạn tự chịu trách nhiệm.
+                Khác tên trên giấy tờ <span className="font-medium text-foreground">{verifiedName}</span>. Nên sử dụng tài khoản đứng tên bạn. Bạn chịu trách nhiệm với các khoản đã chuyển vào tài khoản của người khác.
               </span>
             </p>
           )

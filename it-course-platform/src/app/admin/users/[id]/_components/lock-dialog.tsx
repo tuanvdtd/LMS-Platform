@@ -79,7 +79,7 @@ export function LockDialog({
       setPage(1);
       onLocked(res);
     } catch (err) {
-      setServerError(apiMessage(err, 'Không khoá được tài khoản, thử lại'));
+      setServerError(apiMessage(err, 'Không thể khoá tài khoản, vui lòng thử lại'));
     } finally {
       setSaving(false);
     }
@@ -123,7 +123,7 @@ export function LockDialog({
 
           {hasList && (
             <fieldset className="flex flex-col gap-2" aria-describedby="lock-evidence-hint">
-              <legend className="text-sm font-medium">Căn cứ — nội dung đã bị gỡ</legend>
+              <legend className="text-sm font-medium">Căn cứ: nội dung đã bị gỡ</legend>
               <RemovalsStatus
                 error={list.error}
                 empty={!!list.data && list.data.items.length === 0}
@@ -185,8 +185,7 @@ export function LockDialog({
           </div>
 
           <p className="text-sm text-muted-foreground">
-            Người dùng bị đăng xuất ngay khỏi mọi thiết bị, không đăng nhập được tới khi hết hạn hoặc được mở khoá, và nhận email nêu lý do. Khoá
-            học của họ (nếu là giảng viên) vẫn đang bán.
+            Người dùng sẽ bị đăng xuất khỏi mọi thiết bị, không thể đăng nhập cho đến khi hết hạn hoặc được mở khoá, và nhận email nêu lý do. Các khoá học đang bán (nếu là giảng viên) không bị ảnh hưởng.
           </p>
 
           </div>

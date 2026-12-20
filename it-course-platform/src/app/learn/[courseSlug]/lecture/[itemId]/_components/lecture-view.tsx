@@ -115,7 +115,7 @@ export default function LectureView({
         markDone(r.progressPct, r.certificateSerial);
       }
     } catch (e) {
-      toast.error(apiMessage(e, 'Không cập nhật được, thử lại'));
+      toast.error(apiMessage(e, 'Không thể cập nhật, vui lòng thử lại'));
     } finally {
       setBusy(false);
     }
@@ -127,7 +127,7 @@ export default function LectureView({
       return <StateMessage icon={FileQuestion} title="Không tìm thấy bài giảng" text="Bài giảng không tồn tại hoặc chưa được xuất bản." />;
     }
     return (
-      <StateMessage icon={TriangleAlert} title="Không tải được bài giảng" text={error.message}>
+      <StateMessage icon={TriangleAlert} title="Không thể tải bài giảng" text={error.message}>
         <Button className="h-11" onClick={() => { setError(null); setNonce((n) => n + 1); }}>Thử lại</Button>
       </StateMessage>
     );

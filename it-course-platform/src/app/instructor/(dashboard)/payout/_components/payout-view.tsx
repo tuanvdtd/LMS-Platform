@@ -20,12 +20,12 @@ export default function PayoutView() {
 
   return (
     <div className={PAGE}>
-      <PageHeader title="Tài khoản nhận tiền" description="Nơi Aolumi chuyển doanh thu của bạn sau mỗi kỳ chốt hằng tháng." />
+      <PageHeader title="Tài khoản nhận tiền" description="Tài khoản ngân hàng nhận doanh thu sau mỗi kỳ thanh toán hằng tháng." />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <PayoutAccountCard pending={summary?.pending ?? null} />
         <section aria-labelledby="next-payout-title" className="space-y-4 rounded-2xl border bg-card p-5">
           {error ? (
-            <RetryEmpty title="Không tải được số tiền kỳ tới" onRetry={reload} />
+            <RetryEmpty title="Không thể tải số tiền kỳ tới" onRetry={reload} />
           ) : !summary || !next ? (
             <Skeleton className="h-48 w-full" />
           ) : (

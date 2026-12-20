@@ -81,8 +81,7 @@ export function ThumbnailUpload({ disabled }: { disabled: boolean }) {
       <div className="flex flex-col gap-1.5">
         <p className="text-sm font-semibold">Ảnh bìa</p>
         <p className="text-[13px]/relaxed text-muted-foreground">
-          JPG, PNG hoặc WebP, tối thiểu 750×422 px, tối đa 5 MB, không chèn chữ quá nhiều. Ảnh hiển thị ở trang khoá và
-          thẻ tìm kiếm.
+          Định dạng JPG, PNG hoặc WebP, kích thước tối thiểu 750×422 px, dung lượng tối đa 5 MB. Nên hạn chế chữ trên ảnh.
         </p>
         {progress !== null ? (
           <div className="flex items-center gap-2">

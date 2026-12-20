@@ -15,7 +15,7 @@ export function AssessmentsView() {
   return (
     <CourseScopedPage
       title="Chất lượng bài kiểm tra"
-      description="Học viên chọn đáp án nào ở từng câu quiz, bài code nào học viên đang mắc kẹt. Tính trên lượt làm đầu tiên của mỗi học viên."
+      description="Thống kê đáp án theo từng câu hỏi và các bài code học viên đang gặp khó khăn. Số liệu tính trên lượt làm đầu tiên của mỗi học viên."
       skeleton={<AnalyticsAssessmentsSkeleton />}
     >
       {(course) => <Overview key={course.id} courseId={course.id} />}
@@ -27,7 +27,7 @@ const detail = 'inline-flex items-center gap-1 text-sm font-medium text-primary 
 
 function Overview({ courseId }: { courseId: string }) {
   const { data, error, reload } = useKeyed(courseId, getAssessments);
-  if (error) return <RetryEmpty title="Không tải được số liệu" onRetry={reload} />;
+  if (error) return <RetryEmpty title="Không thể tải số liệu" onRetry={reload} />;
   if (!data) return <AnalyticsAssessmentsBody />;
   if (!data.quizzes.length && !data.exercises.length) {
     return (
@@ -79,7 +79,7 @@ function Overview({ courseId }: { courseId: string }) {
         </Panel>
       )}
       {data.exercises.length > 0 && (
-        <Panel title="Bài code" description="Mắc kẹt = đã nộp từ 3 lần mà chưa Accepted.">
+        <Panel title="Bài code" description="Mắc kẹt: đã nộp từ 3 lần nhưng chưa đạt.">
           <Table>
             <TableHeader>
               <TableRow>

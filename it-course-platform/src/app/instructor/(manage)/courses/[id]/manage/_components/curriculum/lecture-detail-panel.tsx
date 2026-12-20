@@ -52,7 +52,7 @@ async function viewPdf(assetId: string) {
     }
   } catch {
     tab?.close();
-    toast.error('Không mở được file');
+    toast.error('Không thể mở file');
   }
 }
 
@@ -72,7 +72,7 @@ export function LectureDetailPanel({ item }: { item: CurriculumItem }) {
 
   async function onSubmit(values: Values): Promise<boolean> {
     if (uploading) {
-      toast.info('Đang tải file lên, chờ xong rồi lưu');
+      toast.info('Vui lòng chờ tải file hoàn tất trước khi lưu');
       return false;
     }
     const ok = await run(() =>

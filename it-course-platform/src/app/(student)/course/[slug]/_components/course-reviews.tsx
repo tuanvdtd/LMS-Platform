@@ -95,7 +95,7 @@ export function CourseReviews({ slug, instructorId }: { slug: string; instructor
 
       {failed ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center">
-          <p className="text-sm text-muted-foreground">Không tải được đánh giá.</p>
+          <p className="text-sm text-muted-foreground">Không thể tải đánh giá.</p>
           <Button variant="outline" onClick={() => load(filter)}>Thử lại</Button>
         </div>
       ) : !page || !summary ? (
@@ -107,7 +107,7 @@ export function CourseReviews({ slug, instructorId }: { slug: string; instructor
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center">
           <MessageSquare className="size-6 text-muted-foreground" aria-hidden />
           <p className="font-semibold text-foreground">Chưa có đánh giá nào</p>
-          <p className="max-w-sm text-sm text-muted-foreground">Học viên học được nửa khoá có thể để lại đánh giá đầu tiên.</p>
+          <p className="max-w-sm text-sm text-muted-foreground">Học viên hoàn thành một nửa khoá học có thể viết đánh giá đầu tiên.</p>
         </div>
       ) : (
         <>

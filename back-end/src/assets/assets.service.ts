@@ -6,7 +6,7 @@ import { isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { RedisService, incrBy, rateLimit } from '../infra/redis.js';
 import { type Bucket, StorageService } from '../infra/storage.service.js';
-import type { CreateUploadInput } from './assets.schemas.js';
+import type { AvatarUploadInput, CreateUploadInput } from './assets.schemas.js';
 import { hlsPrefix } from '../hls/hls-job.js';
 import { HlsService } from '../hls/hls.service.js';
 import { IMAGE_EXT, isPdf, mp4Duration, type Mp4Size, mp4Size, videoSizeProblem } from './file-check.js';
@@ -60,7 +60,7 @@ export class AssetsService {
   ) {}
 
   // Key do BE sinh (người dùng không chọn đường dẫn), URL ký hạn 10 phút.
-  async createUpload(ownerId: string, body: CreateUploadInput) {
+  async createUpload(ownerId: string, body: CreateUploadInput | (AvatarUploadInput & { kind: 'avatar' })) {
     if (!(await rateLimit(this.redis, `rl:upload:${ownerId}`, UPLOADS_PER_HOUR, 3600))) throw tooManyRequests();
     const headers = { 'Content-Type': body.mimeType };
     if (body.kind === 'thumbnail' || body.kind === 'avatar' || body.kind === 'promo') {

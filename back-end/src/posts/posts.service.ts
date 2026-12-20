@@ -17,7 +17,7 @@ type User = AuthSession['user'];
 export const postNotFound = () =>
   new NotFoundException({ statusCode: 404, code: 'POST_NOT_FOUND', message: 'Không tìm thấy bài viết' });
 const writeForbidden = () =>
-  new ForbiddenException({ statusCode: 403, code: 'POST_WRITE_FORBIDDEN', message: 'Tài khoản của bạn chưa được viết bài' });
+  new ForbiddenException({ statusCode: 403, code: 'POST_WRITE_FORBIDDEN', message: 'Tài khoản của bạn chưa có quyền viết bài' });
 const wrongState = (message: string) => new ConflictException({ statusCode: 409, code: 'POST_STATE', message });
 
 const ROW = {
@@ -131,7 +131,7 @@ export class PostsService {
         where: { id: fields.relatedCourseId, instructorId: user.id, status: 'published' },
         select: { id: true },
       });
-      if (!own) throw validationError([{ path: ['relatedCourseId'], message: 'Chỉ chọn được khoá đã xuất bản của bạn' }]);
+      if (!own) throw validationError([{ path: ['relatedCourseId'], message: 'Chỉ có thể chọn khoá học đã xuất bản của bạn' }]);
     }
     if (topicIds?.length && (await this.prisma.topic.count({ where: { id: { in: topicIds } } })) !== topicIds.length) {
       throw validationError([{ path: ['topicIds'], message: 'Chủ đề không tồn tại' }]);
@@ -179,7 +179,7 @@ export class PostsService {
       throw new ConflictException({
         statusCode: 409,
         code: 'POST_REMOVED',
-        message: 'Bài đã bị quản trị viên gỡ, không xuất bản lại được',
+        message: 'Không thể xuất bản lại bài viết đã bị quản trị viên gỡ',
       });
     }
     if (post.status === 'published') throw wrongState('Bài đã được xuất bản');

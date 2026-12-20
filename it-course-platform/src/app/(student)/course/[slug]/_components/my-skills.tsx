@@ -26,7 +26,7 @@ export function MySkills({ topics }: { topics: CourseDetail['topics'] }) {
   return (
     <div className="mt-6 border-t pt-5">
       <h3 className="mb-3 font-semibold text-foreground">
-        {overview ? 'Mức hiện tại của bạn ở các kỹ năng khoá này dạy' : 'Kỹ năng khoá này dạy'}
+        {overview ? 'Năng lực hiện tại của bạn ở các kỹ năng trong khoá học' : 'Kỹ năng khoá này dạy'}
       </h3>
       <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
         {topics.map((t) => {

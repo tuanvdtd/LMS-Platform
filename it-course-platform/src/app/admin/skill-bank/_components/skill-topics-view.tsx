@@ -58,7 +58,7 @@ export function SkillTopicsView() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title="Ngân hàng kỹ năng"
-          description="Câu hỏi cho bài đánh giá năng lực. Topic cần ít nhất 12 câu đang dùng thì học viên mới làm bài được."
+          description="Câu hỏi cho bài đánh giá năng lực. Mỗi topic cần tối thiểu 12 câu đang dùng để học viên có thể làm bài."
         />
         <Button onClick={() => setAdding(true)}>
           <Plus data-icon="inline-start" /> Thêm topic
@@ -69,8 +69,8 @@ export function SkillTopicsView() {
         {failed ? (
           <QueueMessage
             kind="error"
-            title="Không tải được ngân hàng câu"
-            text="Kiểm tra kết nối rồi thử lại."
+            title="Không thể tải ngân hàng câu"
+            text="Vui lòng kiểm tra kết nối và thử lại."
             onRetry={() => {
               setFailed(false);
               setReload((n) => n + 1);
@@ -90,7 +90,7 @@ export function SkillTopicsView() {
             ))}
           </div>
         ) : topics.length === 0 ? (
-          <QueueMessage kind="empty" title="Chưa có topic nào có câu hỏi." text="Bấm Thêm topic để chọn topic và soạn câu hỏi đầu tiên." />
+          <QueueMessage kind="empty" title="Chưa có topic nào có câu hỏi." text="Chọn Thêm topic để bắt đầu soạn câu hỏi." />
         ) : (
           <>
             <div className={cn(HEAD, TOPIC_COLS)} aria-hidden>
@@ -178,7 +178,7 @@ function AddTopicDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Thêm topic</DialogTitle>
-          <DialogDescription>Tìm topic rồi chọn để mở trang soạn câu hỏi.</DialogDescription>
+          <DialogDescription>Chọn một topic để mở trang soạn câu hỏi.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -186,7 +186,7 @@ function AddTopicDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
         </div>
         <div aria-live="polite" className="max-h-72 overflow-y-auto">
           {failed ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">Không tìm được topic, thử lại.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">Không thể tìm topic, vui lòng thử lại.</p>
           ) : shown === null ? (
             <p className="py-6 text-center text-sm text-muted-foreground">Nhập tên topic để tìm.</p>
           ) : shown.length === 0 ? (

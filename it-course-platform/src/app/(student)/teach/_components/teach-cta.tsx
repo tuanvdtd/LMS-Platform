@@ -76,7 +76,7 @@ export function TeachCta({ onDark = false, onIntent }: { onDark?: boolean; onInt
     try {
       await becomeInstructor();
     } catch {
-      toast.error('Không bật được vai trò giảng viên, thử lại');
+      toast.error('Không thể bật vai trò giảng viên, vui lòng thử lại');
       setEnabling(false);
       return;
     }

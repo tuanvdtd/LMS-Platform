@@ -16,7 +16,7 @@ export function NotFoundContent() {
         </>
       }
     >
-      Đường dẫn có thể bị gõ sai, hoặc trang đã được chuyển sang chỗ khác.
+      Đường dẫn có thể không chính xác hoặc trang đã được di chuyển.
     </ErrorScreen>
   );
 }

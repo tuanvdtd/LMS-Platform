@@ -51,7 +51,7 @@ export function PreviewDialog({
         </DialogHeader>
         {error ? (
           <Alert variant="destructive">
-            <AlertDescription>Không tải được video xem thử</AlertDescription>
+            <AlertDescription>Không thể tải video xem thử</AlertDescription>
           </Alert>
         ) : url ? (
           <CourseVideo

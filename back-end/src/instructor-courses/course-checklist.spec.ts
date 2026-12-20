@@ -111,8 +111,8 @@ describe('buildChecklist', () => {
     const c = byKey({ ...complete, processingVideos: 2, failedVideos: 1 }).curriculum;
     expect(c.done).toBe(false);
     expect(c.missing.map((m) => m.message)).toEqual([
-      'Còn 2 video đang xử lý, đợi xử lý xong rồi gửi duyệt',
-      '1 video xử lý thất bại, hãy thay video khác',
+      'Còn 2 video đang được xử lý, chưa thể gửi duyệt',
+      '1 video xử lý thất bại, vui lòng thay video khác',
     ]);
   });
 

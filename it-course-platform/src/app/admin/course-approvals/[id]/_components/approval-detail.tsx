@@ -71,8 +71,8 @@ export function ApprovalDetail() {
           ) : (
             <QueueMessage
               kind="error"
-              title="Không tải được yêu cầu duyệt"
-              text="Kiểm tra kết nối rồi thử lại."
+              title="Không thể tải yêu cầu duyệt"
+              text="Vui lòng kiểm tra kết nối và thử lại."
               onRetry={() => {
                 setLoadError(null);
                 setReloadKey((k) => k + 1);

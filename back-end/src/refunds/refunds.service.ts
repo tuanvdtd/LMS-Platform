@@ -16,7 +16,7 @@ type Tx = Prisma.TransactionClient;
 
 const TX = { maxWait: 10_000, timeout: 30_000 };
 const BLOCK_MESSAGE: Record<RefundBlock, string> = {
-  NOT_REFUNDABLE: 'Khoá này không hoàn tiền được',
+  NOT_REFUNDABLE: 'Khoá học này không thể hoàn tiền',
   ALREADY_REFUNDED: 'Khoá này đã được hoàn tiền',
   REFUND_ALREADY_REQUESTED: 'Khoá này đã có yêu cầu hoàn tiền',
   REFUND_WINDOW_CLOSED: 'Đã quá 7 ngày kể từ lúc thanh toán',
@@ -236,7 +236,7 @@ export class RefundsService {
       throw new BadGatewayException({
         statusCode: 502,
         code: 'REFUND_PENDING',
-        message: 'Chưa kết nối được Stripe. Lần hoàn đã được ghi lại, bấm Thử lại sau.',
+        message: 'Không thể kết nối Stripe. Yêu cầu hoàn tiền đã được lưu, vui lòng thử lại sau.',
       });
     }
     await this.settle(r.id, sr);

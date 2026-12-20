@@ -59,7 +59,7 @@ export function ServerErrorContent({
       }
       footnote={digest && <DigestLine digest={digest} />}
     >
-      Trang này tạm thời chưa tải được. Bạn thử tải lại, hoặc quay lại sau ít phút.
+      Trang này tạm thời chưa tải được. Vui lòng tải lại trang hoặc quay lại sau ít phút.
     </ErrorScreen>
   );
 }

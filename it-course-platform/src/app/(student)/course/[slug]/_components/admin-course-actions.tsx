@@ -23,7 +23,7 @@ export function AdminCourseActions({ courseId }: { courseId: string }) {
     setBusy(true);
     try {
       await adminRemoveCourse(courseId, reason);
-      toast.success('Đã gỡ khoá học', { description: 'Khoá biến khỏi catalog sau tối đa 1 phút.' });
+      toast.success('Đã gỡ khoá học', { description: 'Thay đổi có hiệu lực trong vòng 1 phút.' });
       router.push('/admin/reports?tab=removed&type=course');
     } catch (err) {
       toast.error(apiMessage(err));
@@ -46,13 +46,13 @@ export function AdminCourseActions({ courseId }: { courseId: string }) {
         open={open}
         onOpenChange={setOpen}
         title="Gỡ khoá học này?"
-        description="Khoá sẽ ngừng bán và ẩn khỏi catalog. Học viên đã ghi danh vẫn học bình thường. Giảng viên thấy lý do và có thể sửa rồi gửi duyệt lại."
+        description="Khoá học sẽ ngừng bán và không còn hiển thị trong danh mục. Học viên đã ghi danh vẫn tiếp tục học. Giảng viên nhận được lý do để chỉnh sửa và gửi duyệt lại."
         presets={COURSE_REMOVE_PRESETS}
         max={500}
         busy={busy}
         onConfirm={remove}
         reasonLabel="Lý do gỡ khoá"
-        placeholder="Giảng viên sẽ đọc lý do này."
+        placeholder="Lý do này được gửi đến giảng viên."
         confirmLabel="Gỡ khoá học"
       />
     </div>

@@ -49,7 +49,7 @@ export function CoverSlot({ value, onChange, error }: { value: string | null; on
     try {
       onChange(await uploadPostImage(file));
     } catch {
-      toast.error('Tải ảnh thất bại, thử lại');
+      toast.error('Tải ảnh thất bại, vui lòng thử lại');
     } finally {
       setUploading(false);
     }
@@ -203,7 +203,7 @@ export function TopicPicker({ value, onChange, error }: { value: Topic[]; onChan
                 <p className="px-1 text-xs text-muted-foreground">
                   {q.trim() && results && shown.length === 0
                     ? 'Không thấy chủ đề phù hợp.'
-                    : `Còn chọn được ${TOPICS_MAX - value.length} chủ đề. Dùng để lọc bài ở trang Bài viết.`}
+                    : `Còn chọn được ${TOPICS_MAX - value.length} chủ đề. Giúp người đọc tìm bài viết theo chủ đề.`}
                 </p>
               </PopoverContent>
             </Popover>
@@ -256,7 +256,7 @@ export function RelatedCourseSelect({ value, onChange, error }: { value: string 
           <Skeleton className="h-9 w-full" />
         )}
         <p className={cn('text-xs', error ? 'text-destructive' : 'text-muted-foreground')}>
-          {error ?? (courses && courses.length === 0 ? 'Bạn chưa có khoá học nào đang bán.' : 'Hiện thành thẻ khoá học ở cuối bài.')}
+          {error ?? (courses && courses.length === 0 ? 'Bạn chưa có khoá học nào đang bán.' : 'Khoá học được hiển thị ở cuối bài viết.')}
         </p>
       </div>
     </Panel>

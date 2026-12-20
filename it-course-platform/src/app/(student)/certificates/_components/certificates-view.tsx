@@ -19,7 +19,7 @@ async function copyVerifyLink(serial: string) {
     await navigator.clipboard.writeText(`${window.location.origin}/verify/${serial}`);
     toast.success('Đã sao chép đường dẫn xác thực');
   } catch {
-    toast.error('Không sao chép được, hãy thử lại');
+    toast.error('Không thể sao chép, vui lòng thử lại');
   }
 }
 
@@ -29,7 +29,7 @@ function CertificateCard({ cert }: { cert: CertificateSummary }) {
       {cert.revoked ? (
         <div className="flex aspect-[842/595] w-full flex-col items-center justify-center gap-2 rounded-lg border border-border bg-muted px-6 text-center text-sm text-pretty text-muted-foreground">
           <Ban className="size-5" aria-hidden />
-          Chứng chỉ này đã bị thu hồi nên không còn xem hay tải được.
+          Chứng chỉ này đã bị thu hồi và không thể xem hoặc tải xuống.
         </div>
       ) : (
         <CertificateImage serial={cert.serialNo} alt={`Chứng chỉ khoá ${cert.course.title}`} />
@@ -87,7 +87,7 @@ export function CertificatesView() {
       {!items ? (
         error ? (
           <p className="text-muted-foreground">
-            Không tải được danh sách chứng chỉ.{' '}
+            Không thể tải danh sách chứng chỉ.{' '}
             <Button variant="outline" size="sm" onClick={() => setNonce((n) => n + 1)}>Thử lại</Button>
           </p>
         ) : (
