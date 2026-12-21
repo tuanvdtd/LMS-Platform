@@ -2,11 +2,13 @@ import type { INestApplication } from '@nestjs/common';
 import { toNodeHandler } from 'better-auth/node';
 import express, { type Express } from 'express';
 import { AUTH, type Auth } from './auth/auth.js';
-import { requireEnv } from './env.js';
+import { normalizeClientIp } from './common/http.js';
+import { optionalEnv, requireEnv } from './env.js';
 
 // Thứ tự là bắt buộc; main.ts và e2e dùng chung để không lệch nhau.
 // App phải được tạo với { bodyParser: false }.
 export function setupApp(app: INestApplication): void {
+  app.use(normalizeClientIp(optionalEnv('TRUST_CLOUDFLARE') === 'true'));
   // 1. CORS trước auth handler, không thì /api/auth/* thiếu header CORS.
   app.enableCors({ origin: requireEnv('FE_URL'), credentials: true });
   // 2. .all chứ không .use — .use cắt prefix khỏi req.url, Better Auth sẽ route sai.

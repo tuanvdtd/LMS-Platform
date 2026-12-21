@@ -16,23 +16,29 @@ import {
 } from '../../_components/auth-fields.schema';
 import { CheckEmailScreen } from '../../_components/check-email-screen';
 import { AuthSteps, Banner, Field } from '../../_components/form-parts';
+import { useTurnstile, VERIFY_AGAIN } from '../../_components/use-turnstile';
 
 const RESET_STEPS = ['Nhập email đã đăng ký', 'Mở liên kết trong email (hiệu lực 1 giờ)', 'Đặt mật khẩu mới và đăng nhập lại'];
 
 // Email không tồn tại cũng trả 200 → không lộ tài khoản
-async function requestReset(email: string): Promise<string | null> {
+async function requestReset(email: string, challenge: ReturnType<typeof useTurnstile>): Promise<string | null> {
+  if (!challenge.ready) return VERIFY_AGAIN;
   try {
     const { error } = await authClient.requestPasswordReset({
       email,
       redirectTo: `${window.location.origin}/reset-password`,
-    });
+    }, challenge.options);
+    if (error?.code === 'VERIFICATION_FAILED') return VERIFY_AGAIN;
     return error ? fallbackError(error.status) : null;
   } catch {
     return NETWORK;
+  } finally {
+    challenge.reset();
   }
 }
 
 export function ForgotPasswordForm() {
+  const challenge = useTurnstile();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   // cacheComponents giữ trang bằng <Activity> khi rời đi → quay lại vẫn thấy "Kiểm tra email".
@@ -53,7 +59,7 @@ export function ForgotPasswordForm() {
 
   async function onSubmit({ email }: ForgotPasswordValues) {
     setBanner(null);
-    const error = await requestReset(email);
+    const error = await requestReset(email, challenge);
     if (error) setBanner(error);
     else setSentTo(email);
   }
@@ -63,7 +69,8 @@ export function ForgotPasswordForm() {
       <CheckEmailScreen
         title="Kiểm tra email"
         steps={RESET_STEPS}
-        onResend={() => requestReset(sentTo)}
+        onResend={() => requestReset(sentTo, challenge)}
+        resendDisabled={!challenge.ready}
         footer={<Link href="/login" className="block text-sm text-primary hover:underline">Quay lại đăng nhập</Link>}
       >
         <p className="text-sm" style={{ color: 'var(--foreground)' }}>
@@ -72,6 +79,7 @@ export function ForgotPasswordForm() {
         <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
           Không thấy email? Hãy xem cả mục Spam/Quảng cáo trước khi gửi lại.
         </p>
+        {challenge.widget}
       </CheckEmailScreen>
     );
   }
@@ -94,7 +102,8 @@ export function ForgotPasswordForm() {
           />
         </Field>
         {banner && <Banner>{banner}</Banner>}
-        <Btn variant="primary" size="lg" type="submit" isLoading={isSubmitting} className="w-full">
+        {challenge.widget}
+        <Btn variant="primary" size="lg" type="submit" disabled={!challenge.ready} isLoading={isSubmitting} className="w-full">
           Gửi liên kết đặt lại
         </Btn>
       </form>

@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { APIError, isAPIError } from 'better-auth/api';
-import { admin, twoFactor } from 'better-auth/plugins';
+import { admin, captcha, twoFactor } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
 import type { Redis } from 'ioredis';
@@ -72,6 +72,7 @@ export function createAuth(
   mail: MailService,
 ) {
   const cookieDomain = optionalEnv('COOKIE_DOMAIN');
+  const turnstileSecret = optionalEnv('TURNSTILE_SECRET_KEY');
   const google = oauth('GOOGLE');
   const github = oauth('GITHUB');
   const staffUser = async (id: string) =>
@@ -94,6 +95,7 @@ export function createAuth(
     // Thao tác nặng (đổi mật khẩu, bật/tắt 2FA) đã hỏi lại mật khẩu; bắt đăng nhập lại chỉ cản người đang cần đá thiết bị lạ.
     session: { storeSessionInDatabase: true, freshAge: 0 },
     advanced: {
+      ipAddress: { ipAddressHeaders: ['x-real-ip'] },
       // Khớp UUID v7 của 40 bảng còn lại.
       database: { generateId: () => uuidv7() },
       crossSubDomainCookies: { enabled: !!cookieDomain, domain: cookieDomain },
@@ -186,11 +188,17 @@ export function createAuth(
       },
     },
     plugins: [
+      ...(turnstileSecret ? [captcha({
+        provider: 'cloudflare-turnstile',
+        secretKey: turnstileSecret,
+        allowedHostnames: [new URL(requireEnv('FE_URL')).hostname],
+        endpoints: ['/sign-in/email', '/sign-up/email', '/request-password-reset'],
+      })] as const : [] as const),
       admin({ ac, roles, defaultRole: 'student', adminRoles: ['admin'] }),
       // TOTP + mã dự phòng. Chỉ chặn /sign-in/email: đăng nhập Google/GitHub dựa vào 2FA của chính provider.
       // Bật/tắt đòi mật khẩu → tài khoản chỉ có mạng xã hội phải tạo mật khẩu trước (POST /me/password).
       twoFactor({ issuer: 'Aolumi' }),
-    ],
+    ] as const,
     // /api/auth/* mount ngoài pipeline Nest và Better Auth tự catch lỗi →
     // SentryGlobalFilter không thấy. Khai báo onError thì Better Auth bỏ log
     // mặc định → tự log lại.

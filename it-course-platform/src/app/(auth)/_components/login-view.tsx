@@ -16,6 +16,7 @@ import { Banner, Field, PasswordToggle } from './form-parts';
 import { loginSchema, type LoginInput, type LoginValues } from './login-form.schema';
 import { SocialButtons } from './social-buttons';
 import { useCooldown } from './use-cooldown';
+import { useTurnstile, VERIFY_AGAIN } from './use-turnstile';
 
 const INVALID = 'Email hoặc mật khẩu không đúng';
 const OAUTH_FAILED = 'Đăng nhập bằng Google/GitHub không thành công, vui lòng thử lại';
@@ -29,6 +30,7 @@ const ACCOUNT_NOT_LINKED =
 type Props = { redirect?: string; reset?: boolean; oauthError?: string };
 
 export function LoginView({ redirect, reset, oauthError }: Props) {
+  const challenge = useTurnstile();
   const router = useRouter();
   const [showPw, setShowPw] = useState(false);
   const initialBanner =
@@ -69,11 +71,12 @@ export function LoginView({ redirect, reset, oauthError }: Props) {
   }, [initialBanner, reset, resetForm]);
 
   async function onSubmit(values: LoginValues) {
+    if (!challenge.ready) return;
     setBanner(null);
     setShowReset(false);
     setUnverified(null);
     try {
-      const { data, error } = await authClient.signIn.email(values);
+      const { data, error } = await authClient.signIn.email(values, challenge.options);
       // Tài khoản đã bật xác thực hai lớp: mật khẩu đúng nhưng chưa có phiên, sang bước nhập mã.
       if (data && 'twoFactorRedirect' in data && data.twoFactorRedirect) {
         setDone(true);
@@ -92,9 +95,11 @@ export function LoginView({ redirect, reset, oauthError }: Props) {
         resetField('password');
         setFocus('password');
         setBanner(INVALID);
-      } else setBanner(fallbackError(error.status));
+      } else setBanner(error.code === 'VERIFICATION_FAILED' ? VERIFY_AGAIN : fallbackError(error.status));
     } catch {
       setBanner(NETWORK);
+    } finally {
+      challenge.reset();
     }
   }
 
@@ -133,7 +138,8 @@ export function LoginView({ redirect, reset, oauthError }: Props) {
         {banner && <Banner>{banner}</Banner>}
         {unverified && <UnverifiedNotice email={unverified} redirect={redirect} />}
 
-        <Btn variant="primary" size="lg" type="submit" isLoading={isSubmitting || done} className="w-full">
+        {challenge.widget}
+        <Btn variant="primary" size="lg" type="submit" disabled={!challenge.ready} isLoading={isSubmitting || done} className="w-full">
           Đăng nhập
         </Btn>
       </form>

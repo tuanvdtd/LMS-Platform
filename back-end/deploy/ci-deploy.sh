@@ -11,12 +11,14 @@ if [ "$state" != "running" ]; then
 fi
 
 compose_b64=$(base64 -w0 deploy/compose.yaml)
+caddy_b64=$(base64 -w0 deploy/Caddyfile)
 deploy_b64=$(base64 -w0 deploy/deploy.sh)
-params=$(jq -n --arg c "$compose_b64" --arg d "$deploy_b64" '{
+params=$(jq -n --arg c "$compose_b64" --arg d "$deploy_b64" --arg f "$caddy_b64" '{
   commands: [
     "set -e",
     "mkdir -p /opt/skillpath",
     "echo \($c) | base64 -d > /opt/skillpath/compose.yaml",
+    "echo \($f) | base64 -d > /opt/skillpath/Caddyfile",
     "echo \($d) | base64 -d > /opt/skillpath/deploy.sh",
     "chmod +x /opt/skillpath/deploy.sh",
     "/opt/skillpath/deploy.sh"

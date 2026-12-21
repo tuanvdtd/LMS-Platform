@@ -12,6 +12,11 @@ flock 9
 
 echo "==> pull"
 docker compose pull --quiet
+if docker compose config --services | grep -qx caddy; then
+  CADDY_CONFIG_HASH=$(sha256sum Caddyfile origin/cert.pem | sha256sum | cut -d' ' -f1)
+  export CADDY_CONFIG_HASH
+  docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile
+fi
 
 echo "==> migrate"
 # Lỗi ở đây thì dừng trước `up`: container cũ vẫn chạy.

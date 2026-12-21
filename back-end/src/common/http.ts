@@ -1,5 +1,6 @@
+import { isIP } from 'node:net';
 import { HttpException } from '@nestjs/common';
-import type { Request } from 'express';
+import type { Request, RequestHandler } from 'express';
 
 export const tooManyRequests = () =>
   new HttpException({ statusCode: 429, code: 'RATE_LIMITED', message: 'Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút' }, 429);
@@ -10,9 +11,21 @@ export const conflict = (code: string, message: string) => new HttpException({ s
 // 403 có mã riêng để giao diện chọn câu báo.
 export const forbidden = (code: string, message: string) => new HttpException({ statusCode: 403, code, message }, 403);
 
-// Production chạy sau Cloudflare Tunnel: req.ip là địa chỉ của tunnel, mọi người dùng sẽ chung một ô giới hạn.
-// Cloudflare ghi IP thật của người gọi vào header này; môi trường dev không có header thì dùng req.ip.
+// Chỉ bật trong compose khi cổng 4000 bị giới hạn ở loopback và cả hai
+// đường vào (cloudflared, Caddy) đều xác thực nguồn Cloudflare.
+export function normalizeClientIp(behindCloudflare: boolean): RequestHandler {
+  return (req, _res, next) => {
+    const cf = req.headers['cf-connecting-ip'];
+    const ip = behindCloudflare && typeof cf === 'string' && isIP(cf)
+      ? cf
+      : req.socket.remoteAddress;
+    // Ghi đè cả khi client tự gửi header này. Better Auth chỉ đọc giá trị đã chuẩn hoá.
+    delete req.headers['x-real-ip'];
+    if (ip) req.headers['x-real-ip'] = ip;
+    next();
+  };
+}
+
 export function clientIp(req: Request): string {
-  const cf = req.headers['cf-connecting-ip'];
-  return (Array.isArray(cf) ? cf[0] : cf) || req.ip || 'unknown';
+  return req.get('x-real-ip') || req.ip || 'unknown';
 }

@@ -14,11 +14,28 @@ services:
     env_file: .env
     environment:
       PORT: '4000'
+      TRUST_CLOUDFLARE: 'true'
     # Chỉ bind loopback: cloudflared (host network) và deploy.sh gọi qua localhost; ngoài máy không vào được.
     ports:
       - 127.0.0.1:4000:4000
     mem_limit: 1200m
     restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    profiles: [caddy]
+    image: caddy:2.11.9-alpine
+    labels:
+      aolumi.caddy.config: "${CADDY_CONFIG_HASH:-}"
+    network_mode: host
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./origin/cert.pem:/etc/caddy/origin/cert.pem:ro
+      - ./origin/key.pem:/etc/caddy/origin/key.pem:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+    mem_limit: 128m
     logging: *logging
 
   cloudflared:

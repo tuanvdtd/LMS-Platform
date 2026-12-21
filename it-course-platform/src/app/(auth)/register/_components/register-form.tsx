@@ -14,6 +14,7 @@ import { SocialButtons } from '../../_components/social-buttons';
 import { CheckEmailScreen } from '../../_components/check-email-screen';
 import { Banner, Field, PasswordToggle } from '../../_components/form-parts';
 import { fallbackError, NETWORK, onboardingUrl, resendVerification } from '../../_components/auth-messages';
+import { useTurnstile, VERIFY_AGAIN } from '../../_components/use-turnstile';
 import { registerSchema, type RegisterInput, type RegisterValues } from './register-form.schema';
 
 const VERIFY_STEPS = ['Tạo tài khoản', 'Mở liên kết xác minh trong email (hiệu lực 24 giờ)', 'Đăng nhập và bắt đầu học'];
@@ -27,6 +28,7 @@ const FIELD_ERRORS: Record<string, { field: 'email' | 'password'; message: strin
 };
 
 export function RegisterForm({ redirect }: { redirect?: string }) {
+  const challenge = useTurnstile();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [showPw, setShowPw] = useState(false);
@@ -49,6 +51,7 @@ export function RegisterForm({ redirect }: { redirect?: string }) {
   });
 
   async function onSubmit(values: RegisterValues) {
+    if (!challenge.ready) return;
     setBanner(null);
     try {
       // Email đã tồn tại cũng trả 200 (requireEmailVerification → chống dò tài khoản)
@@ -57,16 +60,18 @@ export function RegisterForm({ redirect }: { redirect?: string }) {
         email: values.email,
         password: values.password,
         callbackURL: onboardingUrl(redirect),
-      });
+      }, challenge.options);
       if (!error) {
         setSentTo(values.email);
         return;
       }
       const fieldError = error.code ? FIELD_ERRORS[error.code] : undefined;
       if (fieldError) setError(fieldError.field, { message: fieldError.message });
-      else setBanner(fallbackError(error.status));
+      else setBanner(error.code === 'VERIFICATION_FAILED' ? VERIFY_AGAIN : fallbackError(error.status));
     } catch {
       setBanner(NETWORK);
+    } finally {
+      challenge.reset();
     }
   }
 
@@ -167,7 +172,8 @@ export function RegisterForm({ redirect }: { redirect?: string }) {
 
         {banner && <Banner>{banner}</Banner>}
 
-        <Btn variant="primary" size="lg" type="submit" isLoading={isSubmitting} className="w-full">
+        {challenge.widget}
+        <Btn variant="primary" size="lg" type="submit" disabled={!challenge.ready} isLoading={isSubmitting} className="w-full">
           Tạo tài khoản
         </Btn>
       </form>
