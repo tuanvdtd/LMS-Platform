@@ -13,6 +13,13 @@ import { imageInfo, imageProblem, isPdf, mp4Duration, mp4Size, videoSizeProblem 
 describe('isPdf', () => {
   it('nhận file bắt đầu bằng %PDF-', () => expect(isPdf(pdf)).toBe(true));
   it('chỉ cần 5 byte đầu', () => expect(isPdf(pdf.subarray(0, 5))).toBe(true));
+  it('nhận header lệch vài byte, như file có dòng trống đầu', () => {
+    expect(isPdf(Buffer.concat([Buffer.from('\n'), pdf]))).toBe(true);
+    expect(isPdf(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), pdf]))).toBe(true);
+  });
+  it('header nằm sau 1024 byte đầu → từ chối', () => {
+    expect(isPdf(Buffer.concat([Buffer.alloc(1024, 0x20), pdf]))).toBe(false);
+  });
   it('từ chối exe đổi đuôi, ảnh, buffer rỗng', () => {
     expect(isPdf(exe)).toBe(false);
     expect(isPdf(png(800, 450))).toBe(false);

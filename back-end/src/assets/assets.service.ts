@@ -9,7 +9,7 @@ import { type Bucket, StorageService } from '../infra/storage.service.js';
 import type { AvatarUploadInput, CreateUploadInput } from './assets.schemas.js';
 import { hlsPrefix } from '../hls/hls-job.js';
 import { HlsService } from '../hls/hls.service.js';
-import { IMAGE_EXT, isPdf, mp4Duration, type Mp4Size, mp4Size, videoSizeProblem } from './file-check.js';
+import { IMAGE_EXT, isPdf, mp4Duration, PDF_HEADER_SCAN, type Mp4Size, mp4Size, videoSizeProblem } from './file-check.js';
 import {
   STALE_UPLOAD_MS,
   UPLOADS_PER_HOUR,
@@ -219,7 +219,7 @@ export class AssetsService {
     const head = await this.storage.head('private', key);
     if (!head) return 'Chưa tải file lên';
     if (head.size !== size) return 'Kích thước file không khớp lúc khai báo';
-    const ok = isPdf(await this.storage.read('private', key, { offset: 0, length: 5 }));
+    const ok = isPdf(await this.storage.read('private', key, { offset: 0, length: Math.min(PDF_HEADER_SCAN, size) }));
     return ok ? null : 'File không phải PDF';
   }
 

@@ -16,9 +16,11 @@ export type ImageExt = (typeof IMAGE_EXT)[keyof typeof IMAGE_EXT];
 
 const EXTS: readonly string[] = Object.values(IMAGE_EXT);
 
-// Magic bytes: đổi đuôi .exe → .pdf vẫn bị chặn.
+// Magic bytes: đổi đuôi .exe → .pdf vẫn bị chặn. Một số công cụ xuất PDF để vài byte (xuống dòng, BOM)
+// trước header; trình đọc PDF dò header trong 1024 byte đầu nên ở đây cũng vậy.
+export const PDF_HEADER_SCAN = 1024;
 export function isPdf(buf: Uint8Array): boolean {
-  return Buffer.from(buf.subarray(0, 5)).toString('latin1') === '%PDF-';
+  return Buffer.from(buf.subarray(0, PDF_HEADER_SCAN)).includes('%PDF-', 0, 'latin1');
 }
 
 // Loại thật + kích thước từ header ảnh; loại khác, hỏng hoặc image-size ném lỗi → null.
