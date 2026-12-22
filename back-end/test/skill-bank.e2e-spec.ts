@@ -39,11 +39,11 @@ describe('Ngân hàng câu kỹ năng (e2e)', () => {
   let admin: TestUser;
   let mod: TestUser;
   let student: TestUser;
-  let q1: any; // câu easy do moderator tạo
-  let q2: any; // câu easy do admin tạo
+  let q1: any; // câu easy đầu tiên
+  let q2: any; // câu easy thứ hai
 
   const call = (method: Method, path: string, user?: TestUser, payload?: object) => {
-    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
+    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp());
     const withCookie = user ? r.set('Cookie', user.cookie) : r;
     return payload ? withCookie.send(payload) : withCookie;
   };
@@ -88,12 +88,15 @@ describe('Ngân hàng câu kỹ năng (e2e)', () => {
     await app?.close();
   });
 
-  it('học viên không vào được API ngân hàng câu', async () => {
-    await call('get', '/api/admin/skill-topics', student).expect(403);
+  it('học viên, moderator không vào được API ngân hàng câu', async () => {
+    for (const u of [student, mod]) {
+      await call('get', '/api/admin/skill-topics', u).expect(403);
+      await create(u, body('Câu lạ')).expect(403);
+    }
   }, SLOW);
 
-  it('moderator và admin tạo câu easy: R = 1050, chưa có lượt, đáp án đúng thứ tự', async () => {
-    const res = await create(mod, body('Câu 1')).expect(201);
+  it('admin tạo câu easy: R = 1050, chưa có lượt, đáp án đúng thứ tự', async () => {
+    const res = await create(admin, body('Câu 1')).expect(201);
     q1 = res.body;
     expect(q1).toMatchObject({ difficulty: 'easy', rating: 1050, answerCount: 0, correctCount: 0, archivedAt: null });
     expect(q1.options.map((o: { content: string }) => o.content)).toEqual(['Đáp án A', 'Đáp án B', 'Đáp án C']);
@@ -110,7 +113,7 @@ describe('Ngân hàng câu kỹ năng (e2e)', () => {
 
   it('PATCH đổi đề giữ độ khó thì giữ nguyên R và thống kê', async () => {
     await prisma.skillQuestion.update({ where: { id: q1.id }, data: { rating: 1100, answerCount: 5 } });
-    const res = await call('patch', `/api/admin/skill-questions/${q1.id}`, mod, body('Câu 1 sửa')).expect(200);
+    const res = await call('patch', `/api/admin/skill-questions/${q1.id}`, admin, body('Câu 1 sửa')).expect(200);
     expect(res.body).toMatchObject({ stem: 'Câu 1 sửa', rating: 1100, answerCount: 5 });
   }, SLOW);
 
@@ -153,7 +156,7 @@ describe('Ngân hàng câu kỹ năng (e2e)', () => {
     const before = (await call('get', '/api/admin/skill-topics', admin).expect(200)).body.find(
       (t: { id: string }) => t.id === topic.id,
     ).archived;
-    const res = await call('post', `/api/admin/skill-questions/${q2.id}/archive`, mod).expect(200);
+    const res = await call('post', `/api/admin/skill-questions/${q2.id}/archive`, admin).expect(200);
     expect(res.body.archivedAt).not.toBeNull();
     expect((await list()).questions.some((q: { id: string }) => q.id === q2.id)).toBe(false);
     expect((await list('?status=archived')).questions.map((q: { id: string }) => q.id)).toContain(q2.id);
@@ -162,7 +165,7 @@ describe('Ngân hàng câu kỹ năng (e2e)', () => {
     ).archived;
     expect(after).toBe(before + 1);
 
-    const back = await call('post', `/api/admin/skill-questions/${q2.id}/restore`, mod).expect(200);
+    const back = await call('post', `/api/admin/skill-questions/${q2.id}/restore`, admin).expect(200);
     expect(back.body.archivedAt).toBeNull();
     expect((await list()).questions.some((q: { id: string }) => q.id === q2.id)).toBe(true);
   }, SLOW);

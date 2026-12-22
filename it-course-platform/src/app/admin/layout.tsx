@@ -63,9 +63,9 @@ function ShellSkeleton() {
   );
 }
 
-const MODERATOR_PATHS = ['/admin/course-approvals', '/admin/reports', '/admin/skill-bank', '/admin/security'];
+const MODERATOR_PATHS = ['/admin/course-approvals', '/admin/reports', '/admin/security'];
 
-// Moderator chỉ dùng hàng đợi duyệt khoá, báo cáo vi phạm, ngân hàng câu kỹ năng và trang tài khoản của chính mình. Chỉ render sau khi có session (không chạy lúc prerender)
+// Moderator chỉ dùng hàng đợi duyệt khoá, báo cáo vi phạm và trang tài khoản của chính mình. Chỉ render sau khi có session (không chạy lúc prerender)
 // nên usePathname không cần Suspense; /admin điều hướng theo vai trò ở đây vì page không biết session.
 function RoleGate({ admin, user, children }: { admin: boolean; user: { email: string }; children: React.ReactNode }) {
   const pathname = usePathname();

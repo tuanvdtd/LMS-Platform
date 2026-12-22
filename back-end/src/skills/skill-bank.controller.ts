@@ -7,8 +7,7 @@ import {
 } from './skill-bank.schemas.js';
 import { SkillBankService } from './skill-bank.service.js';
 
-// Cả admin và moderator: đều là người của nền tảng, không chia theo danh mục.
-@Roles('admin', 'moderator')
+@Roles('admin')
 @Controller('admin')
 export class SkillBankController {
   constructor(private readonly bank: SkillBankService) {}

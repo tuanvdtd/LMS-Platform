@@ -45,7 +45,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     links: [
       { href: '/admin/users', label: 'Người dùng', icon: Users, adminOnly: true },
       { href: '/admin/orders', label: 'Đơn hàng', icon: Receipt, adminOnly: true, count: 'refunds' },
-      { href: '/admin/skill-bank', label: 'Ngân hàng kỹ năng', icon: Library },
+      { href: '/admin/skill-bank', label: 'Ngân hàng kỹ năng', icon: Library, adminOnly: true },
       { href: '/admin/payouts', label: 'Chi trả giảng viên', icon: Wallet, adminOnly: true, count: 'payouts' },
       { href: '/admin/moderators', label: 'Moderator', icon: ShieldUser, adminOnly: true },
       { href: '/admin/posts', label: 'Bài viết của tôi', icon: PenLine, adminOnly: true },

@@ -22,7 +22,7 @@ const questionNotFound = () =>
 const optionRows = (input: SkillQuestionInput) =>
   input.options.map((o, position) => ({ content: o.content, isCorrect: o.isCorrect, explanation: o.explanation ?? null, position }));
 
-// Ngân hàng câu kỹ năng cho staff (admin + moderator). Câu do nền tảng soạn → không có khâu duyệt.
+// Ngân hàng câu kỹ năng cho admin. Câu do nền tảng soạn → không có khâu duyệt.
 @Injectable()
 export class SkillBankService {
   constructor(private readonly prisma: PrismaService) {}
