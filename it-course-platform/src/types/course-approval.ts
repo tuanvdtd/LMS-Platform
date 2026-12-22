@@ -19,7 +19,7 @@ export interface AdminApprovalRow {
     thumbnailUrl: string | null;
     priceAmount: number;
     instructor: Person;
-    // Khoá gắn danh mục cấp 2; parent là cấp 1 (cấp moderator được gán).
+    // Khoá gắn danh mục cấp 2; cũng là cấp moderator được gán; parent là cấp 1.
     // null khi giảng viên bỏ chọn danh mục sau lần bị từ chối (dòng lịch sử vẫn hiện)
     category: { id: string; name: string; parent: { id: string; name: string } | null } | null;
   };

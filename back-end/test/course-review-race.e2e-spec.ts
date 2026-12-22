@@ -30,13 +30,13 @@ describe('Request chen nhau quanh việc duyệt khoá (e2e)', () => {
   let roots: { id: string; childId: string }[];
 
   const call = (method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, cookie: string) =>
-    request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp()).set('Cookie', cookie);
+    request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp()).set('Cookie', cookie);
   const makeUser = async (role: string): Promise<TestUser> => {
     const email = `e2e-${randomUUID()}@example.com`;
     emails.push(email);
     const ip = randomIp();
     const post = (path: string, body: object) =>
-      request(app.getHttpServer()).post(path).set('Origin', FE_URL).set('X-Forwarded-For', ip).send(body).expect(200);
+      request(app.getHttpServer()).post(path).set('Origin', FE_URL).set('CF-Connecting-IP', ip).send(body).expect(200);
     await post('/api/auth/sign-up/email', { name: `E2E ${role}`, email, password: PASSWORD });
     await prisma.user.update({ where: { email }, data: { emailVerified: true, role } });
     const res = await post('/api/auth/sign-in/email', { email, password: PASSWORD });
@@ -105,7 +105,7 @@ describe('Request chen nhau quanh việc duyệt khoá (e2e)', () => {
     });
     roots = rows.map((r) => ({ id: r.id, childId: r.children[0].id }));
     await prisma.moderatorProfile.create({ data: { userId: mod.id, contactEmail: 'mod@example.com' } });
-    await prisma.moderatorCategory.create({ data: { userId: mod.id, categoryId: roots[0].id } });
+    await prisma.moderatorCategory.create({ data: { userId: mod.id, categoryId: roots[0].childId } });
   }, 120_000);
 
   afterAll(async () => {
@@ -234,13 +234,13 @@ describe('Request chen nhau quanh việc duyệt khoá (e2e)', () => {
     const rs = await interleave(
       (tx) => tx.$queryRaw`SELECT 1 FROM moderator_categories WHERE "userId" = ${mod.id}::uuid FOR UPDATE`,
       () => [
-        call('put', path, admin.cookie).send({ categoryIds: [roots[1].id] }),
-        call('put', path, admin2.cookie).send({ categoryIds: [roots[2].id] }),
+        call('put', path, admin.cookie).send({ categoryIds: [roots[1].childId] }),
+        call('put', path, admin2.cookie).send({ categoryIds: [roots[2].childId] }),
       ],
     );
     expect(codes(rs)).toEqual([200, 200]);
     const left = await prisma.moderatorCategory.findMany({ where: { userId: mod.id }, select: { categoryId: true } });
     expect(left).toHaveLength(1);
-    expect([roots[1].id, roots[2].id]).toContain(left[0].categoryId);
+    expect([roots[1].childId, roots[2].childId]).toContain(left[0].categoryId);
   });
 });

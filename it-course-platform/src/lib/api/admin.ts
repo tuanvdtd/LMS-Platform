@@ -32,7 +32,7 @@ export const markPayoutPaid = ({ id, amount, bankBin, bankAccountNo }: PeriodPay
 export const reopenPayout = (id: string, reason: string) =>
   api.post<AdminPayoutDetail>(`/admin/payouts/${id}/reopen`, { reason }).then((r) => r.data);
 
-// Tài khoản moderator do admin quản lý; categories là danh mục cấp 1 được gán.
+// Tài khoản moderator do admin quản lý; categories là danh mục cấp 2 được gán.
 export type Moderator = {
   id: string;
   name: string;

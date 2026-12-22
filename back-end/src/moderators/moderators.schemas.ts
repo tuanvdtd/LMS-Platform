@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-// Id có tồn tại / là cấp 1 hay không kiểm ở service (400 INVALID_CATEGORY).
+// Id có tồn tại / là cấp 2 hay không kiểm ở service (400 INVALID_CATEGORY).
 const categoryIds = z
   .array(z.guid())
-  .max(20, 'Tối đa 20 danh mục')
+  .max(100, 'Tối đa 100 danh mục')
   .refine((ids) => new Set(ids).size === ids.length, 'Danh mục bị trùng');
 
 // Không phải tên miền có thật nên không trùng hộp thư của ai.

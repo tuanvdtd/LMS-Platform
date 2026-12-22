@@ -37,7 +37,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       // Nhóm đã nói "duyệt" → nhãn ngắn, vừa sidebar 256px kèm số đang chờ.
       { href: '/admin/course-approvals', label: 'Khoá học', icon: ClipboardCheck, count: 'courses' },
       { href: '/admin/instructor-applications', label: 'Giảng viên cao cấp', icon: BadgeCheck, adminOnly: true, count: 'applications' },
-      { href: '/admin/reports', label: 'Báo cáo vi phạm', icon: Flag, adminOnly: true, count: 'reports' },
+      { href: '/admin/reports', label: 'Báo cáo vi phạm', icon: Flag, count: 'reports' },
     ],
   },
   {
@@ -73,12 +73,10 @@ function usePendingCounts(admin: boolean) {
     if (admin) listApplications({ status: 'pending', page: 1 }).then(set('applications'), () => undefined);
     if (admin) listRefundRequests({ status: 'pending', page: 1 }).then(set('refunds'), () => undefined);
     if (admin) listPayouts({ status: 'pending' }).then(set('payouts'), () => undefined);
-    if (admin) {
-      listReports({ tab: 'open', type: 'course', page: 1 }).then(
-        (d) => set('reports')({ total: d.openCounts.course + d.openCounts.post }),
-        () => undefined,
-      );
-    }
+    listReports({ tab: 'open', type: 'course', page: 1 }).then(
+      (d) => set('reports')({ total: d.openCounts.course + d.openCounts.post }),
+      () => undefined,
+    );
     return () => {
       stale = true;
     };

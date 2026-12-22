@@ -347,7 +347,7 @@ export function contentRemovedMail(feUrl: string, a: { kind: 'course' | 'post'; 
       : `${t} không còn hiển thị ở trang Bài viết. Lý do:`,
     reason: a.reason,
     cta: course ? ['Chỉnh sửa và gửi duyệt lại', `${feUrl}/instructor/courses/${a.courseId}/manage/goals`] : ['Xem bài viết của tôi', `${feUrl}/posts`],
-    note: 'Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ đội ngũ hỗ trợ của Aolumi.',
+    note: 'Nếu bạn cho rằng đây là nhầm lẫn, vui lòng liên hệ <a href="mailto:support@aolumi.tech">support@aolumi.tech</a>.',
   });
 }
 

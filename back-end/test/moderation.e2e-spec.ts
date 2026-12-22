@@ -41,7 +41,7 @@ describe('Kiểm duyệt (e2e)', () => {
   const extraIds: string[] = [];
 
   const call = (method: 'get' | 'post' | 'put' | 'delete', path: string, cookie?: string) => {
-    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
+    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp());
     return cookie ? r.set('Cookie', cookie) : r;
   };
   const cookieOf = (res: Response) =>
@@ -126,11 +126,8 @@ describe('Kiểm duyệt (e2e)', () => {
   });
 
   describe('gỡ / đăng lại / bỏ qua', () => {
-    it('học viên/moderator gọi route admin → 403', async () => {
-      const moderator = await makeUser('student,moderator');
-      await call('post', `/api/admin/courses/${course.id}/remove`, student.cookie).send({ reason: 'x' }).expect(403);
-      await call('post', `/api/admin/courses/${course.id}/remove`, moderator.cookie).send({ reason: 'x' }).expect(403);
-    });
+    it('học viên gọi route admin → 403', () =>
+      call('post', `/api/admin/courses/${course.id}/remove`, student.cookie).send({ reason: 'x' }).expect(403));
 
     it('gỡ khoá: đóng báo cáo, khỏi catalog, học viên đã ghi danh vẫn vào học, có thông báo + mail + nhật ký', async () => {
       await prisma.enrollment.create({ data: { userId: learner.id, courseId: course.id } });
@@ -217,6 +214,81 @@ describe('Kiểm duyệt (e2e)', () => {
     it('chi tiết đối tượng không tồn tại → 404; type sai → 400', async () => {
       await call('get', `/api/admin/reports/course/${randomUUID()}`, admin.cookie).expect(404);
       await call('get', `/api/admin/reports/review/${randomUUID()}`, admin.cookie).expect(400);
+    });
+  });
+
+  describe('moderator xử lý báo cáo', () => {
+    let mod: TestUser;
+    let inScope: string;
+    let outScope: string;
+    let modPost: string;
+    const openIds = async (type: 'course' | 'post', cookie: string) => {
+      const ids: string[] = [];
+      for (let page = 1; ; page++) {
+        const { body } = await call('get', `/api/admin/reports?tab=open&type=${type}&page=${page}`, cookie).expect(200);
+        ids.push(...body.items.map((r: { targetId: string }) => r.targetId));
+        if (page * body.pageSize >= body.total) return { ids, count: body.openCounts[type] as number };
+      }
+    };
+
+    beforeAll(async () => {
+      mod = await makeUser('moderator');
+      // Hai danh mục cấp 2 của cùng một danh mục cấp 1.
+      const root = await prisma.category.findFirstOrThrow({
+        where: { parentId: null, children: { some: {} } },
+        select: { children: { take: 2, select: { id: true } } },
+      });
+      const [mine, sibling] = root.children.map((c) => c.id);
+      await prisma.moderatorCategory.create({ data: { userId: mod.id, categoryId: mine } });
+      const mk = async (categoryId: string) =>
+        (await prisma.course.create({
+          data: { instructorId: teacher.id, title: 'E2E phạm vi', slug: `e2e-mod-${randomUUID()}`, categoryId, status: 'published', publishedAt: new Date() },
+        })).id;
+      [inScope, outScope] = await Promise.all([mk(mine), mk(sibling)]);
+      modPost = (await prisma.post.create({
+        data: { authorId: teacher.id, title: 'E2E phạm vi', slug: `e2e-post-${randomUUID()}`, status: 'published', publishedAt: new Date() },
+      })).id;
+      extraIds.push(inScope, outScope, modPost);
+      await prisma.contentReport.createMany({
+        data: [
+          ...[inScope, outScope].map((targetId) => ({ reporterId: learner.id, targetType: 'course' as const, targetId, reason: 'spam' as const })),
+          { reporterId: learner.id, targetType: 'post' as const, targetId: modPost, reason: 'spam' as const },
+        ],
+      });
+    }, 120_000);
+
+    it('hàng đợi chỉ có khoá trong danh mục; admin vẫn thấy đủ', async () => {
+      const seen = await openIds('course', mod.cookie);
+      expect(seen.ids).toContain(inScope);
+      expect(seen.ids).not.toContain(outScope);
+      expect(seen.count).toBe(seen.ids.length);
+      expect((await openIds('course', admin.cookie)).ids).toEqual(expect.arrayContaining([inScope, outScope]));
+      expect((await openIds('post', mod.cookie)).ids).toContain(modPost);
+    });
+
+    it('khoá ngoài danh mục: xem, gỡ, bỏ qua đều 404 và không đổi gì', async () => {
+      await call('get', `/api/admin/reports/course/${outScope}`, mod.cookie).expect(404);
+      await call('post', `/api/admin/courses/${outScope}/remove`, mod.cookie).send({ reason: 'x' }).expect(404);
+      await call('post', `/api/admin/reports/course/${outScope}/dismiss`, mod.cookie).expect(404);
+      expect((await prisma.course.findUniqueOrThrow({ where: { id: outScope } })).status).toBe('published');
+      expect(await prisma.contentReport.count({ where: { targetId: outScope, status: 'open' } })).toBe(1);
+    });
+
+    it('khoá trong danh mục: bỏ qua, gỡ được; đăng lại → 403', async () => {
+      await call('get', `/api/admin/reports/course/${inScope}`, mod.cookie).expect(200);
+      await call('post', `/api/admin/reports/course/${inScope}/dismiss`, mod.cookie).expect(200);
+      await call('post', `/api/admin/courses/${inScope}/remove`, mod.cookie).send({ reason: 'Spam' }).expect(200);
+      const removed = await call('get', '/api/admin/reports?tab=removed&type=course', mod.cookie).expect(200);
+      expect(removed.body.items.map((r: { targetId: string }) => r.targetId)).toContain(inScope);
+      await call('post', `/api/admin/courses/${inScope}/restore`, mod.cookie).expect(403);
+      expect(await prisma.auditLog.count({ where: { targetId: inScope, actorId: mod.id } })).toBe(2);
+    });
+
+    it('bài viết: gỡ được; mở lại, khoá tác giả → 403', async () => {
+      await call('get', `/api/admin/reports/post/${modPost}`, mod.cookie).expect(200);
+      await call('post', `/api/admin/posts/${modPost}/remove`, mod.cookie).send({ reason: 'Spam' }).expect(200);
+      await call('post', `/api/admin/posts/${modPost}/restore`, mod.cookie).expect(403);
+      await call('post', `/api/admin/users/${teacher.id}/lock`, mod.cookie).send({ reason: 'x', duration: '7d' }).expect(403);
     });
   });
 

@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import type { Prisma } from '@prisma/client';
 import { AuditLogService } from '../admin/audit-log.service.js';
 import { isGuid } from '../common/zod.pipe.js';
+import { courseInScope, type ReviewScope } from '../course-approvals/review-scope.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { MailService } from '../mail/mail.service.js';
@@ -30,15 +31,15 @@ export class ModerationService {
     private readonly notifications: NotificationsGateway,
   ) {}
 
-  async removeCourse(id: string, reason: string, actorId: string) {
+  async removeCourse(id: string, reason: string, actorId: string, scope: ReviewScope) {
     if (!isGuid(id)) throw notFound();
     const now = new Date();
     const r = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.course.updateMany({
-        where: { id, status: 'published' },
+        where: { ...courseInScope(scope), id, status: 'published' },
         data: { status: 'unpublished', removedReason: reason, removedAt: now, updatedAt: now },
       });
-      const c = await tx.course.findUnique({ where: { id }, select: { title: true, instructorId: true, instructor: { select: { email: true } } } });
+      const c = await tx.course.findFirst({ where: { ...courseInScope(scope), id }, select: { title: true, instructorId: true, instructor: { select: { email: true } } } });
       if (!c) throw notFound();
       if (count === 0) throw wrongState('Chỉ gỡ được khoá đang bán');
       const resolved = await this.resolveReports(tx, 'course', id, actorId, now);
@@ -101,8 +102,9 @@ export class ModerationService {
     return { id, status: 'draft' as const };
   }
 
-  async dismiss(type: ModerationTarget, targetId: string, actorId: string) {
+  async dismiss(type: ModerationTarget, targetId: string, actorId: string, scope: ReviewScope) {
     if (!isGuid(targetId)) throw notFound();
+    if (type === 'course' && scope && !(await this.prisma.course.findFirst({ where: { ...courseInScope(scope), id: targetId }, select: { id: true } }))) throw notFound();
     const { count } = await this.prisma.contentReport.updateMany({
       where: { targetType: type, targetId, status: 'open' },
       data: { status: 'dismissed', handledById: actorId, handledAt: new Date(), actionTaken: 'dismissed' },

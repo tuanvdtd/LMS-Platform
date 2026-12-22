@@ -9,16 +9,16 @@ import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 import { apiMessage } from '@/lib/api/checkout';
 import { adminRemovePost } from '@/lib/api/my-posts';
-import { isAdmin } from '@/lib/instructor-role';
+import { isStaff } from '@/lib/instructor-role';
 import { POST_REMOVE_PRESETS } from '@/types/report';
 
-// Nút "Gỡ bài" trên trang đọc, chỉ admin thấy. Tác giả thấy lý do ở "Bài viết của tôi" và không tự xuất bản lại được.
+// Nút "Gỡ bài" trên trang đọc, chỉ admin và moderator thấy. Tác giả thấy lý do ở "Bài viết của tôi" và không tự xuất bản lại được.
 export function AdminPostActions({ postId }: { postId: string }) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!isAdmin(session?.user)) return null;
+  if (!isStaff(session?.user)) return null;
 
   async function remove(reason: string) {
     setBusy(true);

@@ -16,11 +16,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
@@ -36,6 +34,7 @@ import {
 import { apiMessage } from '@/lib/api/checkout';
 import { fold } from '@/lib/search-highlight';
 import type { CategoryNode } from '@/types';
+import { AssignedCategories, CategoryFieldset } from './category-fieldset';
 
 const INVALID_CATEGORY = 'Danh mục không hợp lệ, vui lòng tải lại trang và chọn lại';
 const STAFF_DOMAIN = '@staff.aolumi';
@@ -154,17 +153,7 @@ export function ModeratorsView({ categories }: { categories: CategoryNode[] }) {
                   </TableCell>
                   <TableCell className="whitespace-normal">
                     <div className="flex items-center gap-1">
-                      {m.categories.length === 0 ? (
-                        <span className="text-muted-foreground">Chưa gán</span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1">
-                          {m.categories.map((c) => (
-                            <Badge key={c.id} variant="outline">
-                              {c.name}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
+                      <AssignedCategories categories={categories} assigned={m.categories} />
                       <Button
                         size="icon-sm"
                         variant="ghost"
@@ -356,97 +345,79 @@ function ModeratorDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
-      <DialogContent>
-        <form onSubmit={save} className="flex flex-col gap-4">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[minmax(0,1fr)] sm:max-w-3xl">
+        <form onSubmit={save} className="flex min-h-0 flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{isNew ? 'Thêm moderator' : 'Sửa danh mục'}</DialogTitle>
-            {!isNew && <DialogDescription>Chọn các danh mục {target.name} được duyệt.</DialogDescription>}
+            {!isNew && <DialogDescription>Chọn các danh mục mà {target.name} được duyệt khoá học và xử lý báo cáo.</DialogDescription>}
           </DialogHeader>
 
-          {isNew && (
-            <>
-              <Field data-invalid={!!errors.name}>
-                <FieldLabel htmlFor="mod-name">Tên</FieldLabel>
-                <Input
-                  id="mod-name"
-                  required
-                  maxLength={100}
-                  value={name}
-                  aria-invalid={!!errors.name}
-                  aria-describedby={errors.name ? 'mod-name-error' : undefined}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    clearError('name');
-                    if (typedUsername === null) clearError('username');
-                  }}
-                />
-                <FieldError id="mod-name-error">{errors.name}</FieldError>
-              </Field>
-              <Field data-invalid={!!errors.username}>
-                <FieldLabel htmlFor="mod-username">Tên đăng nhập</FieldLabel>
-                <div className="flex overflow-hidden rounded-md border border-input bg-muted transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20">
+          <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-1">
+            {isNew && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field data-invalid={!!errors.name}>
+                  <FieldLabel htmlFor="mod-name">Tên</FieldLabel>
                   <Input
-                    id="mod-username"
+                    id="mod-name"
                     required
-                    maxLength={30}
-                    autoCapitalize="none"
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="h-8.5 rounded-none border-0 focus-visible:ring-0 aria-invalid:ring-0"
-                    value={username}
-                    aria-invalid={!!errors.username}
-                    aria-describedby={errors.username ? 'mod-username-suffix mod-username-error' : 'mod-username-suffix'}
+                    maxLength={100}
+                    value={name}
+                    aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? 'mod-name-error' : undefined}
                     onChange={(e) => {
-                      setTypedUsername(e.target.value.toLowerCase());
-                      clearError('username');
+                      setName(e.target.value);
+                      clearError('name');
+                      if (typedUsername === null) clearError('username');
                     }}
                   />
-                  <span id="mod-username-suffix" className="flex shrink-0 items-center border-l px-3 text-sm text-muted-foreground">
-                    {STAFF_DOMAIN}
-                  </span>
-                </div>
-                <FieldError id="mod-username-error">{errors.username}</FieldError>
-              </Field>
-              <Field data-invalid={!!errors.contactEmail}>
-                <FieldLabel htmlFor="mod-contact">Email liên hệ</FieldLabel>
-                <Input
-                  id="mod-contact"
-                  type="email"
-                  required
-                  value={contactEmail}
-                  aria-invalid={!!errors.contactEmail}
-                  aria-describedby={errors.contactEmail ? 'mod-contact-error' : undefined}
-                  onChange={(e) => {
-                    setContactEmail(e.target.value);
-                    clearError('contactEmail');
-                  }}
-                />
-                <FieldError id="mod-contact-error">{errors.contactEmail}</FieldError>
-              </Field>
-            </>
-          )}
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">Danh mục cấp 1</legend>
-            {categories.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Không thể tải danh mục</p>
-            ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {categories.map((c) => (
-                  <div key={c.id} className="flex items-center gap-2">
-                    <Checkbox
-                      id={`mod-cat-${c.id}`}
-                      checked={selected.includes(c.id)}
-                      onCheckedChange={(v) => setSelected((s) => (v === true ? [...s, c.id] : s.filter((id) => id !== c.id)))}
+                  <FieldError id="mod-name-error">{errors.name}</FieldError>
+                </Field>
+                <Field data-invalid={!!errors.username}>
+                  <FieldLabel htmlFor="mod-username">Tên đăng nhập</FieldLabel>
+                  <div className="flex overflow-hidden rounded-md border border-input bg-muted transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20">
+                    <Input
+                      id="mod-username"
+                      required
+                      maxLength={30}
+                      autoCapitalize="none"
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="h-8.5 rounded-none border-0 focus-visible:ring-0 aria-invalid:ring-0"
+                      value={username}
+                      aria-invalid={!!errors.username}
+                      aria-describedby={errors.username ? 'mod-username-suffix mod-username-error' : 'mod-username-suffix'}
+                      onChange={(e) => {
+                        setTypedUsername(e.target.value.toLowerCase());
+                        clearError('username');
+                      }}
                     />
-                    <Label htmlFor={`mod-cat-${c.id}`} className="font-normal">
-                      {c.name}
-                    </Label>
+                    <span id="mod-username-suffix" className="flex shrink-0 items-center border-l px-3 text-sm text-muted-foreground">
+                      {STAFF_DOMAIN}
+                    </span>
                   </div>
-                ))}
+                  <FieldError id="mod-username-error">{errors.username}</FieldError>
+                </Field>
+                <Field data-invalid={!!errors.contactEmail}>
+                  <FieldLabel htmlFor="mod-contact">Email liên hệ</FieldLabel>
+                  <Input
+                    id="mod-contact"
+                    type="email"
+                    required
+                    value={contactEmail}
+                    aria-invalid={!!errors.contactEmail}
+                    aria-describedby={errors.contactEmail ? 'mod-contact-error' : undefined}
+                    onChange={(e) => {
+                      setContactEmail(e.target.value);
+                      clearError('contactEmail');
+                    }}
+                  />
+                  <FieldError id="mod-contact-error">{errors.contactEmail}</FieldError>
+                </Field>
               </div>
             )}
-          </fieldset>
+
+            <CategoryFieldset categories={categories} selected={selected} onChange={setSelected} />
+          </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" disabled={saving} onClick={onClose}>

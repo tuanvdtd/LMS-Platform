@@ -18,7 +18,7 @@ const randomIp = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 25
 const randomEmail = () => `e2e-${randomUUID()}@example.com`;
 
 type TestUser = { id: string; cookie: string };
-type Root = { id: string; childId: string };
+type Root = { id: string; childId: string; siblingId: string };
 
 describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
   let app: INestApplication<App>;
@@ -37,6 +37,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
   let rootB: Root;
   let approvalA: string; // khoá thuộc danh mục A
   let approvalB: string; // khoá thuộc danh mục B
+  let approvalSibling: string; // cùng danh mục cấp 1 với A, khác cấp 2
   const username = `e2e-${randomUUID().slice(0, 8)}`;
   const modEmail = `${username}@staff.aolumi`;
   let contactEmail: string; // trùng email tài khoản học viên đang có
@@ -44,7 +45,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
   let mod: string; // cookie moderator
 
   const call = (method: 'get' | 'post' | 'put' | 'delete', path: string, cookie?: string) => {
-    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
+    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp());
     return cookie ? r.set('Cookie', cookie) : r;
   };
   const cookieOf = (res: Response) =>
@@ -101,10 +102,10 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
       where: { parentId: null, children: { some: {} } },
       orderBy: { position: 'asc' },
       take: 2,
-      select: { id: true, children: { take: 1, select: { id: true } } },
+      select: { id: true, children: { take: 2, select: { id: true } } },
     });
-    [rootA, rootB] = roots.map((r) => ({ id: r.id, childId: r.children[0].id }));
-    [approvalA, approvalB] = await Promise.all([pendingCourse(rootA.childId), pendingCourse(rootB.childId)]);
+    [rootA, rootB] = roots.map((r) => ({ id: r.id, childId: r.children[0].id, siblingId: r.children[1].id }));
+    [approvalA, approvalB, approvalSibling] = await Promise.all([pendingCourse(rootA.childId), pendingCourse(rootB.childId), pendingCourse(rootA.siblingId)]);
   }, 120_000);
 
   // Dọn: courses (cascade approvals) → users (cascade moderator_categories).
@@ -117,12 +118,12 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
   }, 120_000);
 
   describe('admin tạo moderator', () => {
-    const body = () => ({ name: 'Kiểm duyệt A', username, contactEmail, categoryIds: [rootA.id] });
+    const body = () => ({ name: 'Kiểm duyệt A', username, contactEmail, categoryIds: [rootA.childId] });
 
     it('học viên gọi → 403', () => call('post', '/api/admin/moderators', student.cookie).send(body()).expect(403));
 
-    it('danh mục cấp 2 hoặc không tồn tại → 400 INVALID_CATEGORY', async () => {
-      for (const id of [rootA.childId, randomUUID()]) {
+    it('danh mục cấp 1 hoặc không tồn tại → 400 INVALID_CATEGORY', async () => {
+      for (const id of [rootA.id, randomUUID()]) {
         const res = await call('post', '/api/admin/moderators', admin.cookie)
           .send({ ...body(), categoryIds: [id] })
           .expect(400);
@@ -132,7 +133,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
 
     it('danh mục trùng → 400 theo trường', async () => {
       const res = await call('post', '/api/admin/moderators', admin.cookie)
-        .send({ ...body(), categoryIds: [rootA.id, rootA.id] })
+        .send({ ...body(), categoryIds: [rootA.childId, rootA.childId] })
         .expect(400);
       expect(res.body.errors[0].path).toEqual(['categoryIds']);
     });
@@ -147,7 +148,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
         email: modEmail,
         contactEmail,
         status: 'active',
-        categories: [{ id: rootA.id, name: expect.any(String) }],
+        categories: [{ id: rootA.childId, name: expect.any(String) }],
         reviewedCount: 0,
       });
       await inviteUrl(contactEmail);
@@ -213,7 +214,7 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
     it('list chỉ có khoá thuộc danh mục gán, kèm danh mục', async () => {
       const res = await call('get', '/api/admin/course-approvals?status=pending', mod).expect(200);
       expect(res.body.total).toBeGreaterThanOrEqual(1);
-      for (const item of res.body.items) expect(item.course.category.parent.id).toBe(rootA.id);
+      for (const item of res.body.items) expect(item.course.category.id).toBe(rootA.childId);
     });
 
     it('nhận duyệt: ngoài danh mục → 404; nhận rồi thì admin thấy và không nhận chồng được; quá 24 giờ thì nhận lại được', async () => {
@@ -236,6 +237,9 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
       expect((await prisma.courseApproval.findUniqueOrThrow({ where: { id: approvalA } })).claimedById).toBeNull();
     });
 
+    it('khoá cùng danh mục cấp 1 nhưng khác cấp 2 → 404', () =>
+      call('get', `/api/admin/course-approvals/${approvalSibling}`, mod).expect(404));
+
     it('detail / duyệt khoá ngoài danh mục → 404', async () => {
       await call('get', `/api/admin/course-approvals/${approvalB}`, mod).expect(404);
       await call('post', `/api/admin/course-approvals/${approvalB}/approve`, mod).expect(404);
@@ -254,9 +258,9 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
 
     it('sửa danh mục → thay toàn bộ tập, có hiệu lực ngay', async () => {
       const res = await call('put', `/api/admin/moderators/${modId}/categories`, admin.cookie)
-        .send({ categoryIds: [rootB.id] })
+        .send({ categoryIds: [rootB.childId] })
         .expect(200);
-      expect(res.body).toMatchObject({ categories: [{ id: rootB.id }], reviewedCount: 1 });
+      expect(res.body).toMatchObject({ categories: [{ id: rootB.childId }], reviewedCount: 1 });
       await call('get', `/api/admin/course-approvals/${approvalB}`, mod).expect(200);
       await call('get', `/api/admin/course-approvals/${approvalA}`, mod).expect(404);
     });
@@ -265,11 +269,11 @@ describe('Moderator & hàng đợi duyệt theo danh mục (e2e)', () => {
       const path = `/api/admin/moderators/${modId}/categories`;
       const claimedBy = async () => (await prisma.courseApproval.findUniqueOrThrow({ where: { id: approvalB } })).claimedById;
       await call('post', `/api/admin/course-approvals/${approvalB}/claim`, mod).expect(200);
-      await call('put', path, admin.cookie).send({ categoryIds: [rootA.id, rootB.id] }).expect(200);
+      await call('put', path, admin.cookie).send({ categoryIds: [rootA.childId, rootB.childId] }).expect(200);
       expect(await claimedBy()).toBe(modId);
-      await call('put', path, admin.cookie).send({ categoryIds: [rootA.id] }).expect(200);
+      await call('put', path, admin.cookie).send({ categoryIds: [rootA.childId] }).expect(200);
       expect(await claimedBy()).toBeNull();
-      await call('put', path, admin.cookie).send({ categoryIds: [rootB.id] }).expect(200);
+      await call('put', path, admin.cookie).send({ categoryIds: [rootB.childId] }).expect(200);
     });
 
     it('id không phải moderator → 404', () =>

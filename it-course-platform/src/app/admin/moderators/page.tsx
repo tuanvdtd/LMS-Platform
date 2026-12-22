@@ -4,7 +4,7 @@ import { ModeratorsView } from './_components/moderators-view';
 
 export const metadata: Metadata = { title: 'Moderator | Aolumi Admin' };
 
-// Danh mục cấp 1 lấy từ cây có cache sẵn ở server, không gọi thêm API từ client.
+// Danh mục lấy từ cây có cache sẵn ở server, không gọi thêm API từ client.
 export default async function AdminModeratorsPage() {
   return <ModeratorsView categories={await getCategoryTree()} />;
 }

@@ -34,7 +34,7 @@ describe('Định giá, gửi duyệt & duyệt khoá (e2e)', () => {
   let otherAsset: string; // asset của khoá khác
 
   const call = (method: 'get' | 'post' | 'put' | 'patch', path: string, cookie?: string) => {
-    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
+    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp());
     return cookie ? r.set('Cookie', cookie) : r;
   };
   const cookieOf = (res: Response) =>
@@ -287,11 +287,11 @@ describe('Định giá, gửi duyệt & duyệt khoá (e2e)', () => {
       it('moderator chỉ xem được bài thuộc danh mục được gán', async () => {
         const mod = await makeUser('moderator');
         await call('get', path(mine), mod.cookie).expect(404);
-        const { category } = await prisma.course.findUniqueOrThrow({
+        const { categoryId } = await prisma.course.findUniqueOrThrow({
           where: { id: ready.courseId },
-          select: { category: { select: { parentId: true } } },
+          select: { categoryId: true },
         });
-        await prisma.moderatorCategory.create({ data: { userId: mod.id, categoryId: category!.parentId! } });
+        await prisma.moderatorCategory.create({ data: { userId: mod.id, categoryId: categoryId! } });
         await call('get', path(mine), mod.cookie).expect(200);
       });
     });

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import axios from 'axios';
 import { ChevronLeft, Eye, Loader2, PenLine } from 'lucide-react';
 import { toast } from 'sonner';
+import { SUPPORT_EMAIL } from '@/app/(student)/_components/legal-page';
 import { CoverSlot, Panel, PublishChecklist, RelatedCourseSelect, TopicPicker, type CheckItem, type Topic } from '@/components/post-editor/post-fields';
 import { PostEditor } from '@/components/post-editor/post-editor';
 import { useAutosave, type SaveState } from '@/components/post-editor/use-autosave';
@@ -190,7 +191,14 @@ function Editor({ initial }: { initial: MyPost }) {
             <Alert variant="destructive">
               <AlertTitle>Bài đã bị quản trị viên gỡ</AlertTitle>
               <AlertDescription>
-                {initial.removedReason ? `Lý do: ${initial.removedReason}. ` : ''}Bạn có thể chỉnh sửa nội dung nhưng không thể tự xuất bản lại.
+                {initial.removedReason && <p className="whitespace-pre-line">Lý do: {initial.removedReason}</p>}
+                <p>
+                  Bạn có thể chỉnh sửa nội dung nhưng không thể tự xuất bản lại. Để yêu cầu mở lại bài viết, vui lòng liên hệ{' '}
+                  <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium underline underline-offset-4">
+                    {SUPPORT_EMAIL}
+                  </a>
+                  .
+                </p>
               </AlertDescription>
             </Alert>
           )}

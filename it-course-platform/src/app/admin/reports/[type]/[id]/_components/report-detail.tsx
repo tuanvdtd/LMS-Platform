@@ -13,6 +13,8 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { adminRemoveCourse, adminRestoreCourse, dismissReports, getReportTarget } from '@/lib/api/reports';
 import { apiMessage } from '@/lib/api/checkout';
 import { adminRemovePost, adminRestorePost } from '@/lib/api/my-posts';
+import { authClient } from '@/lib/auth-client';
+import { isAdmin } from '@/lib/instructor-role';
 import { fullTime, timeAgo } from '@/lib/time-ago';
 import { COURSE_REMOVE_PRESETS, POST_REMOVE_PRESETS, REPORT_HISTORY_LABEL, REPORT_REASON_LABEL, REPORT_TARGET_LABEL, type ReportTarget, type ReportTargetDetail } from '@/types/report';
 import type { CourseStatus } from '@/types/instructor-course';
@@ -24,6 +26,7 @@ const POST_STATUS_LABEL: Record<string, string> = { draft: 'Bản nháp', publis
 const BACK = '/admin/reports';
 
 export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
+  const admin = isAdmin(authClient.useSession().data?.user);
   const [detail, setDetail] = useState<ReportTargetDetail | null>(null);
   const [loadError, setLoadError] = useState<'notFound' | 'failed' | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -79,7 +82,7 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
   const { target, reports, history } = detail;
   const isCourse = type === 'course';
   const removed = isCourse ? target.removedAt !== null : target.status === 'removed';
-  const canRestore = isCourse ? target.removedAt !== null && target.status === 'unpublished' : target.status === 'removed';
+  const canRestore = admin && (isCourse ? target.removedAt !== null && target.status === 'unpublished' : target.status === 'removed');
   const visible = target.status === 'published';
   const author = target.author;
   const removedCount = author?.record ? author.record.removed.course + author.record.removed.post : 0;
@@ -177,7 +180,7 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
           {author && (
             <div className="flex flex-col gap-1 border-t pt-4 text-sm">
               <p className="text-xs font-medium text-muted-foreground">Tác giả</p>
-              {author.staff ? (
+              {author.staff || !admin ? (
                 <span className="font-medium">{author.name}</span>
               ) : (
                 <Link href={`/admin/users/${author.id}`} className="w-fit font-medium hover:text-primary hover:underline">
@@ -207,7 +210,7 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
 
           {author?.record && (
             <div className="border-t pt-4">
-              <AuthorRecord userId={author.id} record={author.record} />
+              <AuthorRecord userId={author.id} record={author.record} showRemovals={admin} />
             </div>
           )}
 
@@ -245,7 +248,7 @@ export function ReportDetail({ type, id }: { type: ReportTarget; id: string }) {
                 Bỏ qua báo cáo
               </Button>
             )}
-            {author && !author.staff && !author.locked && (
+            {admin && author && !author.staff && !author.locked && (
               <>
                 <Button
                   variant="outline"

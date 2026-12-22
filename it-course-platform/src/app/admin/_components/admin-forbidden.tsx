@@ -30,7 +30,7 @@ export function ModeratorForbidden({ user }: { user: { email: string } }) {
       }
       footnote={<AccountLine email={user.email} />}
     >
-      Tài khoản kiểm duyệt có quyền truy cập hàng đợi duyệt khoá học, ngân hàng kỹ năng và trang tài khoản của tôi.
+      Tài khoản kiểm duyệt có quyền truy cập hàng đợi duyệt khoá học, báo cáo vi phạm, ngân hàng kỹ năng và trang tài khoản của tôi.
     </ErrorScreen>
   );
 }

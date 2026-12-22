@@ -85,5 +85,6 @@ describe('mail templates', () => {
     const p = contentRemovedMail(FE, { kind: 'post', title: 'B', reason: 'Spam' });
     expect(p.subject).toBe('Bài viết "B" đã bị gỡ khỏi Aolumi');
     expect(p.html).toContain(`${FE}/posts`);
+    expect(p.html).toContain('mailto:support@aolumi.tech');
   });
 });

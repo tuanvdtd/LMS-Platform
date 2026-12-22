@@ -61,7 +61,7 @@ export function RemovalsStatus({ error, empty, onRetry, onFirst }: { error: bool
   return null;
 }
 
-export function AuthorRecord({ userId, record, showTitle = true }: { userId: string; record: Rec; showTitle?: boolean }) {
+export function AuthorRecord({ userId, record, showTitle = true, showRemovals = true }: { userId: string; record: Rec; showTitle?: boolean; showRemovals?: boolean }) {
   const removedTotal = record.removed.course + record.removed.post;
   const clean = removedTotal === 0 && record.reports.total === 0 && record.locks.count === 0;
   const { reports, locks, removed } = record;
@@ -85,7 +85,7 @@ export function AuthorRecord({ userId, record, showTitle = true }: { userId: str
           />
         </dl>
       )}
-      {removedTotal > 0 && <RemovedList userId={userId} />}
+      {showRemovals && removedTotal > 0 && <RemovedList userId={userId} />}
     </div>
   );
 }

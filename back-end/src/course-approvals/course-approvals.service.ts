@@ -16,6 +16,7 @@ import { StorageService } from '../infra/storage.service.js';
 import { QUIZ_SELECT, toDetail } from '../quiz/quiz.service.js';
 import type { ApprovalsQuery } from './course-approvals.schemas.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { courseInScope, type ReviewScope, reviewScopeOf } from './review-scope.js';
 import {
   COURSE_SELECT,
   courseLocked,
@@ -51,10 +52,7 @@ function withClaim<T extends Claimable>({ claimedAt, claimedBy, ...row }: T) {
 
 const CATEGORY = { select: { id: true, name: true, parent: { select: { id: true, name: true } } } } as const;
 
-// null = admin, thấy tất cả. Mảng = id danh mục cấp 1 của moderator (khoá luôn gắn danh mục
-// cấp 2 nên so parentId). Mảng rỗng → `in: []` → không thấy gì.
-export type ReviewScope = string[] | null;
-const inScope = (scope: ReviewScope) => (scope ? { course: { category: { parentId: { in: scope } } } } : {});
+const inScope = (scope: ReviewScope) => (scope ? { course: courseInScope(scope) } : {});
 
 const alreadyReviewed = () =>
   new ConflictException({ statusCode: 409, code: 'ALREADY_REVIEWED', message: 'Yêu cầu này đã được xử lý' });
@@ -110,11 +108,8 @@ export class CourseApprovalsService {
     return this.courses.detail(courseId, userId);
   }
 
-  // User vừa admin vừa moderator → coi là admin.
-  async scopeOf(user: { id: string; role?: string | null }): Promise<ReviewScope> {
-    if (user.role?.split(',').includes('admin')) return null;
-    const rows = await this.prisma.moderatorCategory.findMany({ where: { userId: user.id }, select: { categoryId: true } });
-    return rows.map((r) => r.categoryId);
+  scopeOf(user: { id: string; role?: string | null }): Promise<ReviewScope> {
+    return reviewScopeOf(this.prisma, user);
   }
 
   // Pending: cũ nhất trước (xử lý theo thứ tự gửi); đã xử lý: vừa xử lý trước (FE hiện cột "Duyệt/Từ chối lúc").

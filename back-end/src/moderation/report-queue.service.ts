@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { ReportReason } from '@prisma/client';
+import { Prisma, type ReportReason } from '@prisma/client';
 import { AuditLogService } from '../admin/audit-log.service.js';
 import { lockState } from '../admin/user-rules.js';
 import { isStaff } from '../auth/auth.js';
 import { isGuid } from '../common/zod.pipe.js';
+import { courseInScope, type ReviewScope } from '../course-approvals/review-scope.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { authorRecord, removalsPage } from './author-record.js';
 import { REPORTS_PAGE_SIZE, type ModerationTarget, type ReportsQuery } from './moderation.schemas.js';
@@ -12,6 +13,9 @@ import { topReason } from './report-rules.js';
 type Summary = { title: string; slug: string | null; status: string; author: { id: string; name: string } | null; removedReason: string | null; removedAt: Date | null };
 const notFound = () => new NotFoundException({ statusCode: 404, code: 'TARGET_NOT_FOUND', message: 'Không tìm thấy nội dung' });
 const AUTHOR = { select: { id: true, name: true } } as const;
+// Bài viết không có danh mục nên moderator nào cũng thấy.
+const reportsInScope = (scope: ReviewScope) =>
+  scope ? Prisma.sql`AND ("targetType" <> 'course' OR "targetId" IN (SELECT id FROM courses WHERE "categoryId" = ANY(${scope}::uuid[])))` : Prisma.empty;
 
 @Injectable()
 export class ReportQueueService {
@@ -20,29 +24,30 @@ export class ReportQueueService {
     private readonly audit: AuditLogService,
   ) {}
 
-  async openCounts() {
+  private async openCounts(filter: Prisma.Sql) {
     const rows = await this.prisma.$queryRaw<{ type: ModerationTarget; n: number }[]>`
       SELECT "targetType"::text AS type, COUNT(DISTINCT "targetId")::int AS n
-      FROM content_reports WHERE status = 'open' AND "targetType" IN ('course', 'post') GROUP BY "targetType"`;
+      FROM content_reports WHERE status = 'open' AND "targetType" IN ('course', 'post') ${filter} GROUP BY "targetType"`;
     const out = { course: 0, post: 0 };
     for (const r of rows) out[r.type] = r.n;
     return out;
   }
 
-  async list(q: ReportsQuery) {
+  async list(q: ReportsQuery, scope: ReviewScope) {
     const skip = (q.page - 1) * REPORTS_PAGE_SIZE;
-    const openCounts = await this.openCounts();
-    const page = q.tab === 'open' ? await this.openPage(q.type, skip, openCounts[q.type]) : await this.removedPage(q.type, skip);
+    const filter = reportsInScope(scope);
+    const openCounts = await this.openCounts(filter);
+    const page = q.tab === 'open' ? await this.openPage(q.type, skip, openCounts[q.type], filter) : await this.removedPage(q.type, skip, scope);
     return { ...page, page: q.page, pageSize: REPORTS_PAGE_SIZE, openCounts };
   }
 
-  private async openPage(type: ModerationTarget, skip: number, total: number) {
+  private async openPage(type: ModerationTarget, skip: number, total: number, filter: Prisma.Sql) {
     const where = { status: 'open' as const, targetType: type };
     // Nội dung có báo cáo "có hại" lên đầu, sau đó mới xếp theo số báo cáo và lần gần nhất.
     const groups = await this.prisma.$queryRaw<{ targetId: string; n: number; lastAt: Date }[]>`
       SELECT "targetId", COUNT(*)::int AS n, MAX("createdAt") AS "lastAt"
       FROM content_reports
-      WHERE status = 'open' AND "targetType" = ${type}::"ReportTargetType"
+      WHERE status = 'open' AND "targetType" = ${type}::"ReportTargetType" ${filter}
       GROUP BY "targetId"
       ORDER BY bool_or(reason = 'harmful') DESC, n DESC, "lastAt" DESC, "targetId"
       OFFSET ${skip} LIMIT ${REPORTS_PAGE_SIZE}`;
@@ -61,10 +66,10 @@ export class ReportQueueService {
     return { items, total };
   }
 
-  private async removedPage(type: ModerationTarget, skip: number) {
+  private async removedPage(type: ModerationTarget, skip: number, scope: ReviewScope) {
     const args = { orderBy: { removedAt: { sort: 'desc' as const, nulls: 'last' as const } }, skip, take: REPORTS_PAGE_SIZE };
     if (type === 'course') {
-      const where = { status: 'unpublished' as const, removedAt: { not: null } };
+      const where = { ...courseInScope(scope), status: 'unpublished' as const, removedAt: { not: null } };
       const [rows, total] = await Promise.all([
         this.prisma.course.findMany({ where, ...args, select: { id: true, title: true, slug: true, status: true, removedReason: true, removedAt: true, instructor: AUTHOR } }),
         this.prisma.course.count({ where }),
@@ -98,13 +103,13 @@ export class ReportQueueService {
     return removalsPage(this.prisma, userId, page);
   }
 
-  async detail(type: ModerationTarget, id: string) {
+  async detail(type: ModerationTarget, id: string, scope: ReviewScope) {
     if (!isGuid(id)) throw notFound();
     const AUTHOR_FULL = { select: { id: true, name: true, email: true, role: true, createdAt: true, banned: true, banReason: true, banExpires: true } } as const;
     const sel = { title: true, slug: true, status: true, removedReason: true, removedAt: true } as const;
     const t =
       type === 'course'
-        ? await this.prisma.course.findUnique({ where: { id }, select: { ...sel, instructor: AUTHOR_FULL } }).then((c) => c && { ...c, author: c.instructor })
+        ? await this.prisma.course.findFirst({ where: { ...courseInScope(scope), id }, select: { ...sel, instructor: AUTHOR_FULL } }).then((c) => c && { ...c, author: c.instructor })
         : await this.prisma.post.findUnique({ where: { id }, select: { ...sel, author: AUTHOR_FULL } });
     if (!t) throw notFound();
     const [reports, history, approval] = await Promise.all([

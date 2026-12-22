@@ -344,7 +344,7 @@ model Category {
   children            Category[]          @relation("CategoryTree")
   courses             Course[]
   popularTopics       CategoryTopic[] // chỉ node cấp 2, xem CategoryTopic
-  moderatorCategories ModeratorCategory[] // chỉ node cấp 1, xem ModeratorCategory
+  moderatorCategories ModeratorCategory[] // chỉ node cấp 2, xem ModeratorCategory
 
   @@index([parentId, position])
   @@map("categories")
@@ -886,7 +886,7 @@ model ModeratorProfile {
   @@map("moderator_profiles")
 }
 
-// Danh mục cấp 1 moderator được duyệt khoá. "Chỉ cấp 1" kiểm ở ModeratorsService.
+// Danh mục cấp 2 moderator phụ trách (duyệt khoá, xử lý báo cáo khoá). "Chỉ cấp 2" kiểm ở ModeratorsService.
 model ModeratorCategory {
   userId     String @db.Uuid
   categoryId String @db.Uuid

@@ -27,7 +27,7 @@ const SELECT = {
   banned: true,
   moderatorProfile: { select: { contactEmail: true } },
   moderatorCategories: {
-    orderBy: { category: { position: 'asc' } },
+    orderBy: [{ category: { parent: { position: 'asc' } } }, { category: { position: 'asc' } }],
     select: { category: { select: { id: true, name: true } } },
   },
   _count: { select: { approvalsReviewed: true } },
@@ -87,7 +87,7 @@ export class ModeratorsService {
 
   // createUser không chạy trong transaction Prisma được → kiểm hết trước, ghi hồ sơ / danh mục lỗi thì xoá user.
   async create(input: CreateModeratorInput) {
-    await this.assertRoots(input.categoryIds);
+    await this.assertSubcategories(input.categoryIds);
     const email = `${input.username}@${STAFF_EMAIL_DOMAIN}`;
     if (
       await this.prisma.user.findUnique({
@@ -139,13 +139,13 @@ export class ModeratorsService {
 
   async setCategories(id: string, categoryIds: string[]) {
     await this.find(id);
-    await this.assertRoots(categoryIds);
+    await this.assertSubcategories(categoryIds);
     await this.prisma.$transaction(async (tx) => {
       // Không khoá thì hai admin lưu cùng lúc để lại hợp của cả hai tập.
       await tx.$queryRaw`SELECT 1 FROM moderator_profiles WHERE "userId" = ${id}::uuid FOR UPDATE`;
       await tx.moderatorCategory.deleteMany({ where: { userId: id } });
       await tx.moderatorCategory.createMany({ data: categoryIds.map((categoryId) => ({ userId: id, categoryId })) });
-      await this.releaseClaims(tx, id, { course: { category: { parentId: { notIn: categoryIds } } } });
+      await this.releaseClaims(tx, id, { course: { categoryId: { notIn: categoryIds } } });
     }, TX_OPTIONS);
     return this.find(id);
   }
@@ -198,11 +198,11 @@ export class ModeratorsService {
     );
   }
 
-  // Chỉ nhận danh mục cấp 1: khoá gắn danh mục cấp 2, hàng đợi lọc theo parentId.
-  private async assertRoots(ids: string[]) {
+  // Chỉ nhận danh mục cấp 2: khoá luôn gắn cấp 2, gán cấp 1 thì hàng đợi sẽ rỗng.
+  private async assertSubcategories(ids: string[]) {
     if (!ids.length) return;
     const n = await this.prisma.category.count({
-      where: { id: { in: ids }, parentId: null },
+      where: { id: { in: ids }, parentId: { not: null } },
     });
     if (n !== ids.length) {
       throw new BadRequestException({
