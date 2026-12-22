@@ -4,7 +4,6 @@ import type { ChecklistItem } from './instructor-course';
 export const ITEM_TYPE_LABEL = {
   lecture: 'Bài giảng',
   quiz: 'Trắc nghiệm',
-  practice_test: 'Bài thi thử',
   coding_exercise: 'Bài tập lập trình',
 } as const;
 export type ItemType = keyof typeof ITEM_TYPE_LABEL;

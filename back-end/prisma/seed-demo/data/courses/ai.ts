@@ -188,7 +188,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Softmax and cross-entropy by hand',
-      learningObjective: 'Compute softmax probabilities and the mean cross-entropy loss from raw logits in a numerically stable way',
       instructions:
         'Implement the computation that nn.CrossEntropyLoss performs.\n\nInput: the first line has two integers n and k (number of samples and number of classes). Each of the next n lines has k logits (real numbers) followed by the index of the true class (0-based).\n\nFor each sample print one line "pred=<p> probs=<p0> <p1> ...", where pred is the index of the largest probability (the smallest index wins a tie) and every probability is formatted with exactly 4 decimals. After all samples print "loss=<value>": the mean of -ln(probability of the true class), formatted with 4 decimals.\n\nSubtract the maximum logit before calling exp so that large logits such as 1000 do not overflow.\n\nExample input:\n2 3\n2.0 1.0 0.1 0\n0.5 2.5 0.3 1\n\nExample output:\npred=0 probs=0.6590 0.2424 0.0986\npred=1 probs=0.1086 0.8025 0.0889\nloss=0.3185',
       hints: [
@@ -198,7 +197,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'For each row we subtract the largest logit, exponentiate, and divide by the sum to get probabilities; this is mathematically identical to the plain softmax but never overflows. The loss for a sample is the negative natural log of the probability assigned to the true class, and the final loss is the average over all samples, exactly what nn.CrossEntropyLoss returns with reduction="mean".',
-      difficulty: 'medium',
       relatedLecture: 4,
       code: [
         {
@@ -441,7 +439,6 @@ main()
     },
     exercise: {
       title: 'k-nearest neighbors from scratch',
-      learningObjective: 'Classify new points with kNN using squared Euclidean distance and a majority vote',
       instructions:
         'Implement a k-nearest neighbors classifier.\n\nInput: the first line is k, the second line is n (number of training points). The next n lines each contain "x y label" where x and y are integers and label is a word. Then a line with q (number of queries) followed by q lines "x y".\n\nFor each query print the predicted label on its own line. Sort training points by squared Euclidean distance to the query; if two points have the same distance, the one that appears earlier in the input comes first. Take the first k points and pick the label with the most votes. If several labels tie, choose the one whose first appearance in that sorted list is closest to the query.\n\nExample input:\n3\n6\n1 1 cat\n2 1 cat\n8 8 dog\n9 8 dog\n8 9 dog\n1 2 cat\n2\n2 2\n7 7\n\nExample output:\ncat\ndog',
       hints: [
@@ -451,7 +448,6 @@ main()
       ],
       solutionExplanation:
         'We sort the indices of the training points by (squared distance, input position), keep the first k, and count votes in a dictionary while remembering the order in which each label first appears. The winner is the first label in that order whose vote count equals the maximum, which implements the "closest label wins a tie" rule without extra sorting.',
-      difficulty: 'easy',
       relatedLecture: 4,
       code: [
         {
@@ -714,7 +710,6 @@ main()
     },
     exercise: {
       title: 'Chunk a document and retrieve the best chunks',
-      learningObjective: 'Implement overlapping word chunking and a simple keyword-overlap retriever like the first stage of a RAG pipeline',
       instructions:
         'The first line has three integers: size, overlap and k (overlap is smaller than size). The second line is the user query. All remaining lines form the document.\n\nSplit the document into words on whitespace. Build chunks of size words: the first chunk starts at word 0, and each next chunk starts size - overlap words later. Stop after the chunk that reaches the last word.\n\nNormalize a word by lowercasing it and stripping the characters . , ! ? ; : from both ends. The score of a chunk is the number of distinct normalized query words that also appear in the chunk.\n\nPrint "chunks: <count>", then the top k chunks sorted by score (highest first, smaller index first on ties), each as "#<index> score=<score>: <chunk words joined by one space>".\n\nExample input:\n50 10 1\nwhat is an embedding\nAn embedding is a list of numbers that represents the meaning of a text.\n\nExample output:\nchunks: 1\n#0 score=3: An embedding is a list of numbers that represents the meaning of a text.',
       hints: [
@@ -724,7 +719,6 @@ main()
       ],
       solutionExplanation:
         'We walk a start pointer through the word list in steps of size - overlap, slicing a chunk each time and stopping once the slice reaches the end. Each chunk is scored by intersecting its set of normalized words with the set of normalized query words. Sorting by negative score then index gives a stable ranking, which is the same idea as a vector retriever except that similarity is word overlap instead of cosine distance.',
-      difficulty: 'medium',
       relatedLecture: 4,
       code: [
         {
@@ -987,7 +981,6 @@ main()
     },
     exercise: {
       title: 'Reproduce model.summary()',
-      learningObjective: 'Compute output shapes and parameter counts for a stack of Keras layers',
       instructions:
         'The first line is the input shape without the batch dimension: either "h w c" for images or a single number for flat vectors. The second line is n, the number of layers. Each of the next n lines describes one layer:\n• "Conv2D filters kernel": square kernel, stride 1, padding "valid"\n• "MaxPooling2D pool": square pool with stride equal to the pool size (round down)\n• "Flatten"\n• "Dense units"\n\nFor each layer print "<name> <output shape> params=<count>", where the shape is written like Keras with None for the batch, e.g. (None, 26, 26, 32). Conv2D has kernel*kernel*in_channels*filters + filters parameters; Dense has (inputs + 1) * units; pooling and Flatten have 0. Finally print "Total params: <total>" with a comma as the thousands separator.\n\nExample input:\n28 28 1\n4\nConv2D 32 3\nMaxPooling2D 2\nFlatten\nDense 10\n\nExample output:\nConv2D (None, 26, 26, 32) params=320\nMaxPooling2D (None, 13, 13, 32) params=0\nFlatten (None, 5408) params=0\nDense (None, 10) params=54090\nTotal params: 54,410',
       hints: [
@@ -997,7 +990,6 @@ main()
       ],
       solutionExplanation:
         'We track the current shape as a list. Conv2D reads the channel count from the shape to compute its weights, then shrinks height and width by kernel - 1 and replaces channels with filters. MaxPooling2D divides height and width with integer division. Flatten multiplies all dimensions together, and Dense uses the last dimension as its input size. Summing per-layer parameters gives the same total that model.summary() reports.',
-      difficulty: 'easy',
       relatedLecture: 3,
       code: [
         {

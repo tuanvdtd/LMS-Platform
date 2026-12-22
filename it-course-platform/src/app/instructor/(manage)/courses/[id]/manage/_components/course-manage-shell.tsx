@@ -21,7 +21,7 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const live = course.status === 'published' && LIVE_PAGES.some((p) => pathname.endsWith(`/manage/${p}`));
   return (
-    <div className="flex min-h-screen flex-col bg-muted">
+    <div className="group/shell flex min-h-screen flex-col bg-muted">
       <header className="sticky top-0 z-20 flex h-15 items-center gap-3.5 bg-ink pr-4 pl-3 text-ink-foreground">
         <GuardedLink
           href="/instructor/courses"
@@ -64,10 +64,10 @@ export function CourseManageShell({ children }: { children: React.ReactNode }) {
           <span className="max-sm:sr-only">Xem trước</span>
         </Link>
       </header>
-      <div className="grid flex-1 md:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid flex-1 not-has-data-workbench:md:grid-cols-[300px_minmax(0,1fr)]">
         <ChecklistSidebar />
-        <main className="min-w-0 px-4 pt-8 pb-16 md:px-8">
-          <div className="mx-auto flex max-w-[900px] flex-col gap-6">
+        <main className="min-w-0 not-has-data-workbench:px-4 not-has-data-workbench:pt-8 not-has-data-workbench:pb-16 not-has-data-workbench:md:px-8">
+          <div className="mx-auto flex flex-col not-has-data-workbench:max-w-[900px] not-has-data-workbench:gap-6 has-data-workbench:*:data-[slot=alert]:rounded-none has-data-workbench:*:data-[slot=alert]:border-x-0">
             {course.status === 'in_review' && (
               <Alert className="border-warning-border bg-warning-soft text-warning">
                 <Lock />

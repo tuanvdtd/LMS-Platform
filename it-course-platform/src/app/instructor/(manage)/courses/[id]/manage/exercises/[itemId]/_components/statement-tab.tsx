@@ -1,38 +1,31 @@
 'use client';
 
 import { useTheme } from 'next-themes';
-import { Controller, useFieldArray, type UseFormReturn } from 'react-hook-form';
+import { Controller, useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { z } from 'zod';
 import { Markdown } from '@/components/markdown';
 import { MarkdownEditor } from '@/components/markdown-input';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import {
-  type Difficulty,
   type ExerciseDetail,
   MAX_HINT,
   MAX_HINTS,
   MAX_INSTRUCTIONS,
-  MAX_OBJECTIVE,
   MAX_SOLUTION_EXPLANATION,
   type UpdateExercisePayload,
 } from '@/types/exercise';
 
-
 const NONE = 'none';
-const DIFFICULTY: Record<Difficulty, string> = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
 const n = (v: number) => v.toLocaleString('vi-VN');
 // BE đếm .length (UTF-16) nên FE cũng vậy.
 const text = (max: number) => z.string().max(max, `Tối đa ${n(max)} ký tự`);
 
 export const statementSchema = z.object({
   instructions: text(MAX_INSTRUCTIONS),
-  learningObjective: text(MAX_OBJECTIVE),
-  difficulty: z.enum(['easy', 'medium', 'hard']),
   relatedItemId: z.string(),
   hints: z
     .array(z.object({ value: z.string().trim().min(1, 'Nhập gợi ý hoặc xoá ô này').max(MAX_HINT, `Tối đa ${MAX_HINT} ký tự`) }))
@@ -43,8 +36,6 @@ export type StatementValues = z.infer<typeof statementSchema>;
 
 export const toStatementValues = (ex: ExerciseDetail): StatementValues => ({
   instructions: ex.instructions,
-  learningObjective: ex.learningObjective ?? '',
-  difficulty: ex.difficulty,
   relatedItemId: ex.relatedItemId ?? NONE,
   hints: ex.hints.map((value) => ({ value })),
   solutionExplanation: ex.solutionExplanation ?? '',
@@ -52,8 +43,6 @@ export const toStatementValues = (ex: ExerciseDetail): StatementValues => ({
 
 export const toStatementPayload = (v: StatementValues): UpdateExercisePayload => ({
   instructions: v.instructions,
-  learningObjective: v.learningObjective.trim() || null,
-  difficulty: v.difficulty,
   relatedItemId: v.relatedItemId === NONE ? null : v.relatedItemId,
   hints: v.hints.map((h) => h.value),
   solutionExplanation: v.solutionExplanation.trim() || null,
@@ -63,8 +52,53 @@ export const toStatementPayload = (v: StatementValues): UpdateExercisePayload =>
 export const statementField = (path: string[]): string | null =>
   path[0] === 'hints' && path[1] ? `hints.${path[1]}.value` : (path[0] ?? null);
 
-// Tab "Đề bài" (PATCH): không đổi trạng thái xuất bản.
-export function StatementTab({
+// Đề bài phủ kín khung chứa.
+export function StatementField({ form }: { form: UseFormReturn<StatementValues> }) {
+  const { resolvedTheme } = useTheme();
+  const length = useWatch({ control: form.control, name: 'instructions' }).length;
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <Controller
+        control={form.control}
+        name="instructions"
+        render={({ field, fieldState }) => (
+          <>
+            <div className="quiz-md quiz-md-bare min-h-0 max-lg:h-112 lg:flex-1" data-color-mode={resolvedTheme === 'dark' ? 'dark' : 'light'}>
+              <MarkdownEditor
+                compact
+                value={field.value}
+                onChange={(v) => field.onChange(v ?? '')}
+                preview="edit"
+                height="100%"
+                visibleDragbar={false}
+                textareaProps={{
+                  'aria-label': 'Đề bài',
+                  placeholder: 'Nêu rõ yêu cầu, định dạng input/output và ràng buộc.',
+                  maxLength: MAX_INSTRUCTIONS,
+                }}
+                components={{ preview: (source) => <Markdown>{source}</Markdown> }}
+              />
+            </div>
+            {fieldState.error && (
+              <div className="px-7 py-2">
+                <FieldError errors={[fieldState.error]} />
+              </div>
+            )}
+          </>
+        )}
+      />
+      <p className="flex shrink-0 justify-between gap-4 border-t px-7 py-2.5 text-xs text-muted-foreground">
+        Hỗ trợ Markdown
+        <span className="tabular-nums">
+          {n(length)}/{n(MAX_INSTRUCTIONS)}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+// Phần học viên mở thêm khi cần: bài giảng liên quan, gợi ý, giải thích lời giải.
+export function SupportFields({
   form,
   lectures,
   locked,
@@ -85,94 +119,31 @@ export function StatementTab({
   const hintsError = errors.hints?.message ?? errors.hints?.root?.message;
 
   return (
-    <FieldGroup>
-      <Field data-invalid={!!errors.instructions}>
-        <FieldLabel htmlFor="exercise-instructions">Đề bài</FieldLabel>
-        <FieldDescription>Nêu rõ yêu cầu, định dạng input/output và ràng buộc. Hỗ trợ Markdown, tối đa {n(MAX_INSTRUCTIONS)} ký tự.</FieldDescription>
+    <FieldGroup className="gap-8">
+      <Field data-invalid={!!errors.relatedItemId}>
+        <FieldLabel htmlFor="exercise-related">Bài giảng liên quan</FieldLabel>
         <Controller
           control={control}
-          name="instructions"
+          name="relatedItemId"
           render={({ field }) => (
-            <div className="quiz-md" data-color-mode={colorMode}>
-              <MarkdownEditor
-                value={field.value}
-                onChange={(v) => field.onChange(v ?? '')}
-                preview="edit"
-                height={360}
-                textareaProps={{
-                  id: 'exercise-instructions',
-                  placeholder: 'Ví dụ: Cho dãy n số nguyên, in ra tổng các số chẵn.',
-                  maxLength: MAX_INSTRUCTIONS,
-                }}
-                components={{ preview: (source) => <Markdown>{source}</Markdown> }}
-              />
-            </div>
+            <Select items={lectureItems} value={field.value} onValueChange={(v) => v && field.onChange(v)} disabled={locked}>
+              <SelectTrigger id="exercise-related" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {Object.entries(lectureItems).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           )}
         />
-        <FieldError errors={[errors.instructions]} />
+        <FieldError errors={[errors.relatedItemId]} />
       </Field>
-
-      <Field data-invalid={!!errors.learningObjective}>
-        <FieldLabel htmlFor="exercise-objective">Mục tiêu</FieldLabel>
-        <Input
-          id="exercise-objective"
-          maxLength={MAX_OBJECTIVE}
-          placeholder="Ví dụ: Dùng vòng lặp để duyệt mảng"
-          aria-invalid={!!errors.learningObjective}
-          {...register('learningObjective')}
-        />
-        <FieldError errors={[errors.learningObjective]} />
-      </Field>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field>
-          <FieldLabel htmlFor="exercise-difficulty">Độ khó</FieldLabel>
-          <Controller
-            control={control}
-            name="difficulty"
-            render={({ field }) => (
-              <Select items={DIFFICULTY} value={field.value} onValueChange={(v) => v && field.onChange(v)} disabled={locked}>
-                <SelectTrigger id="exercise-difficulty" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {(Object.keys(DIFFICULTY) as Difficulty[]).map((d) => (
-                      <SelectItem key={d} value={d}>
-                        {DIFFICULTY[d]}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </Field>
-        <Field data-invalid={!!errors.relatedItemId}>
-          <FieldLabel htmlFor="exercise-related">Bài giảng liên quan</FieldLabel>
-          <Controller
-            control={control}
-            name="relatedItemId"
-            render={({ field }) => (
-              <Select items={lectureItems} value={field.value} onValueChange={(v) => v && field.onChange(v)} disabled={locked}>
-                <SelectTrigger id="exercise-related" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {Object.entries(lectureItems).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            )}
-          />
-          <FieldError errors={[errors.relatedItemId]} />
-        </Field>
-      </div>
 
       <FieldSet>
         <FieldLegend variant="label">
@@ -238,10 +209,11 @@ export function StatementTab({
           render={({ field }) => (
             <div className="quiz-md" data-color-mode={colorMode}>
               <MarkdownEditor
+                compact
                 value={field.value}
                 onChange={(v) => field.onChange(v ?? '')}
                 preview="edit"
-                height={240}
+                height={320}
                 textareaProps={{
                   id: 'exercise-explanation',
                   placeholder: 'Ý tưởng, độ phức tạp, lỗi hay gặp…',

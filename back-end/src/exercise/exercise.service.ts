@@ -14,8 +14,6 @@ type Tx = Prisma.TransactionClient;
 export const EXERCISE_SELECT = {
   instructions: true,
   hints: true,
-  difficulty: true,
-  learningObjective: true,
   solutionExplanation: true,
   relatedItemId: true,
   languages: true,

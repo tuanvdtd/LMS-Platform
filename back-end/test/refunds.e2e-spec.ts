@@ -40,7 +40,7 @@ describe('Hoàn tiền (e2e)', () => {
   let courses: { id: string; title: string }[];
 
   const call = (method: 'get' | 'post', path: string, cookie?: string) => {
-    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
+    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp());
     return cookie ? r.set('Cookie', cookie) : r;
   };
   const cookieOf = (res: Response) =>
@@ -141,6 +141,7 @@ describe('Hoàn tiền (e2e)', () => {
     await prisma?.enrollment.deleteMany({ where: { userId: { in: ids } } });
     await prisma?.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma?.payout.deleteMany({ where: { instructorId: { in: ids } } });
+    await prisma?.payoutPeriod.deleteMany({ where: { period: { in: ['2019-10', '2019-11', '2019-12'] } } });
     await prisma?.course.deleteMany({ where: { instructorId: { in: ids } } });
     await prisma?.user.deleteMany({ where: { id: { in: ids } } });
     await app?.close();
@@ -272,7 +273,7 @@ describe('Hoàn tiền (e2e)', () => {
 
   // Kỳ năm 2019 để không đụng dữ liệu dev (revenue.e2e dùng 2020-01).
   describe('khấu trừ giảng viên khi chốt kỳ', () => {
-    it('hoàn khoá đã vào payout → trừ ở kỳ sau; chưa đủ ngưỡng thì dồn tiếp', async () => {
+    it('hoàn khi khoản chờ trả → rút ngay; đã trả → trừ ở kỳ sau, chưa đủ ngưỡng thì dồn tiếp', async () => {
       const seller = await makeUser('student,instructor');
       await prisma.instructorProfile.create({
         data: { userId: seller.id, bankBin: '970436', bankAccountNo: '0123456789', bankAccountName: 'NGUYEN VAN A' },
@@ -309,12 +310,24 @@ describe('Hoàn tiền (e2e)', () => {
       const payoutOf = (period: string) => prisma.payout.findUnique({ where: { instructorId_period: { instructorId: seller.id, period } } });
       const summary = () => call('get', '/api/instructor/earnings/summary', seller.cookie).expect(200).then((r) => r.body);
 
+      const refund = (id: string) => call('post', `/api/admin/order-items/${id}/refund`, admin.cookie).send({ reason: 'Trùng' }).expect(200);
+
+      const b1 = await sell('2019-10-09T03:00:00Z');
+      await close('2019-10');
+      await refund(b1);
+      expect(await payoutOf('2019-10')).toBeNull();
+      const b2 = await sell('2019-10-09T04:00:00Z');
       const a1 = await sell('2019-10-10T03:00:00Z');
       await sell('2019-10-12T03:00:00Z');
       await close('2019-10');
-      expect((await payoutOf('2019-10'))!.amount).toBe(698_600);
+      expect((await payoutOf('2019-10'))!.amount).toBe(3 * 349_300);
+      await refund(b2);
+      const oct = (await payoutOf('2019-10'))!;
+      expect(oct.amount).toBe(698_600);
+      expect(await prisma.orderItem.findUniqueOrThrow({ where: { id: b2 } })).toMatchObject({ payoutId: null, clawbackPayoutId: null });
+      await prisma.payout.update({ where: { id: oct.id }, data: { status: 'paid', paidAt: new Date() } });
 
-      await call('post', `/api/admin/order-items/${a1}/refund`, admin.cookie).send({ reason: 'Trùng' }).expect(200);
+      await refund(a1);
       await prisma.orderItem.update({ where: { id: a1 }, data: { refundedAt: new Date('2019-11-05T03:00:00Z') } });
       expect((await payoutOf('2019-10'))!.amount).toBe(698_600);
       expect(await summary()).toMatchObject({ unsettled: -349_300, deductions: 349_300 });

@@ -167,17 +167,16 @@ export class CatalogService {
     });
   }
 
-  // quizCount gộp quiz + practice_test: cả hai đều chấm tự động.
   private withStats(rows: CardRow[], stats: Awaited<ReturnType<CatalogService['cardStats']>>): CourseCard[] {
-    const count = (id: string, ...types: string[]) =>
-      stats.filter((s) => s.courseId === id && types.includes(s.type)).reduce((n, s) => n + s._count._all, 0);
+    const count = (id: string, type: string) =>
+      stats.filter((s) => s.courseId === id && s.type === type).reduce((n, s) => n + s._count._all, 0);
     return rows.map((r) => ({
       ...r,
       ratingAvg: Number(r.ratingAvg),
       lectureCount: count(r.id, 'lecture'),
       totalDurationSec: stats.find((s) => s.courseId === r.id && s.type === 'lecture')?._sum.durationSec ?? 0,
       exerciseCount: count(r.id, 'coding_exercise'),
-      quizCount: count(r.id, 'quiz', 'practice_test'),
+      quizCount: count(r.id, 'quiz'),
     }));
   }
 

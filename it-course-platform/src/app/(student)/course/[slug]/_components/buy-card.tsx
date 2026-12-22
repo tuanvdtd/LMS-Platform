@@ -21,7 +21,7 @@ function facts({ course, sections }: Props): Fact[] {
   ];
   if (code) out.push({ icon: Code2, tone: 'text-brand-accent-strong', label: `${code} bài code`, note: 'Chấm tự động' });
   if (quiz) out.push({ icon: FileQuestion, tone: 'text-tertiary', label: `${quiz} quiz`, note: 'Trắc nghiệm' });
-  if (countItems(items, 'practice_test')) out.push({ icon: Award, tone: 'text-success', label: 'Chứng chỉ', note: 'Có mã QR' });
+  out.push({ icon: Award, tone: 'text-success', label: 'Chứng chỉ', note: 'Khi học xong khoá' });
   return out;
 }
 

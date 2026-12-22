@@ -22,10 +22,21 @@ export type SharePctInput = z.output<typeof sharePctSchema>;
 export const closePeriodSchema = z.object({ period: z.string().regex(PERIOD, 'Kỳ dạng YYYY-MM') }).strict();
 export type ClosePeriodInput = z.output<typeof closePeriodSchema>;
 
+// Số tiền và tài khoản admin đang nhìn thấy: khoản đổi sau khi admin quét mã thì không được ghi nhận nhầm.
 export const markPaidSchema = z
-  .object({ bankTxnRef: z.string().trim().max(64).optional().transform((s) => s || null) })
+  .object({
+    bankTxnRef: z.string().trim().min(1, 'Nhập mã giao dịch').max(64),
+    amount: z.number().int(),
+    bankBin: z.string(),
+    bankAccountNo: z.string(),
+  })
   .strict();
 export type MarkPaidInput = z.output<typeof markPaidSchema>;
+
+export const reopenSchema = z.object({ reason: z.string().trim().min(5, 'Lý do tối thiểu 5 ký tự').max(300) }).strict();
+export type ReopenInput = z.output<typeof reopenSchema>;
+
+export const periodParam = z.string().regex(PERIOD, 'Kỳ dạng YYYY-MM');
 
 export const pageQuery = z.object({ page }).strict();
 export type PageQuery = z.output<typeof pageQuery>;

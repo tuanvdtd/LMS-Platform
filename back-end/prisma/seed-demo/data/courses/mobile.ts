@@ -255,7 +255,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Chuẩn bị dữ liệu cho SectionList lịch sử chi tiêu',
-      learningObjective: 'Biến danh sách giao dịch thô thành các section theo ngày để hiển thị bằng SectionList',
       instructions:
         'Màn hình lịch sử của ứng dụng chi tiêu dùng SectionList, mỗi section là một ngày. Hãy viết chương trình gom giao dịch theo ngày.\n\n' +
         'Input (stdin): dòng đầu là số n (0 ≤ n ≤ 1000). n dòng tiếp theo, mỗi dòng có dạng "<YYYY-MM-DD> <HH:MM> <số tiền> <ghi chú>", các trường cách nhau bởi dấu cách, ghi chú có thể chứa dấu cách.\n\n' +
@@ -274,7 +273,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'Duyệt từng dòng, tách ngày, giờ, số tiền và phần ghi chú còn lại, rồi đẩy vào Map theo ngày. Sau đó lấy danh sách ngày, sắp xếp giảm dần bằng so sánh chuỗi. Với mỗi ngày, sắp xếp giao dịch theo giờ (sort ổn định giữ thứ tự khi trùng giờ), cộng tổng tiền và in tiêu đề rồi từng dòng. Độ phức tạp O(n log n), đúng như khi chuẩn bị mảng sections cho SectionList trong app.',
-      difficulty: 'medium',
       relatedLecture: 4,
       code: [
         {

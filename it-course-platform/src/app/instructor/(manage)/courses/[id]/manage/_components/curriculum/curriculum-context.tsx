@@ -11,6 +11,8 @@ export type CurriculumContextValue = {
   run: (fn: () => Promise<CurriculumResponse>, failMessage?: string) => Promise<boolean>;
   openItemId: string | null; // chỉ mở 1 LectureDetailPanel một lúc
   toggleItem: (id: string) => void;
+  collapsed: Set<string>; // id các phần đang thu gọn
+  toggleSection: (id: string) => void;
   confirm: (message: string, action: () => void) => void;
 };
 

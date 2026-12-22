@@ -1,4 +1,4 @@
-import { normalizeAccountName, vietQrUrl } from './bank.js';
+import { normalizeAccountName, transferCode, vietQrUrl } from './bank.js';
 
 describe('normalizeAccountName', () => {
   it.each([
@@ -18,11 +18,11 @@ describe('vietQrUrl', () => {
         bankAccountNo: '0123456789',
         bankAccountName: 'NGUYEN VAN A',
         amount: 350_000,
-        period: '2026-09',
+        code: transferCode({ id: '01a2587c-e593-7fd3-a630-fe9cd50afa6d', period: '2026-09' }),
       }),
     ).toBe(
       'https://img.vietqr.io/image/970436-0123456789-compact2.png' +
-        '?amount=350000&addInfo=AOLUMI+2026-09&accountName=NGUYEN+VAN+A',
+        '?amount=350000&addInfo=AOLUMI+2609+D50AFA6D&accountName=NGUYEN+VAN+A',
     );
   });
 });

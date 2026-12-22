@@ -481,6 +481,13 @@ html:has([data-instructor-shell]) {
   font-family: var(--font-sans);
 }
 .quiz-md .w-md-editor-toolbar { background-color: var(--muted); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+/* Trình soạn phủ kín khung chứa: không viền, chữ thoáng. Lớp <pre> tô màu và <textarea> chồng lên nhau nên phải cùng cỡ chữ. */
+.quiz-md-bare .w-md-editor { border-radius: 0; box-shadow: none; }
+.quiz-md-bare .w-md-editor-toolbar { padding: 8px 20px; border-radius: 0; background-color: transparent; }
+.quiz-md-bare .w-md-editor-toolbar li > button { height: 28px; padding: 7px; border-radius: var(--radius-sm); }
+.quiz-md-bare .w-md-editor-text { padding: 20px 28px; }
+.quiz-md-bare .w-md-editor-preview { padding: 20px 28px; }
+.quiz-md-bare :is(.w-md-editor-text, .w-md-editor-text-pre > code) { font-size: 15px !important; line-height: 25px !important; }
 /* Khung player Video.js (CourseVideo): viền focus mặc định là vòng trắng bo 28px nằm ngoài khung → viền ring vẽ vào trong. */
 .media-container:focus-visible {
   outline: 2px solid var(--ring);

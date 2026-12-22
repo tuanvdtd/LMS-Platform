@@ -255,7 +255,7 @@ export function SplitDemo({ pct, payoutMin, price }: { pct: number; payoutMin: n
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
             <div>
               <dt className="text-xs text-muted-foreground">Chốt kỳ</dt>
-              <dd className="font-mono font-semibold">00:00 · 01/12/2026</dd>
+              <dd className="font-mono font-semibold">08/12/2026</dd>
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Chuyển tới</dt>

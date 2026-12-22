@@ -39,7 +39,7 @@ describe('validateData', () => {
     expect(validateData(data(course(), { ...teacher, email: 'a@gmail.com' })).join()).toMatch(/@skillpath\.test/));
   it('bài code thiếu test ẩn', () => {
     const c = course({ exercise: {
-      title: 'e', learningObjective: 'o', instructions: 'i', hints: [], solutionExplanation: 's', difficulty: 'easy', relatedLecture: 0,
+      title: 'e', instructions: 'i', hints: [], solutionExplanation: 's', relatedLecture: 0,
       code: [{ language: 'javascript', starter: 'x', solution: 'y' }],
       tests: [{ input: '1', expectedOutput: '1', isPublic: true }, { input: '2', expectedOutput: '2', isPublic: true }, { input: '3', expectedOutput: '3', isPublic: true }],
     } });

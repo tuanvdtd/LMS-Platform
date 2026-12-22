@@ -1,5 +1,5 @@
 // API khung học + bài giảng.
-export type LearnItemType = 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise';
+export type LearnItemType = 'lecture' | 'quiz' | 'coding_exercise';
 export type LectureKind = 'video' | 'document';
 
 export interface LearnItem {

@@ -18,13 +18,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { listPayouts } from '@/lib/api/admin';
 import { listReports } from '@/lib/api/reports';
 import { listApprovals } from '@/lib/api/course-approvals';
 import { listApplications } from '@/lib/api/instructor-application';
 import { listRefundRequests } from '@/lib/api/refunds';
 import { cn } from '@/lib/utils';
 
-type CountKey = 'courses' | 'applications' | 'reports' | 'refunds';
+type CountKey = 'courses' | 'applications' | 'reports' | 'refunds' | 'payouts';
 type NavLink = { href: string; label: string; icon: LucideIcon; adminOnly?: true; count?: CountKey; exact?: true };
 
 // adminOnly: moderator không thấy (layout cũng trả 403 nếu mở thẳng URL).
@@ -45,7 +46,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       { href: '/admin/users', label: 'Người dùng', icon: Users, adminOnly: true },
       { href: '/admin/orders', label: 'Đơn hàng', icon: Receipt, adminOnly: true, count: 'refunds' },
       { href: '/admin/skill-bank', label: 'Ngân hàng kỹ năng', icon: Library },
-      { href: '/admin/payouts', label: 'Thanh toán giảng viên', icon: Wallet, adminOnly: true },
+      { href: '/admin/payouts', label: 'Chi trả giảng viên', icon: Wallet, adminOnly: true, count: 'payouts' },
       { href: '/admin/moderators', label: 'Moderator', icon: ShieldUser, adminOnly: true },
       { href: '/admin/posts', label: 'Bài viết của tôi', icon: PenLine, adminOnly: true },
     ],
@@ -71,6 +72,7 @@ function usePendingCounts(admin: boolean) {
     listApprovals({ status: 'pending', page: 1 }).then(set('courses'), () => undefined);
     if (admin) listApplications({ status: 'pending', page: 1 }).then(set('applications'), () => undefined);
     if (admin) listRefundRequests({ status: 'pending', page: 1 }).then(set('refunds'), () => undefined);
+    if (admin) listPayouts({ status: 'pending' }).then(set('payouts'), () => undefined);
     if (admin) {
       listReports({ tab: 'open', type: 'course', page: 1 }).then(
         (d) => set('reports')({ total: d.openCounts.course + d.openCounts.post }),

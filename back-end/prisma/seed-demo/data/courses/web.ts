@@ -125,7 +125,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Gom todo theo trạng thái',
-      learningObjective: 'Biến đổi mảng dữ liệu thành cấu trúc nhóm để render danh sách theo từng cột trạng thái',
       instructions:
         'Ứng dụng quản lý công việc cần hiển thị todo theo từng cột trạng thái. Hãy viết chương trình gom todo theo trạng thái.\n\n' +
         'Input (stdin):\n' +
@@ -140,7 +139,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'Duyệt các dòng một lần, gom tiêu đề vào Map<trạng thái, tiêu đề[]>. Map giữ thứ tự chèn nên khi duyệt lại để in, các trạng thái tự đúng thứ tự xuất hiện lần đầu. Độ phức tạp O(n).',
-      difficulty: 'easy',
       relatedLecture: 5,
       code: [
         {
@@ -318,7 +316,6 @@ console.log(groupTodos(input));
     },
     exercise: {
       title: 'Bộ so khớp route kiểu App Router',
-      learningObjective: 'Hiểu cách App Router chọn route khi nhiều route cùng khớp và tách params từ URL',
       instructions:
         'Viết chương trình chọn route cho mỗi URL theo quy tắc của App Router.\n\n' +
         'Input (stdin):\n' +
@@ -334,7 +331,6 @@ console.log(groupTodos(input));
       ],
       solutionExplanation:
         'Với mỗi URL, thử khớp lần lượt từng route và thu params. Route khớp được biểu diễn bằng mảng hạng segment; so sánh hai mảng theo thứ tự từ điển, hạng nhỏ hơn ở vị trí khác nhau đầu tiên là route cụ thể hơn. Giữ route tốt nhất, nếu không có route nào khớp thì in 404.',
-      difficulty: 'medium',
       relatedLecture: 2,
       code: [
         {
@@ -554,7 +550,6 @@ console.log(resolveRoutes(input));
     },
     exercise: {
       title: 'Validate JSON against a simple schema',
-      learningObjective: 'Check untrusted data at runtime the way a schema validator does before trusting a static type',
       instructions:
         'Types disappear at runtime, so data from an API must be validated before you treat it as typed. Write a tiny validator.\n\n' +
         'Input (stdin):\n' +
@@ -571,7 +566,6 @@ console.log(resolveRoutes(input));
       ],
       solutionExplanation:
         'Parse the schema once into a list of { name, type, optional }. For each line, parse the JSON, reject non-objects, then walk the schema in order and return the first problem found. Array types check Array.isArray first and then each element. Returning early keeps the output to one problem per value, like most validators do by default.',
-      difficulty: 'medium',
       relatedLecture: 7,
       code: [
         {
@@ -959,7 +953,6 @@ console.log(validateAll(input));
     },
     exercise: {
       title: 'Xếp loại học sinh và tính điểm trung bình',
-      learningObjective: 'Đọc dữ liệu dạng văn bản, dùng điều kiện và reduce để xếp loại và tính trung bình',
       instructions:
         'Viết chương trình xếp loại học sinh theo điểm.\n\n' +
         'Input (stdin):\n' +
@@ -975,7 +968,6 @@ console.log(validateAll(input));
       ],
       solutionExplanation:
         'Với mỗi dòng, tách tại dấu cách cuối cùng để lấy họ tên và điểm, đổi điểm sang số bằng Number. Hàm grade trả về xếp loại bằng chuỗi if theo ngưỡng từ cao xuống thấp. Cuối cùng cộng tổng bằng reduce, chia cho n và in với toFixed(2).',
-      difficulty: 'easy',
       relatedLecture: 5,
       code: [
         {
@@ -1158,7 +1150,6 @@ console.log(rankStudents(input));
     },
     exercise: {
       title: 'Mô phỏng debounceTime và distinctUntilChanged',
-      learningObjective: 'Hiểu chính xác khi nào ô tìm kiếm dùng debounceTime và distinctUntilChanged phát ra từ khoá',
       instructions:
         'Ô tìm kiếm dùng pipe(debounceTime(D), distinctUntilChanged()). Hãy tính các từ khoá thực sự được phát ra.\n\n' +
         'Input (stdin):\n' +
@@ -1174,7 +1165,6 @@ console.log(rankStudents(input));
       ],
       solutionExplanation:
         'Đọc toàn bộ sự kiện vào mảng. Với sự kiện thứ i, nếu là sự kiện cuối hoặc t[i+1] - t[i] ≥ D thì debounce cho qua. Sau đó so với từ khoá đã phát gần nhất, chỉ in khi khác. Mỗi sự kiện xét một lần nên độ phức tạp O(n).',
-      difficulty: 'medium',
       relatedLecture: 6,
       code: [
         {
@@ -1351,7 +1341,6 @@ console.log(debounceSearch(input));
     },
     exercise: {
       title: 'Mô phỏng API CRUD sách',
-      learningObjective: 'Áp dụng đúng phương thức, status code và validate dữ liệu khi xử lý request REST',
       instructions:
         'Viết chương trình mô phỏng API quản lý sách lưu trong bộ nhớ.\n\n' +
         'Input (stdin): mỗi dòng là một request dạng "<METHOD> <path>" và có thể kèm body JSON sau một dấu cách.\n\n' +
@@ -1372,7 +1361,6 @@ console.log(debounceSearch(input));
       ],
       solutionExplanation:
         'Giữ một Map lưu sách và biến nextId. Mỗi dòng được tách thành method, path và body. Path /books xử lý GET danh sách và POST tạo mới có validate; path /books/<id> tra sách trước, không có thì trả 404, có thì xử lý GET, PUT hoặc DELETE. Tách hàm handle trả về chuỗi kết quả giúp logic giống một route handler thật.',
-      difficulty: 'medium',
       relatedLecture: 3,
       code: [
         {
@@ -1592,7 +1580,6 @@ console.log(runApi(input));
     },
     exercise: {
       title: 'Phân trang và validate query như FastAPI',
-      learningObjective: 'Hiểu cách FastAPI validate query parameter với ràng buộc và phân trang kết quả',
       instructions:
         'Mô phỏng endpoint GET /items có các query parameter skip: int = Query(0, ge=0), limit: int = Query(10, ge=1, le=50), min_price: int = Query(0, ge=0).\n\n' +
         'Input (stdin):\n' +
@@ -1613,7 +1600,6 @@ console.log(runApi(input));
       ],
       solutionExplanation:
         'Đọc danh sách sản phẩm, rồi với mỗi URL tách query thành dict. Hàm read_int trả về giá trị mặc định khi thiếu tham số, hoặc lỗi khi giá trị không phải số nguyên. Kiểm tra lần lượt skip, limit, min_price và dừng ở lỗi đầu tiên, giống cách FastAPI trả 422. Sau đó lọc theo giá và cắt danh sách bằng slicing [skip:skip + limit].',
-      difficulty: 'medium',
       relatedLecture: 4,
       code: [
         {

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BadgeCheck, Bell, BellDot, BellRing, CircleHelp, ClipboardCheck, Code, Landmark, MessageCircle, MessageCircleQuestion, RotateCcw, ShieldAlert, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Bell, BellDot, BellRing, CircleHelp, ClipboardCheck, Code, Landmark, MessageCircle, MessageCircleQuestion, RotateCcw, ShieldAlert, Wallet, type LucideIcon } from 'lucide-react';
 import { CountBadge } from '@/components/shared/count-badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -23,6 +23,7 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   post_comment: MessageCircle,
   course_nudge: BellRing,
   payout_account: Landmark,
+  payout: Wallet,
   content_moderation: ShieldAlert,
   refund: RotateCcw,
 };

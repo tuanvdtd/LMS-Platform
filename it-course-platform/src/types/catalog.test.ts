@@ -37,10 +37,10 @@ test('sort relevance: mặc định khi có từ khoá, vô nghĩa khi không c�
 });
 
 test('curriculumSummary đếm cả quiz, bài code; thời lượng chỉ tính bài giảng', () => {
-  const it = (type: 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise', durationSec: number) => ({ id: '', title: '', type, durationSec, isPreview: false });
+  const it = (type: 'lecture' | 'quiz' | 'coding_exercise', durationSec: number) => ({ id: '', title: '', type, durationSec, isPreview: false });
   assert.equal(
-    curriculumSummary([it('lecture', 1200), it('lecture', 600), it('quiz', 0), it('coding_exercise', 0), it('practice_test', 2700)]),
-    '2 bài giảng · 1 quiz · 1 bài code · kiểm tra cuối khoá · 30 phút',
+    curriculumSummary([it('lecture', 1200), it('lecture', 600), it('quiz', 0), it('coding_exercise', 0)]),
+    '2 bài giảng · 1 quiz · 1 bài code · 30 phút',
   );
   assert.equal(curriculumSummary([it('lecture', 0)]), '1 bài giảng');
 });

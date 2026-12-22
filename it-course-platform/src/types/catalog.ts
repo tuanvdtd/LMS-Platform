@@ -56,7 +56,7 @@ export interface CourseDetail extends CourseCard {
 export interface CurriculumSection {
   id: string;
   title: string;
-  items: { id: string; type: 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise'; title: string; durationSec: number; lectureKind?: 'video' | 'document' | null; isPreview: boolean }[];
+  items: { id: string; type: 'lecture' | 'quiz' | 'coding_exercise'; title: string; durationSec: number; lectureKind?: 'video' | 'document' | null; isPreview: boolean }[];
 }
 
 export interface CatalogParams {
@@ -98,7 +98,6 @@ export function curriculumSummary(items: CurriculumItem[]): string {
   const code = countItems(items, 'coding_exercise');
   if (quiz) parts.push(`${quiz} quiz`);
   if (code) parts.push(`${code} bài code`);
-  if (countItems(items, 'practice_test')) parts.push('kiểm tra cuối khoá');
   const sec = items.reduce((n, i) => n + (i.type === 'lecture' ? i.durationSec : 0), 0);
   if (sec > 0) parts.push(formatHoursMinutes(sec));
   return parts.join(' · ');

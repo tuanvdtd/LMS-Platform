@@ -474,7 +474,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Doanh thu theo danh mục từ file đơn hàng',
-      learningObjective: 'Làm sạch dữ liệu đơn hàng và gom nhóm để tính doanh thu theo danh mục bằng Python thuần',
       instructions:
         'Đầu vào là nội dung một file CSV đọc từ stdin. Dòng đầu là header: order_id,category,quantity,unit_price,status. Mỗi dòng sau là một đơn hàng, quantity và unit_price là số nguyên nhưng có thể bị trống.\n\n' +
         'Yêu cầu:\n' +
@@ -497,7 +496,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'Đọc toàn bộ stdin, đưa vào csv.DictReader. Với mỗi dòng, bỏ qua nếu status khác completed hoặc thiếu quantity, unit_price; còn lại cộng quantity × unit_price vào dict theo category. Cuối cùng sắp xếp các cặp (danh mục, doanh thu) theo khoá (-doanh thu, tên) và in ra. Đây chính là logic của df[mask].groupby("category")["revenue"].sum().sort_values() trong pandas, viết bằng Python thuần.',
-      difficulty: 'easy',
       relatedLecture: 5,
       code: [
         {
@@ -892,7 +890,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Tự cài đặt hồi quy tuyến tính đơn biến',
-      learningObjective: 'Tính hệ số hồi quy tuyến tính bằng phương pháp bình phương tối thiểu và dùng để dự đoán',
       instructions:
         'Cho n điểm dữ liệu (x, y), tìm đường thẳng y = a·x + b khớp nhất theo phương pháp bình phương tối thiểu:\n' +
         'a = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)², b = ȳ − a·x̄\n\n' +
@@ -907,7 +904,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'Tách input thành các số, lấy n cặp (x, y) và x_new. Tính trung bình x̄, ȳ, sau đó tổng Σ(x − x̄)(y − ȳ) và Σ(x − x̄)². Hệ số góc a là thương hai tổng, hệ số chặn b = ȳ − a·x̄. Đây đúng là công thức mà LinearRegression của scikit-learn cho ra với một đặc trưng, chỉ khác là thư viện giải dạng ma trận cho nhiều đặc trưng.',
-      difficulty: 'medium',
       relatedLecture: 5,
       code: [
         {
@@ -1299,7 +1295,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Làm sạch và tổng hợp sự kiện theo ngày',
-      learningObjective: 'Viết bước transform loại bản ghi lỗi, khử trùng lặp theo event_id và tổng hợp theo ngày',
       instructions:
         'Mỗi dòng của stdin là một sự kiện dạng JSON với các trường event_id (chuỗi), user_id (chuỗi), amount (số nguyên ≥ 0) và ts (chuỗi thời gian ISO, 10 ký tự đầu là ngày YYYY-MM-DD). Bỏ qua dòng trống.\n\n' +
         'Quy tắc:\n' +
@@ -1321,7 +1316,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'Tách hàm parse kiểm tra từng dòng và trả về None nếu lỗi, giúp phần chính chỉ lo đếm. Duyệt từng dòng: dòng lỗi tăng rejected; dòng hợp lệ có event_id đã nằm trong set tăng duplicates; còn lại thêm vào set và cộng dồn vào dict theo ngày (số sự kiện, set user, tổng amount). Cuối cùng in các ngày theo thứ tự tăng dần rồi hai dòng thống kê. Tách kiểm tra hợp lệ ra một hàm thuần là cách làm phổ biến trong pipeline thật vì dễ viết unit test.',
-      difficulty: 'medium',
       relatedLecture: 4,
       code: [
         {

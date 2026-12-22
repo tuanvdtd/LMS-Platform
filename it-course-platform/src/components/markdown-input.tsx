@@ -42,14 +42,20 @@ const vi = (cmd: ICommand): ICommand => {
   return Array.isArray(out.children) ? ({ ...out, children: out.children.map(vi) } as ICommand) : out;
 };
 
-// Đủ nút như mặc định của thư viện (đề quiz, đề bài code).
+// Các nút ít dùng khi viết đề, bỏ ở kiểu `compact`.
+const RARE = new Set(['strikethrough', 'hr', 'comment', 'checked-list', 'help', 'fullscreen']);
+
+// Đủ nút như mặc định của thư viện.
 export const MarkdownEditor = dynamic(
   () =>
     import('@uiw/react-md-editor').then(({ default: MDEditor, commands: c }) => {
       const toolbar = c.getCommands().map(vi);
       const modes = c.getExtraCommands().map(vi);
-      return function MarkdownEditor(props: React.ComponentProps<typeof MDEditor>) {
-        return <MDEditor commands={toolbar} extraCommands={modes} {...props} />;
+      const common = toolbar.filter((cmd) => !RARE.has(cmd.name ?? ''));
+      while (common.at(-1)?.keyCommand === 'divider') common.pop();
+      const views = modes.filter((cmd) => cmd.keyCommand !== 'divider' && !RARE.has(cmd.name ?? ''));
+      return function MarkdownEditor({ compact, ...props }: React.ComponentProps<typeof MDEditor> & { compact?: boolean }) {
+        return <MDEditor commands={compact ? common : toolbar} extraCommands={compact ? views : modes} {...props} />;
       };
     }),
   { ssr: false, loading: () => <Skeleton className="h-60 w-full" /> },

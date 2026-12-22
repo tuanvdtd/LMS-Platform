@@ -126,8 +126,8 @@ export async function writeCourse(
         await tx.curriculumItem.create({ data: { id: exItemId, sectionId, courseId, type: 'coding_exercise', title: ex.title, position: pos++, isPublished, createdAt: d.createdAt } });
         const exerciseId = uuidv7();
         await tx.exercise.create({ data: {
-          id: exerciseId, itemId: exItemId, courseId, learningObjective: ex.learningObjective, instructions: ex.instructions, hints: ex.hints,
-          solutionExplanation: ex.solutionExplanation, relatedItemId: lectureIds[ex.relatedLecture], difficulty: ex.difficulty,
+          id: exerciseId, itemId: exItemId, courseId, instructions: ex.instructions, hints: ex.hints,
+          solutionExplanation: ex.solutionExplanation, relatedItemId: lectureIds[ex.relatedLecture],
           languages: ex.code.map((k) => k.language),
         } });
         await tx.exerciseStarterCode.createMany({ data: ex.code.map((k) => ({ exerciseId, language: k.language, code: k.starter, solutionCode: k.solution })) });

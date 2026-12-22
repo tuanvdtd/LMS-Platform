@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { type FieldValues, type Path, useForm, type UseFormSetError } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, CircleCheck, CircleDashed, Loader2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -16,33 +15,27 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { apiMessage } from '@/lib/api/checkout';
 import { getCurriculum } from '@/lib/api/curriculum';
 import { getExercise, updateExercise, updateExerciseCode, verifyExercise } from '@/lib/api/exercise';
-import { cn } from '@/lib/utils';
-import { ITEM_TYPE_LABEL, lectureOptions } from '@/types/curriculum';
+import { lectureOptions } from '@/types/curriculum';
 import type { ExerciseDetail, VerifyReport } from '@/types/exercise';
-import { flashAnchor, useCourse, useDirtySync } from '../../../_components/course-provider';
-import { submitToPromise, TabMark } from '../../../_components/form-save';
+import { useCourse, useDirtySync } from '../../../_components/course-provider';
+import { submitToPromise } from '../../../_components/form-save';
 import { GuardedLink } from '../../../_components/guarded-link';
 import Loading from '../loading';
-import { CodeTab, codeField, codeSchema, type CodeValues, toCodePayload, toCodeValues } from './code-tab';
+import { codeField, codeSchema, type CodeValues, toCodePayload, toCodeValues } from './code-form';
 import {
-  StatementTab,
   statementField,
   statementSchema,
   type StatementValues,
   toStatementPayload,
   toStatementValues,
 } from './statement-tab';
-import { VerifyReportView } from './verify-report';
+import { Workbench } from './workbench';
 
 type Lecture = { id: string; title: string };
-type Tab = 'statement' | 'code';
 
 // Trang soạn bài code. Tải bài + danh sách bài giảng (cho ô "Bài giảng liên quan").
 export function ExerciseEditor({ courseId, itemId }: { courseId: string; itemId: string }) {
@@ -115,10 +108,10 @@ function Editor({
   const { course, patchCourse } = useCourse();
   const locked = course.status === 'in_review';
   const [exercise, setExercise] = useState(initial);
-  const [tab, setTab] = useState<Tab>('statement');
   const [report, setReport] = useState<VerifyReport | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  const [thenVerify, setThenVerify] = useState(false);
 
   const statement = useForm<StatementValues>({ resolver: zodResolver(statementSchema), defaultValues: toStatementValues(initial) });
   const code = useForm<CodeValues>({ resolver: zodResolver(codeSchema), defaultValues: toCodeValues(initial) });
@@ -144,7 +137,6 @@ function Editor({
       const { exercise: ex } = await updateExercise(courseId, itemId, toStatementPayload(values));
       setExercise(ex);
       statement.reset(toStatementValues(ex));
-      toast.success('Đã lưu đề bài');
       return true;
     } catch (err) {
       failSave(err, statement.setError, statementField);
@@ -155,42 +147,15 @@ function Editor({
   async function saveCode(values: CodeValues): Promise<boolean> {
     try {
       const { exercise: ex } = await updateExerciseCode(courseId, itemId, toCodePayload(values));
-      const wasPublished = exercise.isPublished;
       setExercise(ex);
       code.reset(toCodeValues(ex));
       setReport(null); // báo cáo cũ không còn đúng với code/test mới
-      toast.success(wasPublished ? 'Đã lưu code và test. Bài tập đã được gỡ xuất bản, vui lòng kiểm tra lại lời giải' : 'Đã lưu code & test');
       return true;
     } catch (err) {
       failSave(err, code.setError, (path) => codeField(path, values.languages));
       return false;
     }
   }
-
-  const saveCodeForm = code.handleSubmit(saveCode);
-
-  // "Lưu & tiếp tục" của dialog rời trang: lưu form nào đang có thay đổi; lỗi ở tab nào thì mở tab đó.
-  // Bài đang xuất bản: không lưu code thẳng mà ở lại trang, mở dialog xác nhận gỡ xuất bản (trả false → provider đóng dialog rời trang).
-  async function saveAll() {
-    if (statementDirty && !(await submitToPromise(statement.handleSubmit, saveStatement)())) {
-      setTab('statement');
-      return false;
-    }
-    if (codeDirty && exercise.isPublished) {
-      setTab('code');
-      void code.handleSubmit(() => setConfirmUnpublish(true))();
-      return false;
-    }
-    if (codeDirty && !(await submitToPromise(code.handleSubmit, saveCode)())) {
-      setTab('code');
-      return false;
-    }
-    return true;
-  }
-  useDirtySync(statementDirty || codeDirty, saveAll, () => {
-    statement.reset();
-    code.reset();
-  });
 
   async function verify() {
     setVerifying(true);
@@ -209,135 +174,45 @@ function Editor({
     }
   }
 
-  // "Dùng output này": điền output thật vào test trong form (chưa lưu), mở tab Code & test và nháy viền test đó.
-  function applyOutput(testCaseId: string, stdout: string) {
-    const index = code.getValues('tests').findIndex((t) => t.testId === testCaseId);
-    if (index < 0) {
-      toast.error('Test này không còn tồn tại');
-      return;
+  // Lưu code gỡ bài khỏi trạng thái xuất bản nên phải hỏi trước nếu bài đang xuất bản.
+  async function saveForms(verifyAfter: boolean, confirmed = false): Promise<boolean> {
+    if (statementDirty && !(await submitToPromise(statement.handleSubmit, saveStatement)())) return false;
+    if (codeDirty) {
+      if (exercise.isPublished && !confirmed) {
+        setThenVerify(verifyAfter);
+        void code.handleSubmit(() => setConfirmUnpublish(true))();
+        return false;
+      }
+      if (!(await submitToPromise(code.handleSubmit, saveCode)())) return false;
     }
-    code.setValue(`tests.${index}.expectedOutput`, stdout, { shouldDirty: true, shouldValidate: true });
-    setTab('code');
-    flashAnchor(`test-${testCaseId}`);
+    if (verifyAfter) await verify();
+    else
+      toast.success(
+        codeDirty && exercise.isPublished
+          ? 'Đã lưu. Bài tập đã được gỡ xuất bản, vui lòng kiểm tra lại lời giải'
+          : 'Đã lưu bài tập',
+      );
+    return true;
   }
-
-  const statementError = Object.keys(statement.formState.errors).length > 0;
-  const codeError = Object.keys(code.formState.errors).length > 0;
+  useDirtySync(statementDirty || codeDirty, () => saveForms(false), () => {
+    statement.reset();
+    code.reset();
+  });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <GuardedLink href={back} className={cn(buttonVariants({ variant: 'ghost' }), '-ml-3 w-fit max-sm:h-11')}>
-          <ArrowLeft data-icon="inline-start" />
-          Khung chương trình
-        </GuardedLink>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-sm font-medium text-muted-foreground">{ITEM_TYPE_LABEL.coding_exercise}</p>
-            <h1 className={cn(PAGE_TITLE, 'break-words')}>{exercise.title}</h1>
-            {exercise.isPublished ? (
-              <Badge variant="success">
-                <CircleCheck data-icon="inline-start" />
-                Đã xuất bản
-              </Badge>
-            ) : (
-              <Badge variant="secondary">
-                <CircleDashed data-icon="inline-start" />
-                Chưa xuất bản
-              </Badge>
-            )}
-          </div>
-          <div className="flex w-full flex-col gap-1.5 sm:w-auto sm:max-w-72 sm:items-end">
-            <Button
-              size="lg"
-              variant={exercise.isPublished ? 'outline' : 'default'}
-              className="w-full sm:w-auto"
-              disabled={locked || codeDirty || verifying}
-              aria-busy={verifying || undefined}
-              onClick={() => void verify()}
-            >
-              {verifying ? (
-                <>
-                  <Loader2 data-icon="inline-start" className="animate-spin motion-reduce:animate-none" />
-                  Đang chạy lời giải…
-                </>
-              ) : (
-                <>
-                  <ShieldCheck data-icon="inline-start" />
-                  {exercise.isPublished ? 'Kiểm tra lại lời giải' : 'Kiểm tra lời giải & xuất bản'}
-                </>
-              )}
-            </Button>
-            <p className="text-xs text-muted-foreground sm:text-right" aria-live="polite">
-              {codeDirty
-                ? 'Lưu Code & test trước khi kiểm tra.'
-                : verifying
-                  ? 'Quá trình kiểm tra có thể mất vài chục giây.'
-                  : exercise.isPublished
-                    ? 'Chạy lại lời giải mẫu với mọi test.'
-                    : 'Bài tập được xuất bản khi lời giải mẫu đạt tất cả test.'}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {report && (
-        <VerifyReportView report={report} tests={exercise.tests} onUseOutput={applyOutput} onClose={() => setReport(null)} />
-      )}
-
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-        <TabsList className="w-full group-data-horizontal/tabs:h-11 sm:w-fit">
-          <TabsTrigger value="statement" className="px-4">
-            Đề bài
-            <TabMark dirty={statementDirty} error={statementError} />
-          </TabsTrigger>
-          <TabsTrigger value="code" className="px-4">
-            Code & test
-            <TabMark dirty={codeDirty} error={codeError} />
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="statement" className="pt-2">
-          <form onSubmit={statement.handleSubmit(saveStatement)} noValidate className="flex flex-col gap-4">
-            <Card>
-              <CardContent>
-                <fieldset disabled={locked} className="min-w-0">
-                  <StatementTab form={statement} lectures={lectures} locked={locked} />
-                </fieldset>
-              </CardContent>
-            </Card>
-            <SaveFooter
-              label="Lưu đề bài"
-              dirty={statementDirty}
-              submitting={statement.formState.isSubmitting}
-              locked={locked}
-              onDiscard={() => statement.reset()}
-            />
-          </form>
-        </TabsContent>
-        <TabsContent value="code" className="pt-2">
-          <form
-            onSubmit={exercise.isPublished ? code.handleSubmit(() => setConfirmUnpublish(true)) : saveCodeForm}
-            noValidate
-            className="flex flex-col gap-4"
-          >
-            <Card>
-              <CardContent>
-                <fieldset disabled={locked} className="min-w-0">
-                  <CodeTab form={code} locked={locked} />
-                </fieldset>
-              </CardContent>
-            </Card>
-            <SaveFooter
-              label="Lưu code & test"
-              dirty={codeDirty}
-              submitting={code.formState.isSubmitting}
-              locked={locked}
-              onDiscard={() => code.reset()}
-            />
-          </form>
-        </TabsContent>
-      </Tabs>
-
+    <>
+      <Workbench
+        exercise={exercise}
+        statement={statement}
+        code={code}
+        lectures={lectures}
+        locked={locked}
+        report={report}
+        back={back}
+        busy={verifying ? 'verify' : statement.formState.isSubmitting || code.formState.isSubmitting ? 'save' : null}
+        onSave={() => void saveForms(false)}
+        onVerify={() => void saveForms(true)}
+      />
       <AlertDialog open={confirmUnpublish} onOpenChange={setConfirmUnpublish}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -351,47 +226,14 @@ function Editor({
             <Button
               onClick={() => {
                 setConfirmUnpublish(false);
-                void saveCodeForm();
+                void saveForms(thenVerify, true);
               }}
             >
-              Lưu & gỡ xuất bản
+              {thenVerify ? 'Lưu & kiểm tra' : 'Lưu & gỡ xuất bản'}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
-  );
-}
-
-// Thanh lưu dính đáy của từng tab; khoá đang chờ duyệt thì ẩn (banner khoá đã hiện ở shell).
-function SaveFooter({
-  label,
-  dirty,
-  submitting,
-  locked,
-  onDiscard,
-}: {
-  label: string;
-  dirty: boolean;
-  submitting: boolean;
-  locked: boolean;
-  onDiscard: () => void;
-}) {
-  if (locked) return null;
-  return (
-    <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-xl border bg-card p-2.5 shadow-lg">
-      <span className="mr-auto flex items-center gap-2 pl-1.5 text-sm text-muted-foreground">
-        {dirty && <span className="size-2 shrink-0 rounded-full bg-brand-accent" aria-hidden />}
-        {dirty ? 'Có thay đổi chưa lưu' : 'Chưa có thay đổi'}
-      </span>
-      {dirty && (
-        <Button type="button" variant="ghost" className="max-sm:h-11" disabled={submitting} onClick={onDiscard}>
-          Huỷ thay đổi
-        </Button>
-      )}
-      <Button type="submit" className="max-sm:h-11" disabled={!dirty || submitting}>
-        {submitting ? 'Đang lưu…' : label}
-      </Button>
-    </div>
+    </>
   );
 }

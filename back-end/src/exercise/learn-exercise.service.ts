@@ -21,8 +21,6 @@ const GRADED: Prisma.EnumSubmissionStatusFilter = { notIn: ['pending', 'running'
 const LEARN_SELECT = {
   id: true,
   instructions: true,
-  difficulty: true,
-  learningObjective: true,
   languages: true,
   hints: true,
   solutionExplanation: true,
@@ -69,8 +67,6 @@ export class LearnExerciseService {
       itemId,
       title: ex.item.title,
       instructions: ex.instructions,
-      difficulty: ex.difficulty,
-      learningObjective: ex.learningObjective,
       relatedItem: ex.relatedItem?.isPublished ? { id: ex.relatedItem.id, title: ex.relatedItem.title } : null,
       languages: ex.languages as Language[],
       starters: Object.fromEntries(ex.starters.map((s) => [s.language, s.code])),

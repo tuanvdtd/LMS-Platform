@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, CircleCheck, Lightbulb, Lock, Target } from 'lucide-react';
+import { BookOpen, CircleCheck, Lightbulb, Lock } from 'lucide-react';
 import { Markdown } from '@/components/markdown';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import {
   CPU_LIMIT_MS,
-  type Difficulty,
   type Language,
   LANGUAGES,
   type LearnExercise,
@@ -21,12 +20,6 @@ import { CodeEditor } from './editor-panel';
 import { formatKb, formatMs, IoBlock, PANEL_TABS } from './result-panel';
 import { SubmissionHistory } from './submission-history';
 
-const DIFFICULTY: Record<Difficulty, { label: string; dot: string }> = {
-  easy: { label: 'Dễ', dot: 'bg-(--skill-strong)' },
-  medium: { label: 'Trung bình', dot: 'bg-(--skill-mid)' },
-  hard: { label: 'Khó', dot: 'bg-(--skill-weak)' },
-};
-
 function Statement({
   courseSlug,
   exercise: ex,
@@ -36,16 +29,11 @@ function Statement({
   exercise: LearnExercise;
   language: Language;
 }) {
-  const difficulty = DIFFICULTY[ex.difficulty];
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
         <h1 className="text-xl font-bold text-pretty text-foreground">{ex.title}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">
-            <span className={cn('size-1.5 rounded-full', difficulty.dot)} aria-hidden />
-            {difficulty.label}
-          </Badge>
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
           {ex.completed && (
             <Badge variant="outline">
               <CircleCheck className="text-(--verdict-ac)" aria-hidden />
@@ -59,16 +47,6 @@ function Statement({
           )}
         </div>
       </header>
-
-      {ex.learningObjective && (
-        <p className="flex items-start gap-2 rounded-lg bg-(--primary-light) px-3 py-2 text-sm text-foreground">
-          <Target className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-          <span>
-            <span className="font-semibold">Mục tiêu: </span>
-            {ex.learningObjective}
-          </span>
-        </p>
-      )}
 
       <Markdown>{ex.instructions}</Markdown>
 

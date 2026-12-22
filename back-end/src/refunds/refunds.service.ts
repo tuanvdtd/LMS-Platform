@@ -9,6 +9,7 @@ import { PrismaService } from '../infra/prisma.service.js';
 import { recountStudents } from '../learn/enrollment.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
+import { releaseFromPendingPayout } from '../revenue/release-payout.js';
 import { issueBlock, orderStatusAfter, requestBlock, type RefundBlock } from './refund-rules.js';
 import { REFUND_REASON_LABEL, type RefundRequestInput } from './refunds.schemas.js';
 
@@ -278,8 +279,10 @@ export class RefundsService {
     const item = await tx.orderItem.update({
       where: { id: r.orderItemId! },
       data: { refundedAt: now },
-      select: { courseId: true, instructorId: true, instructorEarnAmount: true, payoutId: true, course: { select: { title: true } } },
+      select: { id: true, courseId: true, instructorId: true, instructorEarnAmount: true, payoutId: true, course: { select: { title: true } } },
     });
+    const released = await releaseFromPendingPayout(tx, item);
+    const effect = released ? ' và đã được trừ khỏi khoản sắp chuyển' : item.payoutId ? ' và sẽ được trừ ở kỳ chi trả tới' : '';
     const siblings = await tx.orderItem.findMany({ where: { orderId: r.orderId }, select: { refundedAt: true } });
     await tx.order.update({ where: { id: r.orderId }, data: { status: orderStatusAfter(siblings) } });
     const userId = r.order.userId;
@@ -307,7 +310,7 @@ export class RefundsService {
           userId: item.instructorId,
           type: 'refund',
           title: 'Một khoá học vừa được hoàn tiền',
-          body: `"${title}": khoản ${vnd(item.instructorEarnAmount)} của bạn từ đơn này không còn được tính${item.payoutId ? ' và sẽ được trừ ở kỳ chi trả tới' : ''}.`,
+          body: `"${title}": khoản ${vnd(item.instructorEarnAmount)} của bạn từ đơn này không còn được tính${effect}.`,
           link: '/instructor/analytics/revenue',
           data,
         },

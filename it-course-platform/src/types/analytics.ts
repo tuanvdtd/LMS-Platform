@@ -52,7 +52,7 @@ export type QuizAnalytics = {
 };
 export type ExerciseAnalytics = {
   minSample: number;
-  exercise: { id: string; itemId: string; courseId: string; title: string; difficulty: 'easy' | 'medium' | 'hard' };
+  exercise: { id: string; itemId: string; courseId: string; title: string };
   summary: { learners: number; passed: number; passRatePct: number | null; avgSubmissionsToPass: number | null; stuck: number; submissions: number };
   verdicts: Verdicts;
   tests: { id: string; position: number; isPublic: boolean; graded: number; failed: number; failRatePct: number | null }[];
@@ -111,7 +111,7 @@ export type SkipReason = 'not_enrolled' | 'completed' | 'recent';
 export type NudgeResult = { sent: string[]; skipped: { userId: string; reason: SkipReason }[] };
 
 // --- Tổng quan, hành vi học, doanh thu: hợp đồng API (tỉ lệ là phân số 0..1) ---
-export type ProgressItemType = 'lecture' | 'quiz' | 'practice_test' | 'coding_exercise';
+export type ProgressItemType = 'lecture' | 'quiz' | 'coding_exercise';
 // GET /instructor/analytics/courses/:courseId/engagement
 export type Engagement = {
   enrolled: number;

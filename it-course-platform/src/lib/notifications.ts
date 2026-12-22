@@ -20,6 +20,7 @@ export const NOTIF_META: Record<NotificationType, Meta> = {
   content_moderation: { label: 'Kiểm duyệt nội dung', audience: 'instructor' },
   // Học viên nhận kết quả yêu cầu; giảng viên nhận báo khấu trừ cùng loại.
   refund: { label: 'Hoàn tiền', audience: 'student' },
+  payout: { label: 'Chi trả doanh thu', audience: 'instructor' },
 };
 
 // Chip trang Thông báo: học viên thường không bao giờ nhận loại của giảng viên → không hiện chip đó.
@@ -37,6 +38,7 @@ export function toastKind(n: Pick<AppNotification, 'type' | 'data'>): 'success' 
   if (n.type === 'course_review' || n.type === 'instructor_application') return n.data.approved ? 'success' : 'error';
   if (n.type === 'content_moderation') return n.data.action === 'removed' ? 'error' : 'success';
   if (n.type === 'refund') return n.data.approved === true ? 'success' : n.data.approved === false ? 'error' : 'info';
+  if (n.type === 'payout') return n.data.paid ? 'success' : 'error';
   return 'info';
 }
 

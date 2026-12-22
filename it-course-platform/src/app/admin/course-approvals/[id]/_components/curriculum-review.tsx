@@ -65,7 +65,7 @@ export function CurriculumReview({
     `${sections.length} phần`,
     `${count('lecture')} bài giảng`,
     videoSec > 0 && `${totalTime(videoSec)} video`,
-    count('quiz') + count('practice_test') > 0 && `${count('quiz') + count('practice_test')} quiz`,
+    count('quiz') > 0 && `${count('quiz')} quiz`,
     count('coding_exercise') > 0 && `${count('coding_exercise')} bài code`,
   ]
     .filter(Boolean)

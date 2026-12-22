@@ -1,19 +1,17 @@
 // it-course-platform/src/app/learn/[courseSlug]/_components/learn-nav.ts
 import type { LearnItem, LearnItemType, LearnOutline } from '@/types/learn';
 
-const SEGMENT: Partial<Record<LearnItemType, string>> = { lecture: 'lecture', quiz: 'quiz', coding_exercise: 'code' };
+const SEGMENT: Record<LearnItemType, string> = { lecture: 'lecture', quiz: 'quiz', coding_exercise: 'code' };
 
-// practice_test chưa có trang học → null (mục lục vẫn hiện nhưng không bấm được).
 export function itemHref(slug: string, item: Pick<LearnItem, 'id' | 'type'>) {
-  const segment = SEGMENT[item.type];
-  return segment ? `/learn/${slug}/${segment}/${item.id}` : null;
+  return `/learn/${slug}/${SEGMENT[item.type]}/${item.id}`;
 }
 
 export const flatItems = (o: LearnOutline) => o.sections.flatMap((s) => s.items);
 
-// Bài trước/tiếp theo thứ tự mục lục, bỏ qua bài chưa có trang học.
+// Bài trước/tiếp theo thứ tự mục lục.
 export function neighbors(o: LearnOutline, itemId: string | undefined) {
-  const items = flatItems(o).filter((i) => itemHref(o.course.slug, i));
+  const items = flatItems(o);
   const i = items.findIndex((x) => x.id === itemId);
   return { prev: i > 0 ? items[i - 1] : null, next: i >= 0 && i < items.length - 1 ? items[i + 1] : null };
 }

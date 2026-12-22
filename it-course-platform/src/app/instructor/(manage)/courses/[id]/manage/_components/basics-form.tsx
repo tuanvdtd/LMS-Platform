@@ -108,12 +108,12 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
               <CardTitle className="text-base">Giới thiệu khoá học</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
-              <FormField label="Tiêu đề khoá học" htmlFor="title" error={errors.title?.message} counter={`${TITLE_MAX - title.length}`}
+              <FormField label="Tiêu đề khoá học" htmlFor="title" error={errors.title?.message} counter={`${title.length}/${TITLE_MAX}`}
                 hint="Ngắn gọn, có từ khoá chính. Ví dụ: “NestJS từ cơ bản đến triển khai thực tế”.">
                 <Input id="title" maxLength={TITLE_MAX} className="h-10" aria-invalid={!!errors.title} {...register('title')} />
               </FormField>
 
-              <FormField label="Phụ đề" htmlFor="subtitle" error={errors.subtitle?.message} counter={`${SUBTITLE_MAX - subtitle.length}`}>
+              <FormField label="Phụ đề" htmlFor="subtitle" error={errors.subtitle?.message} counter={`${subtitle.length}/${SUBTITLE_MAX}`}>
                 <Input
                   id="subtitle"
                   maxLength={SUBTITLE_MAX}

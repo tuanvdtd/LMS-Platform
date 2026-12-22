@@ -11,7 +11,6 @@ export const MAX_CODE_BYTES = 64 * 1024;
 export const MAX_HINTS = 5;
 export const MAX_HINT = 500;
 export const MAX_INSTRUCTIONS = 20_000;
-export const MAX_OBJECTIVE = 200;
 export const MAX_SOLUTION_EXPLANATION = 5000;
 // Mốc chạy code cố định cho mọi bài — phải khớp LANGUAGES/MEMORY_LIMIT_KB ở back-end/src/exercise/code-runner.ts
 // và VERIFY_BUDGET ở back-end/src/exercise/exercise.service.ts.
@@ -19,7 +18,6 @@ export const CPU_LIMIT_MS: Record<Language, number> = { javascript: 4000, python
 export const MEMORY_LIMIT_KB = 256 * 1024;
 export const VERIFY_BUDGET_PCT = 70;
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
 export type SubmissionStatus =
   | 'pending' | 'running' | 'accepted' | 'wrong_answer' | 'time_limit_exceeded'
   | 'runtime_error' | 'compile_error' | 'internal_error';
@@ -42,8 +40,6 @@ export interface ExerciseDetail {
   isPublished: boolean;
   instructions: string;
   hints: string[];
-  difficulty: Difficulty;
-  learningObjective: string | null;
   solutionExplanation: string | null;
   relatedItemId: string | null;
   languages: Language[];
@@ -52,7 +48,7 @@ export interface ExerciseDetail {
   tests: ExerciseTest[];
 }
 export type UpdateExercisePayload = Partial<
-  Pick<ExerciseDetail, 'instructions' | 'hints' | 'difficulty' | 'learningObjective' | 'solutionExplanation' | 'relatedItemId'>
+  Pick<ExerciseDetail, 'instructions' | 'hints' | 'solutionExplanation' | 'relatedItemId'>
 >;
 export interface UpdateCodePayload {
   languages: Language[];
@@ -76,8 +72,6 @@ export interface LearnExercise {
   itemId: string;
   title: string;
   instructions: string;
-  difficulty: Difficulty;
-  learningObjective: string | null;
   relatedItem: { id: string; title: string } | null;
   languages: Language[];
   starters: Partial<Record<Language, string>>;

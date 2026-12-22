@@ -419,19 +419,19 @@ describe('Assets + ảnh bìa + khung chương trình (e2e)', () => {
     );
 
     it(
-      'thêm mục 4 loại; loại lạ → 400; isPreview cho quiz → 400, cho lecture → OK',
+      'thêm mục 3 loại; loại lạ → 400; isPreview cho quiz → 400, cho lecture → OK',
       async () => {
         const docker = tree.sections[1].id;
         for (const [type, title] of [
           ['lecture', 'Cài Docker'],
           ['quiz', 'Ôn tập Docker'],
-          ['practice_test', 'Thi thử'],
           ['coding_exercise', 'Viết Dockerfile'],
         ]) {
           save(await as('post', `/sections/${docker}/items`, { type, title }).expect(201));
         }
-        expect(itemTitles(docker)).toEqual(['Cài Docker', 'Ôn tập Docker', 'Thi thử', 'Viết Dockerfile']);
+        expect(itemTitles(docker)).toEqual(['Cài Docker', 'Ôn tập Docker', 'Viết Dockerfile']);
         await as('post', `/sections/${docker}/items`, { type: 'assignment', title: 'X' }).expect(400);
+        await as('post', `/sections/${docker}/items`, { type: 'practice_test', title: 'X' }).expect(400);
         const [lecture, quiz] = tree.sections[1].items;
         const bad = await as('patch', `/items/${quiz.id}`, { isPreview: true }).expect(400);
         expect(bad.body.errors[0].path).toEqual(['isPreview']);

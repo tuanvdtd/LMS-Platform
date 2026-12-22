@@ -38,11 +38,9 @@ export type SeedQuestion = {
 
 export type SeedExercise = {
   title: string;
-  learningObjective: string;
   instructions: string;
   hints: string[];
   solutionExplanation: string;
-  difficulty: 'easy' | 'medium' | 'hard';
   relatedLecture: number;
   code: { language: 'javascript' | 'python'; starter: string; solution: string }[];
   tests: { input: string; expectedOutput: string; isPublic: boolean }[];

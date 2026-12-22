@@ -77,6 +77,7 @@ export function CurriculumEditor() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [pending, setPending] = useState(0);
   const [openItemId, setOpenItemId] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [pendingConfirm, setPendingConfirm] = useState<{ message: string; action: () => void; label?: string } | null>(
     null,
   );
@@ -143,6 +144,25 @@ export function CurriculumEditor() {
     [dirty],
   );
 
+  const toggleSection = useCallback(
+    (id: string) => {
+      const closing = !collapsed.has(id);
+      if (closing && openItemId && sections?.find((s) => s.id === id)?.items.some((i) => i.id === openItemId)) {
+        if (dirty) {
+          toast.info('Vui lòng lưu mục đang mở trước khi thu gọn phần này');
+          return;
+        }
+        setOpenItemId(null);
+      }
+      setCollapsed((cur) => {
+        const next = new Set(cur);
+        if (!next.delete(id)) next.add(id);
+        return next;
+      });
+    },
+    [collapsed, openItemId, sections, dirty],
+  );
+
   // "Bài giảng 3" — đếm theo loại trên cả khoá, theo thứ tự hiển thị.
   const labels = useMemo(() => {
     const count: Partial<Record<ItemType, number>> = {};
@@ -164,9 +184,11 @@ export function CurriculumEditor() {
       run,
       openItemId,
       toggleItem,
+      collapsed,
+      toggleSection,
       confirm: (message, action) => setPendingConfirm({ message, action }),
     }),
-    [courseId, locked, pending, run, openItemId, toggleItem],
+    [courseId, locked, pending, run, openItemId, toggleItem, collapsed, toggleSection],
   );
 
   const stats = useMemo(() => {
@@ -201,6 +223,8 @@ export function CurriculumEditor() {
   }
 
   const current = sections;
+  const enough = stats.lectures >= MIN_PUBLISHED_LECTURES && stats.minutes >= MIN_VIDEO_MINUTES;
+  const allCollapsed = current.length > 0 && current.every((s) => collapsed.has(s.id));
 
   // Kéo mục sang phần khác: chuyển ngay trong state để danh sách đích mở chỗ.
   function onDragOver({ active, over }: DragOverEvent) {
@@ -298,7 +322,7 @@ export function CurriculumEditor() {
         <div className="flex items-start justify-between gap-4">
           <PageHeader
             title="Khung chương trình"
-            description="Chia khoá thành các phần, mỗi phần gồm bài giảng, trắc nghiệm, bài thi thử hoặc bài tập lập trình. Các thay đổi được lưu tự động."
+            description="Chia khoá thành các phần, mỗi phần gồm bài giảng, trắc nghiệm hoặc bài tập lập trình. Các thay đổi được lưu tự động."
           />
           {/* Kéo thả / đổi tên / xoá không có nút để quay → báo tạm ở đây; lỗi đã toast. */}
           {pending > 0 && (
@@ -308,19 +332,41 @@ export function CurriculumEditor() {
             </span>
           )}
         </div>
-        <div
-          id="curriculum"
-          className="grid scroll-mt-20 gap-4 rounded-xl border bg-card p-4 transition-shadow sm:grid-cols-2"
-        >
-          <Meter label="Bài giảng đã có nội dung" value={stats.lectures} goal={MIN_PUBLISHED_LECTURES} unit="bài giảng" />
-          <Meter
-            label="Tổng thời lượng video"
-            value={stats.minutes}
-            goal={MIN_VIDEO_MINUTES}
-            unit="phút"
-          />
+        {!enough && (
+          <div
+            id="curriculum"
+            className="grid scroll-mt-20 gap-4 rounded-xl border bg-card p-4 transition-shadow sm:grid-cols-2"
+          >
+            <Meter label="Bài giảng đã có nội dung" value={stats.lectures} goal={MIN_PUBLISHED_LECTURES} unit="bài giảng" />
+            <Meter
+              label="Tổng thời lượng video"
+              value={stats.minutes}
+              goal={MIN_VIDEO_MINUTES}
+              unit="phút"
+            />
+          </div>
+        )}
+        <div id={enough ? 'curriculum' : undefined} className="flex scroll-mt-20 flex-col gap-3 rounded-xl transition-shadow">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {current.length} phần · {stats.lectures} bài giảng có nội dung · {stats.minutes} phút video
+            </p>
+            {current.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!!openItemId && dirty}
+                onClick={() => {
+                  setOpenItemId(null);
+                  setCollapsed(new Set(allCollapsed ? [] : current.map((s) => s.id)));
+                }}
+              >
+                {allCollapsed ? 'Mở tất cả' : 'Thu gọn tất cả'}
+              </Button>
+            )}
+          </div>
+          {list}
         </div>
-        {list}
         <AddSectionForm />
       </div>
       <AlertDialog open={!!pendingConfirm} onOpenChange={(open) => !open && setPendingConfirm(null)}>

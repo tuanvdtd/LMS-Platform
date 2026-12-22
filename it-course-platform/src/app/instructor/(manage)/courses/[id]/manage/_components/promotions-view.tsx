@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { startOfDay } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
 import { vi } from 'react-day-picker/locale';
-import { fmt, fmtDate, fmtDateTime, nowVN } from '@/lib/date';
+import { fmt, fmtDate, fmtDateTime, nowVN, toVN } from '@/lib/date';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   AlertDialog,
@@ -25,68 +25,213 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { apiMessage } from '@/lib/api/checkout';
+import { cn } from '@/lib/utils';
 import { createCoupon, disableCoupon, listCoupons } from '@/lib/api/coupons';
-import { COUPON_TYPE_LABEL, type Coupon, type CouponList } from '@/types/checkout';
+import { getApplication } from '@/lib/api/instructor-application';
+import { COUPON_TYPE_LABEL, isCouponLive, type Coupon, type CouponList } from '@/types/checkout';
 import { PRICE_TIERS } from '@/types/instructor-course';
 import { formatVnd } from '@/types/revenue';
+import { COUPON_MAX_DAYS, durationText, instantOf, nextSlot, startPassed, TIMES, windowProblem } from './coupon-window';
 import { useCourse } from './course-provider';
 import { PageHeader } from './form-save';
 
-const DAY = 86_400_000;
-// Ô ngày giờ của trình duyệt hiện theo locale máy (MM/dd, AM/PM) nên dùng lịch riêng và chỉ chọn ngày.
-// Chọn hôm nay thì coupon chạy ngay lúc tạo; ngày sau bắt đầu lúc 00:00 giờ VN.
 const isToday = (d: Date) => fmtDate(d) === fmtDate(new Date());
-const startOf = (d: Date) => (isToday(d) ? new Date() : startOfDay(d));
-const dayLabel = (d: Date) => {
-  const s = fmt(d, 'EEEE, dd/MM/yyyy');
+const weekday = (d: Date) => {
+  const s = fmt(d, 'EEEE');
   return (isToday(d) ? 'Hôm nay, ' : '') + s[0].toUpperCase() + s.slice(1);
 };
 
-// Coupon giảng viên: 2 loại, tối đa 3/tháng, fixed ≤31 ngày, free ≤5 ngày.
+type Moment = { day: Date; time: string };
+const defaultEnd = (start: Date, type: 'fixed_price' | 'free'): Moment => ({
+  day: addDays(start, COUPON_MAX_DAYS[type] - 1),
+  time: '23:59',
+});
+
+// Ô ngày giờ của trình duyệt hiện theo locale máy (MM/dd, AM/PM) nên dùng lịch và danh sách giờ 24h riêng.
+function MomentField({
+  id,
+  label,
+  value,
+  onChange,
+  now,
+  from,
+  to,
+  invalid = false,
+}: {
+  id: string;
+  label: string;
+  value: Moment;
+  onChange: (v: Moment) => void;
+  now: number;
+  from: Date;
+  to?: Date;
+  invalid?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const timesOf = (day: Date) => TIMES.filter((t) => instantOf(startOfDay(day).getTime(), t) > now);
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          render={
+            <Button
+              id={id}
+              type="button"
+              variant="outline"
+              aria-label={`${label}: ${value.time}, ${weekday(value.day)}, ${fmtDate(value.day)}`}
+              aria-invalid={invalid || undefined}
+              className="w-full justify-start font-normal tabular-nums"
+            />
+          }
+        >
+          <CalendarDays data-icon="inline-start" className="text-muted-foreground" />
+          <span className="truncate">
+            <span className="max-sm:hidden">{weekday(value.day)}, </span>
+            {fmtDate(value.day)}, {value.time}
+          </span>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="flex w-auto flex-row gap-0 p-0">
+          <Calendar
+            mode="single"
+            required
+            className="[--cell-size:--spacing(9)]"
+            locale={vi}
+            timeZone="Asia/Ho_Chi_Minh"
+            selected={value.day}
+            defaultMonth={value.day}
+            disabled={to ? [{ before: from }, { after: to }] : { before: from }}
+            onSelect={(day) => {
+              const next = timesOf(day);
+              onChange({ day, time: next.includes(value.time) ? value.time : (next[0] ?? '23:59') });
+            }}
+          />
+          <TimeColumn
+            label={`Giờ ${label.toLowerCase()}`}
+            times={timesOf(value.day)}
+            value={value.time}
+            onChange={(time) => {
+              onChange({ ...value, time });
+              setOpen(false);
+            }}
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
+function TimeColumn({
+  label,
+  times,
+  value,
+  onChange,
+}: {
+  label: string;
+  times: string[];
+  value: string;
+  onChange: (time: string) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const selected = box.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (box.current && selected) box.current.scrollTop = selected.offsetTop - box.current.clientHeight / 2;
+  }, []);
+  return (
+    // Cột giờ cuộn riêng, cao bằng lịch.
+    <div className="relative w-22 shrink-0 border-l">
+      <div ref={box} className="absolute inset-0 overflow-y-auto p-1.5">
+        <ToggleGroup
+          orientation="vertical"
+          spacing={0.5}
+          aria-label={label}
+          className="w-full"
+          value={[value]}
+          onValueChange={([time]) => onChange(time ?? value)}
+        >
+          {times.map((t) => (
+            <ToggleGroupItem
+              key={t}
+              value={t}
+              className="w-full justify-center font-normal tabular-nums aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
+            >
+              {t}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+    </div>
+  );
+}
+
+// Coupon giảng viên: 2 loại, tối đa 3 mã mỗi tháng.
 export function PromotionsView() {
-  const { course } = useCourse();
+  const { course, setLiveCoupons } = useCourse();
   const [data, setData] = useState<CouponList | null>(null);
   const [type, setType] = useState<'fixed_price' | 'free'>('fixed_price');
   const [code, setCode] = useState('');
   const [price, setPrice] = useState<string>('');
-  const [startDay, setStartDay] = useState<Date>(() => startOfDay(nowVN()));
-  const [pickOpen, setPickOpen] = useState(false);
-  const [days, setDays] = useState('30');
+  const [share, setShare] = useState<number | null>(null);
+  const [picked, setPicked] = useState<Moment | null>(null);
+  const [end, setEnd] = useState<Moment>(() => defaultEnd(startOfDay(nowVN()), 'fixed_price'));
   const [maxRedemptions, setMax] = useState('');
+  const [now, setNow] = useState(() => Date.now());
   const [saving, setSaving] = useState(false);
   const [disabling, setDisabling] = useState(false);
   const [toDisable, setToDisable] = useState<Coupon | null>(null);
 
   const load = useCallback(
-    () => listCoupons(course.id).then(setData, () => toast.error('Không thể tải coupon')),
-    [course.id],
+    () =>
+      listCoupons(course.id).then(
+        (d) => {
+          setData(d);
+          setLiveCoupons(d.items.filter((c) => isCouponLive(c)).length);
+        },
+        () => toast.error('Không thể tải coupon'),
+      ),
+    [course.id, setLiveCoupons],
   );
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    // Lỗi tải bỏ qua: chỉ thiếu dòng số tiền nhận được.
+    getApplication().then((v) => setShare(v.revenueSharePct), () => undefined);
+  }, []);
+
+  // Mốc giờ đã qua phải rời khỏi danh sách khi form mở lâu.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
 
   const tiers = PRICE_TIERS.filter((p) => p > 0 && p < course.priceAmount);
-  const maxDays = type === 'free' ? 5 : 31;
-  const startMs = startOf(startDay).getTime();
-  const validity = Number(days) > 0 ? [fmtDateTime(startMs), fmtDateTime(startMs + Number(days) * DAY)] : null;
+  // Chưa chọn giờ bắt đầu thì lấy mốc kế tiếp, tự dời khi form mở lâu.
+  const start = picked ?? { day: startOfDay(toVN(nextSlot(now))), time: fmt(nextSlot(now), 'HH:mm') };
+  const msOf = (m: Moment) => instantOf(startOfDay(m.day).getTime(), m.time);
+  const startMs = msOf(start);
+  const endMs = msOf(end);
+  const rangeError = windowProblem(startMs, endMs, type, now);
   const outOfQuota = data?.monthlyLeft === 0;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (rangeError) return;
     setSaving(true);
-    const start = startOf(startDay);
     try {
       await createCoupon(course.id, {
         code: code.trim().toUpperCase(),
         type,
         priceAmount: type === 'fixed_price' ? Number(price) : undefined,
-        startsAt: start.toISOString(),
-        endsAt: new Date(start.getTime() + Number(days) * DAY).toISOString(),
+        startsAt: new Date(startMs).toISOString(),
+        endsAt: new Date(endMs).toISOString(),
         maxRedemptions: maxRedemptions ? Number(maxRedemptions) : undefined,
       });
       toast.success('Đã tạo coupon');
       setCode('');
+      setPicked(null);
       load();
     } catch (err) {
       toast.error(apiMessage(err));
@@ -144,8 +289,9 @@ export function PromotionsView() {
             items={COUPON_TYPE_LABEL}
             onValueChange={(v) => {
               if (!v) return;
-              setType(v as typeof type);
-              setDays(v === 'free' ? '5' : '30');
+              const next = v as typeof type;
+              setType(next);
+              setEnd(defaultEnd(start.day, next));
             }}
           >
             <SelectTrigger id="coupon-type" className="w-full">
@@ -185,57 +331,44 @@ export function PromotionsView() {
                 </SelectGroup>
               </SelectContent>
             </Select>
+            <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+              {price
+                ? `Giảm ${Math.round((1 - Number(price) / course.priceAmount) * 100)}% so với ${formatVnd(course.priceAmount)}${share === null ? '' : `, bạn nhận ${formatVnd(Math.floor((Number(price) * share) / 100))} mỗi lượt bán`}`
+                : `Giá hiện tại ${formatVnd(course.priceAmount)}`}
+            </p>
           </div>
         ) : null}
         <div className="flex flex-col gap-2">
           <Label htmlFor="max">Số lượt tối đa{type === 'free' ? '' : ' (bỏ trống = không giới hạn)'}</Label>
           <Input id="max" type="number" min={1} value={maxRedemptions} onChange={(e) => setMax(e.target.value)} required={type === 'free'} />
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="start">Bắt đầu</Label>
-          <Popover open={pickOpen} onOpenChange={setPickOpen}>
-            <PopoverTrigger
-              render={
-                <Button
-                  id="start"
-                  type="button"
-                  variant="outline"
-                  aria-label={`Bắt đầu: ${dayLabel(startDay)}`}
-                  className="w-full justify-start font-normal"
-                />
-              }
-            >
-              <CalendarDays data-icon="inline-start" className="text-muted-foreground" />
-              {dayLabel(startDay)}
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto p-0">
-              <Calendar
-                mode="single"
-                required
-                className="[--cell-size:--spacing(9)]"
-                locale={vi}
-                timeZone="Asia/Ho_Chi_Minh"
-                selected={startDay}
-                defaultMonth={startDay}
-                disabled={{ before: startOfDay(nowVN()) }}
-                onSelect={(d) => {
-                  setStartDay(d);
-                  setPickOpen(false);
-                }}
-              />
-            </PopoverContent>
-          </Popover>
+        <div className="min-w-0 sm:col-start-1">
+          <MomentField
+            id="start"
+            label="Bắt đầu"
+            value={start}
+            now={now}
+            from={startOfDay(nowVN())}
+            invalid={startPassed(startMs, now)}
+            onChange={(m) => {
+              setPicked(m);
+              if (windowProblem(msOf(m), endMs, type, msOf(m))) setEnd(defaultEnd(m.day, type));
+            }}
+          />
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="days">Số ngày (tối đa {maxDays})</Label>
-          <Input id="days" type="number" min={1} max={maxDays} value={days} onChange={(e) => setDays(e.target.value)} required />
-        </div>
-        {validity && (
-          <p className="text-sm text-muted-foreground sm:col-span-2" aria-live="polite">
-            Hiệu lực từ <span className="font-medium text-foreground tabular-nums">{validity[0]}</span> đến{' '}
-            <span className="font-medium text-foreground tabular-nums">{validity[1]}</span>
-          </p>
-        )}
+        <MomentField
+          id="end"
+          label="Kết thúc"
+          value={end}
+          now={now}
+          onChange={setEnd}
+          from={start.day}
+          to={addDays(start.day, COUPON_MAX_DAYS[type])}
+          invalid={!!rangeError && !startPassed(startMs, now)}
+        />
+        <p className={cn('text-sm text-muted-foreground sm:col-span-2', rangeError && 'font-medium text-destructive')} aria-live="polite">
+          {rangeError ?? `Coupon có hiệu lực trong ${durationText(endMs - startMs)} (tối đa ${COUPON_MAX_DAYS[type]} ngày), theo giờ Việt Nam.`}
+        </p>
         </CardContent>
         <CardFooter className="flex-wrap justify-between gap-3 border-t bg-muted/50 py-4">
           {data && (
@@ -245,7 +378,7 @@ export function PromotionsView() {
                 : `Còn ${data.monthlyLeft}/${data.monthlyLimit} mã trong tháng ${fmt(nowVN(), 'M')}`}
             </p>
           )}
-          <Button type="submit" isLoading={saving} disabled={outOfQuota || (type === 'fixed_price' && !price)} className="ml-auto">
+          <Button type="submit" isLoading={saving} disabled={outOfQuota || !!rangeError || (type === 'fixed_price' && !price)} className="ml-auto">
             Tạo coupon
           </Button>
         </CardFooter>
@@ -280,15 +413,14 @@ export function PromotionsView() {
             </TableHeader>
             <TableBody>
               {data?.items.map((c) => {
-                const ended = new Date(c.endsAt) <= new Date() || (!!c.maxRedemptions && c.redeemedCount >= c.maxRedemptions);
-                const active = !c.disabledAt && !ended;
+                const active = isCouponLive(c);
                 return (
                   <TableRow key={c.id}>
                     <TableCell className="pl-6 font-mono font-semibold">{c.code}</TableCell>
                     <TableCell>{COUPON_TYPE_LABEL[c.type]}</TableCell>
                     <TableCell className="tabular-nums">{c.priceAmount ? formatVnd(c.priceAmount) : 'Miễn phí'}</TableCell>
                     <TableCell className="tabular-nums">
-                      {fmtDate(c.startsAt)} – {fmtDate(c.endsAt)}
+                      {fmtDateTime(c.startsAt)} – {fmtDateTime(c.endsAt)}
                     </TableCell>
                     <TableCell className="text-right font-mono">
                       {c.redeemedCount}

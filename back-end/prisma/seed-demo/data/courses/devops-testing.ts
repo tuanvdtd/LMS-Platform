@@ -1373,7 +1373,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Summarize a test run with retries',
-      learningObjective: 'Apply the passed, flaky, failed and skipped rules that Playwright uses when retries are enabled',
       instructions:
         'Your CI collects the result of every attempt of each test. Write a program that summarizes the run.\n\n' +
         'Input (stdin):\n' +
@@ -1404,7 +1403,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'Each line is split on the last "|" into a title and a list of attempts. The last attempt decides the outcome: skipped stays skipped, passed is either passed (one attempt) or flaky (more than one), and failed or timedOut means failed. Counts are kept in an object, and the detail lines are gathered in two arrays so all failed tests are printed before the flaky ones, each in input order.',
-      difficulty: 'easy',
       relatedLecture: 8,
       code: [{ language: 'javascript', starter: PLAYWRIGHT_STARTER, solution: PLAYWRIGHT_SOLUTION }],
       tests: [
@@ -1619,7 +1617,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Simulate an explicit wait',
-      learningObjective: 'Understand how timeout and polling interval decide when WebDriverWait finds an element or gives up',
       instructions:
         'WebDriverWait checks a condition repeatedly until it is true or the timeout runs out. In this simplified model, a wait checks at t = 0, poll, 2·poll, … for as long as t <= timeout. An element is found at the first check where t >= the time it appears.\n\n' +
         'Input (stdin):\n' +
@@ -1646,7 +1643,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'wait_for simulates the polling loop: it starts at t = 0, counts a check, returns the current time if the element has appeared, and otherwise advances by the polling interval until t exceeds the timeout. The main function parses each locator with rsplit so locators with spaces work, prints either the found time or a TimeoutException with the number of checks, and keeps a counter for the final summary line.',
-      difficulty: 'easy',
       relatedLecture: 3,
       code: [{ language: 'python', starter: SELENIUM_STARTER, solution: SELENIUM_SOLUTION }],
       tests: [

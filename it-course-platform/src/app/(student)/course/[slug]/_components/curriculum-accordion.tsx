@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CirclePlay, Code2, FileQuestion, FileText, ListChecks, Play, type LucideIcon } from 'lucide-react';
+import { CirclePlay, Code2, FileQuestion, FileText, Play, type LucideIcon } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,6 @@ const KIND: Record<Item['type'], Kind> = {
   lecture: { icon: CirclePlay, tone: 'text-primary', path: 'lecture' },
   quiz: { icon: FileQuestion, tone: 'text-tertiary', label: 'Quiz', note: 'Trắc nghiệm', path: 'quiz' },
   coding_exercise: { icon: Code2, tone: 'text-brand-accent-strong', label: 'Bài code', note: 'Chấm tự động', path: 'code' },
-  practice_test: { icon: ListChecks, tone: 'text-success', label: 'Kiểm tra cuối khoá' },
 };
 const PDF: Kind = { icon: FileText, tone: 'text-primary', label: 'PDF', path: 'lecture' };
 

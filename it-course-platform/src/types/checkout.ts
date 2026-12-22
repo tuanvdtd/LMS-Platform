@@ -74,6 +74,8 @@ export interface Coupon {
   disabledAt: string | null;
   createdAt: string;
 }
+export const isCouponLive = (c: Coupon, now = Date.now()) =>
+  !c.disabledAt && Date.parse(c.endsAt) > now && !(c.maxRedemptions && c.redeemedCount >= c.maxRedemptions);
 export interface CouponList { courseSlug: string; coursePriceAmount: number; monthlyLimit: number; monthlyLeft: number; items: Coupon[] }
 export interface CreateCouponPayload {
   code: string;

@@ -9,9 +9,8 @@ import { Lock, TriangleAlert } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getSales } from '@/lib/api/analytics';
 import { fmtNum, fmtPct } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -24,8 +23,6 @@ import { formatPrice, PRICE_TIERS } from '@/types/instructor-course';
 import { formatVnd, type PayoutAccountState } from '@/types/revenue';
 import { useCourse, useDirtySync } from './course-provider';
 import { PageHeader } from './form-save';
-
-const ITEMS = Object.fromEntries(PRICE_TIERS.map((p) => [String(p), formatPrice(p)]));
 
 // Định giá: chọn bậc giá; bậc > 0 cần giảng viên cao cấp + TK ngân hàng.
 const APP_NOTE: Record<ApplicationDisplayStatus, string> = {
@@ -55,28 +52,41 @@ function EarnNote({ price, share }: { price: number; share: number | null }) {
   );
 }
 
-// Tiền giảng viên nhận ở từng bậc giá, để so trước khi chọn.
-function EarnTable({ current, share }: { current: number; share: number }) {
+function PricePicker({
+  value,
+  onChange,
+  canSell,
+  disabled,
+}: {
+  value: number;
+  onChange: (price: number) => void;
+  canSell: boolean;
+  disabled: boolean;
+}) {
   return (
-    <Table className="sm:max-w-md">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Học viên trả</TableHead>
-          <TableHead className="text-right">Bạn nhận ({share}%)</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {PRICE_TIERS.filter((p) => p > 0).map((p) => (
-          <TableRow key={p} className={cn(p === current && 'bg-primary-soft hover:bg-primary-soft')}>
-            <TableCell className="tabular-nums">
-              {formatVnd(p)}
-              {p === current && <span className="ml-2 text-xs font-semibold text-primary">Đang chọn</span>}
-            </TableCell>
-            <TableCell className="text-right font-semibold tabular-nums">{formatVnd(Math.floor((p * share) / 100))}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <RadioGroup
+      aria-labelledby="price-label"
+      value={String(value)}
+      onValueChange={(v) => onChange(Number(v))}
+      disabled={disabled}
+      className="gap-px overflow-hidden rounded-lg border bg-border grid-cols-2 sm:grid-cols-5"
+    >
+      {PRICE_TIERS.map((p) => {
+        const off = disabled || (p > 0 && !canSell);
+        return (
+          <label
+            key={p}
+            className={cn(
+              'flex min-h-12 items-center gap-3 bg-card px-4 text-sm has-data-checked:bg-primary-soft',
+              off ? 'cursor-not-allowed text-muted-foreground' : 'cursor-pointer hover:bg-muted',
+            )}
+          >
+            <RadioGroupItem value={String(p)} disabled={off} />
+            <span className="font-semibold tabular-nums">{formatPrice(p)}</span>
+          </label>
+        );
+      })}
+    </RadioGroup>
   );
 }
 
@@ -225,28 +235,9 @@ export function PricingForm() {
               <CardDescription>Đơn vị VND. Giá trả phí dành cho giảng viên cao cấp đã có tài khoản ngân hàng.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              <Label htmlFor="price">Mức giá</Label>
-              <Select items={ITEMS} value={String(price)} onValueChange={(v) => v && setPrice(Number(v))} disabled={locked}>
-                <SelectTrigger id="price" className="w-full sm:w-72">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {PRICE_TIERS.map((p) => (
-                      <SelectItem key={p} value={String(p)} disabled={p > 0 && !canSell}>
-                        {formatPrice(p)}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <Label id="price-label">Mức giá</Label>
+              <PricePicker value={price} onChange={setPrice} canSell={canSell} disabled={locked} />
               <EarnNote price={price} share={share} />
-              {share !== null && (
-                <div className="mt-2 border-t pt-4">
-                  <p className="mb-2 text-sm font-semibold">Bạn nhận ở từng mức giá</p>
-                  <EarnTable current={price} share={share} />
-                </div>
-              )}
               <Alert variant="warning" className="mt-2">
                 <TriangleAlert aria-hidden />
                 <AlertDescription>

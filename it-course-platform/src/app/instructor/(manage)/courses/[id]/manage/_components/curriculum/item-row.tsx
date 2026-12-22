@@ -2,7 +2,7 @@
 
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, CircleCheck, CircleDashed, CircleHelp, ClipboardCheck, CodeXml, FileText, Play, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleHelp, CodeXml, FileText, Play, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { deleteItem, updateItem } from '@/lib/api/curriculum';
 import { cn } from '@/lib/utils';
@@ -18,20 +18,17 @@ import { LectureDetailPanel } from './lecture-detail-panel';
 export const TYPE_ICON: Record<ItemType, { icon: typeof Play; className: string }> = {
   lecture: { icon: Play, className: 'bg-primary-soft text-primary' },
   quiz: { icon: CircleHelp, className: 'bg-tertiary-soft text-tertiary' },
-  practice_test: { icon: ClipboardCheck, className: 'bg-tone-teal-soft text-tone-teal' },
   coding_exercise: { icon: CodeXml, className: 'bg-brand-accent-soft text-brand-accent-strong' },
 };
 
 const DONE = { className: 'border-success-border bg-success-soft text-success', icon: CircleCheck };
 const TODO = { className: 'border-warning-border bg-warning-soft text-warning', icon: TriangleAlert };
-const IDLE = { className: 'border-transparent bg-muted text-muted-foreground', icon: CircleDashed };
 
 function chipOf(item: CurriculumItem): { text: string } & typeof DONE {
   if (item.type === 'quiz') return item.isPublished ? { text: 'Đã có câu hỏi', ...DONE } : { text: 'Chưa có câu hỏi', ...TODO };
   if (item.type === 'coding_exercise') {
     return item.isPublished ? { text: 'Đã kiểm lời giải', ...DONE } : { text: 'Chưa kiểm lời giải', ...TODO };
   }
-  if (item.type !== 'lecture') return { text: 'Chưa xuất bản', ...IDLE };
   if (item.lectureKind === 'video') return { text: `Video · ${formatDuration(item.durationSec)}`, ...DONE };
   if (item.lectureKind === 'document') return { text: 'PDF', ...DONE };
   return { text: 'Chưa có nội dung', ...TODO };
@@ -105,7 +102,7 @@ export function ItemRow({ item, label }: { item: CurriculumItem; label: string }
               </>
             )}
           </Button>
-        ) : item.type === 'quiz' || item.type === 'coding_exercise' ? (
+        ) : (
           <GuardedLink
             href={`/instructor/courses/${courseId}/manage/${item.type === 'quiz' ? 'quizzes' : 'exercises'}/${item.id}`}
             transitionTypes={item.type === 'quiz' ? ['nav-forward'] : undefined} // trang soạn quiz trượt vào từ phải (PageSlide)
@@ -113,10 +110,6 @@ export function ItemRow({ item, label }: { item: CurriculumItem; label: string }
           >
             {item.type === 'quiz' ? 'Soạn câu hỏi' : 'Soạn bài tập'}
           </GuardedLink>
-        ) : (
-          <Button variant="outline" size="sm" className="w-30" disabled title="Sắp có">
-            Soạn câu hỏi
-          </Button>
         )}
         {/* Desktop: hiện khi hover/focus cho gọn; màn cảm ứng (không hover) luôn hiện. */}
         <Button

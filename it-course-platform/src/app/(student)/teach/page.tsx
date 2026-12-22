@@ -30,7 +30,7 @@ function faq(terms: RevenueTerms | null): [string, string][] {
     ],
     [
       'Khi nào tôi nhận được tiền?',
-      `Hệ thống chốt kỳ lúc 00:00 ngày 1 hằng tháng (giờ Việt Nam). Số dư${terms ? ` từ ${formatVnd(terms.payoutMinVnd)}` : ' đủ ngưỡng'} được chuyển khoản vào tài khoản bạn đã khai; dưới mức đó cộng dồn sang kỳ sau.`,
+      `Doanh thu của mỗi tháng được chốt từ ngày 8 tháng sau, khi các đơn đã hết hạn yêu cầu hoàn tiền. Số dư${terms ? ` từ ${formatVnd(terms.payoutMinVnd)}` : ' đủ ngưỡng'} được chuyển khoản vào tài khoản bạn đã khai; dưới mức đó cộng dồn sang kỳ sau.`,
     ],
     ['Khoá bị từ chối thì sao?', 'Bạn nhận lý do cụ thể từ người duyệt, chỉnh sửa khoá và gửi duyệt lại.'],
   ];

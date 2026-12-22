@@ -141,7 +141,6 @@ export class AssessmentsAnalyticsService {
             id: true,
             itemId: true,
             courseId: true,
-            difficulty: true,
             item: { select: { title: true } },
             testCases: { select: { id: true, position: true, isPublic: true } },
           },
@@ -159,7 +158,7 @@ export class AssessmentsAnalyticsService {
     const paid = new Set(enrollments.filter((e) => e.orderId !== null).map((e) => e.userId));
     return {
       minSample: ITEM_MIN_N,
-      exercise: { id: ex.id, itemId: ex.itemId, courseId: ex.courseId, title: ex.item.title, difficulty: ex.difficulty },
+      exercise: { id: ex.id, itemId: ex.itemId, courseId: ex.courseId, title: ex.item.title },
       summary: {
         learners: s.learners,
         passed: s.passed,

@@ -13,7 +13,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { fmtNum, fmtPct } from '@/lib/analytics';
 import { getExerciseAnalytics } from '@/lib/api/analytics';
 import { timeAgo } from '@/lib/time-ago';
-import { DIFFICULTY_LABEL } from '@/lib/skills';
 import type { ExerciseAnalytics } from '@/types/analytics';
 import { AnalyticsEmpty, Panel } from '../../../../_components/analytics-shell';
 import { Num, Scorecard } from '../../../../_components/scorecard';
@@ -92,7 +91,7 @@ export function ExerciseAnalyticsView({ exerciseId }: { exerciseId: string }) {
             Chất lượng bài kiểm tra
           </Link>
           <h1 className={PAGE_TITLE}>{exercise.title}</h1>
-          <p className="text-sm text-muted-foreground">Bài code · độ khó {DIFFICULTY_LABEL[exercise.difficulty]}</p>
+          <p className="text-sm text-muted-foreground">Bài code</p>
         </div>
         <Link
           href={`/instructor/courses/${exercise.courseId}/manage/exercises/${exercise.itemId}`}

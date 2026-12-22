@@ -1,5 +1,5 @@
 // src/app/instructor/(dashboard)/analytics/engagement/_components/progress-list.tsx
-import { AlertTriangle, ChevronRight, ClipboardCheck, Code2, FileText, Info, ListChecks, PlayCircle, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Code2, FileText, Info, ListChecks, PlayCircle, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { fmtShare } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -7,7 +7,7 @@ import type { Engagement, ProgressItemType } from '@/types/analytics';
 import { ITEM_TYPE_LABEL } from '@/types/curriculum';
 import { Panel } from '../../_components/analytics-shell';
 
-const ICON: Record<ProgressItemType, LucideIcon> = { lecture: FileText, quiz: ListChecks, practice_test: ClipboardCheck, coding_exercise: Code2 };
+const ICON: Record<ProgressItemType, LucideIcon> = { lecture: FileText, quiz: ListChecks, coding_exercise: Code2 };
 
 export function ProgressList({ courseId, progress }: { courseId: string; progress: Engagement['progress'] }) {
   const { n, minLearners, minAgeDays, items, bottleneck } = progress;

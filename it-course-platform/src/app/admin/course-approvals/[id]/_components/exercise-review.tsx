@@ -12,7 +12,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { getApprovalExercise } from '@/lib/api/course-approvals';
-import { DIFFICULTY_LABEL } from '@/lib/skills';
 import { type ExerciseDetail, type ExerciseTest, LANGUAGES } from '@/types/exercise';
 
 const loadExercise = (key: string) => {
@@ -53,7 +52,7 @@ export function ExerciseReview({ approvalId, itemId, verified }: { approvalId: s
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="text-sm font-medium">
-          Độ khó {DIFFICULTY_LABEL[ex.difficulty].toLowerCase()} · {ex.languages.map((l) => LANGUAGES[l]).join(', ')}
+          {ex.languages.map((l) => LANGUAGES[l]).join(', ')}
         </p>
         <Badge variant={verified ? 'success' : 'warning'}>
           {verified ? <CircleCheck aria-hidden /> : <TriangleAlert aria-hidden />}
@@ -85,12 +84,6 @@ export function ExerciseReview({ approvalId, itemId, verified }: { approvalId: s
 function Statement({ ex }: { ex: ExerciseDetail }) {
   return (
     <div className="flex max-w-[75ch] flex-col gap-5">
-      {ex.learningObjective && (
-        <p className="text-sm text-pretty">
-          <span className="font-semibold">Mục tiêu: </span>
-          {ex.learningObjective}
-        </p>
-      )}
       {ex.instructions.trim() ? <Markdown>{ex.instructions}</Markdown> : <Missing>Bài chưa có đề.</Missing>}
       {ex.hints.length > 0 && (
         <section className="flex flex-col gap-2">

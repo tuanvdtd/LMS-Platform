@@ -249,7 +249,7 @@ export function TeachStations({ terms, course }: { terms: RevenueTerms | null; c
             title={terms ? `Bạn nhận ${terms.sharePct}% số tiền học viên thực trả` : 'Bạn nhận phần lớn số tiền học viên thực trả'}
           >
             <p>
-              Tính trên số tiền sau mã giảm giá, áp dụng cùng một tỷ lệ cho mọi giảng viên. Doanh thu được chốt vào cuối mỗi tháng; số dư
+              Tính trên số tiền sau mã giảm giá, áp dụng cùng một tỷ lệ cho mọi giảng viên. Doanh thu mỗi tháng được chốt từ ngày 8 tháng sau; số dư
               {terms ? ` từ ${formatVnd(terms.payoutMinVnd)}` : ' đủ ngưỡng'} được chuyển khoản, phần chưa đủ được cộng dồn sang kỳ sau.
             </p>
           </Copy>

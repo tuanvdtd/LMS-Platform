@@ -43,7 +43,8 @@ type Action = { kind: 'approve' | 'refund' | 'reject'; item: AdminOrderItem };
 function earnNote(i: AdminOrderItem) {
   const earn = formatVnd(i.instructorEarnAmount);
   if (i.settlement === 'unsettled') return `Khoản ${earn} của giảng viên chưa chốt kỳ, sẽ không được tính.`;
-  return `Khoản ${earn} đã vào kỳ ${i.payoutPeriod}${i.settlement === 'paid_out' ? ' (đã trả)' : ''}, sẽ bị trừ ở lần chốt kỳ tới.`;
+  if (i.settlement === 'in_payout') return `Khoản ${earn} đang chờ trả trong kỳ ${i.payoutPeriod}, sẽ được trừ ngay khỏi khoản này.`;
+  return `Khoản ${earn} đã trả cho giảng viên ở kỳ ${i.payoutPeriod}, sẽ bị trừ ở lần chốt kỳ tới.`;
 }
 
 export function OrderDetail({ id }: { id: string }) {

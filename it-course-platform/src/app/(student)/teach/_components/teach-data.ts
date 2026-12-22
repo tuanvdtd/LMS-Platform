@@ -3,7 +3,7 @@ export const STATIONS = [
   { id: 'duyet', title: 'Gửi duyệt', note: 'Kiểm duyệt theo chuyên môn' },
   { id: 'mua', title: 'Học viên mua', note: 'Thanh toán qua Stripe' },
   { id: 'cham', title: 'Máy chấm bài', note: 'Accepted · 5/5 test' },
-  { id: 'tien', title: 'Tiền về bạn', note: 'Chốt kỳ cuối tháng' },
+  { id: 'tien', title: 'Tiền về bạn', note: 'Chốt kỳ hằng tháng' },
 ] as const;
 
 // Khoá thật trên catalog làm đơn hàng ví dụ; không tải được thì dùng khoá giả định không ảnh.

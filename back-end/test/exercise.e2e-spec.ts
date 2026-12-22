@@ -150,17 +150,16 @@ describe('Giảng viên soạn bài code (e2e)', () => {
       const { body } = await ex('patch', '', {
         instructions: '# Tổng hai số',
         hints: ['Dùng split'],
-        difficulty: 'easy',
         relatedItemId: lectureId,
       }).expect(200);
       expect(body.exercise).toMatchObject({
         instructions: '# Tổng hai số',
         hints: ['Dùng split'],
-        difficulty: 'easy',
         relatedItemId: lectureId,
       });
       await ex('patch', '', { relatedItemId: exItem }).expect(400); // không phải lecture
       await ex('patch', '', { topicIds: [topicIds[0]] }).expect(400);
+      await ex('patch', '', { difficulty: 'easy' }).expect(400);
       await ex('patch', '', { hints: ['1', '2', '3', '4', '5', '6'] }).expect(400);
     },
     SLOW,
@@ -254,7 +253,7 @@ describe('Giảng viên soạn bài code (e2e)', () => {
   it(
     'PATCH giữ nguyên xuất bản; PUT /code thì bỏ xuất bản',
     async () => {
-      expect((await ex('patch', '', { difficulty: 'hard' }).expect(200)).body.exercise.isPublished).toBe(true);
+      expect((await ex('patch', '', { hints: ['Dùng split'] }).expect(200)).body.exercise.isPublished).toBe(true);
       expect((await put(codeBody()).expect(200)).body.exercise.isPublished).toBe(false);
       expect(await published()).toBe(false);
     },

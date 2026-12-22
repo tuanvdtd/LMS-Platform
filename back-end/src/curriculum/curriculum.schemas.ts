@@ -1,4 +1,3 @@
-import { CurriculumItemType } from '@prisma/client';
 import { z } from 'zod';
 
 // Giới hạn độ dài các trường giáo trình. FE dùng cùng giới hạn.
@@ -17,7 +16,7 @@ export type UpdateSectionInput = z.output<typeof updateSectionSchema>;
 export const moveSectionSchema = z.object({ index }).strict();
 export type MoveSectionInput = z.output<typeof moveSectionSchema>;
 
-export const createItemSchema = z.object({ type: z.enum(CurriculumItemType), title }).strict();
+export const createItemSchema = z.object({ type: z.enum(['lecture', 'quiz', 'coding_exercise']), title }).strict();
 export type CreateItemInput = z.output<typeof createItemSchema>;
 
 export const updateItemSchema = z

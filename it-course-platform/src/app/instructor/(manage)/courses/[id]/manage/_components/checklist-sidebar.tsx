@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Check, ChevronDown, CircleCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
@@ -8,8 +8,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { fmtNum } from "@/lib/analytics";
+import { listCoupons } from "@/lib/api/coupons";
 import { cn } from "@/lib/utils";
-import type { ChecklistKey } from "@/types/instructor-course";
+import { isCouponLive } from "@/types/checkout";
+import { type ChecklistKey, formatPrice } from "@/types/instructor-course";
 import { useCourse } from "./course-provider";
 import { GuardedLink } from "./guarded-link";
 import { SubmitDialog } from "./submit-dialog";
@@ -46,13 +48,13 @@ function StepIcon({ done }: { done: boolean }) {
   );
 }
 
-// Không tính vào tiến độ gửi duyệt nên không có trạng thái xong / chưa xong.
+// Bước không bắt buộc và chưa thiết lập.
 const OptionalIcon = () => (
   <span className="size-5.5 shrink-0 rounded-full border-2 border-dashed border-muted-foreground/40" />
 );
 
 export function ChecklistSidebar() {
-  const { course } = useCourse();
+  const { course, liveCoupons, setLiveCoupons } = useCourse();
   const pathname = usePathname();
   const base = `/instructor/courses/${course.id}/manage`;
   const done = course.checklist.filter((c) => c.done).length;
@@ -69,9 +71,23 @@ export function ChecklistSidebar() {
   const canSubmit = left === 0 && (course.status === "draft" || course.status === "unpublished");
   // Khoá đang bán không còn gì để gửi duyệt: thay tiến độ bằng tình trạng bán.
   const live = course.status === "published";
+  const sellable = live && course.priceAmount > 0;
+  useEffect(() => {
+    if (!sellable) return;
+    // Lỗi tải bỏ qua: mục Khuyến mại giữ nhãn "Tuỳ chọn".
+    listCoupons(course.id).then(
+      (d) => setLiveCoupons(d.items.filter((c) => isCouponLive(c)).length),
+      () => undefined,
+    );
+  }, [course.id, sellable, setLiveCoupons]);
+  // Khoá nháp giá 0 có thể là chưa chọn giá, nên chỉ tính là xong khi đã có giá hoặc đã xuất bản.
+  const optionalSteps: Partial<Record<NonNullable<Entry["page"]>, { done: boolean; note: string }>> = {
+    pricing: { done: course.priceAmount > 0 || !!course.publishedAt, note: formatPrice(course.priceAmount) },
+    promotions: liveCoupons ? { done: true, note: `${liveCoupons} coupon` } : undefined,
+  };
 
   return (
-    <aside className="flex flex-col gap-5 border-b bg-background px-4 py-5 md:sticky md:top-15 md:h-[calc(100vh-3.75rem)] md:overflow-y-auto md:border-r md:border-b-0">
+    <aside className="group-has-data-workbench/shell:hidden flex flex-col gap-5 border-b bg-background px-4 py-5 md:sticky md:top-15 md:h-[calc(100vh-3.75rem)] md:overflow-y-auto md:border-r md:border-b-0">
       <div className="flex flex-col gap-2 px-2.5">
         {live ? (
           <>
@@ -145,8 +161,10 @@ export function ChecklistSidebar() {
                   );
                 }
                 const href = `${base}/${entry.page}`;
-                const active = pathname === href;
+                // Trang soạn quiz nằm trong bước Khung chương trình.
+                const active = pathname === href || (entry.page === "curriculum" && pathname.startsWith(`${base}/quizzes/`));
                 const missing = item && !item.done ? item.missing : [];
+                const optional = entry.optional ? (optionalSteps[entry.page] ?? { done: false, note: "Tuỳ chọn" }) : null;
                 return (
                   <div key={entry.label}>
                     <GuardedLink
@@ -158,9 +176,9 @@ export function ChecklistSidebar() {
                           "bg-primary-soft font-semibold text-primary hover:bg-primary-soft",
                       )}
                     >
-                      {entry.optional ? <OptionalIcon /> : <StepIcon done={!!item?.done} />}
+                      {optional && !optional.done ? <OptionalIcon /> : <StepIcon done={optional?.done ?? !!item?.done} />}
                       <span className="flex-1">{entry.label}</span>
-                      {entry.optional && <span className="text-xs font-normal text-muted-foreground">Tuỳ chọn</span>}
+                      {optional && <span className="text-xs font-normal text-muted-foreground tabular-nums">{optional.note}</span>}
                       {missing.length > 0 && !active && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
                           <TriangleAlert className="size-3" aria-hidden />

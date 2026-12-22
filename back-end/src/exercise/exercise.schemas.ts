@@ -1,4 +1,3 @@
-import { Difficulty } from '@prisma/client';
 import { z } from 'zod';
 import { emptyToNull } from '../curriculum/curriculum.schemas.js';
 import { LANGUAGE_IDS } from './code-runner.js';
@@ -12,8 +11,6 @@ export const updateExerciseSchema = z
   .object({
     instructions: z.string().trim().max(20_000, 'Tối đa 20.000 ký tự'),
     hints: z.array(z.string().trim().min(1, 'Nhập gợi ý').max(500, 'Tối đa 500 ký tự')).max(5, 'Tối đa 5 gợi ý'),
-    difficulty: z.enum(Difficulty),
-    learningObjective: z.string().trim().max(200, 'Tối đa 200 ký tự').transform(emptyToNull).nullable(),
     solutionExplanation: z.string().trim().max(5000, 'Tối đa 5000 ký tự').transform(emptyToNull).nullable(),
     relatedItemId: z.guid().nullable(),
   })

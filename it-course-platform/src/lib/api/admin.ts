@@ -1,6 +1,6 @@
 import { api } from '@/lib/api/client';
 import type { AdminOverview, AdminUserDetail, AdminUserRow, LockDuration, OverviewRange, UsersFilter } from '@/types/admin';
-import type { AdminPayoutDetail, AdminPayoutRow, ClosePeriodResult, Paged, PayoutStatus } from '@/types/revenue';
+import type { AdminPayoutDetail, AdminPayoutRow, ClosedPeriod, ClosePeriodResult, Paged, PayoutPeriod, PayoutStatus, PeriodPayout, PeriodPreview } from '@/types/revenue';
 import type { ReportTarget } from '@/types/report';
 
 // API admin. Chỉ gọi từ client component.
@@ -18,8 +18,19 @@ export const listPayouts = (params: { page?: number; status?: PayoutStatus; peri
 
 export const getPayout = (id: string) => api.get<AdminPayoutDetail>(`/admin/payouts/${id}`).then((r) => r.data);
 
-export const markPayoutPaid = (id: string, bankTxnRef: string) =>
-  api.post<AdminPayoutDetail>(`/admin/payouts/${id}/mark-paid`, { bankTxnRef }).then((r) => r.data);
+export const listPayoutPeriods = () => api.get<{ items: PayoutPeriod[] }>('/admin/payouts/periods').then((r) => r.data.items);
+
+export const getClosedPeriod = (period: string) => api.get<ClosedPeriod>(`/admin/payouts/periods/${period}`).then((r) => r.data);
+
+export const getPeriodPreview = (period: string) =>
+  api.get<PeriodPreview>(`/admin/payouts/periods/${period}/preview`).then((r) => r.data);
+
+// Gửi kèm số tiền và tài khoản đang hiện: BE từ chối nếu khoản đã đổi kể từ lúc tải.
+export const markPayoutPaid = ({ id, amount, bankBin, bankAccountNo }: PeriodPayout, bankTxnRef: string) =>
+  api.post<AdminPayoutDetail>(`/admin/payouts/${id}/mark-paid`, { bankTxnRef, amount, bankBin, bankAccountNo }).then((r) => r.data);
+
+export const reopenPayout = (id: string, reason: string) =>
+  api.post<AdminPayoutDetail>(`/admin/payouts/${id}/reopen`, { reason }).then((r) => r.data);
 
 // Tài khoản moderator do admin quản lý; categories là danh mục cấp 1 được gán.
 export type Moderator = {

@@ -199,7 +199,7 @@ export function ApprovedScreen({ view }: { view: ApplicationView }) {
     {
       icon: CalendarClock,
       tone: 'text-primary',
-      title: 'Chốt kỳ ngày 1 hằng tháng',
+      title: 'Chốt kỳ từ ngày 8 hằng tháng',
       sub: `Từ ${formatVnd(PAYOUT_MIN_VND)} được chuyển khoản, phần chưa đủ được cộng dồn sang kỳ sau`,
     },
     view.payoutReady

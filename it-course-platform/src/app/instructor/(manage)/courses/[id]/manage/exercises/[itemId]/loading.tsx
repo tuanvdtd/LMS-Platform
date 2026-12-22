@@ -1,31 +1,41 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Khớp layout trang soạn bài: link quay lại, tiêu đề + nút kiểm tra, tab, 2 khối form.
 export default function Loading() {
   return (
-    <div className="flex flex-col gap-6" role="status" aria-busy="true" aria-label="Đang tải">
-      <Skeleton className="h-9 w-44" />
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-8 w-72 max-w-full" />
-          <Skeleton className="h-5 w-28 rounded-full" />
-        </div>
-        <Skeleton className="h-11 w-full sm:w-72" />
+    <div data-workbench className="flex flex-col bg-card lg:h-[calc(100dvh-3.75rem)]" role="status" aria-busy="true" aria-label="Đang tải">
+      <div className="flex flex-wrap items-center gap-3 border-b px-4 py-2.5">
+        <Skeleton className="h-7 w-36" />
+        <Skeleton className="h-5 w-64 max-w-full" />
+        <Skeleton className="h-5 w-24 rounded-full" />
+        <Skeleton className="h-9 w-48 sm:ml-auto" />
       </div>
-      <Skeleton className="h-11 w-full sm:w-64" />
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-6">
-        <Skeleton className="h-4 w-20" />
-        <Skeleton className="h-80 w-full" />
-      </div>
-      <div className="flex flex-col gap-5 rounded-xl border bg-card p-6">
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-9 w-full" />
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="flex flex-col lg:w-[42%] lg:border-r">
+          <div className="flex h-12 items-center gap-6 border-b px-5">
+            <Skeleton className="h-4 w-14" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+          <div className="flex h-11 items-center border-b px-7">
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <div className="flex flex-col gap-3 px-7 py-6 max-lg:h-100">
+            {['w-full', 'w-5/6', 'w-11/12', 'w-2/3', 'w-full', 'w-3/4'].map((w, i) => (
+              <Skeleton key={i} className={`h-4 ${w}`} />
+            ))}
+          </div>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-9 w-full" />
+        <div className="flex min-w-0 flex-1 flex-col max-lg:border-t">
+          <div className="flex h-12 items-center gap-6 border-b px-5">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="ml-auto h-4 w-16" />
+          </div>
+          <div className="flex flex-col gap-3 px-6 py-5 max-lg:h-96">
+            {['w-24', 'w-48', 'w-72', 'w-40', 'w-80', 'w-64', 'w-56'].map((w, i) => (
+              <Skeleton key={i} className={`h-4 max-w-full ${w}`} />
+            ))}
+          </div>
         </div>
       </div>
     </div>

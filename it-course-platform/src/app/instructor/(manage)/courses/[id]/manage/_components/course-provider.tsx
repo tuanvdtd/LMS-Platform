@@ -28,6 +28,8 @@ type CourseContextValue = {
   saveRef: React.RefObject<SaveFn | null>; // form đang mở đăng ký hàm lưu, dùng cho "Lưu & tiếp tục"
   discardRef: React.RefObject<DiscardFn | null>; // và hàm reset, dùng cho "Bỏ thay đổi"
   requestLeave: (href: string) => void; // GuardedLink gọi khi còn thay đổi chưa lưu
+  liveCoupons: number | null; // coupon còn hiệu lực; null = chưa tải
+  setLiveCoupons: (count: number) => void;
 };
 
 type SaveFn = () => Promise<boolean>;
@@ -97,6 +99,7 @@ export function CourseProvider({ children }: { children: React.ReactNode }) {
   const [dirty, setDirty] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [liveCoupons, setLiveCoupons] = useState<number | null>(null);
   const saveRef = useRef<SaveFn | null>(null);
   const discardRef = useRef<DiscardFn | null>(null);
   const router = useRouter();
@@ -144,9 +147,9 @@ export function CourseProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () =>
       course
-        ? { course, setCourse, patchCourse, dirty, setDirty, saveRef, discardRef, requestLeave: setPendingHref }
+        ? { course, setCourse, patchCourse, dirty, setDirty, saveRef, discardRef, requestLeave: setPendingHref, liveCoupons, setLiveCoupons }
         : null,
-    [course, dirty, patchCourse],
+    [course, dirty, patchCourse, liveCoupons],
   );
 
   async function leave(save: boolean) {

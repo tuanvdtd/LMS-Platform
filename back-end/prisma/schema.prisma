@@ -91,6 +91,7 @@ model User {
   earnings              OrderItem[]             @relation("itemInstructor")
   payouts               Payout[]                @relation("payoutInstructor")
   payoutsPaid           Payout[]                @relation("payoutPayer")
+  periodsClosed         PayoutPeriod[]
   refundRequests        RefundRequest[]         @relation("refundRequester")
   refundReviews         RefundRequest[]         @relation("refundReviewer")
   refundsCreated        Refund[]                @relation("refundCreator")
@@ -787,7 +788,7 @@ model PlatformSetting {
 }
 
 // Một lần trả tiền cho giảng viên theo tháng. Item thuộc payout qua order_items.payoutId.
-// Ngân hàng là snapshot lúc chốt kỳ. CHECK ở prisma/sql/07.
+// Ngân hàng: khoản chưa trả theo tài khoản mới nhất của giảng viên, trả xong thì giữ nguyên. CHECK ở prisma/sql/07.
 model Payout {
   id              String       @id @default(uuid(7)) @db.Uuid
   instructorId    String       @db.Uuid
@@ -797,6 +798,7 @@ model Payout {
   bankBin         String
   bankAccountNo   String
   bankAccountName String
+  bankChangedAt   DateTime? // giảng viên đổi tài khoản sau khi chốt kỳ; admin cần kiểm lại trước khi chuyển
   bankTxnRef      String?
   paidAt          DateTime?
   paidById        String?      @db.Uuid
@@ -810,6 +812,17 @@ model Payout {
   @@unique([instructorId, period])
   @@index([status, period])
   @@map("payouts")
+}
+
+// Kỳ đã chốt. Không có dòng = chưa chốt.
+model PayoutPeriod {
+  period     String   @id // YYYY-MM
+  closedAt   DateTime @default(now())
+  closedById String?  @db.Uuid
+
+  closedBy User? @relation(fields: [closedById], references: [id], onDelete: SetNull)
+
+  @@map("payout_periods")
 }
 
 // ============================================================================
@@ -1054,12 +1067,10 @@ model Exercise {
   id                  String     @id @default(uuid(7)) @db.Uuid
   itemId              String     @unique @db.Uuid
   courseId            String     @db.Uuid
-  learningObjective   String? // ≤200 ký tự (service)
   instructions        String // Markdown
   hints               String[]   @default([])
   solutionExplanation String?
   relatedItemId       String?    @db.Uuid
-  difficulty          Difficulty @default(medium)
   languages           String[] // 'javascript' | 'python' | 'cpp' (LANGUAGES ở code-runner.ts), ≥1 (chk_exercise_languages)
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
@@ -1178,6 +1189,7 @@ enum NotificationType {
   content_moderation
   payout_account
   refund
+  payout
 }
 
 // ============================================================================
@@ -1717,12 +1729,6 @@ enum AttemptStatus {
   expired
 }
 
-enum Difficulty {
-  easy
-  medium
-  hard
-}
-
 // Dùng chung cho Submission và SubmissionResult.
 enum SubmissionStatus {
   pending
@@ -1784,6 +1790,8 @@ enum AuditAction {
   report_dismiss
   refund_issue
   refund_reject
+  payout_paid
+  payout_reopen
 }
 
 // targetId không FK: action cho biết loại đối tượng (user_*, course_*, post_*, report_* = id nội dung bị báo cáo).

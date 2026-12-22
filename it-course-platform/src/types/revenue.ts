@@ -35,10 +35,69 @@ export type AdminPayoutDetail = AdminPayoutRow &
   BankAccount & {
     bankTxnRef: string | null;
     createdAt: string;
+    code: string;
     qrUrl: string | null;
-    items: { id: string; unitPriceAmount: number; instructorEarnAmount: number; paidAt: string; course: { id: string; title: string } }[];
-    clawbacks: { id: string; instructorEarnAmount: number; refundedAt: string; course: { id: string; title: string } }[];
+    items: { id: string; orderId: string; unitPriceAmount: number; instructorEarnAmount: number; paidAt: string; course: { id: string; title: string } }[];
+    clawbacks: { id: string; orderId: string; instructorEarnAmount: number; refundedAt: string; course: { id: string; title: string } }[];
   };
+
+type Instructor = { id: string; name: string; email: string };
+
+export type PayoutPeriod = {
+  period: string;
+  closableAt: string;
+  closable: boolean;
+  closedAt: string | null; // null = chưa chốt
+  closedByName: string | null;
+  pendingCount: number;
+  pendingAmount: number;
+  paidCount: number;
+  paidAmount: number;
+};
+
+export type PlanOutcome = 'create' | 'update' | 'below_min' | 'no_bank' | 'already_paid';
+export type PlanLine = {
+  instructor: Instructor;
+  earned: number;
+  clawback: number;
+  held: number; // đang chờ xử lý hoàn tiền, chưa tính vào net
+  net: number;
+  outcome: PlanOutcome;
+};
+export type PeriodPreview = { period: string; minAmount: number; lines: PlanLine[] };
+
+export type PeriodPayout = BankAccount & {
+  id: string;
+  period: string;
+  amount: number;
+  status: PayoutStatus;
+  bankChangedAt: string | null;
+  bankTxnRef: string | null;
+  paidAt: string | null;
+  paidByName: string | null;
+  identityName: string | null;
+  nameMatches: boolean | null; // null = chưa có tên đã xác minh để so
+  code: string;
+  qrUrl: string | null;
+  instructor: Instructor;
+};
+export type PeriodLogEntry = {
+  id: string;
+  kind: 'close' | 'paid' | 'reopen';
+  at: string;
+  actorName: string | null;
+  instructorName: string | null;
+  amount: number | null;
+  bankTxnRef: string | null;
+  reason: string | null;
+};
+export type ClosedPeriod = {
+  period: string;
+  closedAt: string;
+  closedByName: string | null;
+  payouts: PeriodPayout[];
+  log: PeriodLogEntry[];
+};
 
 export type ClosePeriodResult = {
   created: number;

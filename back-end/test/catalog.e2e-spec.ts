@@ -146,7 +146,6 @@ describe('Catalog công khai (e2e)', () => {
           { isPublished: false, durationSec: 999 },
           { ...ASSESSED, type: 'coding_exercise' },
           { ...ASSESSED, type: 'quiz' },
-          { ...ASSESSED, type: 'practice_test' },
           { ...ASSESSED, type: 'quiz', isPublished: false },
         ],
       });
@@ -163,7 +162,7 @@ describe('Catalog công khai (e2e)', () => {
         lectureCount: 2,
         totalDurationSec: 600,
         exerciseCount: 1,
-        quizCount: 2,
+        quizCount: 1,
         ratingAvg: 0,
         instructor: { id: teacher.id, name: 'Giảng Viên E2E' },
       });

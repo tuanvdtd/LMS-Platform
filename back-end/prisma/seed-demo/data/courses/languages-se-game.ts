@@ -473,7 +473,6 @@ export const COURSES: SeedCourse[] = [
     },
     exercise: {
       title: 'Thoát mê cung bằng BFS',
-      learningObjective: 'Áp dụng BFS trên lưới để tìm số bước ít nhất từ điểm xuất phát tới đích',
       instructions: [
         'Cho bản đồ mê cung dạng lưới. Dòng đầu gồm hai số R và C là số hàng và số cột. R dòng tiếp theo, mỗi dòng có đúng C ký tự:',
         '• "." là ô trống\n• "#" là tường, không đi vào được\n• "S" là điểm xuất phát (đúng một ô)\n• "E" là đích (đúng một ô)',
@@ -487,7 +486,6 @@ export const COURSES: SeedCourse[] = [
       ],
       solutionExplanation:
         'Tìm toạ độ S rồi chạy BFS từ đó. Mỗi ô lấy ra khỏi queue sẽ mở rộng sang bốn ô kề còn nằm trong lưới, không phải tường và chưa thăm, với khoảng cách bằng khoảng cách hiện tại cộng 1. Vì BFS xử lý các ô theo thứ tự khoảng cách tăng dần, lần đầu lấy ra ô E chính là số bước ít nhất. Nếu queue rỗng mà chưa gặp E thì không có đường đi. Mỗi ô vào queue tối đa một lần nên độ phức tạp là O(R × C).',
-      difficulty: 'medium',
       relatedLecture: 6,
       code: [
         { language: 'python', starter: GRID_PY_STARTER, solution: GRID_PY_SOLUTION },
