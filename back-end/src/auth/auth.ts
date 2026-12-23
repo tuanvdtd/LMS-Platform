@@ -183,6 +183,8 @@ export function createAuth(
       storage: 'secondary-storage',
       // Mặc định /request-password-reset là 3 lần/60s → ~180 mail/giờ tới hộp thư người khác.
       customRules: {
+        // Bộ đếm nằm ở Redis: giới hạn endpoint này thì mất Redis là frontend không đọc được phiên.
+        '/get-session': false,
         '/sign-up/email': { window: 600, max: 3 },
         '/request-password-reset': { window: 600, max: 3 },
       },
