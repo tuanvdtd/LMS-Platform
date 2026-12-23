@@ -1,5 +1,5 @@
 import { api } from '@/lib/api/client';
-import type { CourseList } from '@/types/catalog';
+import type { CourseDetail, CourseList } from '@/types/catalog';
 import type { Ref } from '@/types/instructor-course';
 
 // Tách khỏi lib/api/catalog.ts: file đó chỉ chạy ở server (fetch next.revalidate, Sentry server).
@@ -7,6 +7,18 @@ import type { Ref } from '@/types/instructor-course';
 export async function getPreviewUrl(slug: string, itemId: string) {
   const { data } = await api.get<{ url: string }>(`/courses/${encodeURIComponent(slug)}/preview/${itemId}`);
   return data.url;
+}
+
+const details = new Map<string, Promise<CourseDetail>>();
+
+// Khung xem nhanh và hộp thoại sau khi thêm giỏ cần thêm dữ liệu ngoài thẻ khoá; mỗi khoá chỉ hỏi một lần.
+export function getCourseDetail(slug: string): Promise<CourseDetail> {
+  const cached = details.get(slug);
+  if (cached) return cached;
+  const p = api.get<CourseDetail>(`/courses/${encodeURIComponent(slug)}`).then((r) => r.data);
+  details.set(slug, p);
+  p.catch(() => details.delete(slug));
+  return p;
 }
 
 // Tab "Khoá học nổi bật" trên trang chủ khách đổi danh mục ở client.

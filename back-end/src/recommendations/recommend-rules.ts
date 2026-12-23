@@ -7,6 +7,7 @@ export type CandidateCourse = {
   id: string;
   level: SkillLevel | null;
   ratingAvg: number;
+  paid: boolean;
   topics: { topicId: string; isPrimary: boolean }[]; // chỉ các topic đang xét (mục tiêu / nghề / đã đo)
 };
 export type CourseRef = { id: string; slug: string; title: string };
@@ -32,6 +33,18 @@ export type RecPick = { courseId: string; reason: Reason };
 export const GROUP_LIMIT = 8;
 export const WEAK_PCT = 60; // dưới mức này là topic hụt
 export const BEGINNER_PCT = 40; // dưới mức này hợp khoá cơ bản, từ đây tới WEAK_PCT hợp khoá trung cấp
+
+const paidFirst = (a: { paid: boolean }, b: { paid: boolean }) => Number(b.paid) - Number(a.paid);
+
+// Bằng sao như trên thẻ (một chữ số thập phân) thì khoá có phí trước.
+const byStars = (a: CandidateCourse, b: CandidateCourse) =>
+  Math.round(b.ratingAvg * 10) - Math.round(a.ratingAvg * 10) || paidFirst(a, b) || b.ratingAvg - a.ratingAvg;
+
+// Độ giống là số thực nên gần như không bao giờ bằng tuyệt đối: lệch dưới một phần trăm coi như bằng.
+export function similarPaidFirst<T extends { score: number; paid: boolean }>(neighbors: readonly T[]): T[] {
+  const pct = (n: T) => Math.round(n.score * 100);
+  return [...neighbors].sort((a, b) => pct(b) - pct(a) || paidFirst(a, b) || b.score - a.score);
+}
 
 // Nhóm xếp theo thứ tự trong mảng; khoá chỉ nằm ở nhóm đầu tiên khớp.
 export function recommend(input: RecommendInput): { type: GroupType; picks: RecPick[] }[] {
@@ -63,7 +76,7 @@ function goalPicks({ topics, targets, courses }: RecommendInput): RecPick[] {
         const t = c.topics.find((x) => x.topicId === topicId);
         return t ? [{ c, primary: t.isPrimary }] : [];
       })
-      .sort((a, b) => Number(b.primary) - Number(a.primary) || b.c.ratingAvg - a.c.ratingAvg)
+      .sort((a, b) => Number(b.primary) - Number(a.primary) || byStars(a.c, b.c))
       .map(({ c }) => ({ courseId: c.id, reason: { type: 'goal' as const, topic: topics.get(topicId)! } })),
   );
 }
@@ -80,7 +93,7 @@ function occupationPicks({ topics, occupation, userLevel, courses }: RecommendIn
         Number(fits(b.c)) - Number(fits(a.c)) ||
         b.matched.length - a.matched.length ||
         Number(!!userLevel && b.c.level === userLevel) - Number(!!userLevel && a.c.level === userLevel) ||
-        b.c.ratingAvg - a.c.ratingAvg,
+        byStars(a.c, b.c),
     )
     .map(({ c, matched }) => ({
       courseId: c.id,
@@ -153,7 +166,7 @@ function gapPicks({ topics, skills, prereqs, courses }: RecommendInput): RecPick
         (a, b) =>
           Number(b.primary) - Number(a.primary) ||
           Number(fits(b.c)) - Number(fits(a.c)) ||
-          b.c.ratingAvg - a.c.ratingAvg,
+          byStars(a.c, b.c),
       )
       .map(({ c, primary }) => ({ primary, pick: { courseId: c.id, reason } satisfies RecPick }));
   });

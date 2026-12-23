@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CircleAlert, Loader2, Lock, RotateCw, Tag, Trash2, X } from 'lucide-react';
@@ -30,6 +30,7 @@ export default function CartView() {
   const [errorNonce, setErrorNonce] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [suggestions, setSuggestions] = useState<CartSuggestion[]>([]);
+  const alsoHeading = useRef<HTMLHeadingElement>(null);
 
   const load = () =>
     useCartStore.getState().load(applied).catch(() => {
@@ -203,12 +204,17 @@ export default function CartView() {
           </div>
           {suggestions.length > 0 && (
             <section aria-labelledby="also-heading" className="mt-10">
-              <h2 id="also-heading" className="mb-4 text-lg font-semibold text-foreground">Thường được học cùng</h2>
+              <h2 ref={alsoHeading} tabIndex={-1} id="also-heading" className="mb-4 text-lg font-semibold text-foreground outline-none">Thường được học cùng</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {suggestions.map((c) => (
                   <CatalogCourseCard
                     key={c.id}
                     course={c}
+                    onAdded={() => {
+                      toast.success(`Đã thêm “${c.title}” vào giỏ`);
+                      // Thẻ vừa bấm biến mất khi gợi ý tải lại.
+                      alsoHeading.current?.focus({ preventScroll: true });
+                    }}
                     note={<p className="truncate text-xs text-secondary-foreground">Học cùng <b className="font-semibold text-foreground">{c.withTitle}</b></p>}
                   />
                 ))}

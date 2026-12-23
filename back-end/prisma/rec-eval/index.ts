@@ -16,7 +16,7 @@ async function main() {
       prisma.course.findMany({
         where: { status: 'published' },
         orderBy: { createdAt: 'desc' }, // cùng thứ tự đầu vào với API thật
-        select: { id: true, level: true, ratingAvg: true, topics: { select: { topicId: true, isPrimary: true } } },
+        select: { id: true, level: true, ratingAvg: true, priceAmount: true, topics: { select: { topicId: true, isPrimary: true } } },
       }),
       prisma.occupationTopic.findMany({
         orderBy: [{ occupation: 'asc' }, { position: 'asc' }],
@@ -41,7 +41,7 @@ async function main() {
     const catalog: Catalog = {
       topics: new Map(topicRows.map((t) => [t.id, { id: t.id, slug: t.slug, name: t.name }])),
       prereqs: new Map(topicRows.filter((t) => t.prerequisites.length).map((t) => [t.id, t.prerequisites.map((p) => p.id)])),
-      courses: courseRows.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg) })),
+      courses: courseRows.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg), paid: c.priceAmount > 0 })),
       occupations: [...byOccupation].filter(([, ids]) => ids.length >= 2).map(([value, topicIds]) => ({ value, topicIds })),
       questions,
     };

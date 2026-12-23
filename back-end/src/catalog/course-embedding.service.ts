@@ -15,7 +15,7 @@ import {
 
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${EMBED_MODEL}:batchEmbedContents`;
 
-type Neighbor = { courseId: string; score: number };
+type Neighbor = { courseId: string; score: number; paid: boolean };
 // Trần RAM khi danh mục lớn; trang chủ cần 16 khoá sau khi loại khoá học viên đã học, 50 còn dư.
 const MAX_NEIGHBORS = 50;
 
@@ -112,20 +112,20 @@ export class CourseEmbeddingService implements OnApplicationBootstrap {
   // so với mọi khoá khác (z-score trên phân bố độ giống của chính khoá nguồn, xem MIN_Z), giống nhất trước.
   // ponytail: so từng cặp (n²) trong DB, vài nghìn khoá thì chuyển sang top-k qua index HNSW rồi mới tính z.
   private async loadNeighbors(): Promise<Map<string, Neighbor[]>> {
-    const rows = await this.prisma.$queryRaw<{ src: string; dst: string; score: number }[]>`
+    const rows = await this.prisma.$queryRaw<{ src: string; dst: string; score: number; paid: boolean }[]>`
       WITH p AS (
-        SELECT s.id AS src, c.id AS dst, 1 - (c.embedding <=> s.embedding) AS score
+        SELECT s.id AS src, c.id AS dst, c."priceAmount" > 0 AS paid, 1 - (c.embedding <=> s.embedding) AS score
         FROM courses s JOIN courses c ON c.id <> s.id
         WHERE s.embedding IS NOT NULL AND c.status = 'published' AND c.embedding IS NOT NULL
       ), z AS (
-        SELECT src, dst, score, (score - avg(score) OVER w) / NULLIF(stddev_pop(score) OVER w, 0) AS z
+        SELECT src, dst, paid, score, (score - avg(score) OVER w) / NULLIF(stddev_pop(score) OVER w, 0) AS z
         FROM p WINDOW w AS (PARTITION BY src)
       )
-      SELECT src, dst, score::float8 AS score FROM z WHERE z >= ${MIN_Z}::float8 ORDER BY src, score DESC`;
+      SELECT src, dst, paid, score::float8 AS score FROM z WHERE z >= ${MIN_Z}::float8 ORDER BY src, score DESC`;
     const map = new Map<string, Neighbor[]>();
     for (const r of rows) {
       const list = map.get(r.src) ?? [];
-      if (list.length < MAX_NEIGHBORS) list.push({ courseId: r.dst, score: Number(r.score) });
+      if (list.length < MAX_NEIGHBORS) list.push({ courseId: r.dst, score: Number(r.score), paid: r.paid });
       map.set(r.src, list);
     }
     return map;

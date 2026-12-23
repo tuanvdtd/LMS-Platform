@@ -5,37 +5,25 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CircleCheck, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
+import { AddedToCartDialog, type AddedCourse } from '@/components/shared/added-to-cart-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { addedSuggestions } from '@/lib/added-suggestions';
 import { authClient } from '@/lib/auth-client';
 import { isStaff } from '@/lib/instructor-role';
 import { useCartStore } from '@/lib/cart-store';
 import { useEnrollmentStore } from '@/lib/enrollment-store';
-import { withoutSeen } from '@/lib/recommendations';
 import { loginUrlFor, parseAction, withoutAction, type ResumeAction } from '@/lib/resume-action';
 import { apiMessage, enroll, getBuyStatus, previewCoupon, startCheckout } from '@/lib/api/checkout';
 import type { CourseCard } from '@/types/catalog';
 import type { CouponPreview, CourseBuyStatus } from '@/types/checkout';
 import { formatPrice } from '@/types/instructor-course';
 import { formatVnd } from '@/types/revenue';
-import { AddedToCartDialog, type AddedCourse } from './added-to-cart-dialog';
 import { CouponField } from './coupon-field';
 import { RefundNote } from '@/components/shared/refund-note';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 type Props = { course: AddedCourse & { slug: string; alsoEnrolled: CourseCard[] } };
-
-// Header tải giỏ ngay khi vào trang nên store thường đã có, chỉ phải chờ khi vừa đăng nhập xong.
-// load() dùng lại request đang chạy (kể cả request add() vừa gọi) thay vì gọi thêm.
-async function cartIds() {
-  if (!useCartStore.getState().cart) await useCartStore.getState().load().catch(() => {});
-  return useCartStore.getState().cart?.items.map((i) => i.course.id);
-}
-
-async function enrolledIds() {
-  if (!useEnrollmentStore.getState().enrollments) await useEnrollmentStore.getState().load().catch(() => {});
-  return useEnrollmentStore.getState().enrollments?.map((e) => e.course.id);
-}
 
 // Khối giá + nút mua. Trạng thái riêng từng người lấy ở client vì trang được cache.
 export function BuyBox({ course }: Props) {
@@ -135,11 +123,7 @@ export function BuyBox({ course }: Props) {
     run('add-to-cart', async () => {
       await useCartStore.getState().add(course.id);
       setStatus((s) => ({ enrolled: false, isOwner: false, ...s, inCart: true }));
-      const [inCart, enrolled] = await Promise.all([cartIds(), enrolledIds()]);
-      // Không biết chắc khoá nào đã có thì thà không gợi ý còn hơn gợi ý trùng.
-      const suggestions = inCart && enrolled
-        ? withoutSeen(course.alsoEnrolled ?? [], [course.id, ...inCart, ...enrolled]).filter((c) => c.instructor.id !== session?.user.id).slice(0, 2)
-        : [];
+      const suggestions = await addedSuggestions(course.id, course.alsoEnrolled ?? [], session?.user.id);
       // Chốt danh sách lúc mở: thêm một gợi ý vào giỏ không làm hàng đó biến mất khỏi hộp thoại.
       setAdded({ open: true, suggestions });
     });

@@ -10,7 +10,7 @@ const catalog: Catalog = {
   topics: new Map(IDS.map((id) => [id, T(id)])),
   prereqs: new Map([['b', ['a']], ['c', ['b']]]),
   courses: IDS.flatMap((t) =>
-    [1, 2, 3].map((i) => ({ id: `${t}${i}`, level: 'all_levels' as const, ratingAvg: 5 - i, topics: [{ topicId: t, isPrimary: true }] })),
+    [1, 2, 3].map((i) => ({ id: `${t}${i}`, level: 'all_levels' as const, ratingAvg: 5 - i, paid: false, topics: [{ topicId: t, isPrimary: true }] })),
   ),
   occupations: [{ value: 'frontend_developer', topicIds: IDS }],
   questions: new Map(IDS.map((t) => [t, bank(t)])),

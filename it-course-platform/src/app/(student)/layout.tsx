@@ -1,5 +1,6 @@
 import SiteHeader from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { AddedToCartHost } from "@/components/shared/added-to-cart-host";
 import { getCategoryTree } from "@/lib/api/categories";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
       <SiteHeader />
       <main className="min-h-[calc(100dvh-var(--header-h)+1px)]">{children}</main>
       <SiteFooter categories={categories} />
+      <AddedToCartHost />
     </>
   );
 }

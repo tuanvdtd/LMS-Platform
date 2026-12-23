@@ -1,11 +1,12 @@
 // back-end/src/recommendations/recommend-rules.spec.ts
-import { type CandidateCourse, recommend, type RecommendInput } from './recommend-rules.js';
+import { type CandidateCourse, recommend, type RecommendInput, similarPaidFirst } from './recommend-rules.js';
 
 const T = (id: string) => ({ id, slug: id, name: id.toUpperCase() });
 const course = (id: string, topicId: string, extra: Partial<CandidateCourse> = {}): CandidateCourse => ({
   id,
   level: 'all_levels',
   ratingAvg: 4,
+  paid: false,
   topics: [{ topicId, isPrimary: true }],
   ...extra,
 });
@@ -41,6 +42,26 @@ describe('recommend', () => {
     );
     expect(ids(g, 'goal')).toEqual(['d-high', 'd-low', 'd-sub', 'r1']);
     expect(g[0].picks[0].reason).toEqual({ type: 'goal', topic: T('docker') });
+  });
+
+  it('bằng sao thì khoá có phí trước ở mọi nhóm; hơn sao thì khoá miễn phí vẫn trước', () => {
+    const courses = [
+      course('free', 'react', { ratingAvg: 4.32 }),
+      course('paid', 'react', { ratingAvg: 4.28, paid: true }),
+      course('free-best', 'react', { ratingAvg: 4.6 }),
+      course('paid-none', 'react', { ratingAvg: 0, paid: true }),
+      course('free-none', 'react', { ratingAvg: 0 }),
+    ];
+    const order = ['free-best', 'paid', 'free', 'paid-none', 'free-none'];
+    expect(ids(recommend(base({ targets: ['react'], courses })), 'goal')).toEqual(order);
+    expect(ids(recommend(base({ occupation: { value: 'frontend_developer', topicIds: ['react'] }, courses })), 'occupation')).toEqual(order);
+    expect(ids(recommend(base({ skills: new Map([['react', 20]]), courses })), 'gap')).toEqual(order);
+  });
+
+  it('similarPaidFirst: độ giống ngang nhau thì khoá có phí trước', () => {
+    const n = (courseId: string, score: number, paid: boolean) => ({ courseId, score, paid });
+    const sorted = similarPaidFirst([n('free', 0.874, false), n('paid', 0.871, true), n('paid-far', 0.84, true), n('free-far', 0.86, false)]);
+    expect(sorted.map((x) => x.courseId)).toEqual(['paid', 'free', 'free-far', 'paid-far']);
   });
 
   it('khoá dạy 2 topic theo dõi chỉ xuất hiện 1 lần, ở topic đầu tiên', () => {

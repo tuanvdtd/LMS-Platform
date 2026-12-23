@@ -16,19 +16,26 @@ import { formatPrice } from '@/types/instructor-course';
 export type AddedCourse = { id: string; title: string; thumbnailUrl: string; priceAmount: number };
 
 // Báo khoá đã vào giỏ, kèm các khoá hay được học cùng để lấy luôn.
-export function AddedToCartDialog({ course, price, suggestions, cartHref, open, onOpenChange }: {
+export function AddedToCartDialog({ course, price, suggestions, cartHref, open, onOpenChange, finalFocus }: {
   course: AddedCourse;
   price: number;
   suggestions: CourseCard[];
   cartHref: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  finalFocus?: React.ComponentProps<typeof DialogContent>['finalFocus'];
 }) {
   const cartLink = useRef<HTMLAnchorElement>(null);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent initialFocus={cartLink} className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-xl">
+      <DialogContent
+        initialFocus={cartLink}
+        finalFocus={finalFocus}
+        // Link có thể trỏ về đúng trang đang mở: không có chuyển trang nào để đóng hộp thoại.
+        onClick={(e) => { if ((e.target as Element).closest('a')) onOpenChange(false); }}
+        className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-xl"
+      >
         <div className="flex flex-col gap-4 p-5">
           <DialogTitle className="flex items-center gap-2 pr-8">
             <CircleCheck className="size-5 shrink-0 text-success" aria-hidden /> Đã thêm vào giỏ hàng

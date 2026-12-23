@@ -16,6 +16,7 @@ import { topicShortName } from '@/lib/category-links';
 import { useEnrollmentStore } from '@/lib/enrollment-store';
 import { isStaff } from '@/lib/instructor-role';
 import { continueLearning, unmeasuredTopics, withoutSeen } from '@/lib/recommendations';
+import { cn } from '@/lib/utils';
 import type { CourseCard } from '@/types/catalog';
 import { OCCUPATION_LABEL, type Preferences } from '@/types/preferences';
 import type { RecommendationGroup } from '@/types/recommendations';
@@ -128,6 +129,7 @@ export function PersonalHome({ popular }: { popular: CourseCard[] }) {
       {groups && !loadingEnrollments && (
         <FeaturedCourses
           courses={withoutSeen(popular, [...(enrollments ?? []).map((e) => e.course.id), ...groups.flatMap((g) => g.courses.map((c) => c.id))])
+            .filter((c) => c.instructor.id !== session?.user.id)
             .slice(0, POPULAR_LIMIT)}
         />
       )}
@@ -164,9 +166,15 @@ function GroupSection({ group: g }: { group: RecommendationGroup }) {
   return (
     <section aria-labelledby={`rec-${g.type}`}>
       <SectionHead id={`rec-${g.type}`} title={groupTitle(g)} sub={groupSub(g)} />
-      <ScrollRow label={groupTitle(g)} item={ROW_COURSE}>
-        {g.courses.map((c) => <CatalogCourseCard key={c.id} course={c} />)}
-      </ScrollRow>
+      {g.courses.length < 3 ? (
+        <div className={cn('grid gap-4', g.courses.length === 2 && 'lg:grid-cols-2')}>
+          {g.courses.map((c) => <CatalogCourseCard key={c.id} course={c} wide />)}
+        </div>
+      ) : (
+        <ScrollRow label={groupTitle(g)} item={ROW_COURSE}>
+          {g.courses.map((c) => <CatalogCourseCard key={c.id} course={c} />)}
+        </ScrollRow>
+      )}
     </section>
   );
 }

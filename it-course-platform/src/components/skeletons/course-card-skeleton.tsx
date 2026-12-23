@@ -1,22 +1,26 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Khớp CatalogCourseCard: dưới sm là hàng ngang (ảnh nhỏ trái; tên, giảng viên, đánh giá, giá);
-// từ sm là thẻ dọc (ảnh 16:9, tên 2 dòng, giảng viên, đánh giá, dòng dữ kiện, chân giá + mũi tên).
+// Khớp CatalogCourseCard: ảnh, tên 2 dòng, mô tả 2 dòng, giảng viên + trình độ, đánh giá, giá + nút.
+// Dưới sm ảnh nhỏ nằm cạnh tên, phần còn lại rộng hết thẻ.
 export function CourseCardSkeleton() {
   return (
-    <div className="flex gap-3 overflow-hidden rounded-xl border bg-card p-3 sm:flex-col sm:gap-0 sm:p-0">
-      <Skeleton className="aspect-video w-28 shrink-0 self-start rounded-md sm:w-full sm:rounded-none" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-2.5 sm:p-4">
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-4 w-full sm:h-5" />
-          <Skeleton className="h-4 w-2/3 sm:h-5" />
-          <Skeleton className="h-3.5 w-1/2 sm:h-4" />
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 overflow-hidden rounded-xl border bg-card p-3 sm:flex sm:flex-col sm:p-0">
+      <Skeleton className="aspect-video w-full self-start rounded-md sm:rounded-none" />
+      <div className="flex flex-col gap-1.5 sm:px-4 sm:pt-4">
+        <Skeleton className="h-4 w-full sm:h-5" />
+        <Skeleton className="h-4 w-2/3 sm:h-5" />
+      </div>
+      <div className="flex flex-col gap-2 pt-2.5 max-sm:col-span-2 sm:px-4 sm:pb-4">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-4/5" />
+        <div className="flex justify-between pt-1">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-3.5 w-20" />
         </div>
-        <Skeleton className="h-4 w-20" />
-        <Skeleton className="hidden h-3.5 w-3/4 sm:block" />
-        <div className="flex items-center justify-between sm:border-t sm:pt-3">
-          <Skeleton className="h-5 w-20" />
-          <Skeleton className="hidden size-4 sm:block" />
+        <Skeleton className="h-3.5 w-28" />
+        <div className="mt-1 flex items-center justify-between">
+          <Skeleton className="h-6 w-20" />
+          <Skeleton className="h-9 w-28 max-sm:h-11" />
         </div>
       </div>
     </div>

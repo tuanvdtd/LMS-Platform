@@ -4,7 +4,7 @@ import { CatalogService, type CourseCard } from '../catalog/catalog.service.js';
 import { CourseEmbeddingService } from '../catalog/course-embedding.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { masteryPct } from '../skills/skill-elo.js';
-import { GROUP_LIMIT, type GroupType, type Reason, type RecPick, recommend } from './recommend-rules.js';
+import { GROUP_LIMIT, type GroupType, type Reason, type RecPick, recommend, similarPaidFirst } from './recommend-rules.js';
 
 const REF = { select: { id: true, slug: true, name: true } } as const;
 export type RecommendedCourse = CourseCard & { reason: Reason };
@@ -80,6 +80,7 @@ export class RecommendationsService {
               id: true,
               level: true,
               ratingAvg: true,
+              priceAmount: true,
               topics: { where: { topicId: { in: related } }, select: { topicId: true, isPrimary: true } },
             },
           })
@@ -92,10 +93,10 @@ export class RecommendationsService {
       targets,
       occupation: user.occupation ? { value: user.occupation, topicIds: occupationTopics } : null,
       userLevel: user.level,
-      courses: courses.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg) })),
+      courses: courses.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg), paid: c.priceAmount > 0 })),
       skills,
       prereqs,
-      contentPicks: sameContent.map((s) => ({ courseId: s.courseId, reason: { type: 'similar_content' as const, course: latest! } })),
+      contentPicks: similarPaidFirst(sameContent).map((s) => ({ courseId: s.courseId, reason: { type: 'similar_content' as const, course: latest! } })),
     });
     return this.attachCards(picked);
   }
