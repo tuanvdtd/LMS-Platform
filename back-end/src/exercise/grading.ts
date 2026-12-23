@@ -28,8 +28,8 @@ export function judge(run: RunResult, expectedOutput: string): SubmissionStatus 
   return normalize(run.stdout) === normalize(expectedOutput) ? 'accepted' : 'wrong_answer';
 }
 
-// ponytail: tuần tự + Piston compile lại mỗi test (C++ 20 test ≈ 20 giây). Nâng cấp: chạy song song vài test,
-// hoặc compile một lần chạy nhiều input.
+// Dừng ở test quá giờ đầu tiên: results khi đó ngắn hơn tests, test chưa chạy tính là không đạt.
+// ponytail: tuần tự + Piston compile lại mỗi test (0,3–0,6 giây/test với C++, Java, C#). Nâng cấp: compile một lần chạy nhiều input.
 export async function runTests(
   run: RunFn,
   language: Language,
@@ -41,6 +41,8 @@ export async function runTests(
     const r = await run(language, code, t.input);
     if (r.verdict === 'compile_error') return { compileError: r.compileOutput ?? '', results: [] };
     results.push({ testCaseId: t.id, status: judge(r, t.expectedOutput), run: r });
+    // Code lặp vô hạn mà chạy hết 20 test thì chiếm một suất Piston tới vài phút.
+    if (r.verdict === 'time_limit_exceeded') break;
   }
   return { compileError: null, results };
 }

@@ -1,7 +1,7 @@
 import type { Verdict } from '@/types';
 
 // Khớp API back-end/src/exercise. Giới hạn giống BE.
-export const LANGUAGES = { javascript: 'JavaScript', python: 'Python', cpp: 'C++' } as const;
+export const LANGUAGES = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', csharp: 'C#' } as const;
 export type Language = keyof typeof LANGUAGES;
 export const LANGUAGE_IDS = Object.keys(LANGUAGES) as Language[];
 
@@ -14,7 +14,15 @@ export const MAX_INSTRUCTIONS = 20_000;
 export const MAX_SOLUTION_EXPLANATION = 5000;
 // Mốc chạy code cố định cho mọi bài — phải khớp LANGUAGES/MEMORY_LIMIT_KB ở back-end/src/exercise/code-runner.ts
 // và VERIFY_BUDGET ở back-end/src/exercise/exercise.service.ts.
-export const CPU_LIMIT_MS: Record<Language, number> = { javascript: 4000, python: 6000, cpp: 2000 };
+export const CPU_LIMIT_MS: Record<Language, number> = { javascript: 4000, python: 6000, cpp: 2000, java: 6000, csharp: 4000 };
+// Khớp các gói cài ở back-end/piston/install-runtimes.sh.
+export const RUNTIME_NOTE: Record<Language, string> = {
+  javascript: 'Node.js 20',
+  python: 'Python 3.12, có sẵn numpy, pandas, scipy, sympy',
+  cpp: 'C++17, GCC 10.2',
+  java: 'Java 15, lớp chứa hàm main đặt đầu file',
+  csharp: 'C# 9, Mono 6.12',
+};
 export const MEMORY_LIMIT_KB = 256 * 1024;
 export const VERIFY_BUDGET_PCT = 70;
 

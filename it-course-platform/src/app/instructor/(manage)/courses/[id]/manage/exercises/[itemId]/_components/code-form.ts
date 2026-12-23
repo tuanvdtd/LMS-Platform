@@ -10,7 +10,7 @@ const starter = z.object({ code, solutionCode: code });
 
 export const codeSchema = z.object({
   languages: z.array(z.enum(LANGUAGE_IDS as [Language, ...Language[]])).min(1, 'Chọn ít nhất 1 ngôn ngữ'),
-  starters: z.object({ javascript: starter, python: starter, cpp: starter }),
+  starters: z.object({ javascript: starter, python: starter, cpp: starter, java: starter, csharp: starter }),
   tests: z
     .array(
       z.object({
@@ -36,7 +36,13 @@ export function toCodeValues(ex: ExerciseDetail): CodeValues {
   };
   return {
     languages: ex.languages,
-    starters: { javascript: starterOf('javascript'), python: starterOf('python'), cpp: starterOf('cpp') },
+    starters: {
+      javascript: starterOf('javascript'),
+      python: starterOf('python'),
+      cpp: starterOf('cpp'),
+      java: starterOf('java'),
+      csharp: starterOf('csharp'),
+    },
     tests: ex.tests.map((t) => ({
       testId: t.id,
       input: t.input,

@@ -14,6 +14,7 @@ import {
   LANGUAGES,
   type LearnExercise,
   MEMORY_LIMIT_KB,
+  RUNTIME_NOTE,
   type SubmissionSummary,
 } from '@/types/exercise';
 import { CodeEditor } from './editor-panel';
@@ -67,6 +68,10 @@ function Statement({
       )}
 
       <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <div className="flex gap-1.5">
+          <dt className="shrink-0 text-muted-foreground">Môi trường:</dt>
+          <dd className="text-foreground">{RUNTIME_NOTE[language]}</dd>
+        </div>
         <div className="flex gap-1.5">
           <dt className="text-muted-foreground">Giới hạn thời gian:</dt>
           <dd className="font-mono text-foreground">{formatMs(CPU_LIMIT_MS[language])}</dd>

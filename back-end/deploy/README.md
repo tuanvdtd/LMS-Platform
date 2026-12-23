@@ -128,6 +128,26 @@ Máy đang chạy → Actions → `back-end` → Run workflow (nhánh `main`). K
 
 Lần đầu phải deploy lúc máy đang chạy: trước đó máy chưa có `deploy.sh`, service lúc boot sẽ bỏ qua.
 
+## Máy Piston riêng (chấm bài code)
+
+`user-data.sh` của máy này sinh từ `piston/` nên không chép tay. Chạy ở `back-end/`:
+```bash
+bash piston/user-data.sh > piston-user-data.txt   # dán vào User data; đổi file trong piston/ thì sinh lại
+```
+
+1. EC2 → Security Groups → Create: tên `skillpath-piston`, cùng VPC với máy API, **một** inbound rule: Custom TCP 2000, Source = security group của máy API. Không mở cổng nào khác (API của Piston không có xác thực).
+2. EC2 → Launch instance: tên `skillpath-piston`, Amazon Linux 2023 (x86_64), `t3.small`, không key pair, cùng VPC và Availability Zone với máy API, security group `skillpath-piston`, 20 GiB gp3, **không** gắn IAM instance profile, User data = nội dung file vừa sinh.
+3. Ghi lại **Private IPv4** (giữ nguyên qua Stop/Start). Đợi khoảng 10 phút rồi kiểm từ máy API (Session Manager), phải thấy đủ `javascript`, `python`, `c++`, `java`, `csharp`:
+```bash
+curl -s http://<PRIVATE_IP>:2000/api/v2/runtimes
+```
+4. Trên máy API đặt `PISTON_URL=http://<PRIVATE_IP>:2000` trong `/opt/skillpath/.env`, rồi:
+```bash
+sudo sh -c 'cd /opt/skillpath && docker compose up -d api'
+```
+
+Không vào shell được máy này (không key pair, không IAM role) và không cần: hỏng thì xem Actions → Monitor and troubleshoot → Get system log, hoặc Terminate rồi tạo lại và cập nhật `PISTON_URL`.
+
 ## Vận hành hằng ngày
 
 Lệnh trên máy (log, đổi `.env`, khởi động lại, chạy SQL, kiểm job nền) và lưu ý khi EC2 đang bật:

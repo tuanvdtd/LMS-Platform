@@ -49,6 +49,15 @@ describe('runTests', () => {
     expect(run).toHaveBeenCalledTimes(1);
     expect(out).toEqual({ compileError: 'main.cpp:1: error', results: [] });
   });
+  it('quá giờ → bỏ các test sau, test chưa chạy tính là không đạt', async () => {
+    const run = vi.fn().mockResolvedValueOnce(ok('3')).mockResolvedValue({ ...ok(''), verdict: 'time_limit_exceeded' });
+    const all = [...tests, { id: 'c', input: '', expectedOutput: '' }];
+    const { results } = await runTests(run, 'python', 'x', all);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(summarize(all.map((t, position) => ({ id: t.id, position, points: 1 })), results)).toMatchObject({
+      status: 'time_limit_exceeded', score: 33, passedTests: 1,
+    });
+  });
 });
 
 describe('summarize', () => {

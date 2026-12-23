@@ -4,18 +4,22 @@ import type { RunResult } from './grading.js';
 
 // File duy nhất biết Piston. Đổi engine (vd Cloudflare Sandbox) chỉ sửa file này.
 // Thêm ngôn ngữ: cài package Piston (piston/install-runtimes.sh) + thêm 1 dòng (FE thêm mẫu starter).
-export const LANGUAGE_IDS = ['javascript', 'python', 'cpp'] as const;
+export const LANGUAGE_IDS = ['javascript', 'python', 'cpp', 'java', 'csharp'] as const;
 export type Language = (typeof LANGUAGE_IDS)[number];
-// cpp.file không đuôi: script gcc của Piston tự nối ".cpp" (đặt "main.cpp" sẽ ra lỗi "main.cpp.cpp:L:C").
+// cpp, java, csharp: tên file không đuôi vì script của Piston tự nối đuôi (đặt "main.cpp" sẽ ra lỗi "main.cpp.cpp:L:C").
 // cpuLimitMs: mốc CPU cố định mỗi test cho mọi bài. JS/Python cao hơn vì chậm hơn C++ nhiều lần và tốn ~100–250 ms CPU
-// chỉ để khởi động runtime. Đổi mốc → sửa cả CPU_LIMIT_MS ở it-course-platform/src/types/exercise.ts.
+// chỉ để khởi động runtime. Java cộng cả thời gian biên dịch (~1 giây CPU) vì Piston chạy thẳng file nguồn. Đổi mốc → sửa cả CPU_LIMIT_MS ở it-course-platform/src/types/exercise.ts.
 export const LANGUAGES: Record<Language, { label: string; runtime: string; version: string; file: string; cpuLimitMs: number }> = {
   javascript: { label: 'JavaScript', runtime: 'javascript', version: '20.11.1', file: 'main.js', cpuLimitMs: 4000 },
   python: { label: 'Python', runtime: 'python', version: '3.12.0', file: 'main.py', cpuLimitMs: 6000 },
   cpp: { label: 'C++', runtime: 'c++', version: '10.2.0', file: 'main', cpuLimitMs: 2000 },
+  java: { label: 'Java', runtime: 'java', version: '15.0.2', file: 'Main', cpuLimitMs: 6000 },
+  csharp: { label: 'C#', runtime: 'csharp', version: '6.12.0', file: 'main', cpuLimitMs: 4000 },
 };
-// Chung mọi ngôn ngữ; Node khởi động đã tốn ~50 MB. 2 job Piston song song × 256 MiB vẫn trong mem_limit 1g của container.
+// Chung mọi ngôn ngữ; Node khởi động đã tốn ~50 MB, Java ~75–150 MB.
 export const MEMORY_LIMIT_KB = 256 * 1024;
+// 2 job cùng biên dịch vẫn trong mem_limit 1536m của container.
+const COMPILE_MEMORY_LIMIT = 512 * 1024 * 1024;
 
 export class RunnerUnavailableError extends Error {}
 
@@ -37,14 +41,16 @@ const COMPILE_TIMEOUT_MS = 10_000;
 // TLE xét theo CPU time (khớp con số hiển thị, không phụ thuộc máy bận). Wall chỉ là lưới an toàn cho code sleep/treo
 // không tốn CPU; gấp đôi để lời giải không bị kill oan khi Piston chạy song song hoặc giả lập amd64.
 const WALL_FACTOR = 2;
+const JAVA_COMPILE_FAILED = 'error: compilation failed';
 const OUTPUT_LIMIT_NOTE = '[Output vượt giới hạn]';
 const KILLED_NOTE = '[Bị dừng — có thể vượt giới hạn bộ nhớ]';
 
-// Piston gcc hay chèn dòng này khi biên dịch hỏng — không phải lỗi của học viên.
+// Dòng do script Piston hoặc trình biên dịch chèn vào, không phải lỗi của học viên.
+const COMPILE_NOISE = ["chmod: cannot access 'a.out'", 'Microsoft (R) Visual C# Compiler', 'Copyright (C) Microsoft Corporation', JAVA_COMPILE_FAILED];
 const compileText = (s: string) =>
-  s.split('\n').filter((l) => !l.includes("chmod: cannot access 'a.out'")).join('\n').trimEnd();
+  s.split('\n').filter((l) => !COMPILE_NOISE.some((n) => l.includes(n))).join('\n').trim();
 
-export function toRunResult({ compile, run }: PistonResponse): RunResult {
+export function toRunResult({ compile, run }: PistonResponse, language?: Language): RunResult {
   // Phải xét compile trước run: Piston chép kết quả compile lỗi sang run. `!== 0` để compile bị kill (code null) cũng là lỗi.
   if (compile && compile.code !== 0) {
     const compileOutput = compileText(compile.stderr) || compileText(compile.output) || compile.message || '';
@@ -64,6 +70,10 @@ export function toRunResult({ compile, run }: PistonResponse): RunResult {
     // stderr của Piston lúc này chỉ là nhiễu isolate ("Sandbox keeper received fatal signal 6…").
     return { ...base, verdict: 'runtime_error', stderr: OUTPUT_LIMIT_NOTE };
   }
+  // Java không có bước compile riêng nên lỗi biên dịch nằm ở stderr của run.
+  if (language === 'java' && run.code === 1 && run.stderr.trimEnd().endsWith(JAVA_COMPILE_FAILED)) {
+    return { verdict: 'compile_error', stdout: '', stderr: '', compileOutput: compileText(run.stderr), timeMs: null, memoryKb: null };
+  }
   if (run.code !== 0 || run.signal) {
     // Hết bộ nhớ: Piston thật trả code 137, signal null, status RE (không phải SIGKILL).
     const killed = run.code === 137 || run.signal === 'SIGKILL' ? KILLED_NOTE : '';
@@ -80,9 +90,8 @@ export function pistonRequest(language: Language, code: string, stdin: string) {
     files: [{ name: lang.file, content: code }],
     stdin,
     compile_timeout: COMPILE_TIMEOUT_MS,
+    compile_memory_limit: COMPILE_MEMORY_LIMIT,
     run_cpu_time: lang.cpuLimitMs,
-    //  Python 6 s × 2 = 12 s wall mỗi test; bài nộp TLE ở nhiều test chạy tuần tự tiến gần TTL 300 s của withRunLock
-    // và ngưỡng "kẹt" 5 phút. Nâng cấp: dừng sớm sau test TLE đầu tiên hoặc nới TTL.
     run_timeout: lang.cpuLimitMs * WALL_FACTOR,
     run_memory_limit: MEMORY_LIMIT_KB * 1024,
   };
@@ -121,6 +130,6 @@ export class CodeRunner {
     } catch (err) {
       throw new RunnerUnavailableError(`Piston trả body không đọc được: ${String(err).slice(0, 200)}`);
     }
-    return toRunResult(json);
+    return toRunResult(json, language);
   }
 }

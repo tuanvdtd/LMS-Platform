@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Controller, useWatch, type UseFormReturn } from 'react-hook-form';
-import { ChevronDown, CircleAlert } from 'lucide-react';
+import { ChevronDown, CircleAlert, Plus, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -16,15 +16,19 @@ import {
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { FieldError } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { STARTER_TEMPLATES } from '@/lib/code-templates';
-import { CPU_LIMIT_MS, type Language, LANGUAGE_IDS, LANGUAGES, MEMORY_LIMIT_KB, VERIFY_BUDGET_PCT, type VerifyReport } from '@/types/exercise';
+import { CPU_LIMIT_MS, type Language, LANGUAGE_IDS, LANGUAGES, MEMORY_LIMIT_KB, RUNTIME_NOTE, VERIFY_BUDGET_PCT, type VerifyReport } from '@/types/exercise';
 import type { CodeValues } from './code-form';
 
 const CodeEditor = dynamic(() => import('@/components/code-editor').then((m) => m.CodeEditor), {
@@ -38,7 +42,7 @@ const EMPTY = { code: '', solutionCode: '' };
 
 const noteOf = (view: CodeView, lang: Language) =>
   view === 'code'
-    ? 'Học viên thấy đoạn code này khi mở bài, nên bao gồm phần đọc input và in kết quả.'
+    ? `Học viên thấy đoạn code này khi mở bài, nên bao gồm phần đọc input và in kết quả. Môi trường chạy: ${RUNTIME_NOTE[lang]}.`
     : `Chỉ hiển thị với học viên đã làm đúng bài. Mỗi test giới hạn ${CPU_LIMIT_MS[lang] / 1000} s CPU, ${MEMORY_LIMIT_KB / 1024} MB; lời giải phải chạy trong ${VERIFY_BUDGET_PCT}% thời gian.`;
 
 // Ô code phủ kín khung chứa, ghi chú nằm ở chân.
@@ -116,52 +120,60 @@ export function LanguagePicker({
     setValue('languages', languages.filter((x) => x !== l), { shouldDirty: true });
     setValue(`starters.${l}`, EMPTY, { shouldDirty: true });
   };
-  const toggle = (l: Language, on: boolean) => {
-    if (on) {
-      setValue(`starters.${l}`, { code: STARTER_TEMPLATES[l], solutionCode: '' }, { shouldDirty: true });
-      setValue('languages', LANGUAGE_IDS.filter((x) => x === l || languages.includes(x)), { shouldDirty: true });
-      onLang(l);
-      return;
-    }
+  const add = (l: Language) => {
+    setValue(`starters.${l}`, { code: STARTER_TEMPLATES[l], solutionCode: '' }, { shouldDirty: true });
+    setValue('languages', LANGUAGE_IDS.filter((x) => x === l || languages.includes(x)), { shouldDirty: true });
+    onLang(l);
+  };
+  const remove = (l: Language) => {
     const s = getValues(`starters.${l}`);
     if (s.code === STARTER_TEMPLATES[l] && !s.solutionCode.trim()) drop(l);
     else setRemoving(l);
   };
+  const others = LANGUAGE_IDS.filter((l) => !languages.includes(l));
 
   return (
-    <div className="flex items-center gap-1">
-      {languages.length > 1 &&
-        languages.map((l) => (
-          <Button
-            key={l}
-            type="button"
-            size="sm"
-            variant={l === lang ? 'secondary' : 'ghost'}
-            aria-pressed={l === lang}
-            onClick={() => onLang(l)}
-          >
-            {LANGUAGES[l]}
-            {errors.starters?.[l] && <CircleAlert data-icon="inline-end" className="text-destructive" aria-label="có lỗi" />}
-          </Button>
-        ))}
+    <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button type="button" size="sm" variant="ghost" disabled={locked} />}>
-          {languages.length > 1 ? 'Chọn ngôn ngữ' : LANGUAGES[lang]}
+        <DropdownMenuTrigger render={<Button type="button" size="sm" variant="outline" className="max-sm:h-11" />}>
+          <span className="text-muted-foreground">Ngôn ngữ:</span>
+          {LANGUAGES[lang]}
+          {languages.some((l) => errors.starters?.[l]) && <CircleAlert className="text-destructive" aria-label="có lỗi" />}
           <ChevronDown data-icon="inline-end" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuGroup>
-            {LANGUAGE_IDS.map((l) => (
-              <DropdownMenuCheckboxItem
-                key={l}
-                checked={languages.includes(l)}
-                disabled={languages.length === 1 && languages[0] === l}
-                onCheckedChange={(on) => toggle(l, on)}
-              >
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuRadioGroup value={lang} onValueChange={(l: Language) => onLang(l)}>
+            <DropdownMenuLabel>Đang dùng trong bài</DropdownMenuLabel>
+            {languages.map((l) => (
+              <DropdownMenuRadioItem key={l} value={l} closeOnClick>
                 {LANGUAGES[l]}
-              </DropdownMenuCheckboxItem>
+                {errors.starters?.[l] && <CircleAlert className="text-destructive" aria-label="có lỗi" />}
+              </DropdownMenuRadioItem>
             ))}
-          </DropdownMenuGroup>
+          </DropdownMenuRadioGroup>
+          {!locked && others.length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Thêm ngôn ngữ</DropdownMenuLabel>
+                {others.map((l) => (
+                  <DropdownMenuItem key={l} onClick={() => add(l)}>
+                    <Plus />
+                    {LANGUAGES[l]}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+            </>
+          )}
+          {!locked && languages.length > 1 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={() => remove(lang)}>
+                <Trash2 />
+                Bỏ {LANGUAGES[lang]} khỏi bài
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -187,6 +199,6 @@ export function LanguagePicker({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

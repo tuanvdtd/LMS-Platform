@@ -20,6 +20,17 @@ describe('toRunResult', () => {
     const r = toRunResult({ compile: stage({ code: 1, stderr }) });
     expect(r.compileOutput).toBe("main.cpp:1:1: error: 'x' does not name a type");
   });
+  it('C#: bỏ phần giới thiệu của csc, lỗi nằm ở stdout', () => {
+    const output = 'Microsoft (R) Visual C# Compiler version 3.9.0\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nmain.cs(1,39): error CS0029: x\n';
+    expect(toRunResult({ compile: stage({ code: 1, stdout: output, output }) }, 'csharp').compileOutput).toBe('main.cs(1,39): error CS0029: x');
+  });
+  it('Java: lỗi biên dịch nằm ở run → compile_error; exception lúc chạy vẫn là runtime_error', () => {
+    const stderr = 'Main.java:1: error: incompatible types\n1 error\nerror: compilation failed\n';
+    const run = stage({ code: 1, status: 'RE', stderr });
+    expect(toRunResult({ run }, 'java')).toMatchObject({ verdict: 'compile_error', compileOutput: 'Main.java:1: error: incompatible types\n1 error' });
+    expect(toRunResult({ run }, 'python').verdict).toBe('runtime_error');
+    expect(toRunResult({ run: stage({ code: 1, stderr: 'Exception in thread "main"' }) }, 'java').verdict).toBe('runtime_error');
+  });
   it('compile fail kèm run (Piston chép compile sang run) → vẫn compile_error', () => {
     const failed = stage({ code: 1, stderr: 'main.cpp:2: error' });
     expect(toRunResult({ compile: failed, run: failed })).toMatchObject({
@@ -78,6 +89,8 @@ describe('pistonRequest', () => {
     ['cpp', 2000],
     ['javascript', 4000],
     ['python', 6000],
+    ['java', 6000],
+    ['csharp', 4000],
   ] as const)('%s: CPU %i ms, wall gấp đôi, bộ nhớ 256 MiB', (language, cpu) => {
     expect(pistonRequest(language, 'code', '1 2')).toEqual({
       language: LANGUAGES[language].runtime,
@@ -85,6 +98,7 @@ describe('pistonRequest', () => {
       files: [{ name: LANGUAGES[language].file, content: 'code' }],
       stdin: '1 2',
       compile_timeout: 10_000,
+      compile_memory_limit: 536_870_912,
       run_cpu_time: cpu,
       run_timeout: cpu * 2,
       run_memory_limit: 268_435_456,

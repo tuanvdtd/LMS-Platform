@@ -83,18 +83,26 @@ function CompileError({ text, badge }: { text: string; badge?: boolean }) {
   );
 }
 
-function RunView({ run }: { run: RunResult }) {
+function SkippedNote({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return <p className="text-sm text-muted-foreground">{count} test sau không chạy vì code đã quá thời gian.</p>;
+}
+
+function RunView({ run, total }: { run: RunResult; total: number }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm font-semibold text-foreground">Chạy thử (chỉ test công khai)</p>
       {run.compileError ? (
         <CompileError text={run.compileError} badge />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {run.tests.map((t, i) => (
-            <TestCard key={t.testCaseId} label={`Test ${i + 1}`} status={t.status} timeMs={t.timeMs} io={t} />
-          ))}
-        </ul>
+        <>
+          <ul className="flex flex-col gap-2">
+            {run.tests.map((t, i) => (
+              <TestCard key={t.testCaseId} label={`Test ${i + 1}`} status={t.status} timeMs={t.timeMs} io={t} />
+            ))}
+          </ul>
+          <SkippedNote count={total - run.tests.length} />
+        </>
       )}
     </div>
   );
@@ -145,6 +153,7 @@ function SubmissionTests({ submission: s }: { submission: SubmissionDetail }) {
             ),
           )}
       </ul>
+      {s.results.some((r) => r.status === 'time_limit_exceeded') && <SkippedNote count={s.totalTests - s.results.length} />}
     </>
   );
 }
@@ -231,7 +240,7 @@ export function ResultPanel({
           </div>
         )}
         {grading && result && <Separator />}
-        {result?.type === 'run' && <RunView run={result.run} />}
+        {result?.type === 'run' && <RunView run={result.run} total={exercise.publicTests.length} />}
         {grading && sub && <SubmissionSummary submission={sub} onLoadCode={loadSub} />}
         {sub && <SubmissionTests submission={sub} />}
         {!grading && !result && (

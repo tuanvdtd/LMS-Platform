@@ -1071,7 +1071,7 @@ model Exercise {
   hints               String[]   @default([])
   solutionExplanation String?
   relatedItemId       String?    @db.Uuid
-  languages           String[] // 'javascript' | 'python' | 'cpp' (LANGUAGES ở code-runner.ts), ≥1 (chk_exercise_languages)
+  languages           String[] // LANGUAGE_IDS ở code-runner.ts, ≥1 (chk_exercise_languages)
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 

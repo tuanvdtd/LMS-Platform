@@ -32,4 +32,27 @@ int main() {
     return 0;
 }
 `,
+  java: `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        // TODO: đọc input từ in, in kết quả bằng System.out.println
+    }
+}
+
+// Khai báo lớp khác ở dưới lớp Main
+`,
+  csharp: `using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static void Main()
+    {
+        // TODO: đọc input bằng Console.ReadLine(), in kết quả bằng Console.WriteLine()
+    }
+}
+`,
 };

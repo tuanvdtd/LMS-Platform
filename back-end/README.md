@@ -89,8 +89,8 @@ Bài tập code chạy trong [Piston](https://github.com/engineer-man/piston) (t
 
 ```bash
 docker compose -f piston/docker-compose.yml up -d   # image pin theo digest, bind 127.0.0.1:2000
-bash piston/install-runtimes.sh                     # cài node 20.11.1, python 3.12.0, gcc 10.2.0; chạy lại được (đã có thì bỏ qua)
-curl -s http://127.0.0.1:2000/api/v2/runtimes       # phải thấy javascript 20.11.1, python 3.12.0, c++ 10.2.0
+bash piston/install-runtimes.sh                     # cài node 20.11.1, python 3.12.0, gcc 10.2.0, java 15.0.2, mono 6.12.0; chạy lại được (đã có thì bỏ qua)
+curl -s http://127.0.0.1:2000/api/v2/runtimes       # phải thấy javascript 20.11.1, python 3.12.0, c++ 10.2.0, java 15.0.2, csharp 6.12.0
 ```
 
 - Cài lần đầu mất ~6 phút (tải package, nằm trong volume `piston_packages` — tạo lại container không mất).
@@ -100,12 +100,12 @@ curl -s http://127.0.0.1:2000/api/v2/runtimes       # phải thấy javascript 2
 
 ## Triển khai Piston trên EC2
 
-**Chung máy với API** (giai đoạn đầu): không mở cổng 2000 trong security group; map `127.0.0.1:2000:2000`, hoặc cho API
-vào cùng network Docker rồi bỏ `ports` và đặt `PISTON_URL=http://piston:2000`. Ước lượng: t3.small tối thiểu, t3.medium thoải mái
-(Piston trần 1 CPU / 1 GB) — theo dõi CPU credit, bật unlimited nếu cạn.
+Chạy trên máy riêng, các bước dựng ở [`deploy/README.md`](deploy/README.md#máy-piston-riêng-chấm-bài-code). `privileged: true` là bắt buộc của Piston,
+sandbox thủng = root trên host, nên máy này không gắn IAM role, không chứa secret, và chỉ máy API vào được cổng 2000.
 
-**Tách máy khi có người dùng thật**: `privileged: true` là bắt buộc của Piston, sandbox thủng = root trên host, nên máy chạy code học viên phải riêng.
-Cùng VPC, subnet private, security group chỉ cho API vào cổng 2000; máy Piston không gắn IAM role, không để secret — API chỉ đổi `PISTON_URL`.
+- Đổi loại máy thì sửa cùng lúc `cpus`, `mem_limit`, `PISTON_MAX_CONCURRENT_JOBS` (`piston/docker-compose.yml`) và `prefetchCount` (`src/infra/rabbit.module.ts`): mỗi job một CPU.
+- Python có sẵn numpy, pandas, scipy, sympy. Thêm thư viện phải cài vào Python của Piston: `docker exec piston-piston-1 /piston/packages/python/3.12.0/bin/pip3 install <gói>`. Sandbox không có mạng nên code học viên không tự cài được.
+- Kotlin không bật: Piston biên dịch lại ở mỗi test, kotlinc tốn khoảng 9 giây CPU mỗi lần.
 
 `RABBITMQ_CONSUMERS=off` tắt cả consumer chấm bài lẫn `MailConsumer` (không tắt riêng được). Thông báo realtime đã có (`src/notifications/notifications.gateway.ts`, socket.io path `/socket.io`, xác thực cookie + kiểm `Origin` = `FE_URL`);
 tách worker / nhiều instance thì thêm `@socket.io/redis-adapter`; reverse proxy / tunnel phía trước API phải cho WebSocket upgrade ở `/socket.io/`. Chạy nhiều instance API thì ngoài redis adapter còn cần sticky session (cho polling) hoặc ép `transports: ['websocket']`. FE và API phải khác origin như cấu hình hiện tại: GET polling cùng origin không mang header `Origin` nên sẽ bị từ chối `forbidden`.

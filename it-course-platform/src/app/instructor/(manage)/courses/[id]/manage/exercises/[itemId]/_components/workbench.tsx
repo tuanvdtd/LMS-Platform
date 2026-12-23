@@ -221,6 +221,7 @@ function TabStrip({ label, tabs, bad }: { label: string; tabs: [Tab, string][]; 
 function Outcome({ report, published }: { report: VerifyReport; published: boolean }) {
   const failed = report.languages.flatMap((l) => {
     if (l.compileError) return [`${LANGUAGES[l.language]}: lỗi biên dịch`];
+    if (l.tests.at(-1)?.status === 'time_limit_exceeded') return [`${LANGUAGES[l.language]}: quá thời gian ở test ${l.tests.length}`];
     const bad = l.tests.filter((t) => t.status !== 'accepted').length;
     return bad ? [`${LANGUAGES[l.language]}: ${bad}/${l.tests.length} test không đạt`] : [];
   });

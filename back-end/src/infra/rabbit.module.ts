@@ -32,7 +32,8 @@ export const SUBMISSION_CHANNEL = 'submission';
       connectionInitOptions: { wait: false },
       prefetchCount: 1,
       // Không đặt default: true → channel mặc định (mail) vẫn giữ prefetchCount: 1 ở trên.
-      channels: { [SUBMISSION_CHANNEL]: { prefetchCount: 1 } },
+      // 2 = PISTON_MAX_CONCURRENT_JOBS (piston/docker-compose.yml): nhiều hơn chỉ làm bài xếp hàng trong Piston.
+      channels: { [SUBMISSION_CHANNEL]: { prefetchCount: 2 } },
       // Mặc định của thư viện là REQUEUE → message lỗi quay vòng mãi.
       defaultSubscribeErrorBehavior: MessageHandlerErrorBehavior.NACK,
       // Bật thì onApplicationBootstrap await createSubscriber → treo khi broker sập.
