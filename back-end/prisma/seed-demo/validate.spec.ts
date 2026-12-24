@@ -1,7 +1,7 @@
 import { validateData, validateCoverage, validateShowcase } from './validate.ts';
 import type { SeedCourse, SeedData, SeedUser } from './data/types.ts';
 import { SEED_DATA } from './data/index.ts';
-import { REVIEW_TEMPLATES, REPLY_TEMPLATES } from './data/reviews.ts';
+import { REVIEW_TEMPLATES } from './data/reviews.ts';
 
 const teacher: SeedUser = {
   name: 'Nguyễn Văn A', email: 'a.nguyen@skillpath.test', occupation: 'backend_developer', level: 'advanced',
@@ -83,8 +83,6 @@ describe('SEED_DATA thật', () => {
         expect(xs.length).toBeGreaterThanOrEqual(min);
         for (const s of xs) expect(s).toMatch(/\{tech\}|\{lecture\}/);
       }
-      expect(REPLY_TEMPLATES[lang].positive.length).toBeGreaterThanOrEqual(8);
-      expect(REPLY_TEMPLATES[lang].critical.length).toBeGreaterThanOrEqual(6);
     }
   });
 });

@@ -20,14 +20,14 @@ export function planShowcaseExtras(
 ) {
   const latest = addMs(a.now, -HOUR);
   const fill = (s: string) => s.replaceAll('{tech}', a.label).replaceAll('{lecture}', pick(rng, a.lectureTitles));
-  const reviews: { courseId: string; userId: string; rating: number; comment: string; createdAt: Date; instructorReply: null; instructorRepliedAt: null }[] = [];
+  const reviews: { courseId: string; userId: string; rating: number; comment: string; createdAt: Date }[] = [];
   const reviewed = new Set<string>();
   const eligible = a.enrollments.filter((e) => e.progressPct >= 50 && e.lastAccessedAt);
   for (const e of eligible) {
     if (!chance(rng, 0.375)) continue;
     const rating = weighted(rng, [[5, 50], [4, 35], [3, 12]] as const); // 2★ chỉ đặt tay bên dưới để số liệu demo rõ
     const createdAt = between(rng, e.lastAccessedAt!, minDate(latest, addMs(e.lastAccessedAt!, 14 * DAY)));
-    reviews.push({ courseId: a.courseId, userId: e.userId, rating, comment: fill(pick(rng, REVIEW_TEMPLATES.vi[rating])), createdAt, instructorReply: null, instructorRepliedAt: null });
+    reviews.push({ courseId: a.courseId, userId: e.userId, rating, comment: fill(pick(rng, REVIEW_TEMPLATES.vi[rating])), createdAt });
     reviewed.add(e.userId);
   }
   const lowCandidates = eligible.filter((e) => e.orderId && !reviewed.has(e.userId) && e.lastAccessedAt! <= addMs(a.now, -10 * DAY));
@@ -36,7 +36,7 @@ export function planShowcaseExtras(
     if (!e) return;
     reviews.push({
       courseId: a.courseId, userId: e.userId, rating: 2, comment: fill(pick(rng, REVIEW_TEMPLATES.vi[2])),
-      createdAt: addMs(a.now, -daysAgo * DAY), instructorReply: null, instructorRepliedAt: null,
+      createdAt: addMs(a.now, -daysAgo * DAY),
     });
   });
   const askers = a.enrollments.filter((e) => e.progressPct > 0 && e.progressPct < 100 && e.lastAccessedAt && e.lastAccessedAt >= addMs(a.now, -14 * DAY));

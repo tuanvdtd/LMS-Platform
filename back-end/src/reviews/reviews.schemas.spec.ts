@@ -19,7 +19,7 @@ describe('saveReviewSchema', () => {
     expect(saveReviewSchema.safeParse({ rating: 3, comment: 'a'.repeat(REVIEW_COMMENT_MAX) }).success).toBe(true);
   });
   it('trường lạ → lỗi', () => {
-    expect(saveReviewSchema.safeParse({ rating: 3, instructorReply: 'x' }).success).toBe(false);
+    expect(saveReviewSchema.safeParse({ rating: 3, userId: 'x' }).success).toBe(false);
   });
 });
 

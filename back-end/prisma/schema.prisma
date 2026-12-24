@@ -379,14 +379,11 @@ model Course {
   learningObjectives String[] @default([]) // ≥4 mục, ≤160 ký tự/mục
   requirements       String[] @default([]) // ≥1
   targetAudience     String[] @default([]) // ≥1
-  qaEnabled          Boolean  @default(true)
 
   // Denormalized — worker cập nhật, không phải nguồn sự thật.
-  ratingAvg        Decimal @default(0) @db.Decimal(3, 2)
-  ratingCount      Int     @default(0)
-  enrollmentCount  Int     @default(0)
-  totalDurationSec Int     @default(0)
-  lectureCount     Int     @default(0) // lecture đã xuất bản
+  ratingAvg       Decimal @default(0) @db.Decimal(3, 2)
+  ratingCount     Int     @default(0)
+  enrollmentCount Int     @default(0)
 
   // Prisma không có kiểu vector → khai Unsupported, đọc/ghi bằng SQL thô.
   // Embedding Gemini của nội dung khoá (gợi ý "khoá có nội dung tương tự"); job CourseEmbeddingService ghi
@@ -541,15 +538,13 @@ model LectureResource {
 }
 
 model CourseReview {
-  id                  String    @id @default(uuid(7)) @db.Uuid
-  courseId            String    @db.Uuid
-  userId              String    @db.Uuid
-  rating              Int // 1..5 — CHECK trong SQL
-  comment             String?
-  instructorReply     String?
-  instructorRepliedAt DateTime?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id        String   @id @default(uuid(7)) @db.Uuid
+  courseId  String   @db.Uuid
+  userId    String   @db.Uuid
+  rating    Int // 1..5 — CHECK trong SQL
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -603,7 +598,7 @@ model ItemProgress {
   item       CurriculumItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@id([enrollmentId, itemId])
-  @@index([itemId]) // mv_item_dropoff
+  @@index([itemId])
   @@map("item_progress")
 }
 
@@ -836,10 +831,9 @@ model PayoutPeriod {
 // Đây cũng là đơn vị đo năng lực (bài đánh giá kỹ năng Elo, bảng skill_*), đồ thị tiên quyết, gợi ý tầng 2. Quiz / bài code
 // trong khoá chỉ chấm điểm bài đó, không gắn topic.
 model Topic {
-  id          String  @id @default(uuid(7)) @db.Uuid
-  slug        String  @unique
-  name        String
-  description String?
+  id   String @id @default(uuid(7)) @db.Uuid
+  slug String @unique
+  name String
 
   // Đồ thị tiên quyết: JavaScript → React → Next.js. Duyệt bằng WITH RECURSIVE.
   prerequisites Topic[] @relation("TopicPrereq")
@@ -1310,7 +1304,6 @@ model Certificate {
   userId       String    @db.Uuid
   courseId     String    @db.Uuid
   serialNo     String    @unique // QR trỏ /verify/{serialNo}
-  pdfUrl       String?
   issuedAt     DateTime  @default(now())
   revokedAt    DateTime? // thu hồi khi khoá bị gỡ vì vi phạm
   revokeReason String?
@@ -1397,8 +1390,7 @@ model Note {
   @@map("notes")
 }
 
-// Hỏi đáp luôn bật (courses.qaEnabled chưa được dùng). answerCount/instructorAnsweredAt cập nhật cùng
-// transaction với insert course_answers. Partial index "chưa phản hồi" ở sql/05.
+// answerCount/instructorAnsweredAt cập nhật cùng transaction với insert course_answers. Partial index "chưa phản hồi" ở sql/05.
 // answerCount/instructorAnsweredAt là denormalized, worker/cron tính lại được.
 model CourseQuestion {
   id                   String    @id @default(uuid(7)) @db.Uuid

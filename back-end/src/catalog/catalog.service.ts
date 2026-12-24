@@ -157,7 +157,6 @@ export class CatalogService {
     return this.withStats(rows, await this.cardStats(rows.map((r) => r.id)));
   }
 
-  // lectureCount/totalDurationSec trên bảng courses chưa ai ghi → tính lúc đọc.
   private cardStats(ids: string[]) {
     return this.prisma.curriculumItem.groupBy({
       by: ['courseId', 'type'],

@@ -36,17 +36,13 @@ async function main() {
       async (tx) => {
         // Hệ số theo durationSec cũ của từng bài: mốc giây được sinh theo thời lượng bài, không theo asset.
         await tx.$executeRawUnsafe(`CREATE TEMP TABLE fix_items ON COMMIT DROP AS
-          SELECT id, "courseId", CASE WHEN "durationSec" > 0 THEN ${D}::float8 / "durationSec" ELSE 1 END AS k FROM (${ITEMS}) x`);
+          SELECT id, CASE WHEN "durationSec" > 0 THEN ${D}::float8 / "durationSec" ELSE 1 END AS k FROM (${ITEMS}) x`);
         await tx.$executeRawUnsafe(`UPDATE item_progress p SET "lastPositionSec" = LEAST(ROUND(p."lastPositionSec" * f.k), ${D})::int
           FROM fix_items f WHERE p."itemId" = f.id`);
         await tx.$executeRawUnsafe(`UPDATE notes n SET "positionSec" = LEAST(ROUND(n."positionSec" * f.k), ${D})::int
           FROM fix_items f WHERE n."itemId" = f.id`);
         await tx.$executeRawUnsafe(`UPDATE curriculum_items i SET "videoAssetId" = '${target.id}'::uuid, "durationSec" = ${D}
           FROM fix_items f WHERE i.id = f.id`);
-        // Cùng công thức tổng thời lượng của seed-demo: lecture đã xuất bản.
-        await tx.$executeRawUnsafe(`UPDATE courses c SET "totalDurationSec" = (SELECT COALESCE(SUM(i."durationSec"), 0)
-            FROM curriculum_items i WHERE i."courseId" = c.id AND i.type = 'lecture' AND i."isPublished")
-          WHERE c.id IN (SELECT "courseId" FROM fix_items)`);
       },
       { timeout: 120_000 },
     );

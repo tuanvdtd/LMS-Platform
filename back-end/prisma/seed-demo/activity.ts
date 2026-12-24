@@ -1,7 +1,7 @@
 import { v7 as uuidv7 } from 'uuid';
 import type { PrismaClient, SubmissionStatus } from '@prisma/client';
 import { splitRevenue } from '../../src/revenue/split-revenue.ts';
-import { REPLY_TEMPLATES, REVIEW_TEMPLATES } from './data/reviews.ts';
+import { REVIEW_TEMPLATES } from './data/reviews.ts';
 import type { CourseLevel, Lang } from './data/types.ts';
 import {
   defaultParam, GENERIC_BUGS, simulateExercise, simulateQuiz,
@@ -137,18 +137,14 @@ export function planActivity(input: { users: PUser[]; courses: PCourse[]; shareP
   const { progress, attempts, submissions } = planProgress(enrollments, rng, latest, sim);
 
   // Đánh giá: 35–40% lượt có tiến độ ≥ 50% (đúng ngưỡng học viên được đánh giá); sao lệch về 4–5.
-  const reviews: { courseId: string; userId: string; rating: number; comment: string; createdAt: Date; instructorReply: string | null; instructorRepliedAt: Date | null }[] = [];
+  const reviews: { courseId: string; userId: string; rating: number; comment: string; createdAt: Date }[] = [];
   for (const e of enrollments) {
     if (e.progressPct < 50 || !chance(rng, 0.375)) continue;
     const rating = weighted(rng, [[5, 50], [4, 35], [3, 12], [2, 3]] as const);
     const fill = (s: string) => s.replaceAll('{tech}', e.course.label).replaceAll('{lecture}', pick(rng, e.course.lectureTitles));
     const createdAt = between(rng, e.lastAccessedAt!, minDate(latest, addMs(e.lastAccessedAt!, 14 * DAY)));
-    const reply = chance(rng, 0.3);
     reviews.push({
       courseId: e.courseId, userId: e.userId, rating, comment: fill(pick(rng, REVIEW_TEMPLATES[e.course.language][rating])), createdAt,
-      // Đánh giá 4–5★ nhận lời cảm ơn; 2–3★ nhận câu nói sẽ sửa gì, để lời hứa khớp với góp ý.
-      instructorReply: reply ? fill(pick(rng, REPLY_TEMPLATES[e.course.language][rating >= 4 ? 'positive' : 'critical'])) : null,
-      instructorRepliedAt: reply ? between(rng, addMs(createdAt, HOUR), minDate(latest, addMs(createdAt, 5 * DAY))) : null,
     });
   }
 
@@ -185,7 +181,7 @@ export async function writeActivity(prisma: PrismaClient, plan: ActivityRows) {
       enrollmentId: p.enrollmentId, itemId: p.itemId, lastPositionSec: p.durationSec,
       completedAt: p.completedAt, createdAt: p.completedAt,
     })) });
-    await tx.courseReview.createMany({ data: plan.reviews.map((r) => ({ ...r, updatedAt: r.instructorRepliedAt ?? r.createdAt })) });
+    await tx.courseReview.createMany({ data: plan.reviews.map((r) => ({ ...r, updatedAt: r.createdAt })) });
     await tx.quizAttempt.createMany({
       data: plan.attempts.map((a) => ({
         id: a.id, quizId: a.quizId, userId: a.userId, attemptNo: a.attemptNo, status: 'submitted' as const, startedAt: a.startedAt,

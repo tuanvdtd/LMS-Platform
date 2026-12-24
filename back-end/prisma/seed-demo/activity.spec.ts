@@ -66,7 +66,7 @@ describe('planActivity', () => {
     const fresh = planActivity({ users, courses, sharePct: 70, now }, mulberry32(5));
     const uuidKeys = new Set(['id', 'orderId', 'enrollmentId', 'providerSessionId']);
     const json = JSON.stringify(fresh, (k, v: unknown) => (uuidKeys.has(k) ? undefined : v));
-    expect(createHash('sha256').update(json).digest('hex')).toMatchInlineSnapshot(`"fc4a826a7a1ed8f7d05ab2c6ca7a845205384f65662686edd86776adfe74a49f"`);
+    expect(createHash('sha256').update(json).digest('hex')).toMatchInlineSnapshot(`"927fc40ad4164bea53c1acee098bf1bb10c8b2ef31619422d465a712b8ce10f9"`);
   });
 });
 
