@@ -12,7 +12,6 @@ import { type IdentityStatus, Prisma, type Notification } from '@prisma/client';
 import * as Sentry from '@sentry/nestjs';
 import { AUTH, type Auth } from '../auth/auth.js';
 import { isGuid } from '../common/zod.pipe.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
@@ -335,7 +334,7 @@ export class InstructorApplicationsService {
           },
         });
         return { email: app.user.email, notification };
-      }, TX_OPTIONS);
+      });
     } catch (e) {
       // Profile đã có (giảng viên lên cao cấp bằng đường khác) → transaction rollback.
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw alreadyPremium('Người dùng đã là giảng viên cao cấp');
@@ -372,7 +371,7 @@ export class InstructorApplicationsService {
         },
       });
       return { email: row.user.email, notification };
-    }, TX_OPTIONS);
+    });
     this.notifications.push(notification); // sau commit
     void this.mail.sendInstructorApplicationReviewed(email, false, reason);
     return this.detail(id);

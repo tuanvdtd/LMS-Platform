@@ -6,7 +6,6 @@ import type { AuthSession } from '../auth/auth.js';
 import { isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { StorageService } from '../infra/storage.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { courseSlug, slugify } from '../instructor-courses/slugify.js';
 import { markOrphans, postImageKeys, syncPostImages } from './post-images.js';
 import { canWriteFrom, excerptOf, publishProblems, readingMinutes } from './post-rules.js';
@@ -169,7 +168,7 @@ export class PostsService {
         );
         await syncPostImages(tx, id, keys);
       }
-    }, TX_OPTIONS);
+    });
     return this.get(user.id, id);
   }
 
@@ -232,7 +231,7 @@ export class PostsService {
         data: { status: 'dismissed', handledAt: new Date(), actionTaken: 'dismissed' },
       });
       await markOrphans(tx, keys);
-    }, TX_OPTIONS);
+    });
   }
 
   // Key do BE sinh, nằm trong thư mục của chính người tải; chữ ký gắn Content-Type + Content-Length.

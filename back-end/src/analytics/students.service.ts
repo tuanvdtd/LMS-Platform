@@ -5,7 +5,6 @@ import { tooManyRequests } from '../common/http.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { RedisService, rateLimit } from '../infra/redis.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import { AnalyticsCoursesService, studentNotFound } from './analytics-courses.service.js';
@@ -207,7 +206,7 @@ export class StudentsAnalyticsService {
         out.push({ userId: t.userId, email: t.user.email, text, course, notification });
       }
       return out;
-    }, TX_OPTIONS);
+    });
     // Đẩy sau commit (như QaService). sendCourseNudge không bao giờ throw.
     for (const s of sent) {
       this.notifications.push(s.notification);

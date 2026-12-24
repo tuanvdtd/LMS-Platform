@@ -3,11 +3,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { Prisma, SkillDifficulty } from '@prisma/client';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { DIFFICULTY_RATING } from './skill-elo.js';
 import type { ImportSkillQuestionsInput, ListQuestionsQuery, SkillQuestionInput } from './skill-bank.schemas.js';
-
-const TX = { ...TX_OPTIONS, timeout: 60_000 }; // import 200 câu trên DB dev chậm
 
 const SELECT = {
   id: true, type: true, stem: true, difficulty: true, domain: true, rating: true, answerCount: true, correctCount: true, archivedAt: true,
@@ -100,7 +97,7 @@ export class SkillBankService {
         },
         select: SELECT,
       });
-    }, TX);
+    });
     return view(row);
   }
 

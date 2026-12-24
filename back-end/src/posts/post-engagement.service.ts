@@ -5,7 +5,6 @@ import { tooManyRequests } from '../common/http.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { RedisService, rateLimit } from '../infra/redis.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import {
   canDeleteComment,
@@ -104,7 +103,7 @@ export class PostEngagementService {
           })
         : await tx.post.findUniqueOrThrow({ where: { id: post.id }, select: { likeCount: true } });
       return row.likeCount;
-    }, TX_OPTIONS);
+    });
     return { liked, likeCount };
   }
 
@@ -197,7 +196,7 @@ export class PostEngagementService {
         );
       }
       return { comment: present(c), notifications };
-    }, TX_OPTIONS);
+    });
     // Đẩy sau commit: transaction hỏng thì không báo một bình luận không tồn tại.
     for (const n of notifications) this.notifications.push(n);
     return comment;
@@ -221,6 +220,6 @@ export class PostEngagementService {
       const removed = removedCount({ parentId: c.parentId, replyCount: locked[0].replyCount });
       await tx.post.update({ where: { id: c.post.id }, data: { commentCount: { decrement: removed } } });
       if (c.parentId) await tx.postComment.update({ where: { id: c.parentId }, data: { replyCount: { decrement: 1 } } });
-    }, TX_OPTIONS);
+    });
   }
 }

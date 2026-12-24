@@ -7,7 +7,6 @@ import { tooManyRequests } from '../common/http.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { RedisService, rateLimit } from '../infra/redis.js';
 import { StorageService } from '../infra/storage.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { ownerEnrollment } from './enrollment.js';
 import type { ProgressInput } from './learn.schemas.js';
 import { resumeItem } from './resume-item.js';
@@ -44,8 +43,6 @@ const resourceNotFound = () =>
   new NotFoundException({ statusCode: 404, code: 'RESOURCE_NOT_FOUND', message: 'Không tìm thấy tài liệu' });
 
 
-// Transaction ~6 query; DB dev ~1-2s/query → 15s của TX_OPTIONS không đủ (như quiz).
-const PROGRESS_TX = { ...TX_OPTIONS, timeout: 60_000 };
 const notTracked = () =>
   new ConflictException({ statusCode: 409, code: 'PROGRESS_NOT_TRACKED', message: 'Chỉ bài video mới lưu vị trí xem' });
 
@@ -236,7 +233,7 @@ export class LearnService {
     return this.prisma.$transaction(async (tx) => {
       const certificateSerial = await completeItem(tx, enrollment.id, item.courseId, itemId, new Date());
       return { completed: true as const, progressPct: await this.progressPct(tx, enrollment.id), certificateSerial };
-    }, PROGRESS_TX);
+    });
   }
 
   // Bỏ tick. Bài chưa xong vẫn 200. Quiz/code không vào được: loadLecture chỉ nhận bài giảng.
@@ -245,7 +242,7 @@ export class LearnService {
     return this.prisma.$transaction(async (tx) => {
       await uncompleteItem(tx, enrollment.id, item.courseId, itemId);
       return { completed: false as const, progressPct: await this.progressPct(tx, enrollment.id) };
-    }, PROGRESS_TX);
+    });
   }
 
   async progressPct(tx: Prisma.TransactionClient, enrollmentId: string) {

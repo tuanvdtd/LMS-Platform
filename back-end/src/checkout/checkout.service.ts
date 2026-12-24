@@ -23,7 +23,7 @@ type Pending = { id: string; providerSessionId: string | null };
 
 const FE_URL = requireEnv('FE_URL');
 const SESSION_TTL_SEC = 31 * 60; // Stripe đòi 30′–24h; chừa 1′ lệch giờ
-// DB dev ~1-2s/query × ~10-15 query + Stripe ≤10.5s/lần + thời gian chờ lock của request song song (tính vào timeout).
+// Có gọi Stripe trong transaction (≤10.5s/lần, có thể vài lần) + thời gian chờ lock của request song song (tính vào timeout).
 // ponytail: giữ 1 connection tới vài chục giây mỗi checkout; nghẽn pool nếu tải cao → tách gọi Stripe ra ngoài TX.
 const CHECKOUT_TX = { maxWait: 10_000, timeout: 60_000 };
 const successUrl = (sessionId: string) => `${FE_URL}/checkout/success?session_id=${sessionId}`;

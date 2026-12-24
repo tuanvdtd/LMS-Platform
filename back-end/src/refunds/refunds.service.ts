@@ -15,7 +15,6 @@ import { REFUND_REASON_LABEL, type RefundRequestInput } from './refunds.schemas.
 
 type Tx = Prisma.TransactionClient;
 
-const TX = { maxWait: 10_000, timeout: 30_000 };
 const BLOCK_MESSAGE: Record<RefundBlock, string> = {
   NOT_REFUNDABLE: 'Khoá học này không thể hoàn tiền',
   ALREADY_REFUNDED: 'Khoá này đã được hoàn tiền',
@@ -121,7 +120,7 @@ export class RefundsService {
           select: { id: true },
         });
         return r.id;
-      }, TX);
+      });
     } catch (e) {
       if (isUnique(e)) throw blocked('REFUND_IN_PROGRESS');
       throw e;
@@ -168,7 +167,7 @@ export class RefundsService {
         },
       });
       return { r, n };
-    }, TX);
+    });
     this.notifications.push(res.n);
     void this.mail.sendRefundRejected(res.r.user.email, { courseTitle: res.r.orderItem.course.title, reason });
     await this.audit.record({
@@ -264,7 +263,7 @@ export class RefundsService {
       });
       if (count === 0) return null;
       return this.revoke(tx, refundId);
-    }, TX);
+    });
     if (!res) return;
     res.notes.forEach((n) => this.notifications.push(n));
     void this.mail.sendRefundIssued(res.email, { courseTitle: res.courseTitle, amount: res.amount });
@@ -334,6 +333,6 @@ export class RefundsService {
           data: { status: 'pending', reviewedById: null, reviewedAt: null },
         });
       }
-    }, TX);
+    });
   }
 }

@@ -9,14 +9,11 @@ import { optionalEnv } from '../env.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import { SUBMISSION_CHANNEL, SUBMISSION_QUEUES } from '../infra/rabbit.module.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { CodeRunner, type Language } from './code-runner.js';
 import { excerpt, notificationBody, runTests, summarize } from './grading.js';
 
 const PERSISTENT: Options.Publish = { persistent: true };
 const MAX_ATTEMPTS = 3;
-// completeItem + notification + ghi kết quả ~10 query; DB dev ~1-2s/query.
-const GRADE_TX = { ...TX_OPTIONS, timeout: 60_000 };
 const jobSchema = z.object({ submissionId: z.guid(), attempt: z.int().min(1) });
 
 const SUBMISSION_SELECT = {
@@ -143,7 +140,7 @@ export class SubmissionConsumer implements OnApplicationBootstrap {
       // Bài được chấm ở nền nên kết quả chỉ tới học viên qua thông báo này: bài vừa làm khoá hoàn thành thì
       // gửi kèm mã chứng chỉ để trang học mở lời chúc mừng.
       return tx.notification.create({ data: certificateSerial ? { ...n, data: { ...n.data, certificateSerial } } : n });
-    }, GRADE_TX);
+    });
     // Đẩy sau commit: đẩy trong tx mà tx rollback thì học viên đã được báo một kết quả không tồn tại.
     if (created) this.notifications.push(created);
   }
@@ -160,7 +157,7 @@ export class SubmissionConsumer implements OnApplicationBootstrap {
       if (!count) return null;
       const n = this.notification(sub, 'internal_error', 0, 0, sub.exercise.testCases.length);
       return tx.notification.create({ data: body ? { ...n, body: `Bài "${sub.exercise.item.title}": ${body}` } : n });
-    }, TX_OPTIONS);
+    });
     if (created) this.notifications.push(created);
   }
 

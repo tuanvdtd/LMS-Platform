@@ -1,7 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { courseNotFound, notEnrolled } from '../learn/learn.service.js';
 import { REVIEW_MIN_PROGRESS_PCT } from './reviews.schemas.js';
 import type { ListReviewsQuery, SaveReviewInput } from './reviews.schemas.js';
@@ -90,7 +89,7 @@ export class ReviewsService {
       });
       await recalcRating(tx, courseId);
       return review;
-    }, TX_OPTIONS);
+    });
   }
 
   async remove(slug: string, userId: string) {
@@ -98,7 +97,7 @@ export class ReviewsService {
     await this.prisma.$transaction(async (tx) => {
       await tx.courseReview.deleteMany({ where: { courseId, userId } });
       await recalcRating(tx, courseId);
-    }, TX_OPTIONS);
+    });
   }
 
   // 404 khoá → 403 chủ khoá → 403 chưa ghi danh. Chủ khoá có bản ghi danh "xem trước" nên phải chặn riêng, trước bước tra ghi danh.

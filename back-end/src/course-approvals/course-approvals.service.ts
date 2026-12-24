@@ -21,13 +21,10 @@ import {
   COURSE_SELECT,
   courseLocked,
   InstructorCoursesService,
-  TX_OPTIONS,
 } from '../instructor-courses/instructor-courses.service.js';
 
 const SUBMITTABLE = ['draft', 'unpublished'] as const;
 const PAGE_SIZE = 20;
-// Checklist đọc lại cả khoá trong transaction, DB dev ~1-2s/query → 15s của TX_OPTIONS không đủ.
-const SUBMIT_TX = { ...TX_OPTIONS, timeout: 30_000 };
 const PERSON = { select: { id: true, name: true, email: true } } as const;
 const APPROVAL_SELECT = {
   id: true,
@@ -104,7 +101,7 @@ export class CourseApprovalsService {
       });
       if (res.count === 0) throw courseLocked();
       await tx.courseApproval.create({ data: { courseId, submittedById: userId, copyrightNote: note } });
-    }, SUBMIT_TX);
+    });
     return this.courses.detail(courseId, userId);
   }
 
@@ -263,7 +260,7 @@ export class CourseApprovalsService {
         },
       });
       return { ...found, notification };
-    }, TX_OPTIONS);
+    });
     // Đẩy sau commit (xem SubmissionConsumer).
     this.notifications.push(row.notification);
     // Không await: MailService không throw, lỗi chỉ ghi log (như auth).

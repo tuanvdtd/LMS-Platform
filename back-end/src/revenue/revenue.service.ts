@@ -1,7 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { maskAccountNo } from '../instructor-applications/application-rules.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
@@ -97,7 +96,7 @@ export class RevenueService {
           data: {},
         },
       });
-    }, TX_OPTIONS);
+    });
     this.notifications.push(notification); // sau commit
     // Không await: MailService không throw, lỗi chỉ ghi log.
     void this.mail.sendPayoutAccountChanged(before.user.email, { accountName: input.bankAccountName, masked, at: new Date() });

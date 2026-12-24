@@ -34,8 +34,6 @@ export class CourseSimilarityService implements OnApplicationBootstrap {
         if (rows.length) await tx.courseSimilarity.createMany({ data: rows });
         return { pairs: rows.length, enrollments: enrollments.length };
       },
-      // Mặc định 5s gồm cả thời gian chờ khoá khi lần refresh khác đang chạy.
-      { timeout: 30_000 },
     );
     this.logger.log(`Độ giống khoá: ${pairs} cặp từ ${enrollments} ghi danh, ${Date.now() - started}ms`);
   }

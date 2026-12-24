@@ -56,9 +56,6 @@ const PRICE_MESSAGES: Record<string, string> = {
   PAYOUT_ACCOUNT_REQUIRED: 'Cần khai tài khoản ngân hàng trước khi bán khoá trả phí',
 };
 
-// DB dev là pooler Supabase ở xa (~1-2s/query): mặc định 5s của interactive transaction không đủ.
-export const TX_OPTIONS = { maxWait: 10_000, timeout: 15_000 };
-
 @Injectable()
 export class InstructorCoursesService {
   constructor(
@@ -178,7 +175,6 @@ export class InstructorCoursesService {
           data: topics.map((t) => ({ courseId: id, topicId: t.id, isPrimary: t.isPrimary })),
         });
       },
-      TX_OPTIONS,
     );
     return this.detail(id, instructorId);
   }
@@ -200,7 +196,6 @@ export class InstructorCoursesService {
         });
         return course;
       },
-      TX_OPTIONS,
     );
   }
 
@@ -233,7 +228,7 @@ export class InstructorCoursesService {
     return this.prisma.$transaction(async (tx) => {
       await this.lockEditable(tx, id);
       await tx.course.update({ where: { id }, data: { ...data, updatedAt: new Date() } });
-    }, TX_OPTIONS);
+    });
   }
 
   // Đặt giá: luật nằm ở priceChangeProblem().

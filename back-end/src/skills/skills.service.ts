@@ -2,7 +2,6 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { type AttemptStatus, Prisma } from '@prisma/client';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { seededShuffle } from '../quiz/grading.js';
 import { ancestors } from '../recommendations/recommend-rules.js';
 import { buildRoadmap, frameSlugs } from './roadmap.js';
@@ -10,8 +9,6 @@ import * as elo from './skill-elo.js';
 import type { AnswerInput } from './skills.schemas.js';
 
 type Db = Prisma.TransactionClient | PrismaService;
-// Một câu trả lời ~8 query trong transaction; DB dev ~1–2 s/query → 15 s của TX_OPTIONS không đủ (như SUBMIT_TX của quiz).
-const TX = { ...TX_OPTIONS, timeout: 60_000 };
 
 const topicNotFound = () =>
   new NotFoundException({ statusCode: 404, code: 'SKILL_TOPIC_NOT_FOUND', message: 'Topic này chưa có bài đánh giá' });
@@ -145,7 +142,7 @@ export class SkillsService {
         });
         await this.serveNext(tx, attempt.id, userId, topic.id, rating, 1);
         return attempt.id;
-      }, TX);
+      });
     } catch (e) {
       // 2 request song song: uq_skill_attempt_in_progress / PK user_topic_skills chặn request sau → trả lượt của request trước.
       const isRace = e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
@@ -221,7 +218,7 @@ export class SkillsService {
         current.position < elo.QUESTIONS_PER_ATTEMPT &&
         (await this.serveNext(tx, attempt.id, userId, attempt.topicId, r.user, current.position + 1));
       if (!more) await this.finish(tx, attempt.id, 'submitted');
-    }, TX);
+    });
     return this.state(userId, attemptId);
   }
 

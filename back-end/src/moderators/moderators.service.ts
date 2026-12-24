@@ -13,7 +13,6 @@ import { AUTH, type Auth, authCall } from '../auth/auth.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { requireEnv } from '../env.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { STAFF_EMAIL_DOMAIN, type CreateModeratorInput } from './moderators.schemas.js';
 
 const FE_URL = requireEnv('FE_URL');
@@ -146,7 +145,7 @@ export class ModeratorsService {
       await tx.moderatorCategory.deleteMany({ where: { userId: id } });
       await tx.moderatorCategory.createMany({ data: categoryIds.map((categoryId) => ({ userId: id, categoryId })) });
       await this.releaseClaims(tx, id, { course: { categoryId: { notIn: categoryIds } } });
-    }, TX_OPTIONS);
+    });
     return this.find(id);
   }
 

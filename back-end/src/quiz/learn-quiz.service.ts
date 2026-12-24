@@ -4,14 +4,10 @@ import type { Prisma } from '@prisma/client';
 import { isGuid } from '../common/zod.pipe.js';
 import { completeItem } from '../curriculum/progress.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { ownerEnrollment } from '../learn/enrollment.js';
 import { grade, seededShuffle } from './grading.js';
 import type { AnswersInput } from './learn-quiz.schemas.js';
 import { ATTEMPT_WINDOW_MS, attemptQuota, deadlineOf, isOverdue, remainingSec } from './quiz-limits.js';
-
-// Submit ~10 query trong transaction; DB dev ~1-2s/query → 15s của TX_OPTIONS không đủ.
-const SUBMIT_TX = { ...TX_OPTIONS, timeout: 60_000 };
 
 const OPTION_SELECT = {
   orderBy: { position: 'asc' },
@@ -81,7 +77,7 @@ async function lockAttempt(tx: Prisma.TransactionClient, id: string): Promise<Lo
   return rows[0];
 }
 
-// Ghi đáp án nháp (chưa chấm). 2 query bất kể số câu — DB ở xa, mỗi query ~1-2s.
+// Ghi đáp án nháp (chưa chấm). 2 query bất kể số câu.
 async function writeAnswers(tx: Prisma.TransactionClient, attemptId: string, answers: AnswersInput['answers'], now: Date) {
   if (!answers.length) return;
   await tx.quizAnswer.deleteMany({ where: { attemptId, questionId: { in: answers.map((a) => a.questionId) } } });
@@ -176,7 +172,7 @@ export class LearnQuizService {
         },
         select: ATTEMPT_SELECT,
       });
-    }, TX_OPTIONS);
+    });
     const [questions, saved] = await Promise.all([
       attemptQuestions(this.prisma, quiz.id, attempt.questionIds, quiz.questions),
       this.prisma.quizAnswer.findMany({ where: { attemptId: attempt.id }, select: { questionId: true, selectedOptionIds: true } }),
@@ -216,7 +212,7 @@ export class LearnQuizService {
       }
       await writeAnswers(tx, attemptId, body.answers, now);
       return { remainingSec: remainingSec(deadline, now) };
-    }, SUBMIT_TX);
+    });
     if (!out) throw new ConflictException({ statusCode: 409, code: 'ATTEMPT_EXPIRED', message: 'Đã hết giờ làm bài' });
     return out;
   }
@@ -237,7 +233,7 @@ export class LearnQuizService {
         await writeAnswers(tx, attemptId, body.answers.filter((x) => inAttempt.has(x.questionId)), now);
       }
       return this.finalize(tx, quiz, enrollment.id, a, overdue ? 'timeout' : 'submit');
-    }, SUBMIT_TX);
+    });
     return { ...(await this.buildResult(quiz, userId, attemptId)), certificateSerial };
   }
 
@@ -295,7 +291,7 @@ export class LearnQuizService {
     await this.prisma.$transaction(async (tx) => {
       const a = await lockAttempt(tx, open.id);
       if (a?.status === 'in_progress') await this.finalize(tx, quiz, enrollmentId, a, 'timeout'); // có thể vừa được nộp
-    }, SUBMIT_TX);
+    });
   }
 
   // Chủ khoá tự làm thử không bị giới hạn số lượt.

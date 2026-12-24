@@ -2,7 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import { courseNotFound, itemNotFound, notEnrolled } from '../learn/learn.service.js';
 import type { AnswerInput, CreateQuestionInput, InstructorQuestionsQuery, LearnQuestionsQuery } from './qa.schemas.js';
@@ -224,7 +223,7 @@ export class QaService {
             })
           : null;
       return { question: presentQuestion(q, userId), notification };
-    }, TX_OPTIONS);
+    });
     // Đẩy sau commit (xem SubmissionConsumer).
     if (notification) this.notifications.push(notification);
     return question;
@@ -288,7 +287,7 @@ export class QaService {
         );
       }
       return { answer: presentAnswer(a, userId, q.course.instructorId), notifications };
-    }, TX_OPTIONS);
+    });
     // Đẩy sau commit (xem SubmissionConsumer).
     for (const n of notifications) this.notifications.push(n);
     return answer;
@@ -308,6 +307,6 @@ export class QaService {
         });
         await tx.courseQuestion.update({ where: { id: a.questionId }, data: { instructorAnsweredAt: first?.createdAt ?? null } });
       }
-    }, TX_OPTIONS);
+    });
   }
 }

@@ -5,7 +5,6 @@ import * as Sentry from '@sentry/nestjs';
 import type { Options } from 'amqplib';
 import { isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { RedisService, rateLimit } from '../infra/redis.js';
 import { ownerEnrollment } from '../learn/enrollment.js';
 import { CodeRunner, RunnerUnavailableError, type Language } from './code-runner.js';
@@ -128,7 +127,7 @@ export class LearnExerciseService {
           select: { id: true },
         });
         return s.id;
-      }, TX_OPTIONS);
+      });
     } catch (err) {
       // uq_submissions_inflight_user: đang có bài chờ chấm (có thể ở bài / khoá khác) → FE theo dõi bài đó.
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {

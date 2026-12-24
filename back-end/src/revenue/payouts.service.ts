@@ -3,7 +3,6 @@ import { Prisma } from '@prisma/client';
 import { AuditLogService } from '../admin/audit-log.service.js';
 import { isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import { normalizeAccountName, transferCode, vietQrUrl } from './bank.js';
 import { payoutNet } from './payout-net.js';
@@ -12,9 +11,8 @@ import { clawbackItems, earnedItems, PAID_STATUSES, PAYOUT_MIN_VND } from './rev
 import type { AdminPayoutsQuery, MarkPaidInput } from './revenue.schemas.js';
 
 const PAGE_SIZE = 20;
-// Chỉ riêng chốt kỳ dùng Serializable. KHÔNG sửa TX_OPTIONS dùng chung.
 // ponytail: 3 câu ghi/giảng viên trong 1 tx 30s; vài chục giảng viên trên DB ở xa thì gom ghi theo lô hoặc nâng timeout (P2028 hiện ra 500).
-const CLOSE_TX = { ...TX_OPTIONS, timeout: 30_000, isolationLevel: Prisma.TransactionIsolationLevel.Serializable };
+const CLOSE_TX = { timeout: 30_000, isolationLevel: Prisma.TransactionIsolationLevel.Serializable };
 
 const BANK = { bankBin: true, bankAccountNo: true, bankAccountName: true } as const;
 const vnd = (n: number) => `${n.toLocaleString('vi-VN')} ₫`;
@@ -244,7 +242,7 @@ export class PayoutsService {
           data: { payoutId: id, paid: true },
         },
       });
-    }, TX_OPTIONS);
+    });
     this.notifications.push(note); // sau commit
     await this.audit.record({ actorId: adminId, action: 'payout_paid', targetId: id, data: { amount: seen.amount, bankTxnRef } });
     return this.detail(id);
@@ -280,7 +278,7 @@ export class PayoutsService {
         },
       });
       return { note, old };
-    }, TX_OPTIONS);
+    });
     this.notifications.push(note);
     await this.audit.record({
       actorId: adminId,

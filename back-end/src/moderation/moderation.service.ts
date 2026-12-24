@@ -4,7 +4,6 @@ import { AuditLogService } from '../admin/audit-log.service.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { courseInScope, type ReviewScope } from '../course-approvals/review-scope.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { TX_OPTIONS } from '../instructor-courses/instructor-courses.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import type { ModerationTarget } from './moderation.schemas.js';
@@ -45,7 +44,7 @@ export class ModerationService {
       const resolved = await this.resolveReports(tx, 'course', id, actorId, now);
       const n = await this.notify(tx, 'course', id, c.instructorId, 'removed', `"${c.title}": ${reason}`);
       return { c, n, resolved };
-    }, TX_OPTIONS);
+    });
     this.notifications.push(r.n);
     void this.mail.sendContentRemoved(r.c.instructor.email, { kind: 'course', title: r.c.title, reason, courseId: id });
     await this.audit.record({ actorId, action: 'course_remove', targetId: id, data: { reason, reportCount: r.resolved } });
@@ -63,7 +62,7 @@ export class ModerationService {
       if (!c) throw notFound();
       if (count === 0) throw wrongState('Khoá không ở trạng thái bị gỡ');
       return this.notify(tx, 'course', id, c.instructorId, 'restored', `"${c.title}" đã hiển thị lại trên Aolumi.`);
-    }, TX_OPTIONS);
+    });
     this.notifications.push(r);
     await this.audit.record({ actorId, action: 'course_restore', targetId: id });
     return { id, status: 'published' as const };
@@ -80,7 +79,7 @@ export class ModerationService {
       const resolved = await this.resolveReports(tx, 'post', id, actorId, now);
       const n = await this.notify(tx, 'post', id, p.authorId, 'removed', `"${p.title}": ${reason}`);
       return { p, n, resolved };
-    }, TX_OPTIONS);
+    });
     this.notifications.push(r.n);
     void this.mail.sendContentRemoved(r.p.author.email, { kind: 'post', title: r.p.title, reason });
     await this.audit.record({ actorId, action: 'post_remove', targetId: id, data: { reason, reportCount: r.resolved } });
@@ -96,7 +95,7 @@ export class ModerationService {
       if (!p) throw notFound();
       if (count === 0) throw wrongState('Bài không ở trạng thái bị gỡ');
       return this.notify(tx, 'post', id, p.authorId, 'restored', `"${p.title}" đã được chuyển về bản nháp. Bạn có thể xuất bản lại.`);
-    }, TX_OPTIONS);
+    });
     this.notifications.push(r);
     await this.audit.record({ actorId, action: 'post_restore', targetId: id });
     return { id, status: 'draft' as const };

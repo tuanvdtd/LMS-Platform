@@ -5,7 +5,6 @@ import { PrismaService } from '../infra/prisma.service.js';
 import {
   type CourseRow,
   InstructorCoursesService,
-  TX_OPTIONS,
 } from '../instructor-courses/instructor-courses.service.js';
 import type {
   AddResourceInput,
@@ -18,8 +17,6 @@ import { reorder } from './reorder.js';
 
 type Tx = Prisma.TransactionClient;
 export const MAX_RESOURCES = 10;
-// moveItem sang phần khác ~7 query trong transaction; DB dev ~1-2s/query → 15s của TX_OPTIONS không đủ.
-const MUTATE_TX = { ...TX_OPTIONS, timeout: 30_000 };
 
 const ASSET_REF = { select: { id: true, fileName: true, sizeBytes: true } } as const;
 const ITEM_SELECT = {
@@ -91,7 +88,7 @@ export class CurriculumService {
       await this.section(tx, courseId, sectionId);
       const rows = await tx.section.findMany({ where: { courseId }, orderBy: { position: 'asc' }, select: { id: true } });
       const ids = reorder(rows.map((r) => r.id), sectionId, index);
-      // Một câu cho cả danh sách (DB dev ~1-2s/query); unique DEFERRABLE nên trùng tạm không lỗi.
+      // Một câu cho cả danh sách; unique DEFERRABLE nên trùng tạm không lỗi.
       await tx.$executeRaw`
         UPDATE sections s SET position = (v.ord - 1)::int
         FROM unnest(${ids}::uuid[]) WITH ORDINALITY AS v(id, ord)
@@ -222,7 +219,7 @@ export class CurriculumService {
     await this.prisma.$transaction(async (tx) => {
       await this.courses.lockEditable(tx, courseId);
       await fn(tx, course);
-    }, MUTATE_TX);
+    });
     return this.tree(course);
   }
 
