@@ -4,6 +4,7 @@ import { isStaff } from '../auth/auth.js';
 import { CARD_SELECT, CatalogService } from '../catalog/catalog.service.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { authorBadge } from './author-badge.js';
 import type { ListPostsQuery } from './posts.schemas.js';
 import { postNotFound } from './posts.service.js';
 
@@ -20,7 +21,7 @@ const CARD = {
   likeCount: true,
   commentCount: true,
   topics: { select: { topic: { select: { slug: true, name: true } } } },
-  author: { select: { id: true, name: true, image: true, role: true } },
+  author: { select: { id: true, name: true, image: true, role: true, instructorProfile: { select: { userId: true } } } },
 } satisfies Prisma.PostSelect;
 type CardRow = Prisma.PostGetPayload<{ select: typeof CARD }>;
 
@@ -30,7 +31,11 @@ const HIGHLIGHT_DAYS = 30;
 const BRAND = { id: null, name: 'Aolumi', image: null } as const;
 
 // Tài khoản nghiệp vụ không có trang cá nhân → bài của admin đứng tên nền tảng, không lộ tài khoản.
-const authorOf = (a: CardRow['author']) => (isStaff(a.role) ? BRAND : { id: a.id, name: a.name, image: a.image });
+// teaches luôn đúng: chưa từng có khoá xuất bản hoặc hồ sơ được duyệt thì không đăng được bài.
+const authorOf = (a: CardRow['author']) => ({
+  ...(isStaff(a.role) ? BRAND : { id: a.id, name: a.name, image: a.image }),
+  badge: authorBadge({ role: a.role, hasInstructorProfile: !!a.instructorProfile, teaches: true }),
+});
 
 const toCard = (r: CardRow) => ({
   id: r.id,
@@ -95,26 +100,48 @@ export class PostsPublicService {
     ]);
     const users = await this.prisma.user.findMany({
       where: { id: { in: groups.map((g) => g.authorId) } },
-      select: { id: true, name: true, image: true, role: true, profile: { select: { headline: true } } },
+      select: {
+        id: true,
+        name: true,
+        image: true,
+        role: true,
+        instructorProfile: { select: { userId: true } },
+        profile: { select: { headline: true } },
+      },
     });
     const byId = new Map(users.map((u) => [u.id, u]));
     const authors = groups
       .flatMap((g) => {
         const u = byId.get(g.authorId);
         if (!u || isStaff(u.role)) return [];
-        return [{ id: u.id, name: u.name, image: u.image, headline: u.profile?.headline ?? null, postCount: g._count._all, likeCount: g._sum.likeCount ?? 0 }];
+        return [
+          {
+            ...authorOf(u),
+            id: u.id,
+            headline: u.profile?.headline ?? null,
+            postCount: g._count._all,
+            likeCount: g._sum.likeCount ?? 0,
+          },
+        ];
       })
       .slice(0, 5);
     return { days: HIGHLIGHT_DAYS, popular, authors };
   }
 
-  // Tìm không dấu trên tiêu đề (unaccent bật ở migration catalog_unaccent).
+  // Tìm không dấu trên tiêu đề, tóm tắt đang hiển thị và tên chủ đề (unaccent bật ở migration catalog_unaccent).
   // ponytail: seq scan trên bài published; đủ cho quy mô hiện tại, chậm thì thêm index trgm.
   private async searchIds(q: string): Promise<string[]> {
     const pattern = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
-      SELECT id::text AS id FROM posts
-      WHERE status = 'published' AND unaccent(title) ILIKE unaccent(${pattern})`;
+      SELECT p.id::text AS id FROM posts p
+      WHERE p.status = 'published' AND (
+        unaccent(p.title) ILIKE unaccent(${pattern})
+        OR unaccent(COALESCE(NULLIF(p.excerpt, ''), p."autoExcerpt")) ILIKE unaccent(${pattern})
+        OR EXISTS (
+          SELECT 1 FROM post_topics pt JOIN topics t ON t.id = pt."topicId"
+          WHERE pt."postId" = p.id AND unaccent(t.name) ILIKE unaccent(${pattern})
+        )
+      )`;
     return rows.map((r) => r.id);
   }
 
@@ -147,7 +174,7 @@ export class PostsPublicService {
         updatedAt: true,
         relatedCourseId: true,
         topics: { select: { topicId: true, topic: { select: { slug: true, name: true } } } },
-        author: { select: { id: true, name: true, image: true, role: true, profile: { select: { headline: true, bio: true } } } },
+        author: { select: { ...CARD.author.select, profile: { select: { headline: true, bio: true } } } },
       },
     });
     if (!post) throw postNotFound();

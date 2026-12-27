@@ -45,7 +45,7 @@ function CommentLoginPrompt({ href }: { href: string }) {
 }
 
 // Tài khoản quản trị không có id → '' (Thread hiện tên chữ thường, không link).
-const person = (a: CommentAuthor): QaAuthor => ({ id: a.id ?? '', name: a.name, image: a.image });
+const person = (a: CommentAuthor): QaAuthor => ({ id: a.id ?? '', name: a.name, image: a.image, badge: a.badge });
 
 // Bình luận bài viết trong drawer bên phải, dùng lại giao diện Hỏi đáp: gốc = câu hỏi, trả lời = câu trả lời.
 // Mở bằng link "#comments" (dòng tác giả, nút cạnh nút tim, quay lại sau đăng nhập) hoặc ?comment= (thông báo):

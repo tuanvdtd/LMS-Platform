@@ -1,7 +1,8 @@
-import { ArrowUpRight, BadgeCheck } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { fmt } from '@/lib/date';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MessageButton } from '@/components/messages/message-button';
+import { AuthorBadge } from '@/components/shared/author-badge';
 import { buttonVariants } from '@/components/ui/button';
 import type { PostCard } from '@/types/post';
 import type { PublicProfile } from '@/types/profile';
@@ -65,7 +66,7 @@ export function ProfileView({ p, posts }: { p: PublicProfile; posts: PostCard[] 
           <div className="min-w-0 flex-1 md:pb-1">
             <h1 className="flex flex-wrap items-center gap-x-2.5 text-3xl leading-tight font-extrabold tracking-tight break-words text-foreground">
               {p.name}
-              {p.verified && <BadgeCheck className="size-6 shrink-0 text-success" aria-hidden />}
+              {p.verified && <AuthorBadge badge="premium" className="[&_img]:size-7" />}
             </h1>
             {p.headline && <p className="mt-1 text-base text-muted-foreground">{p.headline}</p>}
           </div>

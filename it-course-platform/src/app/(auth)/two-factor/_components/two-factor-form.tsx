@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
-import { safeRedirect, withRedirect } from '@/lib/safe-redirect';
+import { afterSignIn, withRedirect } from '@/lib/safe-redirect';
 import { AuthShell } from '../../_components/auth-shell';
 import { NETWORK } from '../../_components/auth-messages';
 
@@ -34,11 +34,11 @@ export function TwoFactorForm({ redirect }: { redirect?: string }) {
     setError(undefined);
     setBusy(true);
     try {
-      const { error } = backup
+      const { data, error } = backup
         ? await authClient.twoFactor.verifyBackupCode({ code: code.trim(), trustDevice })
         : await authClient.twoFactor.verifyTotp({ code, trustDevice });
       if (!error) {
-        router.replace(safeRedirect(redirect));
+        router.replace(afterSignIn(data?.user, redirect));
         router.refresh();
         return;
       }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { BadgeCheck, BookOpen, Check, ChevronRight, Globe, RefreshCw, Signal, Users } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Globe, RefreshCw, Signal, Users } from 'lucide-react';
 import { MessageButton } from '@/components/messages/message-button';
+import { AuthorBadge } from '@/components/shared/author-badge';
 import { CatalogCourseCard } from '@/components/shared/catalog-course-card';
 import { RatingStars } from '@/components/shared/product-ui';
 import { ReportButton } from '@/components/shared/report-button';
@@ -170,9 +171,7 @@ function MetaLine({ course, instructor }: { course: CourseDetail; instructor: Pu
         <a href="#giang-vien" className={cn('rounded-sm font-semibold text-white hover:underline', focusRing)}>
           {course.instructor.name}
         </a>
-        {instructor?.verified && (
-          <BadgeCheck className="size-4 text-ink-success" role="img" aria-label="Giảng viên đã xác minh" />
-        )}
+        {instructor?.verified && <AuthorBadge badge="premium" onInk />}
       </span>
       {course.level && <span className="flex items-center gap-1"><Signal className="size-4" aria-hidden /> {SKILL_LEVEL_LABEL[course.level]}</span>}
       <span className="flex items-center gap-1"><Globe className="size-4" aria-hidden /> {lang}</span>
@@ -237,9 +236,7 @@ function Instructor({ course, instructor }: { course: CourseDetail; instructor: 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Link href={`/u/${id}`} className={cn('rounded-sm text-lg font-bold text-foreground underline-offset-4 hover:underline', focusRing)}>{name}</Link>
-          {instructor?.verified && (
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-success"><BadgeCheck className="size-4" aria-hidden /> Đã xác minh</span>
-          )}
+          {instructor?.verified && <AuthorBadge badge="premium" showLabel />}
         </div>
         {headline && <p className="text-secondary-foreground">{headline}</p>}
         {teaching && (

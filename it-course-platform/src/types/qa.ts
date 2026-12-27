@@ -1,7 +1,9 @@
+import type { AuthorBadge } from './post';
+
 // src/types/qa.ts — khớp DTO của back-end/src/qa. Câu hỏi và trả lời đều là 1 ô Markdown kiểu bình luận.
 export const QA_BODY_MAX = 2000;
 
-export type QaAuthor = { id: string; name: string; image: string | null };
+export type QaAuthor = { id: string; name: string; image: string | null; badge?: AuthorBadge | null };
 
 export interface Answer {
   id: string;

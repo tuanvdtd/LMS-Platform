@@ -84,7 +84,7 @@ function PublicHeader({
 
         {/* Logo: giữa trên mobile, trái trên desktop */}
         <Link
-          href="/"
+          href={user ? '/courses' : '/'}
           className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2 lg:static lg:mr-1 lg:translate-x-0"
         >
           <LogoMark />

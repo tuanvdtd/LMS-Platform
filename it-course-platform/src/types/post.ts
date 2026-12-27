@@ -8,7 +8,11 @@ export interface PostAuthor {
   id: string | null;
   name: string;
   image: string | null;
+  badge: AuthorBadge;
 }
+
+// premium: giảng viên cao cấp (đã duyệt hồ sơ + xác minh danh tính).
+export type AuthorBadge = 'admin' | 'premium' | 'instructor';
 
 export interface PostCard {
   id: string;
@@ -46,7 +50,7 @@ export type PostSort = 'latest' | 'popular';
 export interface PostHighlights {
   days: number;
   popular: { slug: string; title: string; likeCount: number; commentCount: number }[];
-  authors: { id: string; name: string; image: string | null; headline: string | null; postCount: number; likeCount: number }[];
+  authors: { id: string; name: string; image: string | null; badge: AuthorBadge; headline: string | null; postCount: number; likeCount: number }[];
 }
 
 export interface PostTopicCount {
@@ -112,6 +116,7 @@ export interface CommentAuthor {
   id: string | null;
   name: string;
   image: string | null;
+  badge: AuthorBadge | null; // null: học viên
 }
 
 export interface PostComment {

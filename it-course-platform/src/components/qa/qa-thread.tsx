@@ -8,6 +8,7 @@ import { MarkdownInput } from '@/components/markdown-input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AuthorBadge } from '@/components/shared/author-badge';
 import { initials } from '@/lib/initials';
 import { fullTime, timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
@@ -249,7 +250,10 @@ function CommentItem({
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-1">
             <div className="min-w-0 rounded-2xl bg-muted px-3.5 py-2">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">{name}{badge}</div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="inline-flex items-center gap-1">{name}<AuthorBadge badge={author.badge} /></span>
+                {badge}
+              </div>
               {body}
             </div>
             {menu}

@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { FileText, Search } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { BlogAside } from '@/components/post/blog-aside';
 import { FeedPost, topicTag } from '@/components/post/feed-post';
 import { EmptyArt } from '@/components/shared/empty-art';
 import { LinkPagination } from '@/components/shared/link-pagination';
 import { EmptyState } from '@/components/shared/product-ui';
 import { BlogSkeleton } from '@/components/skeletons/blog-skeleton';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { getPostHighlights, listPosts, listPostTopics } from '@/lib/api/posts';
 import { cn } from '@/lib/utils';
 import type { PostSort } from '@/types/post';
+import { PostSearch } from './_components/post-search';
 
 export const metadata: Metadata = {
   title: 'Bài viết | Aolumi',
@@ -37,7 +36,7 @@ export default function BlogPage(props: PageProps<'/blog'>) {
   );
 }
 
-// Bố cục bảng tin: cột luồng bài + cột phải (nổi bật, tác giả).
+// Bố cục bảng tin: cột luồng bài + cột phải (chủ đề, nổi bật, tác giả).
 // Không dùng thẻ: mỗi bài là một mục trong luồng, ngăn bằng đường kẻ.
 async function Body({ searchParams }: PageProps<'/blog'>) {
   const sp = await searchParams;
@@ -71,61 +70,62 @@ async function Body({ searchParams }: PageProps<'/blog'>) {
   const tags = list?.topic && !topics.some((t) => t.slug === list.topic!.slug) ? [list.topic, ...topics] : topics;
   const filtered = !!q || !!topic;
 
+  const topicLinks = tags.map((t) => (
+    <li key={t.slug}>
+      <Link
+        href={href({ topic: topic === t.slug ? null : t.slug, page: 1 })}
+        aria-current={topic === t.slug ? 'page' : undefined}
+        className={cn(
+          'inline-flex h-8 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
+          topic === t.slug ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        )}
+      >
+        {topicTag(t.name)}
+      </Link>
+    </li>
+  ));
+
   return (
     <div className="mx-auto grid max-w-5xl gap-12 px-4 pt-8 pb-20 lg:grid-cols-[minmax(0,42rem)_17rem] lg:justify-between">
       <section aria-labelledby="blog-title" className="min-w-0">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <h1 id="blog-title" className="shrink-0 text-2xl font-extrabold tracking-tight text-foreground">
             Bài viết
           </h1>
-          <form action="/blog" role="search" className="flex flex-1 gap-2">
-            {topic && <input type="hidden" name="topic" value={topic} />}
-            {sort !== 'latest' && <input type="hidden" name="sort" value={sort} />}
-            <Input name="q" defaultValue={q} placeholder="Tìm theo tiêu đề bài viết" aria-label="Tìm bài viết theo tiêu đề" maxLength={100} />
-            <Button type="submit" variant="outline" size="icon" aria-label="Tìm">
-              <Search />
-            </Button>
-          </form>
+          <PostSearch />
         </div>
 
         {tags.length > 0 && (
-          <nav aria-label="Lọc theo chủ đề" className="mt-5">
-            {/* Màn rộng: xuống dòng (tối đa 12 chủ đề, không mục nào bị khuất). Màn hẹp: một dòng cuộn ngang, mép phải mờ dần
-                báo còn chủ đề phía sau. */}
-            <ul className="-mx-1 flex gap-1 px-1 pb-1 *:shrink-0 sm:flex-wrap max-sm:overflow-x-auto max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
-              {tags.map((t) => (
-                <li key={t.slug}>
-                  <Link
-                    href={href({ topic: topic === t.slug ? null : t.slug, page: 1 })}
-                    aria-current={topic === t.slug ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex h-8 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
-                      topic === t.slug ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                    )}
-                  >
-                    {topicTag(t.name)}
-                  </Link>
-                </li>
-              ))}
+          <nav aria-label="Lọc theo chủ đề" className="mt-4 lg:hidden">
+            {/* Một dòng cuộn ngang ở màn hẹp, mép phải mờ dần báo còn chủ đề phía sau. */}
+            <ul className="-mx-4 flex gap-1 px-1 pb-1 *:shrink-0 sm:-mx-3 sm:flex-wrap sm:px-0 max-sm:overflow-x-auto max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+              {topicLinks}
             </ul>
           </nav>
         )}
 
-        <nav aria-label="Sắp xếp bài viết" className="mt-4 flex gap-6 border-b">
-          {TABS.map((t) => (
-            <Link
-              key={t.value}
-              href={href({ sort: t.value, page: 1 })}
-              aria-current={sort === t.value ? 'page' : undefined}
-              className={cn(
-                '-mb-px border-b-2 pb-2.5 text-sm font-semibold outline-none transition-colors focus-visible:text-foreground',
-                sort === t.value ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="mt-3 flex items-baseline justify-between gap-4 border-b">
+          <nav aria-label="Sắp xếp bài viết" className="flex gap-6">
+            {TABS.map((t) => (
+              <Link
+                key={t.value}
+                href={href({ sort: t.value, page: 1 })}
+                aria-current={sort === t.value ? 'page' : undefined}
+                className={cn(
+                  '-mb-px border-b-2 py-2.5 text-sm font-semibold outline-none transition-colors focus-visible:text-foreground',
+                  sort === t.value ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+          {!filtered && total > 0 && (
+            <p className="text-sm text-muted-foreground">
+              <span className="tabular-nums">{total}</span> bài
+            </p>
+          )}
+        </div>
 
         {filtered && (
           <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
@@ -163,9 +163,17 @@ async function Body({ searchParams }: PageProps<'/blog'>) {
         )}
       </section>
 
-      {highlights && (highlights.popular.length > 0 || highlights.authors.length > 0) && (
-        <aside aria-label="Bài viết nổi bật" className="lg:sticky lg:top-header-8 lg:self-start lg:pt-1">
-          <BlogAside data={highlights} />
+      {(tags.length > 0 || highlights) && (
+        <aside aria-label="Chủ đề và tác giả" className="flex flex-col gap-8 lg:sticky lg:top-header-8 lg:self-start lg:pt-2">
+          {tags.length > 0 && (
+            <nav aria-labelledby="blog-topics" className="max-lg:hidden">
+              <h2 id="blog-topics" className="text-sm font-bold text-foreground">
+                Chủ đề
+              </h2>
+              <ul className="-mx-3 mt-2 flex flex-wrap gap-y-0.5">{topicLinks}</ul>
+            </nav>
+          )}
+          {highlights && <BlogAside data={highlights} />}
         </aside>
       )}
     </div>

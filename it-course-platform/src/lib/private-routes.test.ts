@@ -24,10 +24,13 @@ test('trang công khai, kể cả path chỉ trùng phần đầu chữ', () => 
 });
 
 test('trang của học viên và giảng viên; trang chung và khu quản trị thì không', () => {
-  for (const p of ['/skills', '/skills/javascript', '/cart', '/learn/react/lecture/1', '/instructor/courses', '/checkout/success']) {
+  for (const p of ['/skills', '/skills/javascript', '/cart', '/learn/react/lecture/1', '/instructor/courses', '/checkout/success', '/', '/home', '/teach']) {
     assert.equal(isLearnerPath(p), true, p);
   }
-  for (const p of ['/', '/home', '/courses', '/course/react', '/blog', '/notifications', '/posts/abc/edit', '/teach', '/admin/skill-bank']) {
+  for (const p of [
+    '/courses', '/courses/development/web', '/course/react', '/topic/react', '/search', '/blog', '/blog/bai-viet', '/u/1',
+    '/notifications', '/posts/abc/edit', '/verify/ABC123', '/terms', '/privacy', '/admin/skill-bank', '/login', '/two-factor', '/reset-password',
+  ]) {
     assert.equal(isLearnerPath(p), false, p);
   }
 });

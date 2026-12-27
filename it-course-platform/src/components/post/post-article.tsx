@@ -9,6 +9,8 @@ import { renderPostHtml } from '@/lib/post-html';
 import { cn } from '@/lib/utils';
 import type { PostDetail } from '@/types/post';
 import { initials } from '@/lib/initials';
+import { AuthorBadge } from '@/components/shared/author-badge';
+import { BackToPosts } from './back-to-posts';
 import { PostTree } from './post-body';
 import { EngagementCounts, postDate, PostRow } from './post-card';
 import { PostComments } from './post-comments';
@@ -38,6 +40,7 @@ function AuthorLine({ post }: { post: PostDetail }) {
       ) : (
         <span className="font-semibold text-foreground">{a.name}</span>
       )}
+      <AuthorBadge badge={a.badge} showLabel />
       <span aria-hidden>·</span>
       <time dateTime={post.publishedAt} className="tabular-nums">
         {postDate(post.publishedAt)}
@@ -87,13 +90,13 @@ function Topics({ post }: { post: PostDetail }) {
   );
 }
 
-// Cuối bài, cùng cột 68ch với nội dung: tim + nút mở bình luận sát nội dung, rồi tác giả, bài liên quan.
+// Cuối bài, cùng cột 68ch với nội dung: tim, nút mở bình luận và link về danh sách sát nội dung, rồi tác giả, bài liên quan.
 // preview: bản xem trước (tác giả soạn bài, trang xem thử) → tim không gọi API, không có bình luận.
 function Ending({ post, preview }: { post: PostDetail; preview: boolean }) {
   const a = post.author;
   return (
     <div className="mt-10 flex max-w-[68ch] flex-col gap-12">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <PostLikeButton slug={post.slug} initialCount={post.likeCount} preview={preview} />
         {!preview && (
           <a href="#comments" aria-label={`Xem ${post.commentCount} bình luận`} className={buttonVariants({ variant: 'outline' })}>
@@ -101,6 +104,7 @@ function Ending({ post, preview }: { post: PostDetail; preview: boolean }) {
             <span className="tabular-nums">{post.commentCount}</span>
           </a>
         )}
+        {!preview && <BackToPosts className="-mr-2 ml-auto" />}
       </div>
       <section aria-labelledby="about-author" className="border-y py-6">
         <div className="flex items-start gap-4">
@@ -109,9 +113,12 @@ function Ending({ post, preview }: { post: PostDetail; preview: boolean }) {
             <AvatarFallback className="bg-secondary text-xl font-extrabold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <h2 id="about-author" className="text-base font-bold text-foreground">
-              {a.name}
-            </h2>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <h2 id="about-author" className="text-base font-bold text-foreground">
+                {a.name}
+              </h2>
+              <AuthorBadge badge={a.badge} showLabel />
+            </div>
             {a.headline && <p className="mt-0.5 text-sm text-muted-foreground">{a.headline}</p>}
             {a.bio && <p className="mt-2 line-clamp-3 text-sm leading-relaxed [overflow-wrap:anywhere] text-foreground">{a.bio}</p>}
             {a.id && (
@@ -171,7 +178,12 @@ export function PostArticle({ post, actions, footer, preview = false }: { post: 
   const { tree, headings } = renderPostHtml(post.bodyHtml);
   return (
     <article className="mx-auto max-w-5xl px-4 pb-24">
-      <header className="flex flex-col gap-5 border-b pt-10 pb-8 md:pt-14">
+      {!preview && (
+        <div className="pt-4 md:pt-6">
+          <BackToPosts className="-ml-2" />
+        </div>
+      )}
+      <header className={cn('flex flex-col gap-5 border-b pb-8', preview ? 'pt-10 md:pt-14' : 'pt-3')}>
         <h1 className="max-w-3xl text-3xl leading-tight font-extrabold tracking-tight text-pretty [overflow-wrap:anywhere] text-foreground md:text-4xl">
           {post.title}
         </h1>

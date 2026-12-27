@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeCheck, ChevronDown, CircleUser, ClipboardCheck, Flag, House, LayoutDashboard, Library, LogOut, Menu, PenLine, Receipt, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, ChevronDown, CircleUser, ClipboardCheck, Compass, Flag, LayoutDashboard, Library, LogOut, Menu, PenLine, Receipt, Settings, ShieldUser, Users, Wallet, X, type LucideIcon } from 'lucide-react';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -170,9 +170,9 @@ export function AdminShell({ user, admin, children }: { user: ShellUser; admin: 
               <CircleUser className="text-muted-foreground" />
               Tài khoản của tôi
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/" />}>
-              <House className="text-muted-foreground" />
-              Về trang chủ Aolumi
+            <DropdownMenuItem render={<Link href="/courses" />}>
+              <Compass className="text-muted-foreground" />
+              Xem trang khoá học
             </DropdownMenuItem>
             <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setSignOutOpen(true)}>
               <LogOut />

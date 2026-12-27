@@ -59,10 +59,10 @@ pnpm exec eslint "src/**/*.{ts,tsx}" --rule 'react-hooks/exhaustive-deps: error'
 <p style="text-align: center;">Tóm lại: nghĩ theo hướng đồng bộ, khai đủ phụ thuộc, và bỏ effect khi không có gì bên ngoài để đồng bộ.</p>
 `;
 
-const author = { id: '0192f0c0-0000-7000-8000-000000000001', name: 'Trần Minh Khoa', image: null };
-const other = { id: '0192f0c0-0000-7000-8000-000000000002', name: 'Lê Thu Hà', image: null };
+const author = { id: '0192f0c0-0000-7000-8000-000000000001', name: 'Trần Minh Khoa', image: null, badge: 'premium' } as const;
+const other = { id: '0192f0c0-0000-7000-8000-000000000002', name: 'Lê Thu Hà', image: null, badge: 'instructor' } as const;
 
-const card = (n: number, title: string, photo: string | null, minutes: number, by = author): PostCard => ({
+const card = (n: number, title: string, photo: string | null, minutes: number, by: PostCard['author'] = author): PostCard => ({
   id: `mau-${n}`,
   slug: `bai-mau-${n}`,
   title,

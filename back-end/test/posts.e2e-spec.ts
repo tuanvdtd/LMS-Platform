@@ -315,16 +315,22 @@ describe('Blog (e2e)', () => {
       'bài của admin hiện tác giả là Aolumi, không lộ tài khoản',
       async () => {
         const items = (await feed(`?topic=${topicSlug}`).expect(200)).body.items as { title: string; author: object }[];
-        expect(items.find((p) => p.title === `Thông báo e2e ${TAG}`)!.author).toEqual({ id: null, name: 'Aolumi', image: null });
+        expect(items.find((p) => p.title === `Thông báo e2e ${TAG}`)!.author).toEqual({ id: null, name: 'Aolumi', image: null, badge: 'admin' });
       },
       SLOW,
     );
 
     it(
-      'tìm theo tiêu đề không dấu; chủ đề lạ → rỗng',
+      'tìm không dấu theo tiêu đề, tên chủ đề, tóm tắt; chủ đề lạ → rỗng',
       async () => {
         const hit = (await feed(`?q=${encodeURIComponent(`tieu de moi ${TAG}`)}`).expect(200)).body.items as { id: string }[];
         expect(hit.map((p) => p.id)).toEqual([postId]);
+        const byTopic = (await feed(`?q=${encodeURIComponent(`chu de e2e ${TAG}`)}`).expect(200)).body.items as { id: string }[];
+        expect(byTopic.map((p) => p.id)).toContain(postId);
+        await prisma.post.update({ where: { id: postId }, data: { excerpt: `Tóm tắt riêng ${TAG}` } });
+        const byExcerpt = (await feed(`?q=${encodeURIComponent(`tom tat rieng ${TAG}`)}`).expect(200)).body.items as { id: string }[];
+        await prisma.post.update({ where: { id: postId }, data: { excerpt: null } });
+        expect(byExcerpt.map((p) => p.id)).toEqual([postId]);
         expect((await feed('?topic=khong-co-chu-de-nay').expect(200)).body).toMatchObject({ items: [], total: 0 });
       },
       SLOW,

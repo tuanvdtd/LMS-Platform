@@ -14,7 +14,6 @@ import { getSkills } from '@/lib/api/skills';
 import { authClient } from '@/lib/auth-client';
 import { topicShortName } from '@/lib/category-links';
 import { useEnrollmentStore } from '@/lib/enrollment-store';
-import { isStaff } from '@/lib/instructor-role';
 import { continueLearning, unmeasuredTopics, withoutSeen } from '@/lib/recommendations';
 import { cn } from '@/lib/utils';
 import type { CourseCard } from '@/types/catalog';
@@ -38,21 +37,18 @@ export function PersonalHome({ popular }: { popular: CourseCard[] }) {
   const [prefs, setPrefs] = useState<Preferences | null | undefined>();
   const [skills, setSkills] = useState<SkillsOverview | null | undefined>();
   const { data: session, isPending } = authClient.useSession();
-  const staff = isStaff(session?.user); // BE chặn tài khoản nghiệp vụ ở mọi API /me bên dưới
 
   const loadEnrollments = useCallback(() => {
     useEnrollmentStore.getState().load().then(() => setEnrollFailed(false), () => setEnrollFailed(true));
   }, []);
 
   useEffect(() => {
-    if (isPending || staff) return;
+    if (isPending) return;
     loadEnrollments();
     getRecommendations().then(setGroups, () => setGroups([]));
     getPreferences().then(setPrefs, () => setPrefs(null));
     getSkills().then(setSkills, () => setSkills(null));
-  }, [isPending, staff, loadEnrollments]);
-
-  if (staff) return <FeaturedCourses courses={popular.slice(0, POPULAR_LIMIT)} />;
+  }, [isPending, loadEnrollments]);
 
   const loadingEnrollments = enrollments === null && !enrollFailed;
   const continuing = continueLearning(enrollments ?? []).slice(0, CONTINUE_LIMIT);

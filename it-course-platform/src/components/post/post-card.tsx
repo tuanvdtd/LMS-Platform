@@ -5,6 +5,7 @@ import { fmtDate } from '@/lib/date';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { PostCard } from '@/types/post';
 import { initials } from '@/lib/initials';
+import { AuthorBadge } from '@/components/shared/author-badge';
 
 export const postDate = (iso: string) => fmtDate(iso);
 
@@ -61,6 +62,7 @@ export function PostRow({ post, showAuthor = true }: { post: PostCard; showAutho
                 </AvatarFallback>
               </Avatar>
               <span className="truncate font-medium text-foreground">{a.name}</span>
+              <AuthorBadge badge={a.badge} />
             </span>
           ) : (
             <time dateTime={post.publishedAt} className="tabular-nums">

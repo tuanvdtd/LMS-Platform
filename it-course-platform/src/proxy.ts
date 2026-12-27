@@ -1,32 +1,38 @@
 import { getSessionCookie } from 'better-auth/cookies';
 import { type NextRequest, NextResponse } from 'next/server';
+import { isStaff } from '@/lib/instructor-role';
 import { isPrivatePath } from '@/lib/private-routes';
-import { safeRedirect } from '@/lib/safe-redirect';
+import { afterSignIn, safeRedirect } from '@/lib/safe-redirect';
 
 const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/two-factor'];
+const HOME_PAGES = ['/', '/home'];
+
+type User = { role?: string | null };
 
 // Cookie còn nhưng phiên đã bị thu hồi/hết hạn thì BE trả null kèm Set-Cookie xoá cookie: chuyển tiếp cho trình duyệt.
 // BE không phản hồi thì tin cookie như trước.
-async function checkSession(request: NextRequest) {
+async function checkSession(request: NextRequest): Promise<{ signedIn: boolean; user?: User; setCookies: string[] }> {
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-session`, {
       headers: { cookie: request.headers.get('cookie') ?? '' },
       cache: 'no-store',
       signal: AbortSignal.timeout(3000),
     });
-    return { signedIn: res.ok && (await res.json()) !== null, setCookies: res.headers.getSetCookie() };
+    const session: { user: User } | null = res.ok ? await res.json() : null;
+    return { signedIn: session !== null, user: session?.user, setCookies: res.headers.getSetCookie() };
   } catch {
     return { signedIn: true, setCookies: [] };
   }
 }
 
-function route(request: NextRequest, signedIn: boolean) {
+function route(request: NextRequest, signedIn: boolean, user: User | undefined) {
   const { pathname, search } = request.nextUrl;
   // Không có /reset-password: user đang đăng nhập vẫn bấm được link đặt lại
   if (signedIn && AUTH_PAGES.includes(pathname)) {
-    const to = safeRedirect(request.nextUrl.searchParams.get('redirect'));
+    const to = afterSignIn(user, request.nextUrl.searchParams.get('redirect'));
     return NextResponse.redirect(new URL(to, request.url));
   }
+  if (isStaff(user) && HOME_PAGES.includes(pathname)) return NextResponse.redirect(new URL('/courses', request.url));
   // Trang chủ thành viên ở /home: rewrite (giữ URL '/') để trang '/' của khách không phải đọc cookie, render tĩnh.
   if (signedIn && pathname === '/') return NextResponse.rewrite(new URL('/home', request.url));
   if (!signedIn && isPrivatePath(pathname)) {
@@ -38,16 +44,18 @@ function route(request: NextRequest, signedIn: boolean) {
 }
 
 // Trang riêng tư chỉ kiểm tra có cookie: cookie hỏng → API trả 401, interceptor lib/api/client.ts đưa về /login.
-// '/' và trang đăng nhập hỏi BE vì ở đó cookie cũ sẽ hiện nhầm trang thành viên hoặc chặn đường đăng nhập lại.
+// Trang chủ và trang đăng nhập hỏi BE: cookie cũ sẽ hiện nhầm trang thành viên hoặc chặn đường đăng nhập lại,
+// và tài khoản nghiệp vụ được chuyển sang trang khác.
 // Prod cần COOKIE_DOMAIN để FE đọc được cookie do back-end set.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   let signedIn = !!getSessionCookie(request);
+  let user: User | undefined;
   let setCookies: string[] = [];
-  if (signedIn && (pathname === '/' || AUTH_PAGES.includes(pathname))) {
-    ({ signedIn, setCookies } = await checkSession(request));
+  if (signedIn && [...HOME_PAGES, ...AUTH_PAGES].includes(pathname)) {
+    ({ signedIn, user, setCookies } = await checkSession(request));
   }
-  const res = route(request, signedIn);
+  const res = route(request, signedIn, user);
   for (const c of setCookies) res.headers.append('set-cookie', c);
   return res;
 }

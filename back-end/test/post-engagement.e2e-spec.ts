@@ -184,7 +184,7 @@ describe('Blog: thả tim + bình luận (e2e)', () => {
     'admin bình luận hiện tên Aolumi, không lộ id',
     async () => {
       const c = (await comment(admin, 'Ghi chú từ đội ngũ').expect(201)).body;
-      expect(c.author).toEqual({ id: null, name: 'Aolumi', image: null });
+      expect(c.author).toEqual({ id: null, name: 'Aolumi', image: null, badge: 'admin' });
       await call('delete', `/post-comments/${c.id}`, admin.cookie).expect(204);
     },
     SLOW,

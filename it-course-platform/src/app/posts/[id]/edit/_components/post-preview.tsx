@@ -51,7 +51,7 @@ export function PostPreview({ input }: { input: PreviewInput }) {
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const staff = isStaff(user);
-  const [about, setAbout] = useState<{ headline: string | null; bio: string | null } | null>(null);
+  const [about, setAbout] = useState<{ headline: string | null; bio: string | null; verified: boolean } | null>(null);
   const [course, setCourse] = useState<{ id: string; card: CourseCard | null } | null>(null);
 
   // Hồ sơ tác giả cho thẻ cuối bài. Tài khoản quản trị đứng tên "Aolumi", không có hồ sơ.
@@ -59,7 +59,7 @@ export function PostPreview({ input }: { input: PreviewInput }) {
     if (!user?.id || staff) return;
     let stale = false;
     getProfile(user.id).then(
-      (p) => !stale && setAbout({ headline: p?.headline ?? null, bio: p?.bio ?? null }),
+      (p) => !stale && setAbout({ headline: p?.headline ?? null, bio: p?.bio ?? null, verified: !!p?.verified }),
       () => undefined,
     );
     return () => {
@@ -98,11 +98,12 @@ export function PostPreview({ input }: { input: PreviewInput }) {
     topics: input.topics,
     bodyHtml: input.bodyHtml,
     author: staff
-      ? { id: null, name: 'Aolumi', image: null, headline: 'Đội ngũ Aolumi', bio: null }
+      ? { id: null, name: 'Aolumi', image: null, badge: 'admin', headline: 'Đội ngũ Aolumi', bio: null }
       : {
           id: user?.id ?? null,
           name: user?.name ?? 'Bạn',
           image: user?.image ?? null,
+          badge: about?.verified ? 'premium' : 'instructor',
           headline: about?.headline ?? null,
           bio: about?.bio ?? null,
         },

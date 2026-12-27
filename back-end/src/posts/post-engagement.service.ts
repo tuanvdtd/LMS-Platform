@@ -17,6 +17,7 @@ import {
   rootOf,
 } from './post-engagement-rules.js';
 import type { CreateCommentInput } from './posts.schemas.js';
+import { COMMENTER_SELECT, commenterBadge } from './author-badge.js';
 import { postNotFound } from './posts.service.js';
 
 type User = AuthSession['user'];
@@ -29,7 +30,7 @@ const COMMENT_SELECT = {
   createdAt: true,
   parentId: true,
   replyToCommentId: true,
-  user: PERSON,
+  user: { select: COMMENTER_SELECT },
   replyTo: PERSON,
 } satisfies Prisma.PostCommentSelect;
 // ponytail: kéo hết trả lời của 20 gốc mỗi trang, giống Hỏi đáp; thêm giới hạn khi một bình luận có hàng trăm trả lời.
@@ -51,7 +52,7 @@ const present = (c: CommentRow) => {
     body: c.body,
     createdAt: c.createdAt,
     parentId: c.parentId,
-    author: publicAuthor(c.user),
+    author: { ...publicAuthor(c.user), badge: commenterBadge(c.user) },
     // commentId null: bình luận đích đã bị xoá → FE hiện "@Tên" không bấm được.
     replyTo: target && { id: target.id, name: target.name, commentId: c.replyToCommentId },
   };

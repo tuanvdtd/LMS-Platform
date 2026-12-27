@@ -9,7 +9,7 @@ import { Btn } from '@/components/shared/product-ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
-import { safeRedirect, withRedirect } from '@/lib/safe-redirect';
+import { afterSignIn, withRedirect } from '@/lib/safe-redirect';
 import { AuthShell } from './auth-shell';
 import { fallbackError, NETWORK, resendVerification } from './auth-messages';
 import { Banner, Field, PasswordToggle } from './form-parts';
@@ -85,7 +85,7 @@ export function LoginView({ redirect, reset, oauthError }: Props) {
       }
       if (!error) {
         setDone(true);
-        router.replace(safeRedirect(redirect));
+        router.replace(afterSignIn(data?.user, redirect));
         router.refresh();
         return;
       }

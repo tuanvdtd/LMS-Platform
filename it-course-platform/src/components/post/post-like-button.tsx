@@ -104,6 +104,7 @@ export function PostLikeButton({
   return (
     <Button
       variant={inFeed ? 'ghost' : 'outline'}
+      className={cn(inFeed && 'px-2 font-medium')}
       aria-pressed={state.liked}
       aria-label={state.liked ? `Bỏ thích bài viết (${state.likeCount} lượt thích)` : `Thích bài viết (${state.likeCount} lượt thích)`}
       onClick={toggle}

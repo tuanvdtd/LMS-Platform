@@ -4,9 +4,12 @@ import { MessageCircle } from 'lucide-react';
 import { topicShortName } from '@/lib/category-links';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
-import { fullTime, timeAgo } from '@/lib/time-ago';
+import { fmtDate } from '@/lib/date';
+import { fullTime } from '@/lib/time-ago';
+import { cn } from '@/lib/utils';
 import type { PostCard } from '@/types/post';
 import { initials } from '@/lib/initials';
+import { AuthorBadge } from '@/components/shared/author-badge';
 import { PostLikeButton } from './post-like-button';
 import { ShareButton } from './share-button';
 
@@ -14,82 +17,88 @@ import { ShareButton } from './share-button';
 // Hashtag chủ đề: bỏ phần giải nghĩa trong ngoặc ("DevOps (Phát triển và vận hành)" → "#DevOps").
 export const topicTag = (name: string) => `#${topicShortName(name)}`;
 
-// Một bài trong luồng /blog (kiểu bảng tin, không đóng khung thẻ): tác giả + thời gian, tiêu đề, mô tả, chủ đề, ảnh, hàng tương tác.
+// Một bài trong luồng /blog: chữ bên trái, ảnh bìa nhỏ bên phải. Màn hẹp: ảnh chỉ nằm cạnh tiêu đề, tóm tắt phủ hết bề ngang.
+// Cả dòng bấm được nhờ lớp phủ của link tiêu đề; tác giả và hàng tương tác nằm trên lớp phủ đó.
 // Server component; chỉ nút tim và nút chia sẻ chạy ở client.
 export function FeedPost({ post }: { post: PostCard }) {
   const a = post.author;
   const href = `/blog/${post.slug}`;
   return (
-    <article className="py-7">
-      <header className="flex items-center gap-3">
-        <Avatar className="size-10">
+    <article
+      className={cn(
+        'group relative isolate py-5',
+        post.coverUrl && 'grid grid-cols-[minmax(0,1fr)_6.5rem] gap-x-4 sm:grid-cols-[minmax(0,1fr)_11.5rem] sm:gap-x-6',
+      )}
+    >
+      <header className="col-span-2 flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+        <Avatar className="size-6">
           {a.image && <AvatarImage src={a.image} alt="" />}
-          <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
+          <AvatarFallback className="bg-secondary text-[0.625rem] font-bold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
         </Avatar>
-        <div className="flex min-w-0 flex-col">
-          {a.id ? (
-            <Link
-              href={`/u/${a.id}`}
-              className="truncate rounded-sm text-sm font-semibold text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {a.name}
-            </Link>
-          ) : (
-            <span className="truncate text-sm font-semibold text-foreground">{a.name}</span>
-          )}
-          <p className="text-xs text-muted-foreground">
-            <time dateTime={post.publishedAt} title={fullTime(post.publishedAt)}>
-              {timeAgo(post.publishedAt)}
-            </time>
-            <span aria-hidden> · </span>
-            <span className="tabular-nums">{post.readingMinutes}</span> phút đọc
-          </p>
-        </div>
+        {a.id ? (
+          <Link
+            href={`/u/${a.id}`}
+            className="relative z-10 truncate rounded-sm font-semibold text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {a.name}
+          </Link>
+        ) : (
+          <span className="truncate font-semibold text-foreground">{a.name}</span>
+        )}
+        <AuthorBadge badge={a.badge} className="relative z-10" />
+        <span aria-hidden>·</span>
+        <time dateTime={post.publishedAt} title={fullTime(post.publishedAt)} className="shrink-0 tabular-nums">
+          {fmtDate(post.publishedAt)}
+        </time>
+        <span aria-hidden>·</span>
+        <span className="shrink-0">
+          <span className="tabular-nums">{post.readingMinutes}</span> phút đọc
+        </span>
       </header>
 
-      <Link href={href} className="group mt-4 block rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <h2 className="text-xl leading-snug font-bold text-pretty [overflow-wrap:anywhere] text-foreground transition-colors group-hover:text-primary">
+      <Link
+        href={href}
+        className="col-start-1 mt-2 block outline-none after:absolute after:inset-0 after:z-1 after:rounded-lg focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+      >
+        <h2 className="line-clamp-3 text-[1.0625rem] leading-snug font-bold text-pretty [overflow-wrap:anywhere] text-foreground transition-colors group-hover:text-primary sm:line-clamp-2 sm:text-lg">
           {post.title}
         </h2>
-        {post.excerpt && (
-          <p className="mt-2 line-clamp-3 leading-relaxed [overflow-wrap:anywhere] text-muted-foreground">{post.excerpt}</p>
-        )}
       </Link>
 
-      {post.topics.length > 0 && (
-        <ul aria-label="Chủ đề" className="mt-3 flex flex-wrap gap-x-3 gap-y-1">
+      {post.coverUrl && (
+        <div className="relative col-start-2 mt-2.5 aspect-video self-start overflow-hidden rounded-lg border bg-muted sm:row-span-3">
+          <Image src={post.coverUrl} alt="" fill unoptimized sizes="(min-width:640px) 184px, 104px" className="object-cover" />
+        </div>
+      )}
+
+      {post.excerpt && (
+        <p className="col-span-2 mt-1.5 line-clamp-2 text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere] text-muted-foreground sm:col-span-1 sm:col-start-1">
+          {post.excerpt}
+        </p>
+      )}
+
+      <footer className="relative z-10 col-span-2 mt-1 flex flex-wrap items-center gap-x-4 text-[0.8125rem] font-medium text-muted-foreground sm:col-span-1 sm:col-start-1">
+        <ul aria-label="Chủ đề" className="flex min-w-0 flex-1 flex-wrap gap-x-3">
           {post.topics.map((t) => (
             <li key={t.slug}>
               <Link
                 href={`/blog?topic=${t.slug}`}
-                className="rounded-sm text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="inline-flex h-6 items-center rounded-sm outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {topicTag(t.name)}
               </Link>
             </li>
           ))}
         </ul>
-      )}
-
-      {post.coverUrl && (
-        <Link
-          href={href}
-          tabIndex={-1}
-          aria-hidden
-          className="relative mt-4 block aspect-video overflow-hidden rounded-xl border bg-muted"
-        >
-          <Image src={post.coverUrl} alt="" fill unoptimized sizes="(min-width:1024px) 672px, 100vw" className="object-cover" />
-        </Link>
-      )}
-
-      <footer className="mt-3 -ml-2.5 flex items-center gap-1">
-        <PostLikeButton slug={post.slug} initialCount={post.likeCount} inFeed />
-        <Link href={`${href}#comments`} className={buttonVariants({ variant: 'ghost' })}>
-          <MessageCircle data-icon="inline-start" />
-          <span className="tabular-nums">{post.commentCount}</span>
-          <span className="sr-only">bình luận</span>
-        </Link>
-        <ShareButton slug={post.slug} />
+        <div className="-mr-2.5 flex items-center">
+          <PostLikeButton slug={post.slug} initialCount={post.likeCount} inFeed />
+          <Link href={`${href}#comments`} className={buttonVariants({ variant: 'ghost', className: 'px-2 font-medium' })}>
+            <MessageCircle data-icon="inline-start" />
+            <span className="tabular-nums">{post.commentCount}</span>
+            <span className="sr-only">bình luận</span>
+          </Link>
+          <ShareButton slug={post.slug} />
+        </div>
       </footer>
     </article>
   );

@@ -3,9 +3,10 @@ import { Heart, MessageCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { PostHighlights } from '@/types/post';
 import { initials } from '@/lib/initials';
+import { AuthorBadge } from '@/components/shared/author-badge';
 
 
-// Cột phải /blog: bài được thích nhiều gần đây + tác giả nổi bật. Danh sách chữ, không đóng khung thẻ.
+// Cột phải /blog, dưới khối chủ đề: bài được thích nhiều gần đây + tác giả có nhiều lượt thích nhất.
 export function BlogAside({ data }: { data: PostHighlights }) {
   return (
     <div className="flex flex-col gap-10">
@@ -49,24 +50,25 @@ export function BlogAside({ data }: { data: PostHighlights }) {
       {data.authors.length > 0 && (
         <section aria-labelledby="blog-authors">
           <h2 id="blog-authors" className="text-sm font-bold text-foreground">
-            Tác giả nổi bật
+            Tác giả
           </h2>
-          <ul className="mt-3 flex flex-col gap-1">
+          <ul className="mt-1.5 flex flex-col">
             {data.authors.map((a) => (
               <li key={a.id}>
                 <Link
                   href={`/u/${a.id}`}
-                  className="-mx-2 flex items-center gap-3 rounded-lg p-2 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="-mx-2 flex items-center gap-2 rounded-lg p-2 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <Avatar className="size-9">
+                  <Avatar className="size-6">
                     {a.image && <AvatarImage src={a.image} alt="" />}
-                    <AvatarFallback className="bg-secondary text-sm font-bold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
+                    <AvatarFallback className="bg-secondary text-[0.625rem] font-bold text-secondary-foreground">{initials(a.name)}</AvatarFallback>
                   </Avatar>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-semibold text-foreground">{a.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      <span className="tabular-nums">{a.postCount}</span> bài · <span className="tabular-nums">{a.likeCount}</span> lượt thích
-                    </span>
+                  <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <span className="truncate font-semibold text-foreground">{a.name}</span>
+                    <AuthorBadge badge={a.badge} />
+                  </span>
+                  <span className="shrink-0 text-muted-foreground">
+                    <span className="tabular-nums">{a.postCount}</span> bài
                   </span>
                 </Link>
               </li>

@@ -5,11 +5,12 @@ export const PRIVATE_PREFIXES = [
   '/messages', '/learn', '/onboarding', '/checkout', '/instructor', '/admin', '/home', '/posts',
 ] as const;
 
-// Trang học, mua, dạy: tài khoản nghiệp vụ không dùng được vì back-end trả 403 cho mọi API của chúng.
+// Trang chủ và trang học, mua, dạy: tài khoản nghiệp vụ không dùng, back-end trả 403 cho API của chúng.
+// Thêm trang mới dành riêng cho học viên hoặc giảng viên thì khai vào đây.
 export const LEARNER_PREFIXES = [
   '/my-learning', '/cart', '/orders', '/settings', '/skills', '/certificates',
-  '/messages', '/learn', '/onboarding', '/checkout', '/instructor',
-] as const satisfies readonly (typeof PRIVATE_PREFIXES)[number][];
+  '/messages', '/learn', '/onboarding', '/checkout', '/instructor', '/', '/home', '/teach',
+] as const;
 
 // Khớp theo đoạn: '/learn' khớp '/learn/x' nhưng không khớp '/learning-x'.
 const under = (prefixes: readonly string[], path: string) => prefixes.some((p) => path === p || path.startsWith(p + '/'));

@@ -16,9 +16,8 @@ export function ShareButton({ slug }: { slug: string }) {
   }
 
   return (
-    <Button variant="ghost" onClick={() => void copy()}>
-      <Share2 data-icon="inline-start" />
-      Chia sẻ
+    <Button variant="ghost" size="icon" aria-label="Chia sẻ bài viết" title="Chia sẻ" onClick={() => void copy()}>
+      <Share2 />
     </Button>
   );
 }

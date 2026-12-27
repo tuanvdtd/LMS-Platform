@@ -3,7 +3,7 @@ import { QrCode, ShieldCheck } from 'lucide-react';
 import { LogoMark } from '@/components/shared/logo-mark';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { CookieSettingsButton } from '@/components/cookie-consent';
-import { FooterAccountLinks } from '@/components/layout/footer-account-links';
+import { FooterAccountLinks, HideForStaff } from '@/components/layout/footer-account-links';
 import { categoryHref } from '@/lib/category-links';
 import type { CategoryNode } from '@/types';
 
@@ -15,13 +15,17 @@ const links = (items: { label: string; href: string }[]) => (
   </ul>
 );
 
+function Column({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <nav aria-label={title} className="flex flex-col gap-3">
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
+      {children}
+    </nav>
+  );
+}
+
 // Footer chung, gắn ở layout (student): trang công khai và trang học viên. Không gắn ở khu học, dạy, quản trị, thanh toán.
 export function SiteFooter({ categories }: { categories: CategoryNode[] }) {
-  const cols: [string, React.ReactNode][] = [
-    ['Khám phá', links([...categories.map((c) => ({ label: c.name, href: categoryHref(c.slug) })), { label: 'Tất cả khoá học', href: '/courses' }, { label: 'Bài viết', href: '/blog' }])],
-    ['Học viên', <FooterAccountLinks key="hv" className={link} />],
-    ['Giảng viên', links([{ label: 'Dạy học trên Aolumi', href: '/teach' }])],
-  ];
   return (
     <footer className="bg-foreground text-white/70 dark:border-t dark:bg-card">
       <div className="mx-auto grid w-full max-w-screen-xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 md:grid-cols-5">
@@ -36,12 +40,13 @@ export function SiteFooter({ categories }: { categories: CategoryNode[] }) {
             <li className="flex items-center gap-2"><QrCode className="size-4 text-white/50" aria-hidden />Chứng chỉ xác thực bằng mã QR</li>
           </ul>
         </div>
-        {cols.map(([title, list]) => (
-          <nav key={title} aria-label={title} className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold text-white">{title}</h3>
-            {list}
-          </nav>
-        ))}
+        <Column title="Khám phá">
+          {links([...categories.map((c) => ({ label: c.name, href: categoryHref(c.slug) })), { label: 'Tất cả khoá học', href: '/courses' }, { label: 'Bài viết', href: '/blog' }])}
+        </Column>
+        <Column title="Học viên"><FooterAccountLinks className={link} /></Column>
+        <HideForStaff>
+          <Column title="Giảng viên">{links([{ label: 'Dạy học trên Aolumi', href: '/teach' }])}</Column>
+        </HideForStaff>
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-screen-xl flex-col gap-4 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">

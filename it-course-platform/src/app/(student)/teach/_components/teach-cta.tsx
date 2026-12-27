@@ -9,7 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { becomeInstructor } from '@/lib/api/instructor-courses';
 import { authClient } from '@/lib/auth-client';
-import { isInstructor, isStaff } from '@/lib/instructor-role';
+import { isInstructor } from '@/lib/instructor-role';
 import { cn } from '@/lib/utils';
 
 // CTA trang /teach: khách → đăng ký, học viên → bật vai trò rồi vào dashboard,
@@ -48,15 +48,6 @@ export function TeachCta({ onDark = false, onIntent }: { onDark?: boolean; onInt
           </Link>
         </p>
       </div>
-    );
-  }
-
-  // Tài khoản nghiệp vụ bị BE chặn bật vai trò giảng viên → không hiện nút bấm sẽ lỗi 403.
-  if (isStaff(data.user)) {
-    return (
-      <Link href="/admin" className={cn(primary, 'self-start')} {...intent}>
-        Vào khu quản trị <ArrowRight data-icon="inline-end" />
-      </Link>
     );
   }
 

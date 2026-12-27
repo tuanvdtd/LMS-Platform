@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
 import { isStaff } from '@/lib/instructor-role';
 
+export function HideForStaff({ children }: { children: React.ReactNode }) {
+  return isStaff(authClient.useSession().data?.user) ? null : children;
+}
+
 // Cột "Học viên" của footer: footer nằm ở layout chung nên đổi link theo người xem.
 // Đang tải session thì hiện link của khách (footer nằm cuối trang, đổi muộn không ai thấy).
 export function FooterAccountLinks({ className }: { className: string }) {
