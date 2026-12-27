@@ -42,7 +42,7 @@ import { CatalogSubnav } from './catalog-subnav';
 import { categoryTone } from './category-icon';
 import { LevelSteps } from './level-steps';
 
-const LIMIT = 20;
+const LIMIT = 10;
 const FEW = 4;
 
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
