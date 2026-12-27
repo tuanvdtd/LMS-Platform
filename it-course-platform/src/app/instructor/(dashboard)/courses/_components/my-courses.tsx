@@ -13,7 +13,6 @@ import { ListPageSkeleton, TableRowsSkeleton } from '@/components/skeletons/list
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Progress } from '@/components/ui/progress';
 import { listMyCourses } from '@/lib/api/instructor-courses';
 import { fullTime, timeAgo } from '@/lib/time-ago';
 import { fmtNum } from '@/lib/analytics';
@@ -52,20 +51,9 @@ function Status({ course }: { course: CourseListItem }) {
   return <CourseStatusBadge status={course.status} />;
 }
 
-// Nháp: mức hoàn thiện chiếm chỗ hai cột học viên + đánh giá. Chờ duyệt: chưa có số.
+// Khoá từng bán rồi bị gỡ, gửi duyệt lại vẫn là nháp/chờ duyệt nhưng đã có học viên → vẫn hiện số.
 function Numbers({ course }: { course: CourseListItem }) {
-  if (course.status === 'draft') {
-    const { done, total } = course.progress;
-    return (
-      <div className="flex items-center gap-2.5 md:col-span-2">
-        <Progress value={(done / total) * 100} className="w-24" aria-label="Mức hoàn thiện" />
-        <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-          {done}/{total} bước<span className="sr-only"> soạn khoá</span>
-        </span>
-      </div>
-    );
-  }
-  if (course.status === 'in_review') {
+  if ((course.status === 'draft' || course.status === 'in_review') && course.enrollmentCount === 0) {
     return (
       <>
         <span className="text-muted-foreground">

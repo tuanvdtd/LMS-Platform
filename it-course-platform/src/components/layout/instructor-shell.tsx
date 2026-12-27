@@ -135,7 +135,13 @@ function TopBar({ onSignOut }: { onSignOut: () => void }) {
       <div className="flex min-w-0 flex-1 items-center justify-end gap-1 pr-2 sm:pr-4">
         <RoleSwitch className="hidden lg:flex" />
         <span className="mx-2 hidden h-5 w-px bg-ink-border lg:block" aria-hidden />
-        <NotificationPanel isInstructor sideOffset={8} triggerClassName="inline-flex hover:bg-ink-hover aria-expanded:bg-ink-hover [&_svg]:text-ink-foreground" />
+        <NotificationPanel
+          isInstructor
+          defaultTab="instructor"
+          sideOffset={8}
+          showCount
+          triggerClassName="inline-flex hover:bg-ink-hover aria-expanded:bg-ink-hover [&_svg]:text-ink-foreground [&>span]:ring-ink"
+        />
         <AccountMenu onSignOut={onSignOut} />
       </div>
     </header>

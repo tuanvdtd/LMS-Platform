@@ -54,17 +54,18 @@ function getPeekListHeight(list: HTMLElement, max: number) {
 interface NotificationPanelProps {
   // Chỉ giảng viên mới có tab Giảng viên; học viên thường thấy một danh sách, không tab.
   isInstructor?: boolean;
+  defaultTab?: Audience;
   triggerClassName?: string;
   showCount?: boolean; // số chưa đọc ở góc chuông thay cho chấm nhỏ
   sideOffset?: number;
 }
 
-export function NotificationPanel({ isInstructor = false, triggerClassName, showCount = false, sideOffset = 20 }: NotificationPanelProps) {
+export function NotificationPanel({ isInstructor = false, defaultTab = 'student', triggerClassName, showCount = false, sideOffset = 20 }: NotificationPanelProps) {
   const router = useRouter();
   const items = useNotificationStore((s) => s.items);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<Audience>('student');
+  const [tab, setTab] = useState<Audience>(defaultTab);
   const [listHeight, setListHeight] = useState<number>();
 
   const audienceOf = (n: AppNotification) => metaOf(n.type).audience;
@@ -91,7 +92,7 @@ export function NotificationPanel({ isInstructor = false, triggerClassName, show
       onOpenChange={(next) => {
         setOpen(next);
         if (next) {
-          setTab('student');
+          setTab(defaultTab);
           setListHeight(undefined);
         }
       }}
