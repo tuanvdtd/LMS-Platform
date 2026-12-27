@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { approveApplication, getApplicationDetail, listApplications, rejectApplication } from '@/lib/api/instructor-application';
 import { getVietQrBanks } from '@/lib/api/revenue';
+import { initials } from '@/lib/initials';
 import { cn } from '@/lib/utils';
 import { type AdminApplicationDetail, BIO_MIN_WORDS, IDENTITY_LABEL, wordCount } from '@/types/instructor-application';
 import { NextPending, QueueMessage } from '../../../_components/queue';
@@ -165,12 +166,12 @@ export function ApplicationDetail() {
           >
             <Avatar className="size-24">
               <AvatarImage src={user.image} alt="" />
-              <AvatarFallback className="text-xl">{user.name.slice(0, 2)}</AvatarFallback>
+              <AvatarFallback className="text-xl">{initials(user.name)}</AvatarFallback>
             </Avatar>
           </a>
         ) : (
           <Avatar className="size-24 shrink-0">
-            <AvatarFallback className="text-xl">{user.name.slice(0, 2)}</AvatarFallback>
+            <AvatarFallback className="text-xl">{initials(user.name)}</AvatarFallback>
           </Avatar>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">

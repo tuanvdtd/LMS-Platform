@@ -23,6 +23,7 @@ import { listReports } from '@/lib/api/reports';
 import { listApprovals } from '@/lib/api/course-approvals';
 import { listApplications } from '@/lib/api/instructor-application';
 import { listRefundRequests } from '@/lib/api/refunds';
+import { initials } from '@/lib/initials';
 import { cn } from '@/lib/utils';
 
 type CountKey = 'courses' | 'applications' | 'reports' | 'refunds' | 'payouts';
@@ -152,7 +153,7 @@ export function AdminShell({ user, admin, children }: { user: ShellUser; admin: 
           <DropdownMenuTrigger render={<Button variant="ghost" className="h-10 gap-2 px-1.5 sm:px-2" aria-label="Menu tài khoản" />}>
             <Avatar className="size-7">
               {user.image && <AvatarImage src={user.image} alt="" />}
-              <AvatarFallback className="text-xs">{user.name.slice(0, 2)}</AvatarFallback>
+              <AvatarFallback className="text-xs">{initials(user.name)}</AvatarFallback>
             </Avatar>
             <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">{user.name}</span>
             <ChevronDown className="hidden text-muted-foreground sm:block" aria-hidden />

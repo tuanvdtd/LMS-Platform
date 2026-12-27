@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listApplications } from '@/lib/api/instructor-application';
+import { initials } from '@/lib/initials';
 import { cn } from '@/lib/utils';
 import type { AdminApplicationRow } from '@/types/instructor-application';
 import { HEAD, PageHeader, QueueFooter, QueueMessage, QueueTabs, ROW, useQueue } from '../../_components/queue';
@@ -71,7 +72,7 @@ function Row({ row, now }: { row: AdminApplicationRow; now: number }) {
       <div className="flex min-w-0 items-center gap-3">
         <Avatar className="size-10 shrink-0">
           {row.user.image && <AvatarImage src={row.user.image} alt="" />}
-          <AvatarFallback>{row.user.name.slice(0, 2)}</AvatarFallback>
+          <AvatarFallback>{initials(row.user.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">{row.user.name}</p>
