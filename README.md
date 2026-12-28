@@ -6,7 +6,7 @@ Aolumi là nền tảng khoá học IT trực tuyến. Người dùng tự đăn
 
 - Web: <https://learn.aolumi.tech>
 - API: <https://api.aolumi.tech/api>
-- Tài liệu API (Swagger): `http://localhost:4000/api/docs` khi chạy local, xem [Tài liệu API](#tài-liệu-api)
+- Tài liệu API (Swagger): <https://api.aolumi.tech/api/docs>, cần tên đăng nhập và mật khẩu, xem [Tài liệu API](#tài-liệu-api)
 
 ## Mục lục
 
@@ -199,6 +199,8 @@ Các nhóm dưới đây để trống được:
 
 Back-end tự sinh tài liệu OpenAPI từ controller và schema Zod. Thêm endpoint mới thì tài liệu cập nhật theo, không cần viết decorator riêng cho body và query.
 
+Địa chỉ gốc là `https://api.aolumi.tech` trên production và `http://localhost:4000` khi chạy local.
+
 | Đường dẫn | Nội dung |
 |---|---|
 | `/api/docs` | Giao diện Swagger UI |
@@ -207,6 +209,7 @@ Back-end tự sinh tài liệu OpenAPI từ controller và schema Zod. Thêm end
 
 - Đặt cả `DOCS_USER` và `DOCS_PASSWORD` thì ba đường dẫn trên yêu cầu Basic Auth. Trên production, thiếu một trong hai biến thì API không mở trang tài liệu.
 - API xác thực bằng cookie phiên của Better Auth.
+- Nút "Try it out" gọi thẳng vào API đang mở. Trên production, thao tác này thay đổi dữ liệu thật.
 - Các endpoint `/api/auth/*` do Better Auth xử lý nên không có trong Swagger. Tra ở [tài liệu Better Auth](https://www.better-auth.com/docs).
 
 ## Dữ liệu mẫu
