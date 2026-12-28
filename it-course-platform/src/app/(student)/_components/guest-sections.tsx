@@ -1,265 +1,222 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Check,
-  CircleCheck,
-  CircleHelp,
-  ClipboardCheck,
-  Clock,
-  CodeXml,
-  Hourglass,
-  PencilLine,
-  ShieldCheck,
-  Sparkles,
-  UserPlus,
-  type LucideIcon,
-} from 'lucide-react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Plus } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { SkillMasteryBar } from '@/components/shared/product-ui';
 import { cn } from '@/lib/utils';
-import { GuestScene } from './guest-lumi';
-import { Reveal, RevealItem, RevealList, VerdictDemo } from './guest-motion';
+import { Arrive } from './arrive';
+import { Words, order } from './arrive-words';
+import { MegaphoneLumi } from './megaphone-lumi';
+import { SoftmaxDemo } from './softmax-demo';
 
-const inner = 'mx-auto w-full max-w-screen-xl px-4 py-16 lg:py-24';
-const h2 = 'text-3xl font-extrabold tracking-tight text-foreground md:text-4xl';
-const lead = 'mt-3 max-w-2xl text-lg/relaxed text-pretty text-secondary-foreground';
+const h2 = 'guest-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.1] tracking-[-0.03em]';
+const lead = 'text-lg/relaxed text-pretty text-secondary-foreground';
+const darkButton = cn(
+  buttonVariants({ size: 'lg' }),
+  'h-12 bg-foreground px-6 text-base font-bold text-background shadow-none hover:bg-foreground/85 hover:shadow-none',
+);
 
-const PAINS: [string, string][] = [
-  ['Xem hết video nhưng không chắc mình làm được', 'Bài code được chấm tự động, kết quả từng test có sau vài giây.'],
-  ['Không biết mình yếu ở topic nào', 'Bài đánh giá 12 câu xác định mức thành thạo của bạn ở từng topic.'],
-  ['Không biết nên học gì tiếp', 'Gợi ý khoá kèm lý do, dựa trên chính kết quả của bạn.'],
+const SKILLS = [
+  { name: 'HTML', pct: 82, tone: 'bg-poster-deep', note: 'Vững, không cần học lại' },
+  { name: 'JavaScript', pct: 64, tone: 'bg-poster-blue', note: 'Trung bình, đủ để học React' },
 ];
 
-export function PainSection() {
+function Percent({ value, className }: { value: number; className?: string }) {
   return (
-    <section aria-labelledby="guest-pain" className="bg-background">
-      <div className={cn(inner, 'grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16')}>
-        <Reveal className="order-2 lg:order-1">
-          <GuestScene artboard="Study" label="Minh hoạ: Lumi chấm từng topic trên bảng trắng, mỗi dấu hỏi thành một thanh kỹ năng" />
-        </Reveal>
-        <div className="order-1 lg:order-2">
-          <Reveal>
-            <h2 id="guest-pain" className={h2}>Tự học lập trình, khó nhất là biết mình đang ở đâu</h2>
-            <p className={lead}>Ba câu hỏi người tự học hay gặp, và cách Aolumi trả lời bằng số liệu của chính bạn.</p>
-          </Reveal>
-          <RevealList className="mt-8 divide-y border-y">
-            {PAINS.map(([pain, fix]) => (
-              <RevealItem key={pain} className="py-5">
-                <p className="flex items-center gap-2.5 text-sm text-muted-foreground">
-                  <CircleHelp className="size-4 shrink-0" aria-hidden />
-                  {pain}
-                </p>
-                <p className="mt-2 flex items-start gap-2.5 font-semibold text-foreground">
-                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  {fix}
-                </p>
-              </RevealItem>
-            ))}
-          </RevealList>
-        </div>
-      </div>
-    </section>
+    <span className={cn('text-[clamp(2rem,4.4vw,4rem)] font-extrabold tracking-[-0.03em] tabular-nums', className)}>
+      <span className="sr-only">{value}%</span>
+      <span aria-hidden className="arrive-count" style={{ '--count': value } as CSSProperties} />
+    </span>
   );
 }
 
-function AssessmentFragment() {
-  const options = ['Sau mỗi lần render', 'Một lần, sau lần render đầu tiên', 'Trước lần render đầu tiên', 'Khi component bị gỡ khỏi trang'];
+export function SkillGapSection({ course }: { course: { title: string; slug: string } | null }) {
   return (
-    <figure aria-label="Ví dụ màn hình bài đánh giá kỹ năng" className="rounded-xl border bg-card p-5 shadow-lg">
-      <div aria-hidden>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold">Bài đánh giá · React JS</p>
-          <span className="flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 font-mono text-xs font-semibold text-secondary-foreground">
-            <Clock className="size-3.5" />
-            08:42
-          </span>
-        </div>
-        <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="font-mono">Câu 7/12</span>
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
-            <div className="h-full w-[58%] rounded-full bg-primary" />
+    <section aria-labelledby="guest-skills" className="pt-[clamp(4rem,8vw,7.5rem)]">
+      <Arrive className="guest-gutter flex flex-wrap items-end justify-between gap-x-16 gap-y-4">
+        <h2 id="guest-skills" className={cn(h2, 'max-w-[15em] flex-[1_1_30rem] max-sm:basis-full')}>
+          <Words>Khoá học được gợi ý đúng vào chỗ bạn còn thiếu</Words>
+        </h2>
+        <p className={cn(lead, 'arrive-soft flex-[0_1_26.25rem]')} style={order(0, 350)}>
+          Mỗi bài đánh giá cho một topic một con số. Aolumi đọc các con số đó để chọn khoá tiếp theo và nói rõ lý do.
+        </p>
+      </Arrive>
+      <Arrive as="ul" className="mt-11 grid gap-0.5 overflow-x-clip">
+        {SKILLS.map((s, i) => (
+          <li key={s.name} className="flex min-[1000px]:h-31 min-[1000px]:items-stretch max-[999px]:flex-col">
+            <div className={cn('arrive-bar guest-bar h-21 text-white min-[1000px]:h-full', s.tone)} style={{ ...order(i), width: `${s.pct}%` }}>
+              <span className="text-[clamp(1.1875rem,2vw,1.75rem)] font-bold">{s.name}</span>
+              <Percent value={s.pct} />
+            </div>
+            <p className="arrive-side flex flex-1 items-center px-5 font-semibold max-[999px]:pt-3 max-[999px]:pb-5" style={order(i, 700)}>
+              {s.note}
+            </p>
+          </li>
+        ))}
+        <li className="flex bg-poster-peach text-poster-ink min-[1000px]:h-49 max-[999px]:flex-col">
+          <div style={order(2)} className="arrive-bar guest-bar h-21 w-[35%] gap-1 bg-poster-orange pr-[clamp(0.375rem,1.4vw,1.25rem)] min-[1000px]:h-full">
+            <span className="text-[clamp(1.125rem,2vw,1.75rem)] font-bold">React</span>
+            <Percent value={35} className="text-[clamp(1.5rem,4.4vw,4rem)]" />
           </div>
-        </div>
-        <p className="mt-4 font-semibold">useEffect với mảng phụ thuộc rỗng chạy khi nào?</p>
-        <div className="mt-3 grid gap-2">
-          {options.map((o, i) => (
-            <div
-              key={o}
-              className={cn(
-                'flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm',
-                i === 1 ? 'border-primary bg-primary-soft font-medium text-foreground' : 'text-secondary-foreground',
-              )}
+          <div className="flex flex-1 flex-wrap content-center items-center justify-between gap-x-8 gap-y-3.5 px-5 max-[999px]:pt-3 max-[999px]:pb-5 min-[1000px]:pr-(--guest-gutter) min-[1000px]:pl-8">
+            <p style={order(2, 700)} className="arrive-side flex-[1_1_20rem] text-[1.0625rem]/normal max-sm:basis-full">
+              Học tiếp, vì bạn đạt 35% ở React
+              {course && <strong className="block text-[clamp(1.25rem,1.9vw,1.6875rem)] leading-[1.3] tracking-[-0.01em]">{course.title}</strong>}
+            </p>
+            <Link
+              href={course ? `/course/${course.slug}` : '/courses'}
+              style={order(2, 1000)}
+              className={cn(buttonVariants({ size: 'lg' }), 'arrive-pop h-12 bg-poster-ink text-base font-bold text-white shadow-none hover:bg-poster-deep hover:shadow-none')}
             >
-              <span className={cn('grid size-4 shrink-0 place-items-center rounded-full border-2', i === 1 ? 'border-primary' : 'border-muted-foreground/40')}>
-                {i === 1 && <span className="size-1.5 rounded-full bg-primary" />}
-              </span>
-              {o}
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-muted-foreground">Độ khó tăng dần khi bạn trả lời đúng.</p>
-      </div>
-    </figure>
-  );
-}
-
-function RecommendFragment() {
-  return (
-    <figure aria-label="Ví dụ hồ sơ kỹ năng và một gợi ý khoá học kèm lý do" className="rounded-xl border bg-card p-5 shadow-lg">
-      <div aria-hidden>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold">Hồ sơ kỹ năng của bạn</p>
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">Ví dụ</span>
-        </div>
-        <div className="mt-4 grid gap-3">
-          <SkillMasteryBar name="HTML & CSS" pct={82} />
-          <SkillMasteryBar name="JavaScript" pct={64} />
-          <SkillMasteryBar name="React JS" pct={35} />
-        </div>
-        <div className="mt-5 rounded-lg bg-muted p-4">
-          <p className="flex items-start gap-2 text-sm font-semibold">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
-            Gợi ý vì bạn đạt 35% ở topic React JS
-          </p>
-          <div className="mt-3 flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
-              <CodeXml className="size-4.5" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">React Hooks từ cơ bản đến thực chiến</p>
-              <p className="text-xs text-muted-foreground">Trần Minh Anh · 14 bài · dạy đúng topic React JS</p>
-            </div>
+              {course ? 'Xem khoá này' : 'Xem khoá học'}
+            </Link>
           </div>
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-const FEATURES: { id: string; title: string; body: string; facts: string[]; visual: React.ReactNode }[] = [
-  {
-    id: 'grading',
-    title: 'Nộp bài code, biết đúng sai từng test',
-    body: 'Bài nộp được kiểm tra bằng bộ test của giảng viên trong môi trường cô lập. Kết quả có sau vài giây, điểm tính theo số test đạt.',
-    facts: ['Accepted, Wrong Answer, Time Limit, Runtime Error, Compile Error', 'Bài trắc nghiệm được chấm ngay sau khi nộp', 'Xem lại từng lần nộp và kết quả'],
-    visual: <VerdictDemo />,
-  },
-  {
-    id: 'assessment',
-    title: '15 phút để biết mình đang ở đâu',
-    body: 'Bài đánh giá kỹ năng gồm 12 câu hỏi, độ khó điều chỉnh theo câu trả lời của bạn. Điểm được tính theo Elo, hệ thống xếp hạng dùng trong cờ vua: trả lời đúng câu khó được cộng nhiều điểm hơn. Kết quả là mức thành thạo của bạn ở từng topic.',
-    facts: ['Câu hỏi do Aolumi soạn theo từng topic', 'Kết quả vào hồ sơ kỹ năng của bạn', 'Không tính điểm quiz và bài code trong khoá, để mọi người được đánh giá như nhau'],
-    visual: <AssessmentFragment />,
-  },
-  {
-    id: 'recommend',
-    title: 'Biết nên học gì tiếp, kèm lý do bằng con số',
-    body: 'Aolumi gợi ý khoá học cho những topic bạn cần cải thiện trong hồ sơ kỹ năng. Mỗi gợi ý đều kèm lý do cụ thể.',
-    facts: ['Có xét topic cần học trước topic bạn đang yếu', 'Mục tiêu và nghề bạn chọn lúc đăng ký cũng được tính', 'Lý do là con số của chính bạn, ví dụ mức thành thạo 35%'],
-    visual: <RecommendFragment />,
-  },
-];
-
-export function ShowcaseSection() {
-  return (
-    <section aria-labelledby="guest-showcase" className="border-y bg-muted">
-      <div className={inner}>
-        <Reveal className="max-w-2xl">
-          <h2 id="guest-showcase" className={h2}>Mỗi bước học đều có con số đi kèm</h2>
-          <p className={lead}>Ba thứ làm Aolumi khác một trang chỉ để xem video.</p>
-        </Reveal>
-        <div className="mt-16 grid gap-20 lg:gap-28">
-          {FEATURES.map((f, i) => (
-            <article key={f.id} aria-labelledby={`feat-${f.id}`} className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <div className={cn(i % 2 === 1 && 'lg:order-2')}>
-                <Reveal>
-                  <h3 id={`feat-${f.id}`} className="text-2xl font-bold tracking-tight">{f.title}</h3>
-                  <p className="mt-3 max-w-lg text-base/relaxed text-secondary-foreground">{f.body}</p>
-                </Reveal>
-                <RevealList className="mt-6 grid gap-3">
-                  {f.facts.map((fact) => (
-                    <RevealItem key={fact} className="flex items-start gap-3 text-sm">
-                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
-                        <Check className="size-3" strokeWidth={3} aria-hidden />
-                      </span>
-                      {fact}
-                    </RevealItem>
-                  ))}
-                </RevealList>
-              </div>
-              <Reveal delay={0.15} className="rounded-2xl bg-secondary p-5 sm:p-8">
-                {f.visual}
-              </Reveal>
-            </article>
-          ))}
-        </div>
-      </div>
+        </li>
+      </Arrive>
+      <p className="guest-gutter mt-3.5 text-[0.9375rem] text-secondary-foreground">Số liệu minh hoạ cho một hồ sơ kỹ năng.</p>
     </section>
   );
 }
 
-const TEACH_POINTS = [
-  'Tạo khoá miễn phí ngay khi trở thành giảng viên',
-  'Tự soạn quiz và bài code chấm tự động cho học viên',
-  'Dashboard cho biết doanh thu, bài học viên hay dừng lại, câu hỏi khó và học viên có nguy cơ bỏ học',
-  'Bán khoá có phí khi hồ sơ chuyên môn được duyệt, danh tính đã xác minh và có tài khoản nhận tiền',
+const PARTS: { title: string; body: string; tone: string; height: string; art: React.ReactNode }[] = [
+  {
+    title: 'Video',
+    body: 'Vừa xem vừa ghi chú ngay trên video.',
+    tone: 'bg-poster-blue text-white',
+    height: 'min-[1000px]:h-90',
+    art: (
+      <svg width="96" height="96" viewBox="0 0 96 96">
+        <circle cx="48" cy="48" r="46" className="fill-white" />
+        <path d="M38 28l32 20-32 20z" className="fill-poster-blue" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Giáo trình',
+    body: 'File PDF mở ngay trên web, lật từng trang như sách giấy.',
+    tone: 'bg-poster-orange text-poster-ink',
+    height: 'min-[1000px]:h-105',
+    art: (
+      <svg width="132" height="96" viewBox="0 0 132 96">
+        <path d="M66 18C52 6 26 4 6 8v76c20-4 46-2 60 10z" className="fill-white" />
+        <path d="M66 18C80 6 106 4 126 8v76c-20-4-46-2-60 10z" className="fill-poster-peach" />
+        <path d="M66 94C62 60 78 26 108 2c4 24-6 60-42 92z" className="fill-poster-ink" />
+        <path d="M18 26c12-1 24 0 36 5M18 42c12-1 24 0 36 5M18 58c12-1 24 0 36 5" className="stroke-poster-orange" strokeWidth="5" fill="none" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Bài kiểm tra',
+    body: 'Chấm ngay sau khi nộp, biết câu nào đúng câu nào sai.',
+    tone: 'bg-poster-deep text-white',
+    height: 'min-[1000px]:h-96',
+    art: (
+      <svg width="150" height="96" viewBox="0 0 150 96">
+        <g fill="none" className="stroke-white" strokeWidth="4">
+          <rect x="2" y="2" width="146" height="24" />
+          <rect x="2" y="70" width="146" height="24" />
+        </g>
+        <rect x="0" y="34" width="150" height="28" className="fill-poster-orange" />
+        <path d="M124 47l6 6 11-12" className="stroke-poster-ink" strokeWidth="5" fill="none" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Bài code',
+    body: 'Chạy bằng bộ test của giảng viên, có kết quả từng test sau vài giây.',
+    tone: 'bg-poster-ink text-white',
+    height: 'min-[1000px]:h-115',
+    art: (
+      <svg width="150" height="96" viewBox="0 0 150 96">
+        {Array.from({ length: 8 }, (_, i) => (
+          <rect key={i} x={(i % 4) * 39} y={i < 4 ? 0 : 52} width="33" height="44" className={i === 6 ? 'fill-poster-orange' : 'fill-white'} />
+        ))}
+      </svg>
+    ),
+  },
+  {
+    title: 'Chứng chỉ',
+    body: 'Cấp khi học xong mọi bài, có mã QR để người khác xác thực.',
+    tone: 'bg-poster-mist text-poster-ink',
+    height: 'min-[1000px]:h-100',
+    art: (
+      <svg width="100" height="100" viewBox="0 0 21 21" shapeRendering="crispEdges">
+        <path
+          className="fill-poster-ink"
+          d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM8 0h2v1H8zM11 1h2v2h-2zM8 3h1v2H8zM10 5h3v1h-3zM8 7h2v2H8zM11 8h3v1h-3zM0 8h2v2H0zM3 9h3v1H3zM5 11h2v2H5zM15 8h2v1h-2zM18 9h3v2h-3zM8 11h3v2H8zM12 10h2v3h-2zM15 11h2v2h-2zM8 14h1v3H8zM10 15h3v1h-3zM11 17h2v2h-2zM8 19h2v2H8zM14 14h2v2h-2zM17 13h1v3h-1zM19 13h2v2h-2zM14 17h3v1h-3zM18 17h3v2h-3zM14 19h2v2h-2zM17 20h3v1h-3z"
+        />
+        <path className="fill-poster-mist" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z" />
+        <path className="fill-poster-ink" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z" />
+      </svg>
+    ),
+  },
 ];
 
-const FLOW: [string, string, LucideIcon, string][] = [
-  ['Nháp', 'Soạn chương, bài giảng, quiz', PencilLine, 'bg-secondary text-secondary-foreground'],
-  ['Chờ duyệt', 'Chuyên gia theo chủ đề xem xét', Hourglass, 'bg-warning-soft text-warning'],
-  ['Đã duyệt', 'Lên danh sách khoá học', CircleCheck, 'bg-success-soft text-success'],
-];
+export function PartsSection() {
+  return (
+    <section aria-labelledby="guest-parts" className="overflow-clip pt-[clamp(4rem,8vw,7.5rem)]">
+      <Arrive className="guest-gutter flex flex-wrap items-end justify-between gap-x-16 gap-y-3.5 pb-[clamp(1.75rem,3vw,2.75rem)]">
+        <h2 id="guest-parts" className={cn(h2, 'flex-[1_1_32.5rem] text-[clamp(2rem,4.6vw,4.5rem)] leading-[1.08] tracking-[-0.035em] max-sm:basis-full')}>
+          <Words>Mở ra không chỉ có video</Words>
+        </h2>
+        <p className={cn(lead, 'arrive-soft flex-[0_1_25rem]')} style={order(0, 350)}>
+          Tuỳ khoá, bạn sẽ gặp những phần dưới đây. Mọi khoá đều được kiểm duyệt trước khi đến với học viên.
+        </p>
+      </Arrive>
+      <Arrive as="ul" className="grid items-end overflow-y-clip min-[1000px]:grid-cols-5">
+        {PARTS.map((p, i) => (
+          <li
+            key={p.title}
+            style={order(i)}
+            className={cn(
+              'arrive-column grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1.5 px-5 py-5.5 min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:items-start min-[1000px]:justify-between min-[1000px]:px-[clamp(1.25rem,1.8vw,1.75rem)] min-[1000px]:pt-6.5 min-[1000px]:pb-7.5',
+              p.tone,
+              p.height,
+            )}
+          >
+            <h3 className="guest-display text-[clamp(1.75rem,2.5vw,2.5rem)] leading-[1.08] tracking-[-0.03em]">{p.title}</h3>
+            <div aria-hidden style={order(i, 550)} className="arrive-pop max-[999px]:col-start-2 max-[999px]:row-span-2 max-[999px]:row-start-1 max-[999px]:[&_svg]:h-auto max-[999px]:[&_svg]:w-21">
+              {p.art}
+            </div>
+            <p className="text-[1.0625rem]/normal text-pretty">{p.body}</p>
+          </li>
+        ))}
+      </Arrive>
+    </section>
+  );
+}
+
+export function CodeSection() {
+  return (
+    <section aria-labelledby="guest-code" className="bg-ink text-ink-foreground">
+      <SoftmaxDemo>
+        <h2 id="guest-code" className={h2}><Words>Bài code sai ở test nào, bạn thấy ngay test đó</Words></h2>
+        <p style={order(0, 350)} className="arrive-soft mt-4.5 max-w-[32em] text-lg/relaxed text-ink-foreground/80">
+          Bài nộp chạy trong môi trường cô lập với bộ test của giảng viên. Đổi dòng 3 rồi nộp thử.
+        </p>
+      </SoftmaxDemo>
+    </section>
+  );
+}
 
 export function TeachSection() {
   return (
-    <section aria-labelledby="guest-teach" className="border-y bg-muted">
-      <div className={cn(inner, 'grid items-center gap-12 lg:grid-cols-2 lg:gap-16')}>
-        <div>
-          <Reveal>
-            <h2 id="guest-teach" className={h2}>Chia sẻ kiến thức IT của bạn</h2>
-            <p className={lead}>Mọi tài khoản đều có thể trở thành giảng viên.</p>
-          </Reveal>
-          <RevealList className="mt-8 grid gap-3 text-secondary-foreground">
-            {TEACH_POINTS.map((t) => (
-              <RevealItem key={t} className="flex gap-3">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-                  <Check className="size-3" strokeWidth={3} aria-hidden />
-                </span>
-                {t}
-              </RevealItem>
-            ))}
-          </RevealList>
-          <Reveal delay={0.2} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/teach" className={buttonVariants({ size: 'lg' })}>
-              Dạy học trên Aolumi <ArrowRight data-icon="inline-end" />
-            </Link>
-            <p className="flex items-center gap-2 text-sm font-medium text-secondary-foreground">
-              <ShieldCheck className="size-4 shrink-0 text-success" aria-hidden />
-              Mọi khoá học đều được kiểm duyệt trước khi đến với học viên
-            </p>
-          </Reveal>
+    <section aria-labelledby="guest-teach" className="guest-gutter flex flex-wrap items-center gap-x-18 gap-y-9 py-[clamp(4rem,8vw,7.5rem)]">
+      <Arrive className="w-full max-w-136 min-w-0 flex-[0_1_34rem]">
+        <div className="arrive-shout">
+          <MegaphoneLumi />
         </div>
-        <div className="relative">
-          <Reveal>
-            <GuestScene artboard="Teach" label="Minh hoạ: Lumi soạn khung chương trình, từng bài được đánh dấu xong và khoá được duyệt" />
-          </Reveal>
-          <RevealList ordered className="relative -mt-10 grid gap-2 px-4 sm:mx-6 sm:-mt-16 sm:grid-cols-3 sm:px-0" >
-            {FLOW.map(([title, desc, Icon, tone]) => (
-              <RevealItem key={title} className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-lg sm:flex-col sm:items-start">
-                <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg', tone)}>
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">{title}</p>
-                  <p className="text-xs text-muted-foreground">{desc}</p>
-                </div>
-              </RevealItem>
-            ))}
-          </RevealList>
-        </div>
-      </div>
+      </Arrive>
+      <Arrive className="min-w-0 flex-[1_1_26.25rem] max-sm:basis-full">
+        <h2 id="guest-teach" className={h2}><Words>Ai cũng có thể mở khoá học trên Aolumi</Words></h2>
+        <p style={order(0, 400)} className={cn(lead, 'arrive-soft mt-4.5 max-w-[38em]')}>
+          Khoá miễn phí tạo được ngay. Khoá có phí cần hồ sơ chuyên môn được duyệt, xác minh danh tính và tài khoản nhận tiền. Mọi khoá đều được
+          kiểm duyệt trước khi đến với học viên.
+        </p>
+        <p style={order(1, 400)} className={cn(lead, 'arrive-soft mt-3.5 max-w-[38em]')}>
+          Bạn tự soạn quiz và bài code chấm tự động, rồi xem được học viên hay dừng ở bài nào, câu nào khó và ai có nguy cơ bỏ học.
+        </p>
+        <Link href="/teach" style={order(2, 400)} className={cn(darkButton, 'arrive-soft mt-6.5')}>Dạy học trên Aolumi</Link>
+      </Arrive>
     </section>
   );
 }
@@ -270,105 +227,57 @@ const FAQ: [string, string][] = [
     'Tạo tài khoản và làm bài đánh giá kỹ năng không mất phí. Mỗi khoá có giá riêng, nhiều khoá miễn phí. Khoá có phí thanh toán bằng thẻ qua giỏ hàng.',
   ],
   [
-    'Bài đánh giá kỹ năng hoạt động thế nào?',
-    'Bạn chọn một topic và trả lời 12 câu trong 15 phút. Câu hỏi đổi độ khó theo câu trả lời của bạn, điểm tính bằng Elo (cách xếp hạng kỳ thủ cờ vua). Kết quả là mức thành thạo topic đó trong hồ sơ kỹ năng.',
+    'Bài đánh giá kỹ năng tính điểm thế nào?',
+    'Bạn trả lời 12 câu trong 15 phút. Điểm tính bằng Elo, cách xếp hạng kỳ thủ cờ vua: đúng câu khó được cộng nhiều hơn.',
   ],
   [
     'Điểm quiz và bài code trong khoá có tính vào hồ sơ kỹ năng không?',
-    'Không. Chúng được chấm để bạn biết từng bài đúng hay sai. Mức thành thạo chỉ đến từ bài đánh giá kỹ năng, để mọi người được đánh giá như nhau.',
+    'Không. Chúng được chấm để bạn biết từng bài đúng hay sai. Mức thành thạo chỉ đến từ bài đánh giá kỹ năng.',
   ],
-  [
-    'Chứng chỉ được cấp khi nào?',
-    'Khi bạn hoàn thành mọi bài trong khoá. Chứng chỉ là file PDF có mã QR, quét mã để mở trang xác thực.',
-  ],
-  [
-    'Ai có thể dạy trên Aolumi?',
-    'Mọi tài khoản đều có thể dạy. Chọn "Trở thành giảng viên" ở trang Dạy học để tạo khoá miễn phí. Để bán khoá có phí, bạn cần hồ sơ chuyên môn được duyệt, xác minh danh tính bằng giấy tờ tuỳ thân và cung cấp tài khoản ngân hàng nhận doanh thu.',
-  ],
+  ['Chứng chỉ được cấp khi nào?', 'Khi bạn hoàn thành mọi bài trong khoá. Chứng chỉ là file PDF có mã QR, quét mã để mở trang xác thực.'],
   [
     'Khoá học được kiểm duyệt ra sao?',
-    'Mọi khoá học đều được kiểm duyệt trước khi đến với học viên, kể cả khoá miễn phí. Nếu chưa đạt, giảng viên nhận lại khoá kèm lý do cụ thể để chỉnh sửa và gửi duyệt lại.',
+    'Mọi khoá đều được kiểm duyệt trước khi đến với học viên. Nếu chưa đạt, giảng viên nhận lại khoá kèm lý do cụ thể để chỉnh sửa.',
   ],
 ];
 
 export function FaqSection() {
   return (
-    <section aria-labelledby="guest-faq" className="bg-background">
-      <div className={cn(inner, 'grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-16')}>
-        <div>
-          <Reveal>
-            <h2 id="guest-faq" className={h2}>Câu hỏi thường gặp</h2>
-            <p className={lead}>Những điều người học và giảng viên hay hỏi trước khi bắt đầu.</p>
-          </Reveal>
-          <Reveal delay={0.15} className="mt-8 hidden max-w-md lg:block">
-            <GuestScene artboard="Ask" label="Minh hoạ: Lumi soi câu hỏi bằng kính lúp và tìm ra câu trả lời" />
-          </Reveal>
-        </div>
-        <Reveal delay={0.1}>
-          <Accordion className="rounded-2xl border bg-card px-6 shadow-xs">
-            {FAQ.map(([q, a]) => (
-              <AccordionItem key={q} value={q}>
-                <AccordionTrigger className="py-5 text-base font-semibold hover:no-underline">{q}</AccordionTrigger>
-                <AccordionContent className="pb-5 text-base/relaxed text-secondary-foreground">{a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </Reveal>
-      </div>
+    <section aria-labelledby="guest-faq" className="guest-gutter flex flex-wrap gap-x-18 gap-y-6 pb-[clamp(4rem,8vw,7.5rem)]">
+      <Arrive className="flex-[0_1_23.75rem]">
+        <h2 id="guest-faq" className={h2}><Words>Câu hỏi thường gặp</Words></h2>
+      </Arrive>
+      <Arrive className="min-w-0 flex-[1_1_30rem] border-t-2 border-foreground max-sm:basis-full">
+        {FAQ.map(([q, a], i) => (
+          <details key={q} style={order(i)} className="arrive-soft group border-b">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-4.5 text-lg/snug font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+              {q}
+              <Plus className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" strokeWidth={2.6} aria-hidden />
+            </summary>
+            <p className="pr-12 pb-5.5 text-[1.0625rem]/relaxed text-secondary-foreground">{a}</p>
+          </details>
+        ))}
+      </Arrive>
     </section>
   );
 }
 
-const START_STEPS: [string, string, string, LucideIcon][] = [
-  ['Tạo tài khoản', 'Xác minh email và chọn mục tiêu học (3 câu).', '3 phút', UserPlus],
-  ['Làm bài đánh giá kỹ năng', '12 câu, chấm mức thành thạo theo từng topic.', '15 phút', ClipboardCheck],
-  ['Nhận gợi ý khoá học', 'Kèm lý do, dựa trên topic bạn còn yếu.', 'Ngay sau bài', Sparkles],
-];
-
 export function SignupSection() {
   return (
-    <section aria-labelledby="guest-signup" className="bg-background">
-      <div className="mx-auto w-full max-w-screen-xl px-4 py-16 lg:py-24">
-        <Reveal className="grid items-center gap-10 overflow-hidden rounded-2xl bg-primary-soft px-6 py-10 sm:px-12 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-14">
-          <div className="flex flex-col items-start gap-5">
-            <h2 id="guest-signup" className="text-3xl font-extrabold tracking-tight text-balance text-foreground md:text-4xl">
-              Bắt đầu học theo năng lực của bạn
-            </h2>
-            <p className="max-w-lg text-lg/relaxed text-pretty text-secondary-foreground">
-              Khoảng 20 phút từ lúc đăng ký đến khi bạn có hồ sơ kỹ năng và gợi ý khoá học đầu tiên.
-            </p>
-            <RevealList ordered className="flex w-full max-w-lg flex-col">
-              {START_STEPS.map(([title, desc, time, Icon], i) => (
-                <RevealItem key={title} className="relative flex gap-4 pb-5 last:pb-0">
-                  {i < START_STEPS.length - 1 && <span className="absolute top-10 bottom-1 left-5 w-px bg-primary/20" aria-hidden />}
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary">
-                    <Icon className="size-4.5" aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1 pt-1">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="font-semibold">{title}</p>
-                      <span className="shrink-0 text-xs text-secondary-foreground">{time}</span>
-                    </div>
-                    <p className="mt-0.5 text-sm text-secondary-foreground">{desc}</p>
-                  </div>
-                </RevealItem>
-              ))}
-            </RevealList>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link href="/register" className={buttonVariants({ size: 'lg' })}>
-                Bắt đầu miễn phí
-              </Link>
-              <Link href="/courses" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-                Khám phá khoá học <ArrowRight data-icon="inline-end" />
-              </Link>
-            </div>
-          </div>
-          <GuestScene
-            artboard="Start"
-            label="Minh hoạ: Lumi lần lượt tạo tài khoản, làm bài đánh giá và nhận gợi ý khoá học trên ứng dụng Aolumi"
-          />
-        </Reveal>
+    <Arrive
+      as="section"
+      aria-labelledby="guest-signup"
+      className="on-blue guest-gutter flex flex-wrap items-end justify-between gap-x-16 gap-y-7 bg-background py-[clamp(3rem,6vw,5.5rem)] text-foreground"
+    >
+      <h2 id="guest-signup" className="guest-display flex-[1_1_32.5rem] text-[clamp(2.25rem,5.6vw,5.25rem)] leading-[1.05] tracking-[-0.04em] max-sm:basis-full">
+        <Words>{'20 phút nữa bạn có hồ\u00a0sơ kỹ năng đầu tiên'}</Words>
+      </h2>
+      <div style={order(0, 500)} className="arrive-soft flex-[0_1_22.5rem]">
+        <p className="mb-4.5 text-lg/relaxed text-pretty">3 phút đăng ký, 15 phút làm bài đánh giá, rồi nhận gợi ý khoá học. Không mất phí.</p>
+        <Link href="/register" className={cn(buttonVariants({ size: 'lg' }), 'h-14 px-7 text-lg font-bold shadow-none hover:shadow-none')}>
+          Đăng ký miễn phí
+        </Link>
       </div>
-    </section>
+    </Arrive>
   );
 }

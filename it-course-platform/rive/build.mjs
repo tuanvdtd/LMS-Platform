@@ -1,5 +1,4 @@
-// Sinh public/rive/guest-home.riv (artboard Lumi, Study, Teach, Ask) từ lumi-spec.mjs + scenes.mjs
-// và public/rive/celebrate.riv (artboard Graduate + Confetti, chúc mừng hoàn thành khoá) từ graduate.mjs
+// Sinh public/rive/celebrate.riv (artboard Graduate + Confetti, chúc mừng hoàn thành khoá) từ graduate.mjs
 // và public/rive/lumi.riv (artboard Coder, Examiner từ moments.mjs; Lost, Guard, Fixer từ errors.mjs)
 // và public/rive/auth.riv (artboard Library, trang đăng nhập/đăng ký) từ library.mjs
 // và public/rive/checkout.riv (artboard Stamp, thanh toán thành công) từ stamp.mjs
@@ -11,8 +10,6 @@
 // Chạy: node rive/build.mjs   (RIVE_MCP=<đường dẫn dist/index.js> nếu cài chỗ khác)
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { lumiArtboard } from './lumi-spec.mjs';
-import { sceneArtboards } from './scenes.mjs';
 import { graduateArtboard, confettiArtboard } from './graduate.mjs';
 import { coderArtboard, examinerArtboard } from './moments.mjs';
 import { lostArtboard, guardArtboard, fixerArtboard } from './errors.mjs';
@@ -29,7 +26,6 @@ const { Client } = await import(pathToFileURL(path.join(sdk, 'index.js')).href);
 const { StdioClientTransport } = await import(pathToFileURL(path.join(sdk, 'stdio.js')).href);
 
 const outputs = {
-  'guest-home.riv': [lumiArtboard, ...sceneArtboards],
   'celebrate.riv': [graduateArtboard, confettiArtboard],
   'lumi.riv': [coderArtboard, examinerArtboard, lostArtboard, guardArtboard, fixerArtboard],
   'auth.riv': [libraryArtboard],

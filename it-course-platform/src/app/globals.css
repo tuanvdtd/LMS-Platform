@@ -94,12 +94,16 @@
   --color-ink-muted: var(--ink-muted);
   --color-ink-hover: var(--ink-hover);
   --color-ink-border: var(--ink-border);
-  /* Màu cú pháp + "đạt" trên khối code nền ink (ink tối ở cả hai theme nên các giá trị này cố định) */
-  --color-ink-keyword: var(--ink-keyword);
-  --color-ink-title: var(--ink-title);
+  /* Màu nhấn và màu "đạt" trên nền ink (ink tối ở cả hai theme nên các giá trị này cố định) */
   --color-ink-builtin: var(--ink-builtin);
   --color-ink-success: var(--ink-success);
   --color-illus-stage: var(--illus-stage);
+  --color-poster-blue: var(--poster-blue);
+  --color-poster-deep: var(--poster-deep);
+  --color-poster-orange: var(--poster-orange);
+  --color-poster-peach: var(--poster-peach);
+  --color-poster-mist: var(--poster-mist);
+  --color-poster-ink: var(--poster-ink);
   /* Nền hover của mục bấm được trên bề mặt card (header khung học). Theme tối: secondary/muted trùng card nên cần tông riêng. */
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -186,13 +190,18 @@
   --ink-muted: #94a3b8;
   --ink-hover: #1e293b;
   --ink-border: #334155;
-  --ink-keyword: #ff7b72;
-  --ink-title: #d2a8ff;
   --ink-builtin: #79c0ff;
   --ink-success: #4ade80;
-  /* Nền sân khấu của cảnh Rive trang chủ khách (public/rive/guest-home.riv), giống nhau ở 2 theme;
+  /* Nền sân khấu của cảnh Rive tối (đầu trang Dạy học), giống nhau ở 2 theme;
      dùng làm nền chờ trong lúc file .riv tải để không chớp màu */
   --illus-stage: #0f1d4f;
+  /* Mảng màu lớn của trang chủ khách, giống nhau ở 2 theme. Chữ trên blue/deep/ink là trắng, trên orange/peach/mist là poster-ink. */
+  --poster-blue: #2563eb;
+  --poster-deep: #1e3a8a;
+  --poster-orange: #ff6b2c;
+  --poster-peach: #ffe9de;
+  --poster-mist: #cfdcff;
+  --poster-ink: #0b1437;
 
   /* Semantic colors */
   --skill-weak: #ef4444;
@@ -307,6 +316,125 @@
 .dark [data-cover='paper'] { --cover-bg: #1e293b; --cover-fg: #f1f5f9; --cover-soft: #cbd5e1; --cover-mark: #334155; }
 [data-cover] ::selection { background: var(--cover-fg); color: var(--cover-bg); }
 
+
+/* Vùng nền xanh: nút đặc thành trắng, chữ và viền thành trắng. Header cũng đảo màu khi còn nằm trên màn đầu ([data-hero]);
+   đang gõ tìm kiếm thì trở lại màu thường vì khung gợi ý nằm trong header. */
+.on-blue,
+html:has([data-hero]:not([data-past])) [data-site-header]:not(:has(input:focus)) {
+  --background: var(--poster-blue);
+  --card: var(--poster-blue);
+  --foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-hover: #dbe6ff;
+  --primary-foreground: #1d4ed8;
+  --secondary: #1d4ed8;
+  --secondary-foreground: #ffffff;
+  --muted: #1d4ed8;
+  --muted-foreground: #dbe6ff;
+  --border: #5b8cf5;
+  --color-border: var(--border);
+  --ring: #ffffff;
+  color: var(--foreground);
+}
+html:has([data-hero]:not([data-past])) [data-site-header]:not(:has(input:focus)) {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+/* Trang chủ khách: nội dung tràn hết bề ngang, logo ở header thẳng lề với tiêu đề. */
+:root {
+  --guest-gutter: clamp(1.25rem, 4.4vw, 4rem);
+}
+html:has([data-hero]) [data-site-header] > div {
+  max-width: none;
+  padding-inline: var(--guest-gutter);
+}
+@utility guest-gutter {
+  padding-inline: var(--guest-gutter);
+}
+@utility guest-display {
+  font-family: var(--font-display), var(--font-body);
+  font-weight: 900;
+}
+@utility guest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: var(--guest-gutter) 1.25rem;
+}
+
+/* Chuyển động khi cuộn tới (<Arrive>): khối cha mang data-arrive, "wait" giữ khung đầu, "in" cho chạy một lần.
+   --i là thứ tự trong khối. Không có data-arrive thì phần tử đứng yên ở trạng thái cuối. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-arrive] [class*='arrive-'] {
+    animation: var(--arrive) var(--arrive-for) var(--arrive-ease, cubic-bezier(0.16, 1, 0.3, 1))
+      calc(var(--i, 0) * var(--arrive-step) + var(--arrive-after, 0ms)) both;
+  }
+  [data-arrive='wait'] [class*='arrive-'] {
+    animation-play-state: paused;
+  }
+}
+.arrive-word { --arrive: arrive-word; --arrive-for: 900ms; --arrive-step: 60ms; }
+.arrive-soft { --arrive: arrive-soft; --arrive-for: 800ms; --arrive-step: 80ms; }
+.arrive-bar { --arrive: arrive-bar; --arrive-for: 1300ms; --arrive-step: 160ms; }
+.arrive-count { --arrive: arrive-count; --arrive-for: 1300ms; --arrive-step: 160ms; }
+.arrive-side { --arrive: arrive-side; --arrive-for: 700ms; --arrive-step: 160ms; }
+.arrive-column { --arrive: arrive-column; --arrive-for: 1100ms; --arrive-step: 120ms; }
+.arrive-pop { --arrive: arrive-pop; --arrive-for: 700ms; --arrive-step: 120ms; --arrive-ease: cubic-bezier(0.34, 1.4, 0.64, 1); }
+.arrive-type { --arrive: arrive-type; --arrive-for: 320ms; --arrive-step: 300ms; --arrive-ease: steps(18); }
+.arrive-run { --arrive: arrive-run; --arrive-for: 1000ms; --arrive-step: 90ms; }
+.arrive-shout { --arrive: arrive-shout; --arrive-for: 1500ms; --arrive-step: 0ms; --arrive-ease: ease-out; transform-origin: 55% 90%; }
+
+/* Chữ trồi lên từ sau một mép ngang; lề âm của clip-path chừa chỗ cho dấu tiếng Việt. */
+@keyframes arrive-word {
+  from { translate: 0 135%; clip-path: inset(-30% -10% 130% -10%); }
+  to { translate: 0 0; clip-path: inset(-30% -10% -30% -10%); }
+}
+@keyframes arrive-soft {
+  from { opacity: 0; translate: 0 1.75rem; }
+}
+@keyframes arrive-bar {
+  from { translate: -100% 0; }
+}
+@keyframes arrive-side {
+  from { opacity: 0; translate: -2.5rem 0; }
+}
+@keyframes arrive-column {
+  from { translate: 0 100%; }
+}
+@keyframes arrive-pop {
+  from { opacity: 0; scale: 0.3; rotate: -14deg; }
+}
+@keyframes arrive-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes arrive-run {
+  from { opacity: 0; translate: 14rem 0; }
+}
+@keyframes arrive-shout {
+  from { opacity: 0; translate: -35% 0; rotate: -16deg; }
+  45% { opacity: 1; translate: 0 0; rotate: 4deg; }
+  57% { rotate: -5deg; }
+  69% { rotate: 4deg; }
+  81% { rotate: -3deg; }
+  92% { rotate: 1.5deg; }
+}
+
+/* Số phần trăm đếm lên cùng nhịp với thanh; trình đọc màn hình đọc chữ thật đặt cạnh. */
+@property --count {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes arrive-count {
+  from { --count: 0; }
+}
+.arrive-count::after {
+  counter-reset: count var(--count);
+  content: counter(count) '%';
+}
 
 /* Trang trạng thái toàn trang (404, không tìm thấy, không có quyền): chiếm trọn màn dưới header dính
    để nội dung căn giữa và footer nằm dưới mép màn, không bị kéo lên giữa trang. */

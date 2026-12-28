@@ -1,35 +1,30 @@
 import { Suspense } from 'react';
-import { CourseCardSkeleton } from '@/components/skeletons/course-card-skeleton';
+import { Be_Vietnam_Pro } from 'next/font/google';
+import { getCourse } from '@/lib/api/catalog';
 import { getCategoryTree } from '@/lib/api/categories';
+import { SHOWCASE_SLUG } from '../teach/_components/teach-data';
+import { StripSkeleton } from './course-strip';
 import { GuestFeatured } from './guest-featured';
 import { GuestHero } from './guest-hero';
-import { MotionProvider } from './guest-motion';
-import { FaqSection, PainSection, ShowcaseSection, SignupSection, TeachSection } from './guest-sections';
-import { COURSE_GRID } from '@/components/shared/catalog-course-card';
+import { CodeSection, FaqSection, PartsSection, SignupSection, SkillGapSection, TeachSection } from './guest-sections';
+
+// Khai báo ở đây để bậc chữ 900 chỉ tải ở trang chủ khách.
+const display = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: '900', variable: '--font-display' });
 
 export async function GuestHome() {
-  const categories = await getCategoryTree();
+  const [categories, course] = await Promise.all([getCategoryTree(), getCourse(SHOWCASE_SLUG).catch(() => null)]);
   return (
-    <MotionProvider>
+    <div className={display.variable}>
       <GuestHero />
-      <PainSection />
-      <ShowcaseSection />
-      <Suspense fallback={<FeaturedFallback />}>
+      <SkillGapSection course={course} />
+      <PartsSection />
+      <CodeSection />
+      <Suspense fallback={<div className="pt-[clamp(3.5rem,6.4vw,6.25rem)]"><StripSkeleton /></div>}>
         <GuestFeatured categories={categories} />
       </Suspense>
       <TeachSection />
       <FaqSection />
       <SignupSection />
-    </MotionProvider>
-  );
-}
-
-function FeaturedFallback() {
-  return (
-    <div className="mx-auto w-full max-w-screen-xl px-4 py-16 lg:py-24" role="status" aria-busy="true" aria-label="Đang tải">
-      <div className={COURSE_GRID}>
-        {Array.from({ length: 4 }, (_, i) => <CourseCardSkeleton key={i} />)}
-      </div>
     </div>
   );
 }

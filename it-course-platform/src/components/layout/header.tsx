@@ -76,7 +76,7 @@ function PublicHeader({
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-card/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85 member:hidden">
+    <header data-site-header className="sticky top-0 z-50 border-b bg-card/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85 member:hidden">
       <div className="relative mx-auto flex h-16 max-w-screen-2xl items-center gap-3 px-4">
         <div className="lg:hidden">
           <MobileNav categories={categories} user={user} isPending={isPending} canWritePosts={canWritePosts} onSignOut={onSignOut} />

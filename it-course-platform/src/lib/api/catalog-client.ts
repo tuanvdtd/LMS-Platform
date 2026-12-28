@@ -21,9 +21,9 @@ export function getCourseDetail(slug: string): Promise<CourseDetail> {
   return p;
 }
 
-// Tab "Khoá học nổi bật" trên trang chủ khách đổi danh mục ở client.
-export async function listPopularCourses(category?: string) {
-  const { data } = await api.get<CourseList>('/courses', { params: { category, sort: 'popular', limit: 8, page: 1 } });
+// Dải khoá học trên trang chủ khách đổi bộ lọc ở client.
+export async function listPopularCourses(filter: { category?: string; price?: 'free' } = {}) {
+  const { data } = await api.get<CourseList>('/courses', { params: { ...filter, sort: 'popular', limit: 8, page: 1 } });
   return data;
 }
 

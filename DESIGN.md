@@ -177,7 +177,6 @@ Don't:
 - Don't hiện % thành thạo topic suy ra từ quiz hay bài code trong khoá.
 Map: it-course-platform/src/components/shared/
 Map: it-course-platform/src/lib/date.ts
-Map: it-course-platform/public/rive/guest-home.riv
 Map: it-course-platform/public/rive/celebrate.riv
 Map: it-course-platform/public/rive/lumi.riv
 Map: it-course-platform/public/rive/auth.riv
