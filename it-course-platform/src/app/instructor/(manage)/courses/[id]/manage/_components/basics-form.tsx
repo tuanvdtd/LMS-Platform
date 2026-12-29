@@ -60,6 +60,7 @@ const toValues = (c: CourseDetail): Values => ({
 export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
   const { course, setCourse } = useCourse();
   const locked = course.status === 'in_review';
+  const categoryLocked = !!course.publishedAt && !!course.category;
   const {
     control,
     register,
@@ -174,12 +175,24 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
                 </FormField>
               </div>
 
-              <FormField anchor="category" label="Thể loại" htmlFor="category-l1" error={errors.categoryId?.message}>
+              <FormField
+                anchor="category"
+                label="Thể loại"
+                htmlFor="category-l1"
+                error={errors.categoryId?.message}
+                hint={categoryLocked ? 'Không thể thay đổi thể loại sau lần xuất bản đầu tiên.' : undefined}
+              >
                 <Controller
                   control={control}
                   name="categoryId"
                   render={({ field }) => (
-                    <CategoryPicker categories={categories} value={field.value} onChange={field.onChange} invalid={!!errors.categoryId} />
+                    <CategoryPicker
+                      categories={categories}
+                      value={field.value}
+                      onChange={field.onChange}
+                      invalid={!!errors.categoryId}
+                      disabled={categoryLocked}
+                    />
                   )}
                 />
               </FormField>

@@ -62,7 +62,7 @@ describe('Học viên học bài giảng (e2e)', () => {
     const tree = (await as('post', `/sections/${sectionId}/items`, { type: 'lecture', title }).expect(201)).body as Tree;
     return tree.sections.find((s) => s.id === sectionId)!.items.at(-1)!.id;
   };
-  const makeAsset = (kind: 'video' | 'document', storageKey: string, fileName: string, sizeBytes = 2048) =>
+  const makeAsset = (kind: 'video' | 'document', storageKey: string, fileName: string, sizeBytes = 2048, durationSec?: number) =>
     prisma.asset.create({
       data: {
         ownerId: alice.id,
@@ -70,6 +70,7 @@ describe('Học viên học bài giảng (e2e)', () => {
         fileName,
         mimeType: kind === 'video' ? 'video/mp4' : 'application/pdf',
         sizeBytes: BigInt(sizeBytes),
+        durationSec,
         storageKey,
         status: 'ready',
       },
@@ -362,6 +363,55 @@ describe('Học viên học bài giảng (e2e)', () => {
       expect(mine.some((e) => e.course.id === courseId)).toBe(false);
       expect((await learn('get', '', stu).expect(200)).body.isOwner).toBe(false);
       expect((await learn('get', '', carol).expect(403)).body.code).toBe('NOT_ENROLLED');
+    },
+    SLOW,
+  );
+
+  it(
+    'giảng viên thay video: vị trí xem về 0, dấu hoàn thành giữ nguyên',
+    async () => {
+      await prisma.itemProgress.update({ where: { enrollmentId_itemId: { enrollmentId, itemId: videoId } }, data: { lastPositionSec: 120 } });
+      const before = await progressRow();
+      expect(before.completedAt).not.toBeNull();
+      const next = await makeAsset('video', `e2e/${randomUUID()}.mp4`, 'video-moi.mp4', 2048, 600);
+      await as('put', `/items/${videoId}/content`, { assetId: next.id }).expect(200);
+      expect(await progressRow()).toMatchObject({ lastPositionSec: 0, completedAt: before.completedAt });
+    },
+    SLOW,
+  );
+
+  it(
+    'thông báo cập nhật khoá: chỉ người đã học bài được thay nhận; thêm bài mới thì cộng dồn vào thông báo chưa đọc',
+    async () => {
+      const notes = (userId: string) => prisma.notification.findMany({ where: { userId, type: 'course_update' } });
+      expect((await notes(stu.id)).map((n) => n.body)).toEqual(['Bài "Video 10 phút" vừa được cập nhật nội dung']);
+      const itemId = await addLecture('Bài thêm sau');
+      const next = await makeAsset('video', `e2e/${randomUUID()}.mp4`, 'them-sau.mp4', 2048, 60);
+      await as('put', `/items/${itemId}/content`, { assetId: next.id }).expect(200);
+      expect(await notes(stu.id)).toMatchObject([
+        { body: '1 bài giảng mới, 1 bài được cập nhật nội dung', link: `/learn/${slug}`, data: { courseId, added: [itemId], updated: [videoId] } },
+      ]);
+      expect(await notes(alice.id)).toHaveLength(0);
+      await prisma.curriculumItem.delete({ where: { id: itemId } });
+    },
+    SLOW,
+  );
+
+  it(
+    'khoá đang bán: thay bằng video ngắn hơn, gỡ nội dung, xoá bài hoặc xoá phần làm tụt dưới mức tối thiểu → 409, dữ liệu giữ nguyên',
+    async () => {
+      const short = await makeAsset('video', `e2e/${randomUUID()}.mp4`, 'video-ngan.mp4', 2048, 60);
+      const itemOf = () => prisma.curriculumItem.findUniqueOrThrow({ where: { id: videoId } });
+      const before = await itemOf();
+      const blocked = [
+        await as('put', `/items/${videoId}/content`, { assetId: short.id }).expect(409),
+        await as('delete', `/items/${videoId}/content`).expect(409),
+        await as('delete', `/items/${videoId}`).expect(409),
+        await as('delete', `/sections/${sectionId}`).expect(409),
+      ];
+      expect(blocked.map((r) => r.body.code)).toEqual(Array(4).fill('COURSE_BELOW_MINIMUM'));
+      expect(await itemOf()).toEqual(before);
+      await as('delete', `/items/${hiddenId}`).expect(200);
     },
     SLOW,
   );

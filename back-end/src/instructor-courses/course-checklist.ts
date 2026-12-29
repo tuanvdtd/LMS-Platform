@@ -30,6 +30,18 @@ export function countWords(text: string | null): number {
   return (text ?? '').trim().split(/\s+/).filter(Boolean).length;
 }
 
+type ContentStats = { published: number; videoSeconds: number };
+
+// Chỉ tính phần bị giảm: khoá vốn đã dưới mức tối thiểu vẫn sửa và thêm bài được.
+export function minimumShortfall(before: ContentStats, after: ContentStats): string | null {
+  const parts: string[] = [];
+  if (after.published < MIN_PUBLISHED_LECTURES && after.published < before.published)
+    parts.push(`${MIN_PUBLISHED_LECTURES - after.published} bài giảng`);
+  if (after.videoSeconds < MIN_VIDEO_MINUTES * 60 && after.videoSeconds < before.videoSeconds)
+    parts.push(`${Math.ceil(MIN_VIDEO_MINUTES - after.videoSeconds / 60)} phút video`);
+  return parts.length ? parts.join(' và ') : null;
+}
+
 const item = (key: ChecklistKey, missing: ChecklistMissing[]): ChecklistItem => ({
   key,
   done: missing.length === 0,

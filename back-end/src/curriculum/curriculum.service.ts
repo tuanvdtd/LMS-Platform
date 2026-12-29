@@ -1,11 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import type { AssetKind, Prisma } from '@prisma/client';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import type { AssetKind, Notification, Prisma } from '@prisma/client';
 import { isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
+import { MIN_PUBLISHED_LECTURES, MIN_VIDEO_MINUTES, minimumShortfall } from '../instructor-courses/course-checklist.js';
 import {
   type CourseRow,
   InstructorCoursesService,
 } from '../instructor-courses/instructor-courses.service.js';
+import { NotificationsGateway } from '../notifications/notifications.gateway.js';
+import { notifyContentChange } from './content-notice.js';
 import type {
   AddResourceInput,
   CreateItemInput,
@@ -56,6 +59,7 @@ export class CurriculumService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly courses: InstructorCoursesService,
+    private readonly notifications: NotificationsGateway,
   ) {}
 
   async get(courseId: string, userId: string) {
@@ -77,7 +81,7 @@ export class CurriculumService {
   }
 
   deleteSection(courseId: string, userId: string, sectionId: string) {
-    return this.mutate(courseId, userId, async (tx) => {
+    return this.mutateKeepingMinimum(courseId, userId, async (tx) => {
       await this.section(tx, courseId, sectionId);
       await tx.section.delete({ where: { id: sectionId } });
     });
@@ -126,7 +130,7 @@ export class CurriculumService {
   }
 
   deleteItem(courseId: string, userId: string, itemId: string) {
-    return this.mutate(courseId, userId, async (tx) => {
+    return this.mutateKeepingMinimum(courseId, userId, async (tx) => {
       await this.item(tx, courseId, itemId);
       await tx.curriculumItem.delete({ where: { id: itemId } });
     });
@@ -154,9 +158,10 @@ export class CurriculumService {
     });
   }
 
-  setContent(courseId: string, userId: string, itemId: string, assetId: string) {
-    return this.mutate(courseId, userId, async (tx, course) => {
-      await this.lecture(tx, courseId, itemId);
+  async setContent(courseId: string, userId: string, itemId: string, assetId: string) {
+    let created: Notification[] = [];
+    const tree = await this.mutateKeepingMinimum(courseId, userId, async (tx, course) => {
+      const item = await this.lecture(tx, courseId, itemId);
       const asset = await this.usableAsset(tx, userId, assetId, ['document', 'video'], course.status === 'published');
       // Video: thời lượng BE đã đo lúc complete, chép vào bài để checklist cộng.
       const content =
@@ -168,11 +173,19 @@ export class CurriculumService {
         where: { id: itemId },
         data: { ...NO_CONTENT, ...content, isPublished: true },
       });
+      // Mốc xem dở là của nội dung cũ, giữ lại thì video mới phát từ giữa.
+      await tx.itemProgress.updateMany({ where: { itemId, lastPositionSec: { gt: 0 } }, data: { lastPositionSec: 0 } });
+      if (course.status !== 'published') return;
+      // Bài đã gỡ nội dung rồi gắn lại: có người từng học thì không phải bài mới.
+      const isNew = !item.lectureKind && !(await tx.itemProgress.findFirst({ where: { itemId }, select: { itemId: true } }));
+      created = await notifyContentChange(tx, course, userId, { id: itemId, title: item.title }, isNew ? 'added' : 'updated');
     });
+    for (const n of created) this.notifications.push(n); // sau commit
+    return tree;
   }
 
   removeContent(courseId: string, userId: string, itemId: string) {
-    return this.mutate(courseId, userId, async (tx) => {
+    return this.mutateKeepingMinimum(courseId, userId, async (tx) => {
       await this.lecture(tx, courseId, itemId);
       await tx.curriculumItem.update({ where: { id: itemId }, data: NO_CONTENT });
     });
@@ -221,6 +234,25 @@ export class CurriculumService {
       await fn(tx, course);
     });
     return this.tree(course);
+  }
+
+  // Thao tác có thể làm giảm nội dung: khoá đang bán không được tụt xuống dưới điều kiện gửi duyệt.
+  private mutateKeepingMinimum(courseId: string, userId: string, fn: (tx: Tx, course: CourseRow) => Promise<void>) {
+    return this.mutate(courseId, userId, async (tx, course) => {
+      if (course.status !== 'published') return fn(tx, course);
+      const stats = async () =>
+        (await this.courses.lectureStats([courseId], tx)).get(courseId) ?? { published: 0, videoSeconds: 0 };
+      const before = await stats();
+      await fn(tx, course);
+      const shortfall = minimumShortfall(before, await stats());
+      if (shortfall) {
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'COURSE_BELOW_MINIMUM',
+          message: `Khoá học đang bán cần có ít nhất ${MIN_PUBLISHED_LECTURES} bài giảng và ${MIN_VIDEO_MINUTES} phút video. Nội dung sẽ thiếu ${shortfall}, vui lòng thêm bài khác trước.`,
+        });
+      }
+    });
   }
 
   // Cây + checklist. Admin duyệt khoá dùng lại. Checklist không query thêm: dòng khoá đã có, số bài giảng/giây video đếm từ cây.
@@ -277,7 +309,7 @@ export class CurriculumService {
 
   private async item(tx: Tx, courseId: string, id: string) {
     const found = isGuid(id)
-      ? await tx.curriculumItem.findFirst({ where: { id, courseId }, select: { type: true, sectionId: true } })
+      ? await tx.curriculumItem.findFirst({ where: { id, courseId }, select: { type: true, sectionId: true, title: true, lectureKind: true } })
       : null;
     if (!found) throw new NotFoundException();
     return found;

@@ -13,11 +13,13 @@ export function CategoryPicker({
   value,
   onChange,
   invalid,
+  disabled,
 }: {
   categories: CategoryNode[];
   value: string | null;
   onChange: (id: string | null) => void;
   invalid?: boolean;
+  disabled?: boolean;
 }) {
   // Cấp 1 suy từ value để reset() của form kéo được cả ô cấp 1; chỉ dùng state khi chưa chọn cấp 2.
   const [picked, setPicked] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export function CategoryPicker({
       <Select
         items={labels(categories)}
         value={parentId}
+        disabled={disabled}
         onValueChange={(id) => {
           setPicked(id);
           onChange(null);
@@ -51,7 +54,7 @@ export function CategoryPicker({
           </SelectGroup>
         </SelectContent>
       </Select>
-      <Select items={labels(children)} value={value} onValueChange={(id) => onChange(id)} disabled={!parentId}>
+      <Select items={labels(children)} value={value} onValueChange={(id) => onChange(id)} disabled={disabled || !parentId}>
         <SelectTrigger id="category-l2" className="w-full" aria-label="Thể loại con" aria-invalid={invalid}>
           <SelectValue placeholder="Chọn thể loại con" />
         </SelectTrigger>

@@ -111,7 +111,7 @@ export function CurriculumEditor() {
     void reload();
   }, [reload]);
 
-  // Xử lý lỗi: 409 → khoá trang (banner ở shell); 404 → tải lại cây; 400 → câu lỗi đầu; còn lại → toast.
+  // Xử lý lỗi: 409 COURSE_LOCKED → khoá trang (banner ở shell); 409 khác → câu lỗi của BE; 404 → tải lại cây; 400 → câu lỗi đầu; còn lại → toast.
   const run = useCallback<CurriculumContextValue['run']>(
     async (fn, failMessage = 'Lưu thất bại, vui lòng thử lại') => {
       setPending((n) => n + 1);
@@ -121,6 +121,7 @@ export function CurriculumEditor() {
       } catch (err) {
         const res = axios.isAxiosError(err) ? err.response : undefined;
         if (res?.status === 409 && res.data?.code === 'COURSE_LOCKED') patchCourse({ status: 'in_review' });
+        else if (res?.status === 409) toast.error(res.data?.message ?? failMessage);
         else if (res?.status === 404) {
           toast.error('Không tìm thấy, đã tải lại khung chương trình');
           void reload();

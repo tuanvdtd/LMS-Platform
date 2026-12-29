@@ -2,6 +2,7 @@ import {
   buildChecklist,
   type ChecklistInput,
   countWords,
+  minimumShortfall,
 } from './course-checklist.js';
 
 const complete: ChecklistInput = {
@@ -120,5 +121,35 @@ describe('buildChecklist', () => {
     const c = byKey({ ...complete, categoryDepth: 1, subtitle: '   ' });
     expect(c.basics.done).toBe(false);
     expect(c.basics.missing.map((m) => m.anchor)).toEqual(['subtitle', 'category']);
+  });
+});
+
+describe('minimumShortfall', () => {
+  const at = (published: number, minutes: number) => ({ published, videoSeconds: minutes * 60 });
+
+  it('sau thao tác vẫn đủ 5 bài và 30 phút → cho qua', () => {
+    expect(minimumShortfall(at(6, 40), at(5, 30))).toBeNull();
+  });
+
+  it('tụt xuống dưới 5 bài → nêu số bài còn thiếu', () => {
+    expect(minimumShortfall(at(5, 60), at(3, 50))).toBe('2 bài giảng');
+  });
+
+  it('tụt xuống dưới 30 phút → nêu số phút còn thiếu, làm tròn lên', () => {
+    expect(minimumShortfall(at(8, 30), { published: 8, videoSeconds: 30 * 60 - 61 })).toBe('2 phút video');
+  });
+
+  it('tụt cả hai → nêu cả hai', () => {
+    expect(minimumShortfall(at(5, 30), at(4, 25))).toBe('1 bài giảng và 5 phút video');
+  });
+
+  it('vốn đã dưới mức tối thiểu: giữ nguyên hoặc tăng thì cho qua, giảm thêm thì chặn', () => {
+    expect(minimumShortfall(at(7, 20), at(7, 20))).toBeNull();
+    expect(minimumShortfall(at(7, 20), at(7, 25))).toBeNull();
+    expect(minimumShortfall(at(7, 20), at(7, 19))).toBe('11 phút video');
+  });
+
+  it('chỉ nêu chỉ số bị giảm, không nêu chỉ số vốn đã thiếu', () => {
+    expect(minimumShortfall(at(5, 20), at(4, 20))).toBe('1 bài giảng');
   });
 });

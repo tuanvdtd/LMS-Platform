@@ -214,6 +214,15 @@ describe('Instructor courses (e2e)', () => {
         name: leaf.name,
         parent: { id: root.id, slug: root.slug, name: root.name },
       });
+      // Đã từng xuất bản: đổi hoặc bỏ thể loại bị chặn, gửi lại đúng giá trị cũ vẫn lưu được.
+      await prisma.course.update({ where: { id: courseId }, data: { publishedAt: new Date() } });
+      const other = await prisma.category.findFirstOrThrow({ where: { parentId: { not: null }, id: { not: leaf.id } } });
+      for (const categoryId of [other.id, null]) {
+        const locked = await call('patch', url(), alice.cookie).send({ categoryId }).expect(409);
+        expect(locked.body.code).toBe('CATEGORY_LOCKED');
+      }
+      await call('patch', url(), alice.cookie).send({ categoryId: leaf.id }).expect(200);
+      await prisma.course.update({ where: { id: courseId }, data: { publishedAt: null } });
       const cleared = await call('patch', url(), alice.cookie).send({ categoryId: null }).expect(200);
       expect(cleared.body.category).toBeNull();
     }, 60_000);

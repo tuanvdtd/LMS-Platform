@@ -105,5 +105,5 @@ export function applySaveError<T extends FieldValues>(
     for (const e of errors) setError(toField(e.path) as Path<T>, { message: e.message });
     return;
   }
-  toast.error('Lưu thất bại, vui lòng thử lại');
+  toast.error((res?.status === 409 && res.data?.message) || 'Lưu thất bại, vui lòng thử lại');
 }

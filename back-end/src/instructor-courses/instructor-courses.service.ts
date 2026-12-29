@@ -49,6 +49,13 @@ export type LectureStats = { published: number; videoSeconds: number; processing
 export const courseLocked = (message = 'Không thể chỉnh sửa khoá học đang chờ duyệt') =>
   new ConflictException({ statusCode: 409, code: 'COURSE_LOCKED', message });
 
+const categoryLocked = () =>
+  new ConflictException({
+    statusCode: 409,
+    code: 'CATEGORY_LOCKED',
+    message: 'Không thể thay đổi thể loại sau lần xuất bản đầu tiên',
+  });
+
 const PRICE_MESSAGES: Record<string, string> = {
   PRICE_LOCKED: 'Giá không thể thay đổi sau lần xuất bản đầu tiên. Vui lòng dùng coupon để giảm giá',
   COURSE_LOCKED: 'Chỉ có thể đổi giá khi khoá học là bản nháp',
@@ -146,8 +153,12 @@ export class InstructorCoursesService {
   }
 
   async update(id: string, instructorId: string, body: UpdateCourseInput) {
-    await this.assertEditable(id, instructorId);
+    const course = await this.assertEditable(id, instructorId);
     const { topics, ...fields } = body;
+    // Khoá cũ chưa có thể loại vẫn được chọn, nếu không sẽ không gửi duyệt lại được.
+    if (course.publishedAt && course.category && fields.categoryId !== undefined && fields.categoryId !== course.category.id) {
+      throw categoryLocked();
+    }
 
     const errors: FieldError[] = [];
     if (fields.categoryId) {
@@ -313,7 +324,7 @@ export class InstructorCoursesService {
   }
 
   // groupBy không group theo videoAsset.status được → đếm video đang xử lý / lỗi bằng query riêng.
-  private async lectureStats(
+  async lectureStats(
     courseIds: string[],
     db: Prisma.TransactionClient = this.prisma,
   ): Promise<Map<string, LectureStats>> {
