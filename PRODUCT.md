@@ -33,8 +33,8 @@ Ba điểm khác Udemy, cùng một cơ chế kiểm duyệt:
 
 ## Operating Context
 
-- Học viên: duyệt catalog theo danh mục và topic, mở trang khoá, thanh toán qua giỏ hàng (Stripe Checkout), vào trang học. Trang học có video HLS, quiz, bài code với kết quả chấm trả về dần, ghi chú theo mốc video và hỏi đáp. Ngoài ra còn My learning, hồ sơ kỹ năng, chứng chỉ (PDF có mã QR để xác thực), đơn hàng, thông báo, tin nhắn.
-- Giảng viên: dashboard có sidebar, quản lý khoá (thông tin cơ bản, curriculum, mục tiêu, giá, khuyến mãi, bài tập), thư viện video, phân tích (doanh thu, tương tác, đánh giá, học viên), hỏi đáp, tin nhắn, hồ sơ, đơn xác minh. Khoá phải qua checklist mới gửi duyệt được.
+- Học viên: duyệt catalog theo danh mục và topic, mở trang khoá, thanh toán qua giỏ hàng (Stripe Checkout), vào trang học. Trang học có video HLS, quiz, bài code với kết quả chấm trả về dần, ghi chú theo mốc video và hỏi đáp. Ngoài ra còn My learning, hồ sơ kỹ năng, chứng chỉ (PDF có mã QR để xác thực), đơn hàng, thông báo.
+- Giảng viên: dashboard có sidebar, quản lý khoá (thông tin cơ bản, curriculum, mục tiêu, giá, khuyến mãi, bài tập), thư viện video, phân tích (doanh thu, tương tác, đánh giá, học viên), hỏi đáp, hồ sơ, đơn xác minh. Khoá phải qua checklist mới gửi duyệt được.
 - Admin / moderator: hàng đợi duyệt khoá, đơn giảng viên, moderator, chi trả, cài đặt.
 - Chế độ dùng: dashboard giảng viên thiết kế cho desktop trước. Toàn bộ trang học viên phải dùng tốt trên mobile. Riêng bài code trên mobile chỉ cần hiện đề bài kèm lời nhắc nên dùng máy tính.
 

@@ -1,10 +1,8 @@
 import { cn } from '@/lib/utils';
-import { badgeText } from '@/lib/messages';
 
 // Số trên góc icon. Chỉ để nhìn: con số phải nằm trong tên truy cập của nút/link chứa nó.
 export function CountBadge({ count, className }: { count: number; className?: string }) {
-  const text = badgeText(count);
-  if (!text) return null;
+  if (count <= 0) return null;
   return (
     <span
       aria-hidden
@@ -13,7 +11,7 @@ export function CountBadge({ count, className }: { count: number; className?: st
         className,
       )}
     >
-      {text}
+      {count > 9 ? '9+' : count}
     </span>
   );
 }

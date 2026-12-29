@@ -26,7 +26,7 @@ Aolumi là nền tảng khoá học IT trực tuyến. Người dùng tự đăn
 **Học viên**
 
 - Tìm khoá theo danh mục, topic và từ khoá (gõ không dấu vẫn ra), mua qua giỏ hàng bằng Stripe Checkout, yêu cầu hoàn tiền trong 7 ngày.
-- Học bằng video HLS, PDF, quiz và bài tập code. Có ghi chú theo mốc video, hỏi đáp và nhắn tin với giảng viên.
+- Học bằng video HLS, PDF, quiz và bài tập code. Có ghi chú theo mốc video và hỏi đáp với giảng viên.
 - Nộp bài code bằng JavaScript, Python, C++, Java hoặc C#. Code chạy trong sandbox không có mạng, giới hạn CPU và bộ nhớ.
 - Làm bài đánh giá kỹ năng: 12 câu trong 15 phút, câu sau chọn theo kết quả câu trước.
 - Nhận gợi ý khoá theo lỗ hổng kỹ năng, mục tiêu, nghề nghiệp và nội dung tương tự.

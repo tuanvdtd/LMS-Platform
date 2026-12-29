@@ -12,7 +12,6 @@ import {
   Compass,
   House,
   LogOut,
-  MessageCircle,
   Moon,
   Newspaper,
   PenLine,
@@ -48,7 +47,6 @@ import { useEnrollmentStore } from '@/lib/enrollment-store';
 import { initials } from '@/lib/initials';
 import { isInstructor, myPostsHref, teachHref } from '@/lib/instructor-role';
 import { hasBottomTabs, isNavActive, nextBarHidden } from '@/lib/member-nav';
-import { useMessageStore } from '@/lib/message-store';
 import { cn } from '@/lib/utils';
 import type { CategoryNode } from '@/types';
 
@@ -60,15 +58,14 @@ const EXPLORE: NavLink = { icon: Compass, label: 'Khám phá', to: '/courses' };
 const LEARNING: NavLink = { icon: BookOpen, label: 'Học tập của tôi', short: 'Học tập', to: '/my-learning' };
 const SKILLS: NavLink = { icon: ChartColumn, label: 'Hồ sơ năng lực', short: 'Năng lực', to: '/skills' };
 const BLOG: NavLink = { icon: Newspaper, label: 'Bài viết', to: '/blog' };
-const MESSAGES: NavLink = { icon: MessageCircle, label: 'Tin nhắn', to: '/messages' };
 const CERTIFICATES: NavLink = { icon: Award, label: 'Chứng chỉ', to: '/certificates' };
 const ORDERS: NavLink = { icon: ReceiptText, label: 'Lịch sử mua hàng', to: '/orders' };
 const SETTINGS: NavLink = { icon: Settings, label: 'Cài đặt', to: '/settings' };
 
-const RAIL_MAIN = [HOME, EXPLORE, LEARNING, SKILLS, BLOG, MESSAGES];
+const RAIL_MAIN = [HOME, EXPLORE, LEARNING, SKILLS, BLOG];
 const RAIL_FOOT = [CERTIFICATES, SETTINGS];
 const TABS = [HOME, EXPLORE, LEARNING, SKILLS];
-const MORE = [MESSAGES, BLOG, CERTIFICATES, ORDERS, SETTINGS];
+const MORE = [BLOG, CERTIFICATES, ORDERS, SETTINGS];
 
 const FOCUS = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 const iconBtn = `relative flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted ${FOCUS}`;
@@ -256,12 +253,10 @@ const RAIL_EASE = 'duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] rail-open:dela
 function Rail({ pathname }: { pathname: string }) {
   // Bấm xong thì thu lại ngay, không che trang vừa mở; chuột rời đi rồi vào lại mới bung tiếp.
   const [shut, setShut] = useState(false);
-  const unread = useMessageStore((s) => s.unread.student);
   const label = cn('whitespace-nowrap opacity-0 transition-opacity rail-open:opacity-100', RAIL_EASE);
 
   const item = (l: NavLink) => {
     const active = isNavActive(pathname, l.to);
-    const count = l === MESSAGES ? unread : 0;
     const tone = active ? 'bg-background shadow-sm ring-1 ring-border/70' : 'group-hover/item:bg-background/70';
     return (
       <li key={l.to}>
@@ -274,13 +269,9 @@ function Rail({ pathname }: { pathname: string }) {
           {/* Nền mục: ô vuông quanh icon lúc thu, cả hàng lúc bung; đổi bằng opacity để không dàn lại bố cục */}
           <span aria-hidden className={cn('absolute inset-y-0 left-0 w-12 rounded-lg transition-opacity rail-open:opacity-0', RAIL_EASE, tone)} />
           <span aria-hidden className={cn('absolute inset-0 rounded-lg opacity-0 transition-opacity rail-open:opacity-100', RAIL_EASE, tone)} />
-          <span className="relative ml-3.5 shrink-0">
-            <l.icon className={cn('size-5', active ? 'text-primary' : 'text-secondary-foreground')} aria-hidden />
-            <CountBadge count={count} className="-top-1.5 -right-2 ring-secondary" />
-          </span>
+          <l.icon className={cn('relative ml-3.5 size-5 shrink-0', active ? 'text-primary' : 'text-secondary-foreground')} aria-hidden />
           <span className={cn('relative ml-3.5', active ? 'font-semibold text-foreground' : 'font-medium text-secondary-foreground', label)}>
             {l.label}
-            {count > 0 && <span className="sr-only">, {count} cuộc chưa đọc</span>}
           </span>
         </Link>
       </li>
@@ -323,7 +314,6 @@ function BottomTabs({
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const unread = useMessageStore((s) => s.unread.student);
   const close = () => setOpen(false);
   const tab = `flex flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset`;
   const tone = (active: boolean) => (active ? 'font-semibold text-primary' : 'font-medium text-muted-foreground');
@@ -347,13 +337,9 @@ function BottomTabs({
           onClick={() => setOpen(true)}
           disabled={!user}
           aria-haspopup="dialog"
-          aria-label={unread > 0 ? `Tôi, ${unread} tin nhắn chưa đọc` : undefined}
           className={cn(tab, tone(inMore))}
         >
-          <span className="relative">
-            {user ? <UserAvatar user={user} className="size-5.5 [&_[data-slot=avatar-fallback]]:text-[9px]" /> : <Skeleton className="size-5.5 rounded-full" />}
-            {unread > 0 && <span aria-hidden className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-[var(--accent)] ring-2 ring-card" />}
-          </span>
+          {user ? <UserAvatar user={user} className="size-5.5 [&_[data-slot=avatar-fallback]]:text-[9px]" /> : <Skeleton className="size-5.5 rounded-full" />}
           Tôi
         </button>
       </nav>
@@ -375,12 +361,6 @@ function BottomTabs({
                   <Link href={l.to} onClick={close} aria-current={isNavActive(pathname, l.to) ? 'page' : undefined} className={cn(row, 'aria-[current=page]:bg-muted')}>
                     <l.icon aria-hidden />
                     {l.label}
-                    {l === MESSAGES && unread > 0 && (
-                      <span className="relative ml-auto size-5">
-                        <CountBadge count={unread} />
-                        <span className="sr-only">{unread} cuộc chưa đọc</span>
-                      </span>
-                    )}
                   </Link>
                 </li>
               ))}

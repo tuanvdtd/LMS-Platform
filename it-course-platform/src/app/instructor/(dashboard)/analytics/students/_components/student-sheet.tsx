@@ -1,7 +1,6 @@
 'use client';
 
 import { BellRing, BookCheck, ClipboardCheck, Code2, Send, UserPlus } from 'lucide-react';
-import { MessageButton } from '@/components/messages/message-button';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -137,13 +136,10 @@ export function StudentSheet({
               </section>
             </div>
             <SheetFooter className="border-t">
-              <div className="flex flex-wrap gap-2">
-                <Button disabled={student.risk.level === 'done' || recent} onClick={() => onNudge(student)}>
-                  <BellRing data-icon="inline-start" />
-                  Nhắc học viên này
-                </Button>
-                <MessageButton userId={student.userId} canMessage={student.canMessage} basePath="/instructor/messages" size="default" className="sm:h-9" />
-              </div>
+              <Button className="self-start" disabled={student.risk.level === 'done' || recent} onClick={() => onNudge(student)}>
+                <BellRing data-icon="inline-start" />
+                Nhắc học viên này
+              </Button>
               {recent && <p className="text-xs text-muted-foreground">Đã nhắc trong 7 ngày qua.</p>}
             </SheetFooter>
           </>

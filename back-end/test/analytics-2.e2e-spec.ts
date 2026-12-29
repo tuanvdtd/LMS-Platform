@@ -253,13 +253,12 @@ describe('Dashboard phân tích giảng viên: tổng quan, hành vi học, doan
     expect(b).toEqual(expect.objectContaining({ name: 'Alice Nguyễn', canSell: true }));
     expect(b.kpis).toEqual(expect.objectContaining({ reviewCount: 1, rating: 2, enrollments30d: 10, active7d: 25 }));
     expect(b.todo.unansweredQuestions).toEqual({ count: 1, oldestDays: 4 });
-    expect(b.todo).toEqual(expect.objectContaining({ lowReviews: 1, unreadMessages: 0 }));
+    expect(b.todo).toEqual(expect.objectContaining({ lowReviews: 1 }));
     expect(b.todo.rejectedCourses).toEqual({ count: 1, firstTitle: REJECTED_TITLE });
     expect(b.revenue12m).toHaveLength(12);
     expect(b.reviews.distribution).toContainEqual({ stars: 2, count: 1 });
     expect(b.reviews.distribution).toContainEqual({ stars: 1, count: 0 });
     expect(b.reviews.low.some((r: { userId: string }) => r.userId === alice.id)).toBe(false);
-    expect(b.reviews.low[0].canMessage).toBe(true);
   }, SLOW);
 
   it('[overview] giảng viên chưa có khoá → số 0, danh sách rỗng', async () => {

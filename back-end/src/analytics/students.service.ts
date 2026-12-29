@@ -234,7 +234,6 @@ export class StudentsAnalyticsService {
           completedAt: true,
           lastItem: { select: { id: true, title: true } },
           user: { select: { name: true, image: true } },
-          orderId: true,
         },
       }),
       // Điểm trung bình các lượt nộp sớm nhất của mỗi (học viên, quiz).
@@ -291,7 +290,6 @@ export class StudentsAnalyticsService {
         userId,
         name: mine[0].user.name,
         image: mine[0].user.image,
-        canMessage: mine.some((e) => e.orderId !== null),
         lastActiveAt: rows[0].lastActiveAt,
         risk: assessRisk(now, rows),
         lastNudge: nudge

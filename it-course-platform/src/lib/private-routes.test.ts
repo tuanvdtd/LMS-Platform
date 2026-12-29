@@ -5,7 +5,7 @@ import { isLearnerPath, isPrivatePath } from './private-routes.ts';
 test('trang riêng tư: đúng prefix và trang con', () => {
   for (const p of [
     '/my-learning', '/my-learning/x', '/cart', '/orders', '/settings', '/skills', '/certificates',
-    '/notifications', '/messages', '/messages/abc', '/learn/react/1', '/onboarding', '/checkout/success',
+    '/notifications', '/learn/react/1', '/onboarding', '/checkout/success',
     '/instructor', '/instructor/courses/1/manage/basics', '/admin', '/admin/payouts', '/home',
     '/posts', '/posts/abc/edit',
   ]) {

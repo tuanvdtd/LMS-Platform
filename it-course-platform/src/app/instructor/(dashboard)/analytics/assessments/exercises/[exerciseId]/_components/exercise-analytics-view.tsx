@@ -4,14 +4,14 @@ import { PAGE, PAGE_TITLE } from '@/components/layout/instructor-page';
 import { AlertTriangle, ArrowLeft, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { MessageButton } from '@/components/messages/message-button';
-import { UserAvatar } from '@/components/messages/user-avatar';
 import { AnalyticsExerciseSkeleton } from '@/components/skeletons/analytics-exercise-skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { fmtNum, fmtPct } from '@/lib/analytics';
 import { getExerciseAnalytics } from '@/lib/api/analytics';
+import { initials } from '@/lib/initials';
 import { timeAgo } from '@/lib/time-ago';
 import type { ExerciseAnalytics } from '@/types/analytics';
 import { AnalyticsEmpty, Panel } from '../../../../_components/analytics-shell';
@@ -31,14 +31,16 @@ function StuckPanel({ learners }: { learners: ExerciseAnalytics['stuck'] }) {
       <ul className="flex flex-col divide-y">
         {shown.map((l) => (
           <li key={l.userId} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-            <UserAvatar user={{ id: l.userId, name: l.name, image: l.image }} size="sm" />
+            <Avatar size="sm">
+              {l.image && <AvatarImage src={l.image} alt="" />}
+              <AvatarFallback>{initials(l.name)}</AvatarFallback>
+            </Avatar>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium text-foreground">{l.name}</span>
               <span className="text-xs text-muted-foreground">
                 {fmtNum(l.submissions)} lần nộp · lần cuối {timeAgo(l.lastSubmittedAt)}
               </span>
             </div>
-            <MessageButton userId={l.userId} canMessage={l.canMessage} basePath="/instructor/messages" />
           </li>
         ))}
       </ul>

@@ -3,7 +3,7 @@ import { REVIEW_TEMPLATES } from './data/reviews.ts';
 import { DAY, HOUR, addMs, between, chance, minDate, pick, weighted, type Rng } from './rng.ts';
 
 // Khoá trình diễn (huy.do): đánh giá như planActivity (≥ 50% tiến độ, ~37,5%) + 2 đánh giá 2★ gần đây của người mua (hộp "Cần xử lý"
-// và nút "Nhắn tin" trên Tổng quan) + 3 câu hỏi chưa trả lời. Luồng rng riêng.
+// trên Tổng quan) + 3 câu hỏi chưa trả lời. Luồng rng riêng.
 const QUESTIONS = [
   'Cho em hỏi sao `typeof null` lại ra `"object"` ạ? Em tưởng phải là `"null"`.',
   'Em dùng `for...in` với mảng thì ra chỉ số dạng chuỗi, vậy khi nào nên dùng `for...of` ạ?',

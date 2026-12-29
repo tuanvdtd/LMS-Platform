@@ -1,5 +1,5 @@
 // src/app/instructor/(dashboard)/_components/overview-todo.tsx
-import { ChevronRight, Mail, MessageSquareText, MessageSquareWarning, TrendingDown, TriangleAlert } from 'lucide-react';
+import { ChevronRight, MessageSquareText, MessageSquareWarning, TrendingDown, TriangleAlert } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
@@ -27,10 +27,7 @@ export function todoItems(todo: InstructorOverview['todo']): TodoItem[] {
     },
     todo.lowReviews > 0 && {
       key: 'reviews', icon: MessageSquareWarning, tone: 'text-warning', label: `${fmtNum(todo.lowReviews)} đánh giá 1–2 sao trong 30 ngày`,
-      sub: 'Hỏi thăm học viên', cta: 'Xem', href: '#reviews',
-    },
-    todo.unreadMessages > 0 && {
-      key: 'msg', icon: Mail, tone: 'text-muted-foreground', label: `${fmtNum(todo.unreadMessages)} cuộc trò chuyện chưa đọc`, cta: 'Đọc tin', href: '/instructor/messages',
+      cta: 'Xem', href: '#reviews',
     },
   ];
   return all.filter((x): x is TodoItem => !!x);

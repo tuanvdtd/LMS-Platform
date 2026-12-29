@@ -8,8 +8,8 @@ export function isNavActive(path: string, to: string): boolean {
   return under(path, to);
 }
 
-// Đáy màn hình của các trang này đã có thanh mua, ô soạn tin hoặc bài làm.
-const NO_TABS = [/^\/course\//, /^\/cart$/, /^\/checkout\//, /^\/messages\/./, /^\/skills\/./];
+// Đáy màn hình của các trang này đã có thanh mua hoặc bài làm.
+const NO_TABS = [/^\/course\//, /^\/cart$/, /^\/checkout\//, /^\/skills\/./];
 export const hasBottomTabs = (path: string): boolean => !NO_TABS.some((r) => r.test(path));
 
 // Cuộn xuống thì giấu thanh trên, cuộn lên thì hiện lại. Nhích dưới 8px giữ nguyên để thanh không giật.

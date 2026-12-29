@@ -8,7 +8,7 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-// Đang đăng xuất: request nền (thông báo, tin nhắn) trả 401 không được giành chuyển trang sang /login.
+// Đang đăng xuất: request nền (thông báo) trả 401 không được giành chuyển trang sang /login.
 let signingOut = false;
 export const setSigningOut = (value: boolean) => {
   signingOut = value;

@@ -13,8 +13,8 @@ test('mục đang mở', () => {
 });
 
 test('thanh tab nhường chỗ ở trang đã có thanh đáy', () => {
-  for (const p of ['/course/js', '/cart', '/checkout/success', '/messages/1', '/skills/react']) assert.ok(!hasBottomTabs(p), p);
-  for (const p of ['/', '/courses', '/messages', '/skills', '/settings']) assert.ok(hasBottomTabs(p), p);
+  for (const p of ['/course/js', '/cart', '/checkout/success', '/skills/react']) assert.ok(!hasBottomTabs(p), p);
+  for (const p of ['/', '/courses', '/skills', '/settings']) assert.ok(hasBottomTabs(p), p);
 });
 
 test('ẩn thanh trên theo hướng cuộn', () => {

@@ -47,7 +47,7 @@ const SECTIONS: LegalSection[] = [
           <li>Tài khoản: họ tên, email, mật khẩu (chỉ lưu dạng đã băm, chúng tôi không đọc được mật khẩu gốc).</li>
           <li>Hồ sơ: ảnh đại diện, giới thiệu, nghề nghiệp, trình độ và mục tiêu học tập bạn khai khi bắt đầu.</li>
           <li>Hồ sơ giảng viên: thông tin chuyên môn, tài liệu chứng minh năng lực, tên ngân hàng, số tài khoản và tên chủ tài khoản để nhận doanh thu.</li>
-          <li>Nội dung bạn đăng: khoá học, câu hỏi, câu trả lời, đánh giá, tin nhắn, ghi chú, bài nộp trắc nghiệm và mã nguồn bài tập.</li>
+          <li>Nội dung bạn đăng: khoá học, câu hỏi, câu trả lời, đánh giá, ghi chú, bài nộp trắc nghiệm và mã nguồn bài tập.</li>
         </ul>
         <p><strong>Dữ liệu phát sinh khi bạn sử dụng</strong></p>
         <ul>

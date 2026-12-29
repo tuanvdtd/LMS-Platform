@@ -57,11 +57,11 @@ export type ExerciseAnalytics = {
   verdicts: Verdicts;
   tests: { id: string; position: number; isPublic: boolean; graded: number; failed: number; failRatePct: number | null }[];
   // Nộp từ 3 lần vẫn chưa đạt, nộp gần nhất lên đầu.
-  stuck: { userId: string; name: string; image: string | null; submissions: number; lastSubmittedAt: string; canMessage: boolean }[];
+  stuck: { userId: string; name: string; image: string | null; submissions: number; lastSubmittedAt: string }[];
 };
 
 export type AtRiskRow = {
-  userId: string; name: string; image: string | null; canMessage: boolean; inactiveDays: number;
+  userId: string; name: string; image: string | null; inactiveDays: number;
   courseTitle: string; progressPct: number; // khoá học gần nhất
 };
 export type RiskLevel = 'high' | 'watch' | 'ok' | 'new' | 'done';
@@ -80,7 +80,6 @@ export type StudentCourse = {
 };
 export type StudentRow = {
   userId: string;
-  canMessage: boolean;
   name: string;
   image: string | null;
   lastActiveAt: string | null;
@@ -158,7 +157,7 @@ export type InstructorOverview = {
     unansweredQuestions: { count: number; oldestDays: number | null };
     // Nguy cơ cao mới trong 7 ngày và chưa được nhắc: việc làm xong được, khác tổng số nguy cơ cao.
     toNudge: number;
-    lowReviews: number; unreadMessages: number;
+    lowReviews: number;
   };
   revenue12m: RevenuePoint[];
   highRisk: { count: number; rows: AtRiskRow[] };
@@ -166,7 +165,7 @@ export type InstructorOverview = {
     distribution: { stars: 1 | 2 | 3 | 4 | 5; count: number }[]; // 5 → 1
     low: {
       courseId: string; courseTitle: string; userId: string; userName: string; userImage: string | null;
-      rating: number; comment: string | null; createdAt: string; canMessage: boolean;
+      rating: number; comment: string | null; createdAt: string;
     }[];
   };
 };

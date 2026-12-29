@@ -1,4 +1,4 @@
-// Trang trống: Window (học tập của tôi), Frame (chứng chỉ), Peak (hồ sơ năng lực), Cart (giỏ hàng), Search (không tìm thấy), Mailbox (tin nhắn).
+// Trang trống: Window (học tập của tôi), Frame (chứng chỉ), Peak (hồ sơ năng lực), Cart (giỏ hàng), Search (không tìm thấy).
 // Input `mood`: 0 diễn một lần rồi giữ tư thế cuối, 10 vào thẳng tư thế cuối.
 import { lumi, tr, path, a, lin, stroke } from './scenes.mjs';
 import { K, ik, star, sparks, anim } from './moments.mjs';
@@ -417,51 +417,6 @@ function search() {
   return artboard('Search', p, L, { groups, shapes, B, react, env });
 }
 
-// ═══ Mailbox ═══
-function mailbox() {
-  const p = 'M_', X = 152, MX = 226, HY = 160;
-  const loc = local(X, GROUND);
-  const KNOB = ik('R', loc([224, 128])), PULL = ik('R', [112, -96]), TOP = ik('R', loc([208, 118]));
-  const TAP = { r1: TOP.r1, r2: TOP.r2 + 6 };
-  const L = lumi(p, undefined, X, GROUND, S);
-  const groups = [
-    { id: 'door', x: MX, y: HY },
-    { id: 'flag', x: MX + 22, y: 146, rotation: 90 },
-    ...L.groups,
-  ];
-  const shapes = [
-    ground,
-    { id: 'post', type: 'rect', x: MX, y: 178, width: 10, height: 36, fill: lin([['#8b6a46', 0], ['#5f4429', 1]], { x: -5, y: 0 }, { x: 5, y: 0 }) },
-    path('cavity', undefined, arch(MX, HY, 22, 44), { fill: lin([['#0b1437', 0], ['#1e3a8a', 1]], { x: 0, y: HY - 44 }, { x: 0, y: HY }) }),
-    path('rim', undefined, arch(MX, HY, 22, 44), stroke('#1e40af', 4)),
-    { id: 'flagPole', type: 'rect', parent: 'flag', x: 0, y: -14, width: 3, height: 28, fill: { color: K.mute } },
-    { id: 'flagS', type: 'rect', parent: 'flag', x: 7, y: -24, width: 12, height: 9, cornerRadius: 1.5, fill: { color: K.bad } },
-    path('doorS', 'door', arch(0, 0, 22, 44), { fill: lin([['#60a5fa', 0], ['#2563eb', 1]], { x: 0, y: -44 }, { x: 0, y: 0 }), stroke: { color: '#1e40af', thickness: 2 } }),
-    { id: 'knob', type: 'rect', parent: 'door', x: 0, y: -34, width: 12, height: 5, cornerRadius: 2.5, fill: { color: '#e2e8f0' } },
-    { id: 'env', type: 'rect', parent: 'door', x: 0, y: -16, width: 18, height: 12, cornerRadius: 2, fill: { color: '#ffffff' } },
-    path('envV', 'door', 'M-8 -21 L0 -15 L8 -21', stroke('#93c5fd', 1.6)),
-    ...L.shapes,
-    mouthO(p),
-  ];
-  const B = { ...faceBase(p), ...FACE(p), 'door|scaleY': 1, 'env|opacity': 1, 'envV|opacity': 1, [`${p}mouthO|opacity`]: 0 };
-  const react = anim('mail', 236, B, [
-    ...arm(p, 'R', [[0, REST.R], [10, REST.R, 'out'], [28, KNOB], [36, KNOB, 'in'], [46, PULL, 'out'], [60, REST.R],
-      [150, REST.R, 'out'], [172, TOP], [188, TOP], [194, TAP], [200, TOP], [206, TAP], [212, TOP]]),
-    tr('door', 'scaleY', [[0, 1], [36, 1, 'in'], [48, -0.42], [54, -0.3], [60, -0.42]]),
-    flip('env', 'opacity', 1, 0, [[43]]), flip('envV', 'opacity', 1, 0, [[43]]),
-    tr(p + 'hop', 'rotation', [[0, 0], [60, 0], [74, 9], [112, 9], [126, 0], [170, 0], [184, 4]]),
-    tr(p + 'faceLook', 'x', [[0, 0], [10, 0], [22, 3], [60, 3], [74, 4], [112, 4], [126, 0]]),
-    tr(p + 'faceLook', 'y', [[0, 0], [60, 0], [74, 3], [112, 3], [126, 0]]),
-    tr(p + 'pupils', 'x', [[0, 0], [10, 0], [22, 4], [112, 4], [126, 0]]),
-    tr(p + 'pupils', 'y', [[0, 0], [60, 0], [74, 3], [112, 3], [126, 0]]),
-    ...both(p + 'eyesOpen', 'scale', [[0, 1], [84, 1], [90, 1.14], [104, 1.1], [114, 1]]),
-    flip(p + 'mouth', 'opacity', 1, 0, [[86, 114]]), flip(p + 'mouthO', 'opacity', 0, 1, [[86, 114]]),
-    tr(p + 'cheeks', 'opacity', [[0, 0.6], [176, 0.6], [186, 0.9]]),
-  ]);
-  const env = { duration: 120, tracks: [tr('flag', 'rotation', [[0, 88], [60, 93], [120, 88]])] };
-  return artboard('Mailbox', p, L, { groups, shapes, B, react, env });
-}
-
 // Khung 360×220 của trang lỗi thừa phần trên: dời cảnh lên rồi cắt để Lumi to hơn trong ô trống
 const crop = (ab, top, height) => ({
   ...ab, height,
@@ -469,4 +424,4 @@ const crop = (ab, top, height) => ({
   shapes: ab.shapes.map((sh) => (sh.parent ? sh : { ...sh, parent: 'stage' })),
 });
 
-export const emptyArtboards = [windowScene(), frame(), peak(), cart(), search(), mailbox()].map((ab) => crop(ab, 44, 164));
+export const emptyArtboards = [windowScene(), frame(), peak(), cart(), search()].map((ab) => crop(ab, 44, 164));

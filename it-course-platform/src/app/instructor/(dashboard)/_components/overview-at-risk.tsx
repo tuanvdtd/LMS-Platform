@@ -1,7 +1,6 @@
 // src/app/instructor/(dashboard)/_components/overview-at-risk.tsx
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { MessageButton } from '@/components/messages/message-button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
 import { fmtNum, fmtPct } from '@/lib/analytics';
@@ -25,7 +24,6 @@ function Row({ s }: { s: AtRiskRow }) {
         </p>
       </div>
       <p className="hidden shrink-0 pt-0.5 text-sm font-semibold whitespace-nowrap tabular-nums text-foreground sm:block">Vắng {fmtNum(s.inactiveDays)} ngày</p>
-      <MessageButton userId={s.userId} basePath="/instructor/messages" canMessage={s.canMessage} size="sm" compact />
     </li>
   );
 }

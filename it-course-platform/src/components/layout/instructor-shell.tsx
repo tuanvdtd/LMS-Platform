@@ -16,7 +16,6 @@ import {
   LogOut,
   Menu,
   MessageCircle,
-  MessagesSquare,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -32,8 +31,6 @@ import {
 import { LogoMark } from '@/components/shared/logo-mark';
 import { authClient } from '@/lib/auth-client';
 import { initials } from '@/lib/initials';
-import { useMessageStore } from '@/lib/message-store';
-import { badgeText } from '@/lib/messages';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -49,7 +46,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/she
 import { NotificationPanel } from '@/components/layout/notification-panel';
 import { SignOutDialog } from '@/components/layout/sign-out-dialog';
 
-type NavLink = { icon: LucideIcon; label: string; to: string; unread?: true };
+type NavLink = { icon: LucideIcon; label: string; to: string };
 
 const GROUPS: { label: string; links: NavLink[] }[] = [
   { label: '', links: [{ icon: LayoutDashboard, label: 'Tổng quan', to: '/instructor' }] },
@@ -65,7 +62,6 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     label: 'Trao đổi',
     links: [
       { icon: MessageCircle, label: 'Hỏi đáp', to: '/instructor/qa' },
-      { icon: MessagesSquare, label: 'Tin nhắn', to: '/instructor/messages', unread: true },
     ],
   },
   {
@@ -210,8 +206,6 @@ function Sidebar() {
 
 function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const unread = useMessageStore((s) => s.unread.instructor);
-  const unreadText = badgeText(unread);
 
   return (
     <nav aria-label="Điều hướng giảng viên" className={cn('flex flex-col gap-4 py-3', collapsed ? 'px-2' : 'px-3')}>
@@ -225,14 +219,13 @@ function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
             ))}
           {g.links.map((l) => {
             const active = isActive(pathname, l.to);
-            const badge = l.unread ? unreadText : null;
             return (
               <Link
                 key={l.to}
                 href={l.to}
                 onClick={onNavigate}
                 aria-current={active ? 'page' : undefined}
-                aria-label={collapsed ? (badge ? `${l.label}, ${unread} chưa đọc` : l.label) : undefined}
+                aria-label={collapsed ? l.label : undefined}
                 title={collapsed ? l.label : undefined}
                 className={cn(
                   'relative flex h-9 items-center gap-2.5 rounded-md text-sm transition-colors',
@@ -246,12 +239,6 @@ function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
               >
                 <l.icon className="size-4 shrink-0" aria-hidden />
                 {!collapsed && <span className="min-w-0 flex-1 truncate">{l.label}</span>}
-                {badge && !collapsed && (
-                  <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-semibold text-primary-foreground tabular-nums" aria-label={`${unread} chưa đọc`}>
-                    {badge}
-                  </span>
-                )}
-                {badge && collapsed && <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-secondary" aria-hidden />}
               </Link>
             );
           })}
@@ -314,13 +301,11 @@ function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
 
 function MobileNav() {
   const [open, setOpen] = useState(false);
-  const unread = useMessageStore((s) => s.unread.instructor);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <button type="button" onClick={() => setOpen(true)} className={cn(inkBtn, 'relative size-10')} aria-label={unread > 0 ? `Mở menu, ${unread} tin nhắn chưa đọc` : 'Mở menu'}>
+      <button type="button" onClick={() => setOpen(true)} className={cn(inkBtn, 'size-10')} aria-label="Mở menu">
         <Menu className="size-5" />
-        {unread > 0 && <span className="absolute top-2 right-2 size-2 rounded-full bg-primary ring-2 ring-ink" aria-hidden />}
       </button>
       <SheetContent side="left" className="gap-0 overflow-y-auto bg-secondary p-0 data-[side=left]:w-72" showCloseButton={false}>
         <SheetTitle className="sr-only">Điều hướng giảng viên</SheetTitle>

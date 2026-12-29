@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { BookOpen, Check, ChevronRight, Globe, RefreshCw, Signal, Users } from 'lucide-react';
-import { MessageButton } from '@/components/messages/message-button';
 import { AuthorBadge } from '@/components/shared/author-badge';
 import { CatalogCourseCard } from '@/components/shared/catalog-course-card';
 import { RatingStars } from '@/components/shared/product-ui';
@@ -100,7 +99,7 @@ export default function CourseDetailView({ course, sections, instructor }: Props
               <h2 className={cn(h2, 'mb-4')}>Giảng viên</h2>
               <Instructor course={course} instructor={instructor} />
             </section>
-            <CourseReviews slug={course.slug} instructorId={course.instructor.id} />
+            <CourseReviews slug={course.slug} />
             <ReportButton targetType="course" targetId={course.id} ownerId={course.instructor.id} className="self-start" />
           </div>
         </div>
@@ -247,7 +246,6 @@ function Instructor({ course, instructor }: { course: CourseDetail; instructor: 
         )}
         {instructor?.bio && <p className="mt-2 line-clamp-4 max-w-[70ch] leading-relaxed text-pretty text-foreground">{instructor.bio}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <MessageButton userId={id} label="Nhắn giảng viên" />
           <Link href={`/u/${id}`} className={cn('inline-flex min-h-8 items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline', focusRing)}>
             Xem hồ sơ <ChevronRight className="size-3.5" aria-hidden />
           </Link>

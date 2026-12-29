@@ -1,8 +1,7 @@
 'use client';
 
-import { BellRing, Check, History, Hourglass, MessageCircle, MoreHorizontal, Users } from 'lucide-react';
+import { BellRing, Check, History, Hourglass, MoreHorizontal, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useOpenConversation } from '@/components/messages/message-button';
 import { ClientPagination } from '@/components/shared/client-pagination';
 import { SearchBox, useUrlParams, useUrlSearch } from '@/components/shared/list-controls';
 import { AnalyticsStudentsBody, AnalyticsStudentsSkeleton } from '@/components/skeletons/analytics-students-skeleton';
@@ -226,7 +225,6 @@ function Students({ courseId }: { courseId: string }) {
 }
 
 function RowMenu({ s, onView, onNudge }: { s: StudentRow; onView: (s: StudentRow) => void; onNudge: (s: StudentRow) => void }) {
-  const { open, busy } = useOpenConversation('/instructor/messages');
   const recent = nudgedRecently(s);
   return (
     <DropdownMenu>
@@ -243,12 +241,6 @@ function RowMenu({ s, onView, onNudge }: { s: StudentRow; onView: (s: StudentRow
           Nhắc học viên
           {recent && <span className="ml-auto text-xs text-muted-foreground">Đã nhắc trong 7 ngày</span>}
         </DropdownMenuItem>
-        {s.canMessage && (
-          <DropdownMenuItem disabled={busy} onClick={() => open(s.userId)}>
-            <MessageCircle />
-            Nhắn tin
-          </DropdownMenuItem>
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

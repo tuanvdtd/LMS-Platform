@@ -1,6 +1,5 @@
 // src/app/instructor/(dashboard)/_components/overview-reviews.tsx
 import { Star } from 'lucide-react';
-import { MessageButton } from '@/components/messages/message-button';
 import { fmtDate, fmtNum } from '@/lib/analytics';
 import type { InstructorOverview } from '@/types/analytics';
 
@@ -30,15 +29,12 @@ export function OverviewReviews({ reviews }: { reviews: InstructorOverview['revi
       ) : (
         <ul className="flex flex-col divide-y border-y">
           {reviews.low.map((r) => (
-            <li key={`${r.userId}:${r.courseId}`} className="flex items-start gap-3 py-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="truncate text-xs text-muted-foreground">{r.courseTitle} · {fmtDate(r.createdAt)}</p>
-                <p className="flex items-center gap-1 text-sm font-semibold text-foreground">
-                  <Star className="size-3.5 fill-rating text-rating" aria-hidden /> {r.rating} sao · {r.userName}
-                </p>
-                {r.comment && <p className="line-clamp-2 text-sm text-muted-foreground">{r.comment}</p>}
-              </div>
-              <MessageButton userId={r.userId} basePath="/instructor/messages" canMessage={r.canMessage} size="sm" />
+            <li key={`${r.userId}:${r.courseId}`} className="flex min-w-0 flex-col gap-0.5 py-3">
+              <p className="truncate text-xs text-muted-foreground">{r.courseTitle} · {fmtDate(r.createdAt)}</p>
+              <p className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                <Star className="size-3.5 fill-rating text-rating" aria-hidden /> {r.rating} sao · {r.userName}
+              </p>
+              {r.comment && <p className="line-clamp-2 text-sm text-muted-foreground">{r.comment}</p>}
             </li>
           ))}
         </ul>

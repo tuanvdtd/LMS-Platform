@@ -61,7 +61,7 @@ export function ErrorLumi({ scene, className }: { scene: ErrorScene; className?:
   return <PlayOnce scene={scene} className={className} />;
 }
 
-export type EmptyScene = 'Window' | 'Frame' | 'Peak' | 'Cart' | 'Search' | 'Mailbox';
+export type EmptyScene = 'Window' | 'Frame' | 'Peak' | 'Cart' | 'Search';
 
 export function EmptyLumi({ scene, className }: { scene: EmptyScene; className?: string }) {
   return <PlayOnce scene={scene} src="/rive/empty.riv" className={className} />;

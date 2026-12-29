@@ -4,7 +4,7 @@
 // và public/rive/checkout.riv (artboard Stamp, thanh toán thành công) từ stamp.mjs
 // và public/rive/onboarding.riv (artboard Trail desktop, TrailWide mobile) từ trail.mjs
 // và public/rive/teach.riv (artboard Studio, Action — trang /teach) từ studio.mjs
-// và public/rive/empty.riv (artboard Window, Frame, Peak, Cart, Search, Mailbox — trang trống) từ empty.mjs
+// và public/rive/empty.riv (artboard Window, Frame, Peak, Cart, Search — trang trống) từ empty.mjs
 // bằng rive-mcp-server (công cụ cộng đồng, ghi thẳng .riv, không qua Rive Editor nên không có màn splash của gói Free).
 // Cài 1 lần ngoài repo: npm i --prefix ../tools/rive-mcp rive-mcp-server@0.12.0 --ignore-scripts
 // Chạy: node rive/build.mjs   (RIVE_MCP=<đường dẫn dist/index.js> nếu cài chỗ khác)

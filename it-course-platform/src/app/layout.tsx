@@ -7,7 +7,6 @@ import { MEMBER_FLAG_SCRIPT } from "@/lib/member-flag";
 import { SentryUser } from "@/components/sentry-user";
 import { NotificationSocket } from "@/components/layout/notification-socket";
 import { StaffGate } from "@/components/layout/staff-gate";
-import { MessagesSocket } from "@/components/layout/messages-socket";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieConsent } from "@/components/cookie-consent";
 
@@ -27,7 +26,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: MEMBER_FLAG_SCRIPT }} />
         <SentryUser />
         <NotificationSocket />
-        <MessagesSocket />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <StaffGate>{children}</StaffGate>
           <CookieConsent />
