@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { updatePreferences } from '@/lib/api/preferences';
 import { STAGE_LABEL, type RoadmapNode, type RoadmapView } from '@/lib/roadmap';
-import { OCCUPATION_LABEL } from '@/types/preferences';
+import { MAX_FOLLOWED_TOPICS, OCCUPATION_LABEL } from '@/types/preferences';
 import type { SkillsOverview } from '@/types/skills';
 import { RoadmapEdges } from './roadmap-edges';
 import { RoadmapLegend, RoadmapNodeButton } from './roadmap-node';
@@ -35,9 +35,14 @@ export function Roadmap({ view, overview, now, onBranch, onFollowed }: {
 
   const follow = async () => {
     if (!branch.followTopicId) return;
+    const topicIds = [branch.followTopicId, ...followedTopicIds.filter((id) => id !== branch.followTopicId)];
+    if (topicIds.length > MAX_FOLLOWED_TOPICS) {
+      toast.error(`Bạn đã theo dõi đủ ${MAX_FOLLOWED_TOPICS} kỹ năng. Vui lòng bỏ bớt ở mục Đổi mục tiêu.`);
+      return;
+    }
     setSaving(true);
     try {
-      await updatePreferences({ topicIds: [branch.followTopicId, ...followedTopicIds.filter((id) => id !== branch.followTopicId)] });
+      await updatePreferences({ topicIds });
       toast.success(`Đã chuyển lộ trình sang hướng ${branch.label}`);
       onFollowed();
     } catch {

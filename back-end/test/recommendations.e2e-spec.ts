@@ -99,8 +99,8 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
     await call('get', '/api/me/recommendations').expect(401);
   });
 
-  it('chưa có mục tiêu, nghề → không nhóm nào', async () => {
-    expect(await groups(empty)).toEqual([]);
+  it('chưa có mục tiêu, nghề → chỉ có khoá phổ biến theo lĩnh vực', async () => {
+    expect((await groups(empty)).filter((g) => g.type !== 'field')).toEqual([]);
   }, SLOW);
 
   it(

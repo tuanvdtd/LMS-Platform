@@ -11,7 +11,7 @@ export const updatePreferencesSchema = z
     // guid: chỉ kiểm dạng 8-4-4-4-12; tồn tại do service kiểm.
     topicIds: z
       .array(z.guid())
-      .max(30, 'Tối đa 30 kỹ năng')
+      .max(10, 'Tối đa 10 kỹ năng')
       .refine((ids) => new Set(ids).size === ids.length, 'Kỹ năng bị trùng'),
   })
   .partial()

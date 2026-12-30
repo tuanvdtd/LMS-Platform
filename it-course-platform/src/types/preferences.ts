@@ -21,6 +21,9 @@ export type Occupation = keyof typeof OCCUPATION_LABEL;
 export const LEARNER_LEVELS = ['beginner', 'intermediate', 'advanced'] as const satisfies readonly SkillLevel[];
 export type LearnerLevel = (typeof LEARNER_LEVELS)[number];
 
+// Khớp giới hạn topicIds của PATCH /me/preferences.
+export const MAX_FOLLOWED_TOPICS = 10;
+
 export interface Preferences {
   occupation: Occupation | null;
   level: LearnerLevel | null;

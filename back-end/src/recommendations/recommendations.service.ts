@@ -6,14 +6,18 @@ import { PrismaService } from '../infra/prisma.service.js';
 import { masteryPct } from '../skills/skill-elo.js';
 import { domainReviews } from '../skills/domain-review.js';
 import { courseCandidates } from './course-candidates.js';
-import { GROUP_LIMIT, type GroupType, nextTopics, type Reason, type RecPick, recommend, similarPaidFirst } from './recommend-rules.js';
+import {
+  FIELD_SLUGS, type FieldCourse, fieldPicks, type FieldRef, GROUP_LIMIT, type GroupType, needsFields, nextTopics, type PickGroup, type Reason,
+  recommend, similarPaidFirst,
+} from './recommend-rules.js';
 
 const REF = { select: { id: true, slug: true, name: true } } as const;
 export type RecommendedCourse = CourseCard & { reason: Reason };
 export type RecommendationGroup = { type: GroupType; courses: RecommendedCourse[] };
 
 // Gợi ý theo lỗ hổng kỹ năng đo được + topic học tiếp được + khoá gần nội dung khoá học gần nhất + topic học viên theo dõi
-// + topic phổ biến của nghề. Tính mỗi lần gọi: vài query nhỏ.
+// + topic phổ biến của nghề. Chưa có căn cứ nào ngoài khoá đang học thì thêm khoá phổ biến theo lĩnh vực.
+// Tính mỗi lần gọi: vài query nhỏ.
 @Injectable()
 export class RecommendationsService {
   constructor(
@@ -88,10 +92,36 @@ export class RecommendationsService {
       prereqs,
       contentPicks: similarPaidFirst(sameContent).map((s) => ({ courseId: s.courseId, reason: { type: 'similar_content' as const, course: latest! } })),
     });
-    return this.attachCards(picked);
+    const fields = needsFields(picked) ? fieldPicks(await this.fieldCourses(userId), picked) : [];
+    return this.attachCards(fields.length ? [...picked, { type: 'field', picks: fields }] : picked);
   }
 
-  private async attachCards(groups: { type: GroupType; picks: RecPick[] }[]): Promise<RecommendationGroup[]> {
+  private async fieldCourses(userId: string): Promise<{ field: FieldRef; courses: FieldCourse[] }[]> {
+    const rows = await this.prisma.course.findMany({
+      where: {
+        status: 'published',
+        instructorId: { not: userId },
+        enrollments: { none: { userId } },
+        category: { OR: [{ slug: { in: FIELD_SLUGS } }, { parent: { slug: { in: FIELD_SLUGS } } }] },
+      },
+      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true, enrollmentCount: true, priceAmount: true,
+        category: { select: { slug: true, name: true, parent: { select: { slug: true, name: true } } } },
+      },
+    });
+    return FIELD_SLUGS.flatMap((slug) => {
+      const own = rows.filter((r) => r.category?.slug === slug || r.category?.parent?.slug === slug);
+      const category = own[0]?.category;
+      if (!category) return [];
+      const field = category.slug === slug
+        ? { slug, name: category.name, parentSlug: category.parent?.slug ?? null }
+        : { slug, name: category.parent!.name, parentSlug: null };
+      return [{ field, courses: own.map((c) => ({ id: c.id, enrollmentCount: c.enrollmentCount, paid: c.priceAmount > 0 })) }];
+    });
+  }
+
+  private async attachCards(groups: PickGroup[]): Promise<RecommendationGroup[]> {
     const ids = groups.flatMap((g) => g.picks.map((p) => p.courseId));
     if (!ids.length) return [];
     const cards = new Map((await this.catalog.cardsByIds(ids)).map((c) => [c.id, c]));

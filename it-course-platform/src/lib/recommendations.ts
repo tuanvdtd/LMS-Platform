@@ -1,6 +1,6 @@
 // Import tương đối kèm .ts (không dùng alias @/) để `node --test` chạy được file test.
 import type { MyEnrollment } from '../types/checkout.ts';
-import type { Reason, TopicRef } from '../types/recommendations.ts';
+import type { FieldRef, Reason, TopicRef } from '../types/recommendations.ts';
 import { topicShortName } from './category-links.ts';
 
 // Tên các kỹ năng nền chưa làm bài đánh giá của một nhóm gợi ý, để mời học viên đo thêm.
@@ -32,6 +32,19 @@ export function goalTabs<T extends { reason: Reason }>(courses: readonly T[]): {
     tabs.set(topic.id, tab);
   }
   return [...tabs.values()];
+}
+
+// Khoá phổ biến theo lĩnh vực: mỗi lĩnh vực một hàng, giữ thứ tự của API.
+export function fieldRows<T extends { reason: Reason }>(courses: readonly T[]): { field: FieldRef; courses: T[] }[] {
+  const rows = new Map<string, { field: FieldRef; courses: T[] }>();
+  for (const c of courses) {
+    if (c.reason.type !== 'field') continue;
+    const { field } = c.reason;
+    const row = rows.get(field.slug) ?? { field, courses: [] };
+    row.courses.push(c);
+    rows.set(field.slug, row);
+  }
+  return [...rows.values()];
 }
 
 // Khoá chưa xong cho "Tiếp tục học": khoá đã có tiến độ trước, giữ nguyên thứ tự học gần nhất của API trong mỗi nhóm.

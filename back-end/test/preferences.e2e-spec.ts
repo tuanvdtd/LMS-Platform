@@ -126,12 +126,12 @@ describe('Personalize (e2e)', () => {
       expect((await prefs()).topics).toEqual([topics[2]]);
     });
 
-    it('enum sai / all_levels / trùng / >30 / trường lạ → 400', async () => {
+    it('enum sai / all_levels / trùng / >10 / trường lạ → 400', async () => {
       const bad = (body: object) => call('patch', '/api/me/preferences', u.cookie).send(body).expect(400);
       await bad({ occupation: 'chef' });
       await bad({ level: 'all_levels' });
       await bad({ topicIds: [topics[0].id, topics[0].id] });
-      await bad({ topicIds: Array.from({ length: 31 }, () => randomUUID()) });
+      await bad({ topicIds: Array.from({ length: 11 }, () => randomUUID()) });
       await bad({ targetTrack: 'frontend' });
     });
 

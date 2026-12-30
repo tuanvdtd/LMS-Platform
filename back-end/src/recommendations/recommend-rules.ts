@@ -13,6 +13,8 @@ export type CandidateCourse = {
   domainIds: string[]; // các phần khoá có dạy; chỉ cần những phần học viên đang yếu
 };
 export type CourseRef = { id: string; slug: string; title: string };
+export type FieldRef = { slug: string; name: string; parentSlug: string | null }; // danh mục cấp 1 hoặc cấp 2
+export type FieldCourse = { id: string; enrollmentCount: number; paid: boolean };
 export type RecommendInput = {
   topics: Map<string, TopicRef>;
   targets: string[]; // topic học viên theo dõi, theo thứ tự thêm
@@ -31,14 +33,21 @@ export type Reason =
   | { type: 'next'; topic: TopicRef; after: TopicRef; pct: number }
   | { type: 'similar_content'; course: CourseRef }
   | { type: 'goal'; topic: TopicRef }
-  | { type: 'occupation'; occupation: Occupation; topics: TopicRef[] };
+  | { type: 'occupation'; occupation: Occupation; topics: TopicRef[] }
+  | { type: 'field'; field: FieldRef };
 export type GroupType = Reason['type'];
 export type RecPick = { courseId: string; reason: Reason };
+export type PickGroup = { type: GroupType; picks: RecPick[] };
 
 export const GROUP_LIMIT = 8;
 export const GOAL_TOPIC_LIMIT = 5; // số topic theo dõi hiện ở nhóm goal, theo thứ tự học viên chọn
 export const WEAK_PCT = 60; // dưới mức này là topic hụt
 export const BEGINNER_PCT = 40; // dưới mức này hợp khoá cơ bản, từ đây tới WEAK_PCT hợp khoá trung cấp
+// Lĩnh vực mời học viên chưa có gợi ý, theo thứ tự hiển thị. Trộn hai cấp danh mục vì riêng "Phát triển" đã chiếm phần lớn số khoá;
+// các mục không được lồng nhau, nếu không một khoá sẽ nằm ở hai lĩnh vực.
+export const FIELD_SLUGS = ['programming-languages', 'development-tools', 'web-development', 'artificial-intelligence', 'data-science'];
+export const FIELD_LIMIT = 3; // số lĩnh vực hiện cùng lúc, các mục sau là dự phòng
+export const FIELD_MIN_COURSES = 4; // ít hơn thì không đủ một hàng trên máy tính
 
 const paidFirst = (a: { paid: boolean }, b: { paid: boolean }) => Number(b.paid) - Number(a.paid);
 
@@ -54,7 +63,7 @@ export function similarPaidFirst<T extends { score: number; paid: boolean }>(nei
 
 // Nhóm xếp theo thứ tự trong mảng; khoá chỉ nằm ở nhóm đầu tiên khớp. Riêng goal hiện mỗi topic một tab, đã tự giới hạn
 // theo topic và giữ cả khoá nhóm trên đã có, nếu không tab của topic ít khoá sẽ trống.
-export function recommend(input: RecommendInput): { type: GroupType; picks: RecPick[] }[] {
+export function recommend(input: RecommendInput): PickGroup[] {
   const steps: [GroupType, RecPick[]][] = [
     ['gap', gapPicks(input)],
     ['next', nextPicks(input)],
@@ -63,13 +72,31 @@ export function recommend(input: RecommendInput): { type: GroupType; picks: RecP
     ['occupation', occupationPicks(input)],
   ];
   const used = new Set<string>();
-  const groups: { type: GroupType; picks: RecPick[] }[] = [];
+  const groups: PickGroup[] = [];
   for (const [type, picks] of steps) {
     const kept = type === 'goal' ? picks : picks.filter((p) => !used.has(p.courseId)).slice(0, GROUP_LIMIT);
     for (const p of kept) used.add(p.courseId);
     if (kept.length) groups.push({ type, picks: kept });
   }
   return groups;
+}
+
+// Khoá đang học chỉ cho một hàng gợi ý nên vẫn cần thêm lĩnh vực; nghề, kỹ năng và bài đánh giá thì đã đủ căn cứ.
+export const needsFields = (groups: readonly PickGroup[]) => groups.every((g) => g.type === 'similar_content');
+
+export function fieldPicks(fields: readonly { field: FieldRef; courses: readonly FieldCourse[] }[], shown: readonly PickGroup[]): RecPick[] {
+  const used = new Set(shown.flatMap((g) => g.picks.map((p) => p.courseId)));
+  return fields
+    .map(({ field, courses }) =>
+      courses
+        .filter((c) => !used.has(c.id))
+        .sort((a, b) => b.enrollmentCount - a.enrollmentCount || paidFirst(a, b))
+        .slice(0, GROUP_LIMIT)
+        .map((c) => ({ courseId: c.id, reason: { type: 'field' as const, field } })),
+    )
+    .filter((picks) => picks.length >= FIELD_MIN_COURSES)
+    .slice(0, FIELD_LIMIT)
+    .flat();
 }
 
 // Không lọc level: học viên đã tự chọn topic, lọc thêm dễ ra rỗng.

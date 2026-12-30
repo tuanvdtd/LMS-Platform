@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { topicShortName } from './category-links.ts';
-import { continueLearning, goalTabs, nextTopics, unmeasuredTopics, withoutSeen } from './recommendations.ts';
+import { continueLearning, fieldRows, goalTabs, nextTopics, unmeasuredTopics, withoutSeen } from './recommendations.ts';
 
 const t = (name: string) => ({ id: name, slug: name, name });
 
@@ -22,6 +22,14 @@ test('goalTabs: mỗi topic một tab theo thứ tự API, khoá dạy hai topic
   assert.deepEqual(
     goalTabs([goal('a', 'Python'), goal('b', 'Python'), goal('b', 'Docker')]).map((x) => [x.topic.name, x.courses.map((c) => c.id)]),
     [['Python', ['a', 'b']], ['Docker', ['b']]],
+  );
+});
+
+test('fieldRows: mỗi lĩnh vực một hàng theo thứ tự API, bỏ lý do khác', () => {
+  const of = (id: string, slug: string) => ({ id, reason: { type: 'field' as const, field: { slug, name: slug, parentSlug: null } } });
+  assert.deepEqual(
+    fieldRows([of('a', 'web'), { id: 'x', reason: { type: 'goal', topic: t('Docker') } }, of('b', 'ai'), of('c', 'web')]).map((r) => [r.field.slug, r.courses.map((c) => c.id)]),
+    [['web', ['a', 'c']], ['ai', ['b']]],
   );
 });
 

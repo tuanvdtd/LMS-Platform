@@ -1,5 +1,5 @@
 // back-end/src/recommendations/recommend-rules.spec.ts
-import { type CandidateCourse, nextTopics, recommend, type RecommendInput, similarPaidFirst } from './recommend-rules.js';
+import { type CandidateCourse, fieldPicks, needsFields, nextTopics, recommend, type RecommendInput, similarPaidFirst } from './recommend-rules.js';
 
 const T = (id: string) => ({ id, slug: id, name: id.toUpperCase() });
 const course = (id: string, topicId: string, extra: Partial<CandidateCourse> = {}): CandidateCourse => ({
@@ -353,5 +353,39 @@ describe('học tiếp', () => {
     expect(g[0].type).toBe('next');
     expect(ids(g, 'next')).toEqual(['co-ban', 'nang-cao']);
     expect(g[0].picks[0].reason).toEqual({ type: 'next', topic: T('react'), after: T('js'), pct: 72 });
+  });
+});
+
+describe('phổ biến theo lĩnh vực', () => {
+  const field = (slug: string) => ({ slug, name: slug.toUpperCase(), parentSlug: 'development' });
+  const c = (id: string, enrollmentCount = 0, paid = false) => ({ id, enrollmentCount, paid });
+  const many = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => c(`${prefix}${i}`, 100 - i));
+  const rows = (picks: ReturnType<typeof fieldPicks>) =>
+    picks.reduce<Record<string, string[]>>((m, p) => {
+      if (p.reason.type === 'field') (m[p.reason.field.slug] ??= []).push(p.courseId);
+      return m;
+    }, {});
+
+  it('chỉ cần khi chưa có gợi ý theo nghề, kỹ năng hay bài đánh giá', () => {
+    const g = (...types: ('gap' | 'next' | 'similar_content' | 'goal' | 'occupation')[]) => types.map((type) => ({ type, picks: [] }));
+    expect(needsFields([])).toBe(true);
+    expect(needsFields(g('similar_content'))).toBe(true);
+    for (const type of ['gap', 'next', 'goal', 'occupation'] as const) expect(needsFields(g('similar_content', type))).toBe(false);
+  });
+
+  it('nhiều học viên trước, bằng nhau thì khoá có phí trước; tối đa 8 khoá', () => {
+    const courses = [c('it', 1), c('free', 5), c('paid', 5, true), c('dong', 9), ...many('x', 8)];
+    expect(rows(fieldPicks([{ field: field('web'), courses }], [])).web).toEqual(['x0', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7']);
+    expect(rows(fieldPicks([{ field: field('web'), courses: courses.slice(0, 4) }], [])).web).toEqual(['dong', 'paid', 'free', 'it']);
+  });
+
+  it('bỏ khoá đã gợi ý ở nhóm trên; còn dưới 4 khoá thì nhường chỗ cho lĩnh vực kế tiếp, tối đa 3 lĩnh vực', () => {
+    const fields = ['a', 'b', 'c', 'd', 'e'].map((s) => ({ field: field(s), courses: many(s, 5) }));
+    const shown = [{ type: 'similar_content' as const, picks: ['a0', 'a1', 'c0'].map((courseId) => ({ courseId, reason: { type: 'goal' as const, topic: T('react') } })) }];
+    expect(rows(fieldPicks(fields, shown))).toEqual({
+      b: ['b0', 'b1', 'b2', 'b3', 'b4'],
+      c: ['c1', 'c2', 'c3', 'c4'],
+      d: ['d0', 'd1', 'd2', 'd3', 'd4'],
+    });
   });
 });

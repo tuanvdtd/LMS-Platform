@@ -13,9 +13,9 @@ import { getPreferences } from '@/lib/api/preferences';
 import { getRecommendations } from '@/lib/api/recommendations';
 import { getSkills } from '@/lib/api/skills';
 import { authClient } from '@/lib/auth-client';
-import { topicShortName } from '@/lib/category-links';
+import { categoryHref, topicShortName } from '@/lib/category-links';
 import { useEnrollmentStore } from '@/lib/enrollment-store';
-import { continueLearning, goalTabs, nextTopics, unmeasuredTopics, withoutSeen } from '@/lib/recommendations';
+import { continueLearning, fieldRows, goalTabs, nextTopics, unmeasuredTopics, withoutSeen } from '@/lib/recommendations';
 import { cn } from '@/lib/utils';
 import type { CourseCard } from '@/types/catalog';
 import { OCCUPATION_LABEL, type Preferences } from '@/types/preferences';
@@ -28,6 +28,15 @@ import { SkillPath, SkillPathSkeleton } from './skill-path';
 
 const CONTINUE_LIMIT = 6;
 const POPULAR_LIMIT = 8;
+
+// Lời dẫn đứng trước tên lĩnh vực, theo slug danh mục.
+const FIELD_LEAD: Record<string, string> = {
+  'programming-languages': 'Làm chủ',
+  'development-tools': 'Thành thạo',
+  'web-development': 'Nâng tầm kỹ năng',
+  'artificial-intelligence': 'Bước vào thế giới',
+  'data-science': 'Khai phá tiềm năng',
+};
 
 // Khối lộ trình và gợi ý tự ẩn khi lỗi / rỗng: trang chủ vẫn còn hàng khoá nổi bật.
 export function PersonalHome({ popular }: { popular: CourseCard[] }) {
@@ -55,9 +64,9 @@ export function PersonalHome({ popular }: { popular: CourseCard[] }) {
   const continuing = continueLearning(enrollments ?? []).slice(0, CONTINUE_LIMIT);
   const gap = groups?.flatMap((g) => g.courses).find((c) => c.reason.type === 'gap')?.reason;
   // Chỉ mời khi chắc chắn chưa có mục tiêu (đã tải xong preferences), tránh nháy lúc đang tải.
-  // Nhóm "gần với khoá …" chỉ dựa vào khoá đã học: vẫn mời chọn mục tiêu để có gợi ý theo nghề/kỹ năng.
+  // Nhóm "gần với khoá …" và khoá theo lĩnh vực không dựa vào mục tiêu: vẫn mời chọn mục tiêu để có gợi ý theo nghề/kỹ năng.
   const askGoal =
-    groups?.every((g) => g.type === 'similar_content') &&
+    groups?.every((g) => g.type === 'similar_content' || g.type === 'field') &&
     !!prefs &&
     !prefs.occupation &&
     prefs.topics.length === 0;
@@ -178,6 +187,14 @@ function domainNote({ reason: r }: RecommendedCourse) {
 }
 
 function GroupSection({ group: g }: { group: RecommendationGroup }) {
+  if (g.type === 'field') {
+    return fieldRows(g.courses).map(({ field: f, courses }) => (
+      <section key={f.slug} aria-labelledby={`field-${f.slug}`}>
+        <SectionHead id={`field-${f.slug}`} title={`${FIELD_LEAD[f.slug] ?? ''} ${f.name}`.trim()} href={f.parentSlug ? categoryHref(f.parentSlug, f.slug) : categoryHref(f.slug)} />
+        <CourseRow label={f.name} courses={courses} />
+      </section>
+    ));
+  }
   const tabs = goalTabs(g.courses);
   return (
     <section aria-labelledby={`rec-${g.type}`}>

@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { getPopularTopics, getPreferences, updatePreferences } from '@/lib/api/preferences';
 import { safeRedirect } from '@/lib/safe-redirect';
 import type { Ref } from '@/types/instructor-course';
-import type { LearnerLevel, Occupation, UpdatePreferencesPayload } from '@/types/preferences';
+import { MAX_FOLLOWED_TOPICS, type LearnerLevel, type Occupation, type UpdatePreferencesPayload } from '@/types/preferences';
 
 export const STEP_COUNT = 3;
 type Step = 0 | 1 | 2;
@@ -75,6 +75,7 @@ export function useOnboarding() {
     return [...list, ...topics.filter((t) => !list.some((p) => p.id === t.id))];
   }, [popular, occupation, topics]);
   const isSelected = (id: string) => topics.some((t) => t.id === id);
+  const topicsFull = topics.length >= MAX_FOLLOWED_TOPICS;
   const chooseOccupation = (o: Occupation) => {
     setOccupation(o);
     setPickKey((k) => k + 1);
@@ -85,6 +86,7 @@ export function useOnboarding() {
     setPickKey((k) => k + 1);
   };
   const toggleTopic = (t: Ref) => {
+    if (topicsFull && !isSelected(t.id)) return;
     setTopicsTouched(true);
     setTopics((prev) => (prev.some((x) => x.id === t.id) ? prev.filter((x) => x.id !== t.id) : [...prev, t]));
   };
@@ -134,7 +136,7 @@ export function useOnboarding() {
 
   return {
     step, occupation, chooseOccupation, level, chooseLevel, chips, popularLoading, isSelected, toggleTopic,
-    topics, topicsTouched, levelTouched, pickKey,
+    topics, topicsFull, topicsTouched, levelTouched, pickKey,
     saving, arrived, canNext, next, back, skip, saveAndExit,
   };
 }

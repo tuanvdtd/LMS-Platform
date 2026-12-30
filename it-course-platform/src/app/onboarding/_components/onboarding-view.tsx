@@ -8,7 +8,7 @@ import { LogoMark } from '@/components/shared/logo-mark';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SKILL_LEVEL_LABEL } from '@/types/instructor-course';
-import { LEARNER_LEVELS, OCCUPATION_LABEL, type LearnerLevel, type Occupation } from '@/types/preferences';
+import { LEARNER_LEVELS, MAX_FOLLOWED_TOPICS, OCCUPATION_LABEL, type LearnerLevel, type Occupation } from '@/types/preferences';
 import { STEP_COUNT, useOnboarding } from './use-onboarding';
 import { TopicSearch } from './topic-search';
 import type { TrailState } from './onboarding-trail';
@@ -25,7 +25,7 @@ const LEVEL_HINT: Record<LearnerLevel, string> = {
 
 const STEPS = [
   { name: 'Nghề', title: 'Bạn đang học để làm nghề gì?', lead: 'Câu trả lời giúp chúng tôi gợi ý khoá học phù hợp với bạn.' },
-  { name: 'Kỹ năng', title: 'Bạn quan tâm kỹ năng nào?', lead: 'Có thể chọn nhiều kỹ năng hoặc bỏ qua.' },
+  { name: 'Kỹ năng', title: 'Bạn quan tâm kỹ năng nào?', lead: `Chọn tối đa ${MAX_FOLLOWED_TOPICS} kỹ năng hoặc bỏ qua.` },
   { name: 'Trình độ', title: 'Bạn đang ở trình độ nào?', lead: 'Giúp chúng tôi gợi ý khoá học đúng với trình độ của bạn.' },
 ] as const;
 
@@ -212,7 +212,12 @@ export function OnboardingView() {
 
               {step === 1 && (
                 <div className="space-y-8">
-                  <TopicSearch isSelected={ob.isSelected} onToggle={ob.toggleTopic} disabled={busy} />
+                  <TopicSearch
+                    isSelected={ob.isSelected}
+                    onToggle={ob.toggleTopic}
+                    disabled={busy || ob.topicsFull}
+                    placeholder={ob.topicsFull ? `Đã đủ ${MAX_FOLLOWED_TOPICS} kỹ năng, bỏ bớt để thêm` : undefined}
+                  />
                   <fieldset disabled={busy}>
                     <legend className="mb-3.5 text-sm font-semibold">Phổ biến với học viên như bạn</legend>
                     {ob.popularLoading ? (
@@ -237,7 +242,7 @@ export function OnboardingView() {
                                   : 'border-border bg-background hover:border-foreground/30 hover:bg-muted',
                               )}
                             >
-                              <input type="checkbox" checked={on} onChange={() => ob.toggleTopic(t)} className="sr-only" />
+                              <input type="checkbox" checked={on} disabled={ob.topicsFull && !on} onChange={() => ob.toggleTopic(t)} className="sr-only" />
                               {on ? <Check className="size-4" aria-hidden /> : <Plus className="size-4 text-muted-foreground" aria-hidden />}
                               {t.name}
                             </label>
@@ -249,7 +254,7 @@ export function OnboardingView() {
                   <p aria-live="polite" className="text-sm text-muted-foreground">
                     {topicCount ? (
                       <>
-                        Đã chọn <span className="font-semibold text-foreground">{topicCount} kỹ năng</span>
+                        Đã chọn <span className="font-semibold text-foreground">{topicCount}/{MAX_FOLLOWED_TOPICS} kỹ năng</span>
                       </>
                     ) : (
                       'Chưa chọn kỹ năng nào'
