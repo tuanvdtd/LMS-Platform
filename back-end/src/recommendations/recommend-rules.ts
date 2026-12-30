@@ -81,8 +81,8 @@ export function recommend(input: RecommendInput): PickGroup[] {
   return groups;
 }
 
-// Khoá đang học chỉ cho một hàng gợi ý nên vẫn cần thêm lĩnh vực; nghề, kỹ năng và bài đánh giá thì đã đủ căn cứ.
-export const needsFields = (groups: readonly PickGroup[]) => groups.every((g) => g.type === 'similar_content');
+// Một nhóm gợi ý chỉ cho một hàng khoá, trang chủ còn trống nên thêm lĩnh vực.
+export const needsFields = (groups: readonly PickGroup[]) => groups.length < 2;
 
 export function fieldPicks(fields: readonly { field: FieldRef; courses: readonly FieldCourse[] }[], shown: readonly PickGroup[]): RecPick[] {
   const used = new Set(shown.flatMap((g) => g.picks.map((p) => p.courseId)));

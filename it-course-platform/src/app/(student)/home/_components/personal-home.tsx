@@ -64,12 +64,7 @@ export function PersonalHome({ popular }: { popular: CourseCard[] }) {
   const continuing = continueLearning(enrollments ?? []).slice(0, CONTINUE_LIMIT);
   const gap = groups?.flatMap((g) => g.courses).find((c) => c.reason.type === 'gap')?.reason;
   // Chỉ mời khi chắc chắn chưa có mục tiêu (đã tải xong preferences), tránh nháy lúc đang tải.
-  // Nhóm "gần với khoá …" và khoá theo lĩnh vực không dựa vào mục tiêu: vẫn mời chọn mục tiêu để có gợi ý theo nghề/kỹ năng.
-  const askGoal =
-    groups?.every((g) => g.type === 'similar_content' || g.type === 'field') &&
-    !!prefs &&
-    !prefs.occupation &&
-    prefs.topics.length === 0;
+  const askGoal = !!prefs && !prefs.occupation && prefs.topics.length === 0;
 
   return (
     <>

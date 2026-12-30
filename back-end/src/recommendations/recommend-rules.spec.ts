@@ -366,11 +366,12 @@ describe('phổ biến theo lĩnh vực', () => {
       return m;
     }, {});
 
-  it('chỉ cần khi chưa có gợi ý theo nghề, kỹ năng hay bài đánh giá', () => {
+  it('chỉ cần khi chưa đủ hai nhóm gợi ý, bất kể là nhóm nào', () => {
     const g = (...types: ('gap' | 'next' | 'similar_content' | 'goal' | 'occupation')[]) => types.map((type) => ({ type, picks: [] }));
     expect(needsFields([])).toBe(true);
-    expect(needsFields(g('similar_content'))).toBe(true);
-    for (const type of ['gap', 'next', 'goal', 'occupation'] as const) expect(needsFields(g('similar_content', type))).toBe(false);
+    for (const type of ['gap', 'next', 'similar_content', 'goal', 'occupation'] as const) expect(needsFields(g(type))).toBe(true);
+    expect(needsFields(g('gap', 'goal'))).toBe(false);
+    expect(needsFields(g('gap', 'next', 'occupation'))).toBe(false);
   });
 
   it('nhiều học viên trước, bằng nhau thì khoá có phí trước; tối đa 8 khoá', () => {

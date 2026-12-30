@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { randomInt, randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { io, type Socket } from 'socket.io-client';
 import request, { type Response } from 'supertest';
@@ -94,7 +95,7 @@ describe('Thông báo (e2e)', () => {
   const sockets: Socket[] = [];
   const connect = (user?: TestUser, origin = FE_URL) =>
     new Promise<Socket>((resolve, reject) => {
-      const { port } = app.getHttpServer().address() as AddressInfo;
+      const { port } = (app.getHttpServer() as Server).address() as AddressInfo;
       const s = io(`http://127.0.0.1:${port}`, {
         transports: ['websocket'],
         reconnection: false,

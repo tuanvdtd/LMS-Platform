@@ -136,7 +136,7 @@ export function AssessmentResult({ result }: { result: AttemptResult }) {
               <li key={it.position} className="flex items-start gap-3 rounded-lg border bg-card p-3">
                 <span className="w-14 shrink-0 text-sm font-semibold text-foreground">Câu {it.position}</span>
                 <div className="min-w-0 flex-1 overflow-hidden">
-                  <Markdown className="line-clamp-2 max-h-12 overflow-hidden text-foreground">{it.stem.slice(0, 200)}</Markdown>
+                  <Markdown className="line-clamp-2 max-h-12 overflow-hidden text-foreground">{it.stem.replace(/```[\s\S]*?```|\s+/g, ' ').trim()}</Markdown>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-foreground">
                   <Icon className={cn('size-4', tone)} aria-hidden />

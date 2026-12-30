@@ -61,7 +61,8 @@ describe('redactSpan / redactEvent', () => {
     });
   });
   it('xoá token trong request.url, transaction, breadcrumb', () => {
-    const event = {
+    const event: ErrorEvent = {
+      type: undefined,
       request: { url: 'http://h/api/auth/reset-password/abc' },
       transaction: 'GET /api/auth/reset-password/abc',
       breadcrumbs: [
@@ -70,7 +71,7 @@ describe('redactSpan / redactEvent', () => {
           data: { url: '/api/auth/reset-password/abc' },
         },
       ],
-    } as ErrorEvent;
+    };
     expect(redactEvent(event)).toMatchObject({
       request: { url: 'http://h/api/auth/reset-password/[token]' },
       transaction: 'GET /api/auth/reset-password/[token]',

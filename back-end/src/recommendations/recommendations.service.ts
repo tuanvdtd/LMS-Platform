@@ -16,7 +16,7 @@ export type RecommendedCourse = CourseCard & { reason: Reason };
 export type RecommendationGroup = { type: GroupType; courses: RecommendedCourse[] };
 
 // Gợi ý theo lỗ hổng kỹ năng đo được + topic học tiếp được + khoá gần nội dung khoá học gần nhất + topic học viên theo dõi
-// + topic phổ biến của nghề. Chưa có căn cứ nào ngoài khoá đang học thì thêm khoá phổ biến theo lĩnh vực.
+// + topic phổ biến của nghề. Chưa đủ hai nhóm thì thêm khoá phổ biến theo lĩnh vực.
 // Tính mỗi lần gọi: vài query nhỏ.
 @Injectable()
 export class RecommendationsService {
