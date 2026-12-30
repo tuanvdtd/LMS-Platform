@@ -156,6 +156,10 @@ export function ApprovalDetail() {
               ))}
             </ul>
           )}
+          <p className="text-sm text-pretty">
+            <span className="text-muted-foreground">Phần kiến thức: </span>
+            {course.domains.map((d) => d.name).join(', ') || 'Chưa chọn'}
+          </p>
         </div>
       </header>
 

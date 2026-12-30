@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 8 câu/domain. Số liệu trong đề là giả định, đã tính lại bằng script.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 8 câu/domain. Số liệu trong đề là giả định, đã tính lại bằng script.
 // Outbox, idempotency key, retry/backoff, CAP, error budget nằm ở topic software-architecture, không lặp lại ở đây.
 export const SYSTEM_DESIGN_INTERVIEW: SkillSeedQuestion[] = [
   // Requirements & estimation
@@ -453,6 +453,247 @@ export const SYSTEM_DESIGN_INTERVIEW: SkillSeedQuestion[] = [
       { content: "Bán ghế cho A, vì A đã trả tiền trước B" },
       { content: "Bỏ qua thông báo, vì lượt giữ ghế của A đã hết hạn" },
       { content: "Chỉ chốt ghế nếu A vẫn đang giữ; ở đây thì hoàn tiền cho A", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "360c11bd-ca1d-46b1-9fbe-49c6f5f14ae4",
+    domain: "Requirements & estimation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Khi có sự cố, cửa hàng chấp nhận mất các đơn trong 5 phút gần nhất và cho phép dịch vụ ngừng tối đa 1 giờ. Cần ghi cặp mục tiêu nào vào bản thiết kế?",
+    options: [
+      { content: "RPO 1 giờ, RTO 5 phút" },
+      { content: "RPO 5 phút, RTO 1 giờ", correct: true },
+      { content: "RPO 5 phút, RTO 5 phút" },
+      { content: "RPO 1 giờ, RTO 1 giờ" },
+    ],
+  },
+  {
+    seedId: "8540ccd0-0477-4f3f-a35c-32acd96a2153",
+    domain: "Requirements & estimation",
+    difficulty: "medium", type: "single_choice",
+    stem: "Khi lập kế hoạch công suất, nhóm chạy hai bài k6 riêng biệt. Bài X dùng constant-vus, bài Y dùng constant-arrival-rate với đủ VU rảnh. Mỗi iteration gửi một request đồng bộ, không có bước nghỉ. Giữa bài, thời gian mỗi request tăng gấp đôi rồi ổn định, không có timeout. So với trước khi chậm, tốc độ khởi chạy request ở trạng thái ổn định của từng bài thay đổi thế nào?",
+    options: [
+      { content: "X và Y cùng giữ nguyên" },
+      { content: "X giữ nguyên, Y giảm một nửa" },
+      { content: "X giảm một nửa, Y giữ nguyên", correct: true },
+      { content: "X và Y cùng giảm một nửa" },
+    ],
+  },
+  {
+    seedId: "b11bec2a-ff86-425e-8a23-33cf938586e1",
+    domain: "Requirements & estimation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Mỗi instance có Prometheus classic histogram với cùng các bucket. SLO cần ước lượng tỷ lệ request toàn cụm có độ trễ trong khoảng (0,3 s, 1,2 s] trong 5 phút. Hai cận có sẵn. Lưu lượng lệch nhau, các instance có thể khởi động lại độc lập. Gọi L, H là counter bucket tại cận dưới và trên, N là count. Cách tổng hợp nào phù hợp?",
+    options: [
+      { content: "Lấy rate 5 phút từng chuỗi, dùng tổng H / tổng N" },
+      { content: "Lấy rate 5 phút từng chuỗi, tính (H − L) / N từng máy rồi lấy trung bình cộng" },
+      { content: "Cộng counter các máy trước, lấy rate 5 phút từng tổng, dùng (H − L) / N" },
+      { content: "Lấy rate 5 phút từng chuỗi, dùng (tổng H − tổng L) / tổng N", correct: true },
+    ],
+  },
+  {
+    seedId: "3ce5dabd-2a04-4297-b0d0-918d0e129775",
+    domain: "Requirements & estimation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hệ thống nhận 1 TB dữ liệu thô/ngày, nén còn 40%, lưu ba bản trong 30 ngày. Cần để trống 25% dung lượng đã cấp. Bỏ qua metadata. Phải cấp tối thiểu bao nhiêu?",
+    options: [
+      { content: "45 TB" },
+      { content: "48 TB", correct: true },
+      { content: "36 TB" },
+      { content: "60 TB" },
+    ],
+  },
+  {
+    seedId: "79478a97-d7d6-458e-8529-237f4aa5de5b",
+    domain: "Load balancing & caching",
+    difficulty: "easy", type: "single_choice",
+    stem: "Phản hồi HTTP 200 cho GET có ETag và Cache-Control: no-cache. Theo RFC 9111, trình duyệt được làm gì với phản hồi này cho lượt GET kế tiếp cùng URL?",
+    options: [
+      { content: "Lưu nội dung và xác thực lại trước khi dùng", correct: true },
+      { content: "Lưu và dùng thẳng nếu ETag còn trong bộ nhớ" },
+      { content: "Lưu và dùng thẳng trong cùng phiên đăng nhập" },
+      { content: "Bỏ nội dung vì không được phép lưu" },
+    ],
+  },
+  {
+    seedId: "b58ac4ff-fa03-4d96-95dc-2e324a3716e2",
+    domain: "Load balancing & caching",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Giỏ hàng trả về khác nhau theo người dùng dù cùng URL. Chọn cách tránh cache dùng chung làm lẫn dữ liệu.",
+    options: [
+      { content: "Tách cache key theo danh tính đã xác thực cùng URL", correct: true },
+      { content: "Không lưu phản hồi này tại cache dùng chung", correct: true },
+      { content: "Dùng cùng key cho mọi người trong một quốc gia" },
+      { content: "Dùng chung key URL với TTL một giây" },
+    ],
+  },
+  {
+    seedId: "a6c9b310-1798-40da-aeb6-b4b8bea7e36e",
+    domain: "Load balancing & caching",
+    difficulty: "hard", type: "single_choice",
+    stem: "GET có Authorization trả 200 với Cache-Control: max-age=600, s-maxage=60. Không có chỉ thị khác. Xét riêng cache chung ở proxy và cache riêng của trình duyệt theo RFC 9111. Các yêu cầu sau giống hệt, kể cả thông tin xác thực. Proxy có được lưu không? Khi tuổi bản lưu là 90 giây và mất liên lạc với origin, cache nào được phép dùng bản lưu để trả lời?",
+    options: [
+      { content: "Được lưu, chỉ cache riêng được dùng", correct: true },
+      { content: "Không được lưu ở proxy, chỉ cache riêng được dùng" },
+      { content: "Được lưu, cả hai cache được dùng" },
+      { content: "Được lưu, cả hai cache đều không được dùng" },
+    ],
+  },
+  {
+    seedId: "db2c5db1-b463-4ac9-8880-23fa9f397a0f",
+    domain: "Load balancing & caching",
+    difficulty: "hard", type: "single_choice",
+    stem: "Client gửi đều 100 request/s, retry đúng một lần sau mọi lỗi. Cache miss độc lập 20% mỗi lần thử. Chỉ lần miss mới gọi DB, DB lỗi 50% mỗi lần gọi. DB nhận trung bình bao nhiêu lượt/s?",
+    options: [
+      { content: "20" },
+      { content: "24" },
+      { content: "22", correct: true },
+      { content: "30" },
+    ],
+  },
+  {
+    seedId: "d4a8da9a-5580-4669-8a3b-4016cbf240da",
+    domain: "Data partitioning & replication",
+    difficulty: "easy", type: "single_choice",
+    stem: "PostgreSQL 17 dùng logical replication tích hợp, publication gửi mọi loại thay đổi dữ liệu của bảng sản phẩm. Quản trị viên thêm một cột thường ở publisher. Khi chưa có thao tác nào khác, schema ở subscriber thay đổi thế nào?",
+    options: [
+      { content: "Bảng được tạo lại theo schema mới" },
+      { content: "Có thêm cột giống ở publisher" },
+      { content: "Có thêm cột nhưng kiểu mặc định là text" },
+      { content: "Vẫn giữ nguyên các cột cũ", correct: true },
+    ],
+  },
+  {
+    seedId: "703eaf4f-a351-4a3c-9e27-59cf1c833322",
+    domain: "Data partitioning & replication",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Bảng chia theo `tenant_id`. Truy vấn nào có thể định tuyến đến đúng một shard dựa riêng vào khoá chia khi mỗi tenant nằm trên một shard?",
+    options: [
+      { content: "Đếm đơn đã trả tiền của tenant 7", correct: true },
+      { content: "Lấy danh sách đơn của tenant 42", correct: true },
+      { content: "Tổng hợp doanh thu mọi tenant theo ngày" },
+      { content: "Tra đơn theo email mà không biết tenant" },
+    ],
+  },
+  {
+    seedId: "88a5fdf5-ad8a-4ec1-a571-e1c98cb5c0c5",
+    domain: "Data partitioning & replication",
+    difficulty: "hard", type: "single_choice",
+    stem: "PostgreSQL 17 có ba standby A, B, C, cấu hình synchronous_standby_names = 'ANY 2 (A,B,C)' và synchronous_commit = remote_apply. Trước khi primary chèn một đơn mới, báo cáo trên A đã đọc bảng trong transaction REPEATABLE READ và vẫn giữ transaction đó. Ngay sau khi COMMIT trên primary trả thành công, báo cáo đọc lại. Đồng thời mỗi standby chạy một truy vấn mới trong transaction mới. Không có xóa, hủy truy vấn hay lỗi. Điều gì được đảm bảo?",
+    options: [
+      { content: "Báo cáo chưa thấy đơn, ít nhất hai truy vấn mới thấy đơn", correct: true },
+      { content: "Báo cáo chưa thấy đơn, có thể cả ba truy vấn mới chưa thấy" },
+      { content: "Báo cáo chưa thấy đơn, cả ba truy vấn mới thấy đơn" },
+      { content: "Báo cáo thấy đơn, ít nhất hai truy vấn mới thấy đơn" },
+    ],
+  },
+  {
+    seedId: "7406b37d-8142-4dd4-a91e-f9d8ae820cec",
+    domain: "Data partitioning & replication",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hệ thống chia 4 shard đều theo tenant, mỗi shard tối đa 10.000 ghi/s. Một tenant chiếm 40% mọi lượt ghi, phần còn lại chia đều trên cả 4 shard. Tổng tải ghi tối đa gần nhất là bao nhiêu?",
+    options: [
+      { content: "40.000/s" },
+      { content: "25.000/s" },
+      { content: "16.667/s" },
+      { content: "18.182/s", correct: true },
+    ],
+  },
+  {
+    seedId: "42f5d7a7-5248-4c94-999f-81b76c19dd5a",
+    domain: "Async processing & real-time delivery",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hai worker đang cùng nghe một queue RabbitMQ, cùng mức ưu tiên, đều sẵn sàng và không giới hạn prefetch. Producer gửi hai tác vụ. Không lỗi hay giao lại. Theo cơ chế phân phối mặc định, mỗi worker nhận bao nhiêu tác vụ?",
+    options: [
+      { content: "Worker đăng ký sau nhận cả hai" },
+      { content: "Mỗi worker nhận cả hai tác vụ" },
+      { content: "Mỗi worker nhận một tác vụ", correct: true },
+      { content: "Worker đăng ký trước nhận cả hai" },
+    ],
+  },
+  {
+    seedId: "f4ae8c3f-415a-44e8-bdf3-8ab5a3b85658",
+    domain: "Async processing & real-time delivery",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Một dịch vụ nhận việc nhanh hơn khả năng xử lý trong 10 phút cao điểm. Chọn tác động của queue bền khi vẫn còn chỗ trống và không bỏ việc.",
+    options: [
+      { content: "Backlog giảm dù đầu vào liên tục cao hơn đầu ra" },
+      { content: "Tốc độ xử lý của mỗi worker tăng theo backlog" },
+      { content: "Thời gian chờ có thể tăng dần trong cao điểm", correct: true },
+      { content: "Có thể tiếp nhận công việc trước khi có worker rảnh", correct: true },
+    ],
+  },
+  {
+    seedId: "1424bfa1-191b-475e-b001-a9e58798df69",
+    domain: "Async processing & real-time delivery",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong SQS FIFO, A1, A2, A3 thuộc cùng nhóm A, B1 thuộc nhóm B. Một lần nhận trả về A1 và A2 cho worker W. W xóa A1, vẫn giữ A2 trong thời hạn ẩn. A3 và B1 đang chờ, không có độ trễ gửi. Trong số các tin còn lại, tin nào đủ điều kiện giao cho worker khác ngay lúc này?",
+    options: [
+      { content: "Chưa có tin nào" },
+      { content: "Chỉ A3" },
+      { content: "A3 và B1" },
+      { content: "Chỉ B1", correct: true },
+    ],
+  },
+  {
+    seedId: "b48603ef-2677-449c-a3b2-3eeee00e9142",
+    domain: "Async processing & real-time delivery",
+    difficulty: "hard", type: "single_choice",
+    stem: "Chat client đã lưu liên tục đến seq 41, sau khi kết nối lại nhận seq 44 trước 42 và 43. Muốn chống mất tin khi client có thể crash giữa chừng, nên lưu cursor nào ngay lúc này?",
+    options: [
+      { content: "43, lùi một bước từ tin cuối" },
+      { content: "42, tăng một bước mỗi lần nhận tin" },
+      { content: "44, lấy số cao nhất đã nhận" },
+      { content: "41, chờ lấp khoảng trống rồi mới tăng", correct: true },
+    ],
+  },
+  {
+    seedId: "9013e35d-fa07-4d2f-bd67-b8d18a8627a6",
+    domain: "Common designs",
+    difficulty: "easy", type: "single_choice",
+    stem: "Kho lưu trữ tệp cần cho phép đổi tên file mà vẫn giữ URL chia sẻ cũ. Chọn khoá tra cứu phù hợp.",
+    options: [
+      { content: "Tên file hiện tại đã viết thường" },
+      { content: "ID bất biến tách khỏi tên hiển thị", correct: true },
+      { content: "Đường dẫn ghép từ thư mục và tên" },
+      { content: "Tên mới ghép với thời gian đổi tên" },
+    ],
+  },
+  {
+    seedId: "37eb8dc2-ff97-4618-bb19-038dcf2b8fc6",
+    domain: "Common designs",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Thiết kế autocomplete trên tập từ cố định, cần tìm theo tiền tố. Chọn cách hỗ trợ tìm kiếm mà không phải duyệt toàn bộ tập từ cho mỗi lần gõ.",
+    options: [
+      { content: "Duyệt cây trie theo các ký tự đã nhập", correct: true },
+      { content: "Sắp xếp theo số lượt dùng rồi quét từ đầu" },
+      { content: "Tra đúng chuỗi nhập trong hash map chỉ chứa từ hoàn chỉnh" },
+      { content: "Tìm khoảng trong mảng sắp theo thứ tự từ điển", correct: true },
+    ],
+  },
+  {
+    seedId: "bbf8f290-09de-4c77-a638-c361e4f1d5fb",
+    domain: "Common designs",
+    difficulty: "medium", type: "single_choice",
+    stem: "Khi nhập liệu nhanh, request `ca` hoàn tất sau request `cat`. Cách nào giữ đúng gợi ý cho lần nhập cuối dù không huỷ được request trước?",
+    options: [
+      { content: "Hiển thị kết quả về sau cùng" },
+      { content: "Gắn số thứ tự và bỏ kết quả có số cũ", correct: true },
+      { content: "Chỉ tăng thời gian debounce lên 100 ms" },
+      { content: "Gộp danh sách từ cả hai phản hồi" },
+    ],
+  },
+  {
+    seedId: "53957850-2c3b-4a0a-b9c1-f85dfca8f3aa",
+    domain: "Common designs",
+    difficulty: "hard", type: "single_choice",
+    stem: "Dịch vụ đặt lịch dùng khoá có lease. W1 lấy khoá rồi treo quá hạn, W2 lấy khoá mới và ghi xong. Cần DB từ chối lệnh ghi muộn của W1. Cách nào đủ nếu kiểm tra và ghi là nguyên tử?",
+    options: [
+      { content: "Tăng thời hạn lease lên gấp đôi thời gian trung bình" },
+      { content: "Cho W1 kiểm tra khoá trước khi chuẩn bị dữ liệu" },
+      { content: "Dùng fencing token tăng dần, DB từ chối token cũ", correct: true },
+      { content: "Gán UUID ngẫu nhiên cho mỗi lần cấp rồi kiểm tra khác UUID trước" },
     ],
   },
 ];

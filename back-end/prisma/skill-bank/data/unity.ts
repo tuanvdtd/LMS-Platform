@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. Unity 6, script C#; ngôn ngữ C# nằm ở topic c-sharp.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. Unity 6, script C#; ngôn ngữ C# nằm ở topic c-sharp.
 export const UNITY: SkillSeedQuestion[] = [
   // GameObjects & components
   {
@@ -453,6 +453,247 @@ export const UNITY: SkillSeedQuestion[] = [
       { content: "A, E, B, C, D" },
       { content: "A, B, E, C, D", correct: true },
       { content: "A, B, C, D, E" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "e8ccf13e-a923-4843-ae75-42381f4bbfdc",
+    domain: "GameObjects & components",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong Unity 6, nhân vật chỉ có `BoxCollider` trên GameObject con. Script trên cha gọi `GetComponent<BoxCollider>()`. Nó nhận gì?",
+    options: [
+      { content: "Mảng collider rỗng" },
+      { content: "`null`", correct: true },
+      { content: "Collider của con" },
+      { content: "Collider mới trên cha" },
+    ],
+  },
+  {
+    seedId: "baf2d97d-f489-461a-b5b9-8fa1b928a052",
+    domain: "GameObjects & components",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Gọi `Instantiate(original)` với `original` là component `Light` trên một GameObject có con. Chọn các nhận định đúng.",
+    options: [
+      { content: "Kết quả là `Light` của bản sao", correct: true },
+      { content: "Chỉ component `Light` được sao chép sang đối tượng gốc" },
+      { content: "Kết quả là GameObject gốc chứa `original`" },
+      { content: "Các GameObject con cũng được sao chép", correct: true },
+    ],
+  },
+  {
+    seedId: "8d9f81db-69ac-458b-9e47-1f988ab77283",
+    domain: "GameObjects & components",
+    difficulty: "hard", type: "single_choice",
+    stem: "`A` đang tắt, con `B` có `activeSelf=true`. Mỗi đối tượng có đúng một `BoxCollider`. Gọi lần lượt `A.GetComponentsInChildren<BoxCollider>(false)` và `A.GetComponentsInChildren<BoxCollider>(true)`. Hai độ dài là gì?",
+    options: [
+      { content: "`1, 2`", correct: true },
+      { content: "`0, 1`" },
+      { content: "`1, 1`" },
+      { content: "`0, 2`" },
+    ],
+  },
+  {
+    seedId: "10be1393-e959-49cb-b975-19ce11d43142",
+    domain: "GameObjects & components",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một script đang bật trên `B` có `activeSelf=true`, cha `A` đang tắt. Gọi `B.SetActive(false)`, `A.SetActive(true)`, `B.SetActive(true)`. Các callback kích hoạt nào của script xảy ra trong ba lệnh?",
+    options: [
+      { content: "`OnEnable` ở cả hai lệnh cuối" },
+      { content: "`OnDisable` rồi `OnEnable`" },
+      { content: "Chỉ `OnEnable` ở lệnh thứ hai" },
+      { content: "Chỉ `OnEnable` ở lệnh cuối", correct: true },
+    ],
+  },
+  {
+    seedId: "21b1223c-3b03-4503-b7c7-2648c0133655",
+    domain: "Script lifecycle & timing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nhân vật di chuyển trong `Update`. Muốn camera đọc vị trí mới sau khi mọi `Update` đã xong trong cùng frame, nên đọc ở đâu?",
+    options: [
+      { content: "`LateUpdate`", correct: true },
+      { content: "`Start`" },
+      { content: "`OnEnable`" },
+      { content: "`FixedUpdate`" },
+    ],
+  },
+  {
+    seedId: "4fb827c8-5b53-4c6d-bb92-de3730b6ea54",
+    domain: "Script lifecycle & timing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Script bật liên tục và log một lần trong `Start`, một lần mỗi `Update`. Sau đúng ba lần chạy `Update` kể từ đầu, có bao nhiêu dòng log?",
+    options: [
+      { content: "6" },
+      { content: "4", correct: true },
+      { content: "3" },
+      { content: "2" },
+    ],
+  },
+  {
+    seedId: "16ae3a97-e8ae-4246-b649-9a1e062340a9",
+    domain: "Script lifecycle & timing",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một script đã chạy `Start`. Tắt rồi bật lại `enabled` của nó trên GameObject hoạt động, không tạo lại instance. Chọn các callback chạy lại khi thực hiện hai thao tác này.",
+    options: [
+      { content: "`OnDisable`", correct: true },
+      { content: "`OnEnable`", correct: true },
+      { content: "`Awake`" },
+      { content: "`Start`" },
+    ],
+  },
+  {
+    seedId: "8b8da2d9-9140-4fe8-96e0-099fd212c337",
+    domain: "Script lifecycle & timing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một coroutine đã chờ `new WaitUntil(() => ready)` từ frame trước. `ready` chuyển sang true trong `Update` và giữ nguyên. Bình thường coroutine tiếp tục lúc nào?",
+    options: [
+      { content: "Sau `LateUpdate` nhưng trước lúc kết xuất" },
+      { content: "Trước `Update` của frame kế tiếp" },
+      { content: "Sau `Update` và trước `LateUpdate` cùng frame", correct: true },
+      { content: "Trong bước `FixedUpdate` tiếp theo" },
+    ],
+  },
+  {
+    seedId: "cfce9a13-0fcd-4952-aa7f-fd6ba4e12c7c",
+    domain: "Physics & collisions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Game 2D có `Rigidbody2D` động và `BoxCollider2D`, đi vào vùng `BoxCollider2D` có `isTrigger`. Hai layer cho phép tương tác. Script trên vùng nên nhận callback nào?",
+    options: [
+      { content: "`OnCollisionEnter2D(Collision2D)`" },
+      { content: "`OnCollisionEnter(Collision)`" },
+      { content: "`OnTriggerEnter2D(Collider2D)`", correct: true },
+      { content: "`OnTriggerEnter(Collider)`" },
+    ],
+  },
+  {
+    seedId: "7c6833ff-ffec-4799-98df-ecc9a0f854e4",
+    domain: "Physics & collisions",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Hai Rigidbody động khác khối lượng, ban đầu đứng yên. Cùng bước mô phỏng và cùng vector khác 0, bỏ qua mọi tác động khác và giới hạn vận tốc. Chọn các `ForceMode` tạo cùng độ tăng vận tốc cho cả hai.",
+    options: [
+      { content: "`VelocityChange`", correct: true },
+      { content: "`Impulse`" },
+      { content: "`Acceleration`", correct: true },
+      { content: "`Force`" },
+    ],
+  },
+  {
+    seedId: "3893d2d6-bca5-4525-8bfc-936fc2d5bb2f",
+    domain: "Physics & collisions",
+    difficulty: "hard", type: "single_choice",
+    stem: "Tia đi dọc trục X từ tâm một `BoxCollider` đặc, rồi xuyên qua một hộp đặc khác cách xa. Cả hai đều thuộc mask, không có vật khác. `Physics.Raycast` 3D đủ dài trả về va chạm nào?",
+    options: [
+      { content: "Không có va chạm nào" },
+      { content: "Mặt gần của hộp thứ hai", correct: true },
+      { content: "Điểm xuất phát ở tâm hộp đầu" },
+      { content: "Mặt thoát của hộp đầu tiên" },
+    ],
+  },
+  {
+    seedId: "3e452434-76c0-4275-b165-bf2e9ae7d80a",
+    domain: "Physics & collisions",
+    difficulty: "hard", type: "single_choice",
+    stem: "Rigidbody 3D động khối lượng 2 kg đứng yên. Cùng chiều X, gọi `AddForce` với 10 N ở chế độ `Force` và 4 N·s ở chế độ `Impulse` trước bước 0,02 s. Bỏ qua cản, va chạm, lực khác và giới hạn vận tốc. Vận tốc sau bước là bao nhiêu?",
+    options: [
+      { content: "2,1 m/s", correct: true },
+      { content: "4,1 m/s" },
+      { content: "7,0 m/s" },
+      { content: "0,14 m/s" },
+    ],
+  },
+  {
+    seedId: "0b9eb4e4-e6d6-4a98-9eda-68a80f731747",
+    domain: "Transforms, input & coordinates",
+    difficulty: "easy", type: "single_choice",
+    stem: "Vật gốc không xoay ở `(1,2,3)`. Thêm `Vector3.up * 2` vào `position`. Vị trí mới là gì?",
+    options: [
+      { content: "`(1,3,3)`" },
+      { content: "`(1,4,3)`", correct: true },
+      { content: "`(1,2,5)`" },
+      { content: "`(3,2,3)`" },
+    ],
+  },
+  {
+    seedId: "fdece2d2-bd52-4038-a91f-79e239f584d2",
+    domain: "Transforms, input & coordinates",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đổi cha bằng `child.SetParent(p, false)`. Hai cha chỉ khác vị trí. Thành phần nào được giữ nguyên khi cha mới cách cha cũ 5 đơn vị theo X?",
+    options: [
+      { content: "`position`" },
+      { content: "Tọa độ X thế giới của con" },
+      { content: "Khoảng cách tới gốc thế giới trong mọi trường hợp" },
+      { content: "`localPosition`", correct: true },
+    ],
+  },
+  {
+    seedId: "eb3dae1a-1297-4721-b083-c141919ed4ff",
+    domain: "Transforms, input & coordinates",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Gốc `t` ở `(10,0,0)`, không xoay, scale `(2,2,2)`. Với `v=Vector3.right`, chọn các kết quả đúng.",
+    options: [
+      { content: "`t.InverseTransformPoint(v)` là `(0.5,0,0)`" },
+      { content: "`t.TransformVector(v)` là `(12,0,0)`" },
+      { content: "`t.TransformPoint(v)` là `(12,0,0)`", correct: true },
+      { content: "`t.TransformDirection(v)` là `(1,0,0)`", correct: true },
+    ],
+  },
+  {
+    seedId: "84cf802e-7063-440e-b0b6-232e202f93b2",
+    domain: "Transforms, input & coordinates",
+    difficulty: "hard", type: "single_choice",
+    stem: "Cha ở `(3,0,0)`, xoay +90° quanh Y, scale `(2,1,1)`. Con được đặt `position=(3,0,-4)`. `localPosition` xấp xỉ bằng bao nhiêu?",
+    options: [
+      { content: "`(4,0,0)`" },
+      { content: "`(0,0,-4)`" },
+      { content: "`(-2,0,0)`" },
+      { content: "`(2,0,0)`", correct: true },
+    ],
+  },
+  {
+    seedId: "ce4dd520-f48e-4720-b4cb-b0da79849bd0",
+    domain: "Coroutines, assets & performance",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một coroutine đang chạy log `A` rồi `yield return null;` rồi log `B`. Nếu không bị dừng, `B` xuất hiện khi nào?",
+    options: [
+      { content: "Cùng frame với `A`" },
+      { content: "Sau đúng một giây" },
+      { content: "Trong frame sau", correct: true },
+      { content: "Khi có bước vật lý tiếp theo" },
+    ],
+  },
+  {
+    seedId: "19684f4b-cf61-4958-a911-25101a3c7bb0",
+    domain: "Coroutines, assets & performance",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Hàng trăm viên đạn cùng loại xuất hiện rồi biến mất liên tục. Chọn các thao tác giúp tái sử dụng đối tượng qua nhiều lượt bắn.",
+    options: [
+      { content: "Tạo prefab mới cho từng lần khai hỏa" },
+      { content: "Tắt đạn hết hạn và trả về pool", correct: true },
+      { content: "Hủy đạn khi va chạm rồi lưu tham chiếu vào pool" },
+      { content: "Lấy đạn sẵn có từ pool rồi đặt lại trạng thái", correct: true },
+    ],
+  },
+  {
+    seedId: "f988830d-6785-4f29-90cc-e72df487b4ad",
+    domain: "Coroutines, assets & performance",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong coroutine cha, thay `StartCoroutine(Child());` bằng `yield return StartCoroutine(Child());`. `Child` chạy qua nhiều frame và kết thúc bình thường. Điều gì thay đổi với câu lệnh tiếp theo trong cha?",
+    options: [
+      { content: "Chạy khi `Child` kết thúc", correct: true },
+      { content: "Chạy sau đúng một frame" },
+      { content: "Chạy ngay khi `Child` gặp `yield` đầu tiên" },
+      { content: "Chạy trước khi `Child` bắt đầu" },
+    ],
+  },
+  {
+    seedId: "e35a663b-2533-4e71-8c6f-f3cc35437ef2",
+    domain: "Coroutines, assets & performance",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong `Start` gọi `StartCoroutine(Loop()); StartCoroutine(Loop()); StopCoroutine(Loop());`. `Loop` là iterator C# dùng `while(true) yield return null;`. Nếu GameObject vẫn hoạt động, còn bao nhiêu lượt `Loop` tiếp tục ở frame sau?",
+    options: [
+      { content: "1 vì dừng iterator được khởi chạy đầu tiên" },
+      { content: "1 vì dừng iterator chạy gần nhất" },
+      { content: "0 vì cả hai dùng cùng phương thức" },
+      { content: "2 vì lần gọi cuối tạo iterator mới", correct: true },
     ],
   },
 ];

@@ -53,6 +53,8 @@ export interface AttemptResult {
   ratingAfter: number;
   answered: number;
   correct: number;
+  reviewAttempts: number;
+  weakDomains: { id: string; name: string; correct: number; answered: number; courses: { slug: string; title: string }[] }[];
   items: { position: number; stem: string; isCorrect: boolean | null; skipped: boolean }[];
 }
 export type AttemptState =
@@ -68,6 +70,9 @@ export type AttemptState =
     }
   | AttemptResult;
 
+// Phần kiến thức nhỏ trong topic, tên tiếng Anh theo tài liệu chính thức.
+export interface SkillDomain { id: string; name: string }
+
 // ── Admin ngân hàng câu ──
 export interface AdminSkillTopic {
   id: string;
@@ -81,11 +86,11 @@ export interface AdminSkillQuestion {
   type: 'single_choice' | 'multiple_choice';
   stem: string;
   difficulty: SkillDifficulty;
-  domain: string | null; // phần kiến thức trong topic (tiếng Anh), câu cũ là null
+  domain: SkillDomain | null; // null khi topic chưa chia domain
   rating: number;
   answerCount: number;
   correctCount: number;
   archivedAt: string | null;
   options: { id: string; content: string; isCorrect: boolean; explanation: string | null }[];
 }
-export type SkillQuestionPayload = QuestionPayload & { difficulty: SkillDifficulty; domain?: string | null };
+export type SkillQuestionPayload = QuestionPayload & { difficulty: SkillDifficulty; domainId: string | null };

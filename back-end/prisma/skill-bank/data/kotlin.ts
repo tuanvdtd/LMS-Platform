@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 6–7 câu/domain. Kotlin 2.x chạy trên JVM, coroutine dùng kotlinx.coroutines.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 6–7 câu/domain. Kotlin 2.x chạy trên JVM, coroutine dùng kotlinx.coroutines.
 // Đáp án có code đã biên dịch và chạy bằng Kotlin 2.4 với kotlinx.coroutines 1.11.
 export const KOTLIN: SkillSeedQuestion[] = [
   // Null safety & types
@@ -452,6 +452,247 @@ export const KOTLIN: SkillSeedQuestion[] = [
       { content: "ready start m1 10 start m1 m2 [10, 20]", correct: true },
       { content: "start m1 m2 m3 ready 10 [10, 20]" },
       { content: "ready start m1 10 m2 m3 [20, 30]" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "b581ba36-1d23-4c8a-b958-9aaab7baafe7",
+    domain: "Null safety & types",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Với `val s: String? = null`, chọn các biểu thức trả về `true`.",
+    options: [
+      { content: "`s == \"\"`" },
+      { content: "`s.isNullOrEmpty()`", correct: true },
+      { content: "`s?.isEmpty() == null`", correct: true },
+      { content: "`s?.length == 0`" },
+    ],
+  },
+  {
+    seedId: "6c4e3440-9c2d-426d-a9af-6519ae23fbe7",
+    domain: "Null safety & types",
+    difficulty: "easy", type: "single_choice",
+    stem: "`val n: Int? = 0`. Kết quả của `n?.plus(2) ?: 9` là gì?",
+    options: [
+      { content: "`0`" },
+      { content: "`null`" },
+      { content: "`2`", correct: true },
+      { content: "`9`" },
+    ],
+  },
+  {
+    seedId: "54750f06-d99e-424a-9c32-c27cd7486cfa",
+    domain: "Null safety & types",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì trên Kotlin/JVM?\n\n```kotlin\nfun main() {\n    val a: Double = Double.NaN\n    val b: Any = a\n    println(\"${a == a} ${b == b} ${a.equals(a)}\")\n}\n```",
+    options: [
+      { content: "`true true true`" },
+      { content: "`false true true`", correct: true },
+      { content: "`false true false`" },
+      { content: "`false false false`" },
+    ],
+  },
+  {
+    seedId: "83f0bef0-3b35-4db7-9f9f-456ab0a9235d",
+    domain: "Functions & lambdas",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cho `fun twice(f: (Int) -> Int) = f(f(3))`. Biểu thức `twice { it + 2 }` trả về gì?",
+    options: [
+      { content: "`12`" },
+      { content: "`7`", correct: true },
+      { content: "`5`" },
+      { content: "`10`" },
+    ],
+  },
+  {
+    seedId: "1bc2c3d8-c4d3-4c27-bf68-259fc17bef06",
+    domain: "Functions & lambdas",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```kotlin\nfun main() {\n    val xs = listOf(1,2,3).map {\n        if (it == 2) return@map 0\n        it * 2\n    }\n    println(xs)\n}\n```",
+    options: [
+      { content: "`[2, 4, 6]`" },
+      { content: "Kết thúc `main` trước khi in" },
+      { content: "`[2, 6]`" },
+      { content: "`[2, 0, 6]`", correct: true },
+    ],
+  },
+  {
+    seedId: "91232cc9-c295-4110-81be-0cd585d03717",
+    domain: "Functions & lambdas",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn này in ra gì?\n\n```kotlin\nopen class A {\n    open fun f(x: Int = 2) = x\n}\nclass B : A() {\n    override fun f(x: Int) = x * 3\n}\nfun main() {\n    val b = B()\n    println(\"${b.f()} ${(b as A).f()}\")\n}\n```",
+    options: [
+      { content: "`6 2`" },
+      { content: "`2 2`" },
+      { content: "Lỗi biên dịch vì `b.f()` thiếu đối số" },
+      { content: "`6 6`", correct: true },
+    ],
+  },
+  {
+    seedId: "dc10638d-0280-42d2-a7e0-f5200581c187",
+    domain: "Classes & objects",
+    difficulty: "medium", type: "single_choice",
+    stem: "Kết quả in là gì?\n\n```kotlin\nclass X(n: Int) {\n    var v = n\n    init { v++ }\n    val saved = v\n    init { v *= 2 }\n}\nfun main() = X(3).run { println(\"$saved $v\") }\n```",
+    options: [
+      { content: "`4 8`", correct: true },
+      { content: "`4 6`" },
+      { content: "`3 8`" },
+      { content: "`8 8`" },
+    ],
+  },
+  {
+    seedId: "28ccd855-e0fc-40d6-a940-58d2516620fe",
+    domain: "Classes & objects",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Chọn các thao tác hợp lệ sau `@JvmInline value class Id(val n: Int)` và `val id = Id(3)` trên Kotlin/JVM.",
+    options: [
+      { content: "`val same = id === id`" },
+      { content: "`val x: Any = id`", correct: true },
+      { content: "`val i: Int = id`" },
+      { content: "`val ids = listOf<Id?>(id, null)`", correct: true },
+    ],
+  },
+  {
+    seedId: "5a6431fe-abb1-47c2-a2c4-855c1d69c666",
+    domain: "Classes & objects",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```kotlin\nopen class A {\n    open fun String.tag() = \"A$this\"\n    fun read() = \"x\".tag()\n}\nclass B : A() {\n    override fun String.tag() = \"B$this\"\n}\nfun String.tag() = \"C$this\"\nfun main() {\n    val x: A = B()\n    println(x.read())\n}\n```",
+    options: [
+      { content: "Lỗi biên dịch do trùng tên `tag`" },
+      { content: "`Ax`" },
+      { content: "`Cx`" },
+      { content: "`Bx`", correct: true },
+    ],
+  },
+  {
+    seedId: "f5af322d-5b4f-4de9-ad08-8f893b86858f",
+    domain: "Collections & sequences",
+    difficulty: "easy", type: "single_choice",
+    stem: "Kết quả của `listOf(1,2,3,4).filter { it % 2 == 0 }.map { it + 1 }` là gì?",
+    options: [
+      { content: "`[3, 5]`", correct: true },
+      { content: "`[2, 4]`" },
+      { content: "`[2, 3, 4, 5]`" },
+      { content: "`[1, 3]`" },
+    ],
+  },
+  {
+    seedId: "9faeded2-5e94-4c6b-8702-5d2d57f1d7ed",
+    domain: "Collections & sequences",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Với `val xs = listOf(3, 1, 3)`, chọn các biểu thức cho danh sách `[3, 1]`.",
+    options: [
+      { content: "`xs.distinct()`", correct: true },
+      { content: "`xs.sorted().take(2)`" },
+      { content: "`xs.drop(1)`" },
+      { content: "`xs.dropLast(1)`", correct: true },
+    ],
+  },
+  {
+    seedId: "d175c796-aa05-4138-a037-69d6d08db94a",
+    domain: "Collections & sequences",
+    difficulty: "medium", type: "single_choice",
+    stem: "`listOf(\"a\",\"ab\",\"bb\").groupBy { it.length }[2]` trả về gì?",
+    options: [
+      { content: "`[ab, bb]`", correct: true },
+      { content: "`[a, ab]`" },
+      { content: "`bb`" },
+      { content: "`2`" },
+    ],
+  },
+  {
+    seedId: "9088a7e9-ad17-43c6-9763-a744e5fd8537",
+    domain: "Generics & delegation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cho `class Box<T>(val value: T)` và `val x = Box(\"abc\")`. Dòng nào hợp lệ?",
+    options: [
+      { content: "`val s: String = x.value`", correct: true },
+      { content: "`val s: String = x`" },
+      { content: "`val n: Int = x.value`" },
+      { content: "`val b: Box<Int> = x`" },
+    ],
+  },
+  {
+    seedId: "225a26d9-5d2d-4ecb-ab67-31a0723f6114",
+    domain: "Generics & delegation",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```kotlin\nclass User(data: Map<String, Any>) {\n    val name: String by data\n}\nfun main() {\n    val m = mutableMapOf(\"name\" to \"An\")\n    val u = User(m)\n    m[\"name\"] = \"Vy\"\n    print(u.name)\n}\n```",
+    options: [
+      { content: "Ném `NoSuchElementException`" },
+      { content: "`null`" },
+      { content: "`Vy`", correct: true },
+      { content: "`An`" },
+    ],
+  },
+  {
+    seedId: "48a8c5e9-2df7-4424-85f4-6f5e2cd58035",
+    domain: "Generics & delegation",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Cho `fun <T> first(xs: List<T>): T = xs.first()`. Chọn các lời gọi biên dịch được.",
+    options: [
+      { content: "`first<String?>(listOf(null))`", correct: true },
+      { content: "`first<Int>(listOf(1L))`" },
+      { content: "`first<Number>(listOf(1, 2))`", correct: true },
+      { content: "`first<String>(listOf(null))`" },
+    ],
+  },
+  {
+    seedId: "39bc14ac-295a-4d7d-a9a3-7c9e6d024344",
+    domain: "Generics & delegation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in ra gì?\n\n```kotlin\nfun main() {\n    var n = 0\n    val x by lazy { if (++n == 1) error(\"x\") else n }\n    repeat(3) { print(runCatching { x }.getOrDefault(0)) }\n}\n```",
+    options: [
+      { content: "`023`" },
+      { content: "`000`" },
+      { content: "`011`" },
+      { content: "`022`", correct: true },
+    ],
+  },
+  {
+    seedId: "4fe9eb7c-1b5a-4f8c-b67e-0464aff19a66",
+    domain: "Coroutines & Flow",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong `runBlocking`, `val t = async { 2 + 3 }`. Dòng nào in ra `5`?",
+    options: [
+      { content: "`println(t.join())`" },
+      { content: "`println(t.isCompleted)`" },
+      { content: "`println(t.await())`", correct: true },
+      { content: "`println(t.start())`" },
+    ],
+  },
+  {
+    seedId: "f39a3460-8acc-49b8-b960-780bfcca6521",
+    domain: "Coroutines & Flow",
+    difficulty: "medium", type: "single_choice",
+    stem: "`MutableStateFlow(1)` được gán `value = 2` rồi `value = 3` trước khi có người thu thập. Gọi `first()` lúc này nhận gì?",
+    options: [
+      { content: "Chờ lần gán tiếp theo" },
+      { content: "`3`", correct: true },
+      { content: "`1`" },
+      { content: "`2`" },
+    ],
+  },
+  {
+    seedId: "220df1a0-2704-4ea5-9166-a0a9fa2d99c7",
+    domain: "Coroutines & Flow",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Chọn các tình huống mà `catch` trong chuỗi `source.map { f(it) }.catch { emit(-1) }.collect { save(it) }` có thể xử lý, giả sử lỗi là `IllegalStateException` và coroutine không bị hủy.",
+    options: [
+      { content: "`f` ném lỗi khi biến đổi phần tử", correct: true },
+      { content: "`save` ném lỗi khi lưu phần tử" },
+      { content: "`source` ném lỗi khi tạo phần tử", correct: true },
+      { content: "`save(-1)` ném lỗi khi lưu giá trị dự phòng" },
+    ],
+  },
+  {
+    seedId: "2869e2be-1374-4696-b4cd-c12f321831f9",
+    domain: "Coroutines & Flow",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì khi chạy trong `runBlocking`?\n\n```kotlin\nflowOf(1,2,3)\n    .onCompletion { print(if (it == null) \"A\" else \"B\") }\n    .take(1)\n    .onCompletion { print(if (it == null) \"C\" else \"D\") }\n    .collect { print(it) }\n```",
+    options: [
+      { content: "`1AC`" },
+      { content: "`1BD`" },
+      { content: "`1AD`" },
+      { content: "`1BC`", correct: true },
     ],
   },
 ];

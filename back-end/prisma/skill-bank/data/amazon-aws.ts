@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
 // Hành vi dịch vụ đối chiếu docs.aws.amazon.com (IAM, S3, EC2/EBS/EFS, VPC, Lambda, ECS, RDS, DynamoDB, SQS, SNS, KMS).
 // Câu phụ thuộc cấu hình ghi rõ trong đề. Không hỏi giá, hạn mức hay giao diện console.
 export const AMAZON_AWS: SkillSeedQuestion[] = [
@@ -451,6 +451,247 @@ export const AMAZON_AWS: SkillSeedQuestion[] = [
       { content: "GSI không đủ WCU để nhận cập nhật nên DynamoDB throttle luôn thao tác ghi vào bảng gốc", correct: true },
       { content: "GSI được cập nhật đồng bộ trong cùng transaction nên mỗi lần ghi phải chờ khoá của index" },
       { content: "GSI đang backfill nên bảng gốc chỉ nhận ghi trở lại sau khi index chuyển sang `ACTIVE`" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "951b9b6e-e75c-4c35-beba-059f6f51b789",
+    domain: "IAM & security",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ứng dụng chỉ cần tải ảnh có key bắt đầu bằng `public/` trong bucket `media`. Chọn quyền IAM hẹp nhất đủ để đọc object khi đã biết key.",
+    options: [
+      { content: "`s3:GetObject` trên `arn:aws:s3:::media/public/*`", correct: true },
+      { content: "`s3:ListBucket` trên `arn:aws:s3:::media`" },
+      { content: "`s3:GetObject` trên `arn:aws:s3:::media/*`" },
+      { content: "`s3:GetObject` trên `arn:aws:s3:::media/public`" },
+    ],
+  },
+  {
+    seedId: "e951d613-a5e2-444d-8e0f-01bff204367d",
+    domain: "IAM & security",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Task ECS Fargate dùng ECR riêng và gọi DynamoDB bằng SDK trong ứng dụng. Chọn cách gán quyền đúng.",
+    options: [
+      { content: "Đọc dữ liệu DynamoDB qua task role", correct: true },
+      { content: "Kéo image ECR qua task execution role", correct: true },
+      { content: "Cấp quyền kéo image cho task role thay execution role" },
+      { content: "SDK mặc định nhận quyền từ execution role" },
+    ],
+  },
+  {
+    seedId: "f23f71d3-b1a4-402e-87c6-ec94ce01e178",
+    domain: "IAM & security",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong cùng tài khoản AWS, một phiên của role R đọc ba object S3 a, b, c thuộc chủ bucket, mã hóa SSE-S3. Identity policy của R cho phép GetObject cả ba. Permissions boundary của R chỉ Allow ListBucket và có Deny tường minh GetObject đối với c. Bucket policy cho phép GetObject đối với a cho ARN role R, còn b và c cho đúng ARN phiên STS đang gọi. Không có giới hạn hay quyền nào khác. Phiên đọc được những object nào?",
+    options: [
+      { content: "a và b" },
+      { content: "Chỉ b", correct: true },
+      { content: "b và c" },
+      { content: "Không object nào" },
+    ],
+  },
+  {
+    seedId: "19f036eb-4493-43f6-8780-bbec74e0f608",
+    domain: "IAM & security",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong AWS Organizations, root và tài khoản thành viên M đều gắn FullAWSAccess. OU duy nhất ở giữa chỉ có hai SCP, một Allow ec2:Describe* và một Allow autoscaling:*. Trong M, role vận hành thông thường có IAM Allow ec2:TerminateInstances cho instance đang xét. EC2 Auto Scaling cũng có quyền này qua service-linked role mặc định. Không có giới hạn khác. Xét riêng hai lần gọi ec2:TerminateInstances trực tiếp bằng role vận hành và do dịch vụ thực hiện qua service-linked role khi scale-in. IAM cho phép lần nào?",
+    options: [
+      { content: "Không lần nào" },
+      { content: "Chỉ lần bằng role vận hành" },
+      { content: "Cả hai lần" },
+      { content: "Chỉ lần do dịch vụ thực hiện", correct: true },
+    ],
+  },
+  {
+    seedId: "abf7dcc3-6732-4e8c-bac3-e0dff3b0f77a",
+    domain: "Compute & scaling",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nhóm muốn chạy tác vụ theo lịch vài lần mỗi ngày, mỗi lần 10 giây, không duy trì instance. Chọn cặp dịch vụ phù hợp.",
+    options: [
+      { content: "Auto Scaling tăng EC2 theo CPU" },
+      { content: "ALB chuyển tiếp tới EC2 chạy liên tục" },
+      { content: "CloudFront trỏ vào bucket S3" },
+      { content: "EventBridge Scheduler gọi Lambda", correct: true },
+    ],
+  },
+  {
+    seedId: "5c455599-abf9-47a5-85d1-439ae559c603",
+    domain: "Compute & scaling",
+    difficulty: "medium", type: "single_choice",
+    stem: "ASG có min 2, desired 4, max 8. Một instance bị terminate ngoài ASG, không có policy scale hay lỗi cấp máy. Khi ổn định, có bao nhiêu instance?",
+    options: [
+      { content: "5" },
+      { content: "4", correct: true },
+      { content: "3" },
+      { content: "2" },
+    ],
+  },
+  {
+    seedId: "e27aa389-9d4c-459e-91f3-d078155aeb53",
+    domain: "Compute & scaling",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Một hàm Lambda nhận đều 200 yêu cầu mỗi giây, mỗi lần chạy 400 ms. Chọn nhận định đúng khi hệ thống ổn định, bỏ qua overhead.",
+    options: [
+      { content: "Nếu giảm thời gian còn 100 ms thì trung bình cần khoảng 20", correct: true },
+      { content: "Giảm thời gian một nửa khiến concurrency tăng gấp đôi" },
+      { content: "Trung bình cần khoảng 80 lượt chạy đồng thời", correct: true },
+      { content: "Cần 200 môi trường vì số yêu cầu mỗi giây là 200" },
+    ],
+  },
+  {
+    seedId: "34e5517a-ba28-4824-9413-5fae57bdc066",
+    domain: "Compute & scaling",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một EC2 Auto Scaling group có hai policy target tracking cho hai metric khác nhau. A cho phép cả hai chiều, B đặt DisableScaleIn=true. Xét ba tình huống độc lập, nhóm còn đủ khoảng điều chỉnh so với min và max, không có policy hay trở ngại khác.\n\n1. A sẵn sàng giảm, B trung lập, các instance của đợt tăng vừa rồi vẫn đang warmup.\n2. A sẵn sàng giảm, B trung lập, mọi instance đã warmup xong.\n3. A trung lập, B sẵn sàng tăng, mọi instance đã warmup xong.\n\nDesired capacity được điều chỉnh theo hướng nào ở từng tình huống?",
+    options: [
+      { content: "Giữ, giảm, tăng", correct: true },
+      { content: "Giữ, giảm, giữ" },
+      { content: "Giảm, giảm, tăng" },
+      { content: "Giữ, giữ, tăng" },
+    ],
+  },
+  {
+    seedId: "ed27ca4a-ebc2-4c6f-b11c-45137df237c4",
+    domain: "Storage",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Hai ứng dụng muốn dùng cùng bucket S3 để lưu `a/logo.png` và `b/logo.png`. Chọn nhận định đúng.",
+    options: [
+      { content: "Hai ứng dụng phải dùng hai region khác nhau" },
+      { content: "Ảnh tải sau ghi đè vì tên file giống nhau" },
+      { content: "Không cần tạo thư mục `a` trước khi PUT", correct: true },
+      { content: "Hai key phân biệt nên cùng tồn tại được", correct: true },
+    ],
+  },
+  {
+    seedId: "1026688f-2d55-4a4c-a461-b8fac8909ee5",
+    domain: "Storage",
+    difficulty: "medium", type: "single_choice",
+    stem: "Client upload file lớn lên S3 bằng multipart. Một part lỗi, các part khác đã thành công. Cách nào tránh tải lại toàn bộ file?",
+    options: [
+      { content: "Abort upload rồi dùng lại danh sách ETag cũ" },
+      { content: "Gửi lại part lỗi với cùng upload ID rồi complete", correct: true },
+      { content: "Tạo upload ID mới chỉ cho part lỗi rồi complete" },
+      { content: "Gọi complete trước rồi ghi nối part còn thiếu" },
+    ],
+  },
+  {
+    seedId: "efb6f13e-475e-478a-b335-57713b646fa4",
+    domain: "Storage",
+    difficulty: "medium", type: "single_choice",
+    stem: "Ứng dụng tải object S3 bằng URL ký sẵn có hạn 2 giờ. Credential tạm dùng để ký hết hạn sau 30 phút. Một giờ sau mới gửi yêu cầu GET đầu tiên. Kết quả?",
+    options: [
+      { content: "Được tải vì vẫn còn hạn URL" },
+      { content: "Được tải nếu key chưa đổi phiên bản" },
+      { content: "URL tự gia hạn theo phiên role mới" },
+      { content: "Bị từ chối vì credential hết hạn", correct: true },
+    ],
+  },
+  {
+    seedId: "3f6f3130-15ac-42a3-afe6-747225329701",
+    domain: "Storage",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bucket bật versioning có phiên bản `v1`, sau đó là `v2`. Gọi DELETE hai lần không kèm version ID, rồi xoá vĩnh viễn marker mới nhất bằng ID. GET không kèm ID thấy gì?",
+    options: [
+      { content: "Bucket không còn phiên bản dữ liệu" },
+      { content: "Nội dung phiên bản `v2`" },
+      { content: "Object vẫn bị che bởi marker trước", correct: true },
+      { content: "Nội dung phiên bản `v1`" },
+    ],
+  },
+  {
+    seedId: "b0023353-8ad3-4ee2-8cdf-a3dde1438037",
+    domain: "VPC & networking",
+    difficulty: "easy", type: "single_choice",
+    stem: "VPC có CIDR `10.1.0.0/16`. Subnet nào nằm trọn trong VPC?",
+    options: [
+      { content: "`10.1.12.0/24`", correct: true },
+      { content: "`10.10.1.0/24`" },
+      { content: "`10.0.1.0/24`" },
+      { content: "`10.2.0.0/24`" },
+    ],
+  },
+  {
+    seedId: "640925d6-953b-4d2c-95f3-825c95f5c058",
+    domain: "VPC & networking",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cần chạy hai EC2 trong hai AZ khác nhau của cùng region và cùng VPC. Hạ tầng mạng tối thiểu cần gì?",
+    options: [
+      { content: "Hai route table cho cùng một subnet" },
+      { content: "Một subnet trải trên hai AZ" },
+      { content: "Hai subnet ở hai AZ khác nhau", correct: true },
+      { content: "Hai VPC kết nối qua peering" },
+    ],
+  },
+  {
+    seedId: "b6c84c93-5f3a-4cf5-81f9-144689afed29",
+    domain: "VPC & networking",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Bảng route có `0.0.0.0/0` qua NAT và `172.16.0.0/16` qua peering. Chọn đường đi của các gói nếu không có route cụ thể hơn.",
+    options: [
+      { content: "`172.17.8.1` qua NAT", correct: true },
+      { content: "`172.16.8.1` qua peering", correct: true },
+      { content: "`172.160.8.1` qua peering" },
+      { content: "`172.16.0.8` qua NAT" },
+    ],
+  },
+  {
+    seedId: "81f61cd0-78c5-4b6a-974b-530a5f0ac8af",
+    domain: "VPC & networking",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bảng route của một subnet VPC có các tuyến sau đến mạng ngoài VPC, tất cả đều hoạt động. Xét riêng việc chọn target trong bảng này.\n\n- Route tĩnh 10.9.0.0/16 tới transit gateway T.\n- Route tham chiếu prefix list chứa duy nhất 10.9.4.0/24 tới ENI E.\n- Hai route do VPN quảng bá 10.9.4.0/24 và 10.9.4.128/25 tới virtual private gateway V.\n\nBa gói đi 10.9.4.20, 10.9.4.180 và 10.9.5.20 lần lượt chọn target nào?",
+    options: [
+      { content: "E, V, T", correct: true },
+      { content: "E, E, T" },
+      { content: "T, T, T" },
+      { content: "V, V, T" },
+    ],
+  },
+  {
+    seedId: "2d712c38-f899-4284-b8ae-25fcb3b20f29",
+    domain: "Databases & messaging",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ba worker cần chia nhau xử lý các tác vụ ảnh từ cùng một hàng đợi. Cấu hình nào phù hợp với mô hình competing consumers?",
+    options: [
+      { content: "Ba subscription SNS nhận cùng một event" },
+      { content: "Mỗi worker có một bản sao toàn bộ queue" },
+      { content: "Mỗi worker có một queue cùng nhận từ SNS" },
+      { content: "Ba worker cùng poll một SQS queue", correct: true },
+    ],
+  },
+  {
+    seedId: "3948e62b-36ca-4051-8934-0396bc0290f2",
+    domain: "Databases & messaging",
+    difficulty: "easy", type: "single_choice",
+    stem: "Đơn hàng lưu trong DynamoDB với khoá ghép `shopId` và `orderId`. Đã biết chính xác cả hai giá trị. Thao tác nào đọc trực tiếp đúng một item theo khoá?",
+    options: [
+      { content: "`Scan` rồi giới hạn một item" },
+      { content: "`GetItem` với cả hai giá trị", correct: true },
+      { content: "`Query` chỉ theo `orderId`" },
+      { content: "`GetItem` chỉ với `shopId`" },
+    ],
+  },
+  {
+    seedId: "30cc91ed-c675-41c0-9dbc-c78b3725312f",
+    domain: "Databases & messaging",
+    difficulty: "medium", type: "single_choice",
+    stem: "Hai worker đồng thời ghi nhận cùng sự kiện với khoá chính `eventId` vào bảng DynamoDB ban đầu trống. Muốn chỉ lần đầu được tạo item. Dùng gì?",
+    options: [
+      { content: "`PutItem` kèm `ReturnValues=ALL_OLD`" },
+      { content: "Đọc nhất quán mạnh rồi `PutItem` thường" },
+      { content: "`PutItem` kèm `attribute_not_exists(eventId)`", correct: true },
+      { content: "Hai lần ghi `BatchWriteItem` cùng khoá" },
+    ],
+  },
+  {
+    seedId: "f698898a-a2b9-4f84-b1fa-286b5119bf9f",
+    domain: "Databases & messaging",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "SQS FIFO có A1, A2 cùng group A theo thứ tự đó và B1 ở group B. Worker 1 nhận riêng A1, chưa xoá và còn trong visibility timeout. Chọn nhận định đúng.",
+    options: [
+      { content: "A2 có thể giao ngay cho worker khác vì khác message ID" },
+      { content: "B1 phải chờ cả A1 và A2 được xoá" },
+      { content: "Worker 2 có thể nhận B1", correct: true },
+      { content: "A2 phải chờ A1 được xoá hoặc hết thời gian ẩn trước lần nhận kế tiếp của group", correct: true },
     ],
   },
 ];

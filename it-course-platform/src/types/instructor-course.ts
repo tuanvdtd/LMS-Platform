@@ -41,6 +41,7 @@ export interface Ref {
   name: string;
 }
 
+export interface CourseDomain { id: string; name: string; topicId: string }
 export type CourseTopic = Ref & { isPrimary: boolean };
 
 export type ChecklistKey = 'goals' | 'curriculum' | 'basics';
@@ -73,6 +74,7 @@ export interface CourseDetail {
   targetAudience: string[];
   category: (Ref & { parent: Ref | null }) | null;
   topics: CourseTopic[]; // chủ đề chính đứng đầu
+  domains: CourseDomain[]; // các phần của những chủ đề trên mà khoá có dạy
   updatedAt: string;
   checklist: ChecklistItem[];
 }
@@ -116,6 +118,7 @@ export interface UpdateCoursePayload {
   level?: SkillLevel | null;
   categoryId?: string | null;
   topics?: { id: string; isPrimary: boolean }[];
+  domainIds?: string[];
   learningObjectives?: string[];
   requirements?: string[];
   targetAudience?: string[];

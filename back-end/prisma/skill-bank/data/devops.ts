@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
 // Công cụ ghi rõ trong đề (GitHub Actions, Terraform, Prometheus, Argo CD). Câu có số đã tính bằng Python;
 // hành vi công cụ đối chiếu docs.github.com/actions, developer.hashicorp.com/terraform, prometheus.io/docs, sre.google, dora.dev.
 export const DEVOPS: SkillSeedQuestion[] = [
@@ -456,6 +456,247 @@ export const DEVOPS: SkillSeedQuestion[] = [
       { content: "Mã hoá bucket sao lưu bằng một khoá KMS riêng mà credential của pipeline không được phép dùng" },
       { content: "Đặt S3 Object Lock chế độ Compliance, giữ 30 ngày, cho các bản sao lưu", correct: true },
       { content: "Sao lưu mỗi giờ thay vì mỗi ngày, ghi vào một bucket khác nằm trong cùng tài khoản production" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "e0149438-5652-41f2-8408-deee6ea41ed6",
+    domain: "CI/CD pipelines",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong một job GitHub Actions dùng Bash, biến MODE ban đầu là dev. Bước A chạy `echo \"MODE=ci\" >> \"$GITHUB_ENV\"` rồi `echo \"$MODE\"`. Bước B ngay sau đó chạy `echo \"$MODE\"`. Không có khai báo MODE nào khác. Hai dòng in ra lần lượt là gì?",
+    options: [
+      { content: "dev, dev" },
+      { content: "ci, dev" },
+      { content: "ci, ci" },
+      { content: "dev, ci", correct: true },
+    ],
+  },
+  {
+    seedId: "e53b8a0d-770b-494d-b381-d4a87a51aa8e",
+    domain: "CI/CD pipelines",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "CI dùng cache thư viện biên dịch native. Chọn thành phần nên có trong cache key để tránh dùng nhầm binary dù tên gói không đổi.",
+    options: [
+      { content: "Số thứ tự lần chạy CI" },
+      { content: "Phiên bản ABI của runtime", correct: true },
+      { content: "Hệ điều hành và kiến trúc CPU", correct: true },
+      { content: "Tên người duyệt pull request" },
+    ],
+  },
+  {
+    seedId: "fd30f5ba-eeac-46ac-a781-29228437df6c",
+    domain: "CI/CD pipelines",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong cùng một job GitHub Actions trên Ubuntu, các bước sau chạy theo thứ tự. Job không bị hủy. Những chữ cái nào được in bởi các lệnh echo?\n\n```yaml\nsteps:\n  - id: lint\n    continue-on-error: true\n    run: exit 1\n  - run: exit 1\n  - if: steps.lint.outcome == 'failure'\n    run: echo A\n  - if: failure() && steps.lint.conclusion == 'success'\n    run: echo B\n  - if: always() && steps.lint.outcome == 'failure'\n    run: echo C\n```",
+    options: [
+      { content: "B và C", correct: true },
+      { content: "A, B và C" },
+      { content: "Chỉ C" },
+      { content: "Chỉ B" },
+    ],
+  },
+  {
+    seedId: "b09e9625-5111-4ba0-a00c-a0b91f9e9f93",
+    domain: "CI/CD pipelines",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai pipeline cho commit cũ và mới cùng deploy vào một môi trường. Deploy dùng mutex, nhưng pipeline cũ build lâu nên xin khoá sau khi bản mới đã lên. Cách nào ngăn đưa nhầm bản cũ lên?",
+    options: [
+      { content: "Đưa bước kiểm tra revision về trước khi build" },
+      { content: "Tăng thời gian giữ mutex cho mỗi lần deploy" },
+      { content: "Kiểm tra revision mong muốn sau khi lấy khoá", correct: true },
+      { content: "Dùng tag image bất biến cho cả hai commit" },
+    ],
+  },
+  {
+    seedId: "5047ccee-d7a8-4033-8e1d-900ed34f4569",
+    domain: "Deployment & release strategies",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bản thử chỉ dành cho 5% người dùng và mỗi người cần trải nghiệm ổn định qua nhiều request. Chia nhóm thế nào?",
+    options: [
+      { content: "Chia theo chữ số cuối của giây hiện tại" },
+      { content: "Băm user ID rồi lấy nhóm cố định", correct: true },
+      { content: "Luân phiên backend sau mỗi lần gọi" },
+      { content: "Bốc thăm độc lập cho từng request" },
+    ],
+  },
+  {
+    seedId: "82bb3c2c-188f-41b8-9443-2a0133e90188",
+    domain: "Deployment & release strategies",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một dịch vụ nhận WebSocket kéo dài. Khi rút instance cũ khỏi load balancer, cần hạn chế ngắt phiên. Chọn biện pháp phù hợp.",
+    options: [
+      { content: "Xoá tiến trình trước khi cập nhật target" },
+      { content: "Cho phép kết nối hiện tại hoàn tất trong thời gian drain", correct: true },
+      { content: "Ngừng cấp kết nối mới cho instance đó", correct: true },
+      { content: "Đặt thời gian graceful shutdown bằng 0" },
+    ],
+  },
+  {
+    seedId: "126aa7d5-d770-4670-bc1b-6ec74d1e063d",
+    domain: "Deployment & release strategies",
+    difficulty: "medium", type: "single_choice",
+    stem: "Nhóm shadow traffic thanh toán sang phiên bản thử. Cách nào kiểm tra logic mà tránh tính tiền khách hai lần?",
+    options: [
+      { content: "Giảm tỷ lệ traffic sao chép xuống 1%" },
+      { content: "Dùng tài khoản merchant khác trên môi trường thật" },
+      { content: "Bỏ qua HTTP response của bản thử" },
+      { content: "Thay adapter thu tiền của bản thử bằng sandbox", correct: true },
+    ],
+  },
+  {
+    seedId: "4d7d2d5b-f8e7-466f-92a8-ce1e63cc3d6b",
+    domain: "Deployment & release strategies",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bản mới tạo job định dạng V2, worker cũ chỉ đọc V1. Worker mới đọc được cả hai. Rollout và rollback nào giữ được khả năng xử lý nếu queue vẫn còn job V2?",
+    options: [
+      { content: "Nâng worker trước, hạ worker trước khi dừng ghi V2" },
+      { content: "Nâng worker trước, giữ worker mới đến khi hết V2", correct: true },
+      { content: "Nâng đồng thời, rollback cả hai ngay nếu lỗi" },
+      { content: "Nâng producer trước, rollback worker trước producer" },
+    ],
+  },
+  {
+    seedId: "074a23b3-6e96-4435-ba13-03fef7aed805",
+    domain: "Infrastructure as code & configuration",
+    difficulty: "easy", type: "single_choice",
+    stem: "Playbook chạy mỗi ngày cần giữ đúng một dòng `MODE=prod` trong file cấu hình ban đầu trống. Cách nào chạy lại không sinh thêm dòng?",
+    options: [
+      { content: "Gắn timestamp vào dòng rồi nối vào file" },
+      { content: "Đổi file đích theo số lần chạy playbook" },
+      { content: "Đảm bảo dòng tồn tại bằng `lineinfile`", correct: true },
+      { content: "Nối dòng bằng `echo MODE=prod >> app.env`" },
+    ],
+  },
+  {
+    seedId: "f29f7839-0f69-428f-8281-5e7b5286388d",
+    domain: "Infrastructure as code & configuration",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Nhóm quản lý IaC bằng Git. Những thay đổi nào nên được review trong pull request mà không đưa bí mật vào repo?",
+    options: [
+      { content: "Lưu token truy cập vào file biến dùng chung" },
+      { content: "Thêm nội dung private key dùng khi deploy" },
+      { content: "Thêm tham chiếu tới tên secret trong kho bí mật", correct: true },
+      { content: "Đổi số replica cho production", correct: true },
+    ],
+  },
+  {
+    seedId: "0f2f8509-a4b4-4bdc-bf41-d81ea8fe3169",
+    domain: "Infrastructure as code & configuration",
+    difficulty: "medium", type: "single_choice",
+    stem: "Terraform tạo subnet rồi tạo instance với `subnet_id = aws_subnet.app.id`. Không có `depends_on`. Terraform xác định thứ tự thế nào?",
+    options: [
+      { content: "Suy ra phụ thuộc từ tham chiếu ID", correct: true },
+      { content: "Sắp xếp theo tên resource" },
+      { content: "Chạy đồng thời do thiếu `depends_on`" },
+      { content: "Dựa vào vị trí block trong file" },
+    ],
+  },
+  {
+    seedId: "49929899-dc77-45b9-9f5e-030ad71f6dcd",
+    domain: "Infrastructure as code & configuration",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đổi địa chỉ Terraform của một resource từ `aws_instance.old` sang `aws_instance.new`, giữ nguyên cấu hình. Cách nào biểu diễn việc đổi tên trong mã để plan giữ đối tượng cũ?",
+    options: [
+      { content: "Thêm `create_before_destroy` vào block mới" },
+      { content: "Thêm `prevent_destroy` rồi xoá block cũ" },
+      { content: "Đặt `ignore_changes = all` ở block mới" },
+      { content: "Khai báo `moved` từ địa chỉ cũ sang mới", correct: true },
+    ],
+  },
+  {
+    seedId: "d3506d88-891b-47c5-acf7-be6c0d5a1350",
+    domain: "Monitoring & observability",
+    difficulty: "easy", type: "single_choice",
+    stem: "Số việc đang nằm trong hàng đợi tăng từ 40 lên 70 rồi giảm còn 10. Muốn vẽ trực tiếp giá trị này trong Prometheus, dùng loại nào?",
+    options: [
+      { content: "Histogram thời gian chờ" },
+      { content: "Counter cộng số job mới" },
+      { content: "Counter cộng số job hoàn thành" },
+      { content: "Gauge ghi độ sâu hiện tại", correct: true },
+    ],
+  },
+  {
+    seedId: "280023c3-d115-4638-8916-5a78e71b8c9f",
+    domain: "Monitoring & observability",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Một API có hàng triệu tài khoản. Chọn các nhãn metric có tập giá trị nhỏ, phù hợp để đếm request.",
+    options: [
+      { content: "Route mẫu như `/users/:id`", correct: true },
+      { content: "HTTP method thuộc danh sách cho phép", correct: true },
+      { content: "Mã request do gateway sinh" },
+      { content: "Địa chỉ email tài khoản" },
+    ],
+  },
+  {
+    seedId: "ba27721f-9252-4d65-b918-9a9e7f48b828",
+    domain: "Monitoring & observability",
+    difficulty: "medium", type: "single_choice",
+    stem: "Tại thời điểm đánh giá, Prometheus có đúng ba chuỗi queue_depth, đều là gauge dạng số thực, với giá trị 2, 5 và 8. Hai truy vấn `sum(queue_depth > 5)` và `count(queue_depth > bool 5)` lần lượt trả về giá trị nào?",
+    options: [
+      { content: "8 và 1" },
+      { content: "8 và 3", correct: true },
+      { content: "1 và 1" },
+      { content: "1 và 3" },
+    ],
+  },
+  {
+    seedId: "a20c002a-7c7a-4460-9a1d-b3a2a5fb7632",
+    domain: "Monitoring & observability",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai replica xuất counter, một replica có thể restart giữa hai lần scrape. Cần tổng tốc độ tăng theo service trong 5 phút. Chọn cách xử lý đúng.",
+    options: [
+      { content: "Lấy hiệu hai tổng liên tiếp rồi bỏ mọi giá trị âm" },
+      { content: "Cộng theo service rồi tính `rate` trên chuỗi tổng" },
+      { content: "Tính `rate` từng chuỗi rồi cộng theo service", correct: true },
+      { content: "Chỉ giữ replica có uptime dài nhất rồi nhân đôi" },
+    ],
+  },
+  {
+    seedId: "eb8a7146-8218-48aa-9369-409a37fa49c5",
+    domain: "Reliability & security",
+    difficulty: "easy", type: "single_choice",
+    stem: "Pod Kubernetes có một container đang chạy ổn định. Readiness probe đã thất bại đủ ngưỡng, liveness probe vẫn đạt. Sau khi trạng thái cập nhật, Service thông thường có còn chọn Pod cho kết nối mới không và container có bị khởi động lại do lần kiểm tra này không?",
+    options: [
+      { content: "Vẫn chọn, không khởi động lại" },
+      { content: "Không chọn, có khởi động lại" },
+      { content: "Vẫn chọn, có khởi động lại" },
+      { content: "Không chọn, không khởi động lại", correct: true },
+    ],
+  },
+  {
+    seedId: "0d4e6c4e-a5d6-4136-a8dd-9e32f9b31c7f",
+    domain: "Reliability & security",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một client gọi lại sau timeout. Chọn biện pháp giảm tải dồn dập khi nhiều client cùng gặp lỗi tạm thời.",
+    options: [
+      { content: "Cho retry chạy ngay song song với lần gọi trước" },
+      { content: "Đồng bộ mọi client thử lại đúng đầu phút" },
+      { content: "Đặt giới hạn số lần thử cho mỗi yêu cầu", correct: true },
+      { content: "Thêm jitter vào thời gian chờ", correct: true },
+    ],
+  },
+  {
+    seedId: "4b8ef0e0-e730-4f4f-94dc-7a56370a24d1",
+    domain: "Reliability & security",
+    difficulty: "hard", type: "single_choice",
+    stem: "Cụm Kubernetes có CNI thực thi NetworkPolicy. Các Pod thường A, B, C, D lần lượt có cặp (team của namespace, role của Pod) là (red, web), (red, job), (blue, web), (blue, job). Đích là IP Pod db, TCP 5432. Có chính sách mặc định chặn cả hai chiều tại mọi namespace. Hai policy cùng chọn db và mở ingress 5432. Policy thứ nhất có một phần tử from gồm cả namespaceSelector team=red và podSelector role=web. Policy thứ hai cho phép mọi Pod từ namespace team=blue. Ở phía nguồn, chỉ A, B, D được mở egress đến db:5432. Không có luật khác. Những Pod nào mở được kết nối?",
+    options: [
+      { content: "A và D", correct: true },
+      { content: "A, B và D" },
+      { content: "Không Pod nào" },
+      { content: "A, C và D" },
+    ],
+  },
+  {
+    seedId: "713a5ea2-a84d-4db7-bf22-411adee80d3c",
+    domain: "Reliability & security",
+    difficulty: "hard", type: "single_choice",
+    stem: "Dịch vụ có SLO thành công 99,95%. Trong một giờ tỷ lệ lỗi là 0,6%. Tải đều, nếu mức này kéo dài, ngân sách lỗi 30 ngày từ lúc còn nguyên cạn sau bao lâu?",
+    options: [
+      { content: "36 giờ" },
+      { content: "60 giờ", correct: true },
+      { content: "120 giờ" },
+      { content: "12 giờ" },
     ],
   },
 ];

@@ -153,7 +153,7 @@ async function main() {
     log(`✓ ${funnelPlan.events.length} sự kiện phễu, ${funnelPlan.failed.length} đơn bỏ ngang`);
 
     const skillQs = await prisma.skillQuestion.findMany({
-      where: { archivedAt: null }, select: { id: true, topicId: true, rating: true, answerCount: true, correctCount: true },
+      where: { archivedAt: null }, select: { id: true, topicId: true, domainId: true, rating: true, answerCount: true, correctCount: true },
     });
     const byTopic = new Map<string, typeof skillQs>();
     for (const q of skillQs) byTopic.set(q.topicId, [...(byTopic.get(q.topicId) ?? []), q]);

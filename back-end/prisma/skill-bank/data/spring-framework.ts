@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Java 21, Spring Framework 7, chạy bằng Spring Boot 4 với cấu hình mặc định.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Java 21, Spring Framework 7, chạy bằng Spring Boot 4 với cấu hình mặc định.
 // Đáp án về hành vi đã chạy thật bằng Spring Framework 7.0.11, Spring Boot 4.1.3, H2.
 // OrderService
 // PointService
@@ -459,6 +459,247 @@ export const SPRING_FRAMEWORK: SkillSeedQuestion[] = [
       { content: "0, vì server dùng chung transaction với test" },
       { content: "0, vì `@Transactional` trên lớp test luôn rollback" },
       { content: "1, vì server xử lý request trong một transaction khác", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "8ec50ff6-5466-444f-a628-e1903c0a4652",
+    domain: "IoC container & beans",
+    difficulty: "easy", type: "single_choice",
+    stem: "Có hai bean cùng implement `Mailer`, tên `smtp` và `demo`. Tham số constructor `@Qualifier(\"demo\") Mailer m` nhận gì theo cấu hình mặc định?",
+    options: [
+      { content: "Bean `smtp`" },
+      { content: "Lỗi do chưa đặt `@Primary`" },
+      { content: "Danh sách cả hai bean" },
+      { content: "Bean `demo`", correct: true },
+    ],
+  },
+  {
+    seedId: "d03d5b4f-88f1-432a-a20a-c7092aec8bea",
+    domain: "IoC container & beans",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Một `@Service` cần lấy bean `Job` khác nhau khi gọi `run()` nhiều lần. Bean `Job` là prototype không proxy. Chọn các thao tác lấy instance mới mỗi lần thực hiện.",
+    options: [
+      { content: "Gọi `context.getBean(Job.class)` khi chỉ có một bean `Job`", correct: true },
+      { content: "Đọc lại trường `Job` đã inject qua constructor của singleton" },
+      { content: "Gọi `provider.getObject()` với `ObjectProvider<Job>` được inject", correct: true },
+      { content: "Đọc lại phần tử đầu của `List<Job>` đã inject vào singleton" },
+    ],
+  },
+  {
+    seedId: "3d143107-68a0-4a01-8eab-dec93a2dab17",
+    domain: "IoC container & beans",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bean singleton `FactoryBean<Card>` có `isSingleton()` trả về true, tên `card` và tạo sản phẩm khác chính nó. Hai lệnh `getBean(\"card\")` rồi `getBean(\"&card\")` của cùng context lần lượt trả gì?",
+    options: [
+      { content: "Cùng sản phẩm `Card`" },
+      { content: "Factory rồi `Card`" },
+      { content: "`Card` rồi factory", correct: true },
+      { content: "Hai factory khác nhau" },
+    ],
+  },
+  {
+    seedId: "cf6cc4b7-b25b-46ff-9d91-f85a01d5638b",
+    domain: "Configuration & profiles",
+    difficulty: "easy", type: "single_choice",
+    stem: "Có `@Value(\"${mail.port:25}\") int port` và đã bật xử lý placeholder. Nếu thuộc tính không tồn tại, `port` là gì?",
+    options: [
+      { content: "`null`" },
+      { content: "Lỗi vì thiếu `mail.port`" },
+      { content: "0" },
+      { content: "25", correct: true },
+    ],
+  },
+  {
+    seedId: "11821245-6d11-44cb-bdfa-19b9481588b3",
+    domain: "Configuration & profiles",
+    difficulty: "medium", type: "single_choice",
+    stem: "Spring không cấu hình profile mặc định riêng và không bật profile nào. Hai bean có `@Profile(\"default\")` và `@Profile(\"!prod\")`. Bean nào được đăng ký?",
+    options: [
+      { content: "Không bean nào" },
+      { content: "Cả hai bean", correct: true },
+      { content: "Chỉ bean `!prod`" },
+      { content: "Chỉ bean `default`" },
+    ],
+  },
+  {
+    seedId: "44dcf44f-cfe8-4dea-95ef-baf06865eb0a",
+    domain: "Configuration & profiles",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong `@Configuration(proxyBeanMethods=false)`, `@Bean A a()` tạo `new A()`. Hai `@Bean` khác đều có tham số `A a` và lưu nguyên tham chiếu được truyền. Không có bean A nào khác, scope mặc định. Chúng lưu gì?",
+    options: [
+      { content: "Hai đối tượng mới vì tắt proxy" },
+      { content: "Lỗi vì phương thức `a()` không được proxy" },
+      { content: "Cùng singleton do container truyền vào", correct: true },
+      { content: "Hai proxy riêng ủy quyền cho `a()`" },
+    ],
+  },
+  {
+    seedId: "0e90c30d-dfd3-4bf2-89e5-ef7af6492aaa",
+    domain: "Spring MVC & REST",
+    difficulty: "medium", type: "single_choice",
+    stem: "Spring MVC mặc định có `@GetMapping(value=\"/p\", produces=\"application/json\")`. Client chỉ chấp nhận `Accept: text/plain`. Không có mapping khác. Mã HTTP là gì?",
+    options: [
+      { content: "406", correct: true },
+      { content: "405" },
+      { content: "415" },
+      { content: "400" },
+    ],
+  },
+  {
+    seedId: "69305ae9-7255-4ee4-bd19-e82ecd574ed5",
+    domain: "Spring MVC & REST",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Handler có `@RequestParam(name=\"n\", defaultValue=\"7\") int n`. Chọn các query khiến `n` bằng 7 trong Spring MVC mặc định.",
+    options: [
+      { content: "Không truyền `n`", correct: true },
+      { content: "`?n=null`" },
+      { content: "`?n=0`" },
+      { content: "`?n=`", correct: true },
+    ],
+  },
+  {
+    seedId: "22c0a49f-d9ee-4957-ae1f-ea916ca140bb",
+    domain: "Spring MVC & REST",
+    difficulty: "hard", type: "single_choice",
+    stem: "`@RestController` tự khai báo `@ExceptionHandler(Exception.class)` trả 400, còn `@RestControllerAdvice` ưu tiên cao nhất bắt `IllegalStateException` trả 409. Handler ném trực tiếp `IllegalStateException`. Mã nào được chọn?",
+    options: [
+      { content: "500 do hai handler cùng khớp" },
+      { content: "400 do ưu tiên xử lý cục bộ", correct: true },
+      { content: "409 do loại lỗi cụ thể hơn" },
+      { content: "409 do thứ tự ưu tiên của advice" },
+    ],
+  },
+  {
+    seedId: "aa9ee8d0-0c3d-4dc8-9035-b09369a73f05",
+    domain: "Data access & transactions",
+    difficulty: "easy", type: "single_choice",
+    stem: "`JdbcTemplate.update` chạy `DELETE FROM orders WHERE id=?` với id không tồn tại, không có lỗi DB. Kết quả trả về là gì?",
+    options: [
+      { content: "1" },
+      { content: "0", correct: true },
+      { content: "Ném `EmptyResultDataAccessException`" },
+      { content: "`null`" },
+    ],
+  },
+  {
+    seedId: "57740917-693e-4b5f-a078-cff3afd09633",
+    domain: "Data access & transactions",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chọn các tình huống khiến `JdbcTemplate.queryForObject(sql, Integer.class)` ném lỗi kích thước kết quả khi truy vấn hợp lệ trả về một cột số nguyên.",
+    options: [
+      { content: "Không có dòng nào", correct: true },
+      { content: "Đúng một dòng giá trị `NULL`" },
+      { content: "Có hai dòng cùng giá trị", correct: true },
+      { content: "Đúng một dòng giá trị 0" },
+    ],
+  },
+  {
+    seedId: "9fd10b99-4dfe-4b6e-aee7-5fd505cab653",
+    domain: "Data access & transactions",
+    difficulty: "hard", type: "single_choice",
+    stem: "Spring 6.2 dùng giao dịch qua proxy, `DataSourceTransactionManager` hỗ trợ savepoint và quy tắc rollback mặc định. Hai bean cùng lớp có mã bên dưới. `other` là proxy của bean thứ hai. Mỗi `insert` ghi thành công một dòng qua JdbcTemplate cùng DataSource. Từ ngoài giao dịch, gọi `run()` qua proxy của bean thứ nhất. Những dòng nào được commit?\n\n```java\n@Transactional\npublic void run() {\n    insert(\"A\");\n    try { this.step(\"B\"); } catch (IllegalStateException ignored) {}\n    try { other.step(\"C\"); } catch (IllegalStateException ignored) {}\n    insert(\"D\");\n}\n@Transactional(propagation = Propagation.NESTED)\npublic void step(String id) {\n    insert(id);\n    throw new IllegalStateException();\n}\n```",
+    options: [
+      { content: "Không có dòng nào" },
+      { content: "A, D" },
+      { content: "A, B, D", correct: true },
+      { content: "A, B, C, D" },
+    ],
+  },
+  {
+    seedId: "d01059b5-1c95-4409-9f05-94e0baef5130",
+    domain: "AOP & proxies",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một `@Before` ghi `A` và phương thức đích ghi `B`. Nếu gọi qua proxy và pointcut khớp, không có lỗi, thứ tự nào đúng?",
+    options: [
+      { content: "`BA`" },
+      { content: "`B`" },
+      { content: "`AB`", correct: true },
+      { content: "`A`" },
+    ],
+  },
+  {
+    seedId: "63eedacc-5f1d-4af2-ba7a-40f8ab680024",
+    domain: "AOP & proxies",
+    difficulty: "medium", type: "single_choice",
+    stem: "Hai aspect cùng có `@Around` gọi `proceed()` đúng một lần. A có `@Order(1)`, B có `@Order(2)`. Khi gọi đích thành công, thứ tự nào đúng?",
+    options: [
+      { content: "Vào A, vào B, ra B, ra A", correct: true },
+      { content: "Vào A, vào B, ra A, ra B" },
+      { content: "Vào B, vào A, ra B, ra A" },
+      { content: "Vào B, vào A, ra A, ra B" },
+    ],
+  },
+  {
+    seedId: "5bba5ad1-9383-43cf-b007-45a78479845d",
+    domain: "AOP & proxies",
+    difficulty: "medium", type: "single_choice",
+    stem: "Dùng proxy JDK cho `ServiceImpl implements Service`. `Service` chỉ khai báo `pay()`, còn implementation có thêm `audit()`. Proxy chỉ triển khai interface dịch vụ và interface hạ tầng Spring. Vì sao không thể gọi `audit()` bằng cách ép proxy sang `ServiceImpl`?",
+    options: [
+      { content: "`audit()` phải mang `@Transactional`" },
+      { content: "Phương thức không có tham số nên proxy bỏ qua" },
+      { content: "Spring đổi `audit()` thành private" },
+      { content: "Proxy không kế thừa `ServiceImpl`", correct: true },
+    ],
+  },
+  {
+    seedId: "3ecc2084-f241-49c9-af40-585d35913378",
+    domain: "AOP & proxies",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Trong Spring AOP, `ServiceImpl implements Service` được bọc bằng JDK proxy. Chọn các biểu thức khớp khi gọi phương thức `Service.pay()` qua proxy, giả sử tên kiểu đã được phân giải chính xác.",
+    options: [
+      { content: "`target(java.lang.reflect.Proxy)`" },
+      { content: "`target(ServiceImpl)`", correct: true },
+      { content: "`this(ServiceImpl)`" },
+      { content: "`this(Service)`", correct: true },
+    ],
+  },
+  {
+    seedId: "f8e34202-0e72-40b9-b3d8-5a963cbccaa0",
+    domain: "Testing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dùng MockMvc với `GET /ping` trả 200 và chuỗi `pong`. Cách nào kiểm tra nội dung thân phản hồi?",
+    options: [
+      { content: "`.andExpect(header().string(\"body\",\"pong\"))`" },
+      { content: "`.andExpect(content().string(\"pong\"))`", correct: true },
+      { content: "`.andExpect(status().reason(\"pong\"))`" },
+      { content: "`.andExpect(view().name(\"pong\"))`" },
+    ],
+  },
+  {
+    seedId: "b06417a8-3d4c-4061-be37-87434b096fc4",
+    domain: "Testing",
+    difficulty: "medium", type: "single_choice",
+    stem: "Test tích hợp Spring chạy trong test transaction với thiết lập mặc định. Gắn `@Commit` lên phương thức test, chèn một hàng thành công rồi kết thúc bình thường. Hàng đó thế nào?",
+    options: [
+      { content: "Được commit trước khi thân test chạy" },
+      { content: "Bị rollback theo mặc định" },
+      { content: "Chỉ commit nếu gọi `flush()` thủ công" },
+      { content: "Được commit khi kết thúc test", correct: true },
+    ],
+  },
+  {
+    seedId: "892830f8-b8b6-43cd-8d9d-53e1cd50a195",
+    domain: "Testing",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Test JUnit Jupiter với Spring TestContext và `@Transactional` trên phương thức test. Mặc định, chọn các callback chạy trong cùng test transaction với thân test.",
+    options: [
+      { content: "`@BeforeEach`", correct: true },
+      { content: "`@AfterEach`", correct: true },
+      { content: "`@AfterTransaction`" },
+      { content: "`@BeforeTransaction`" },
+    ],
+  },
+  {
+    seedId: "b96aca26-64f9-425d-a0a8-e135638dc35c",
+    domain: "Testing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai test cùng context và cấu hình. Test thứ nhất gắn `@DirtiesContext(methodMode=AFTER_METHOD)`. Test thứ hai chạy ngay sau trong cùng JVM, không song song. Context của test thứ hai đến từ đâu?",
+    options: [
+      { content: "Context mới vì bản cũ đã bị loại khỏi cache", correct: true },
+      { content: "Context con kế thừa singleton của bản cũ" },
+      { content: "Context cũ vì khóa cache trùng nhau" },
+      { content: "Context cũ với singleton được đặt lại" },
     ],
   },
 ];

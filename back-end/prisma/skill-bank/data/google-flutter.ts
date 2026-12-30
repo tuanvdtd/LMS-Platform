@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Flutter 3, Material; ngôn ngữ Dart nằm ở topic dart-programming-language.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Flutter 3, Material; ngôn ngữ Dart nằm ở topic dart-programming-language.
 // Kích thước, số lần build, trạng thái và lỗi đã kiểm bằng widget test thật.
 // khi nhấn nút
 export const GOOGLE_FLUTTER: SkillSeedQuestion[] = [
@@ -454,6 +454,247 @@ export const GOOGLE_FLUTTER: SkillSeedQuestion[] = [
       { content: "Không; cần chạy `parse` ở isolate khác, ví dụ bằng `compute`", correct: true },
       { content: "Có, vì `Future` nhường cho giao diện sau mỗi khung hình" },
       { content: "Không; cần viết `return await parse(json)` để nhường cho giao diện" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "47e7634e-45ef-44ee-9147-23407e56e256",
+    domain: "Widgets & composition",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cần icon và chữ cạnh nhau theo chiều ngang, không chồng lên nhau. Dùng widget cha nào?",
+    options: [
+      { content: "`Stack`" },
+      { content: "`Column`" },
+      { content: "`Row`", correct: true },
+      { content: "`Center`" },
+    ],
+  },
+  {
+    seedId: "2a04e192-ca16-4627-a744-759b0777946e",
+    domain: "Widgets & composition",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong `Column` căn đầu, cần thêm đúng 12 đơn vị chiều dọc giữa hai con, không đẩy chúng ra hai đầu. Chèn widget nào?",
+    options: [
+      { content: "`Padding(padding:EdgeInsets.all(12))`" },
+      { content: "`SizedBox(height:12)`", correct: true },
+      { content: "`SizedBox(width:12)`" },
+      { content: "`Spacer(flex:12)`" },
+    ],
+  },
+  {
+    seedId: "1eb349eb-e78a-44c6-84d8-5594ba33c4ea",
+    domain: "Widgets & composition",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một Row có hai con dạng `Padding(child: Tile(name))`. Mỗi Tile giữ số đếm trong State, khởi tạo bằng 0 và chỉ đổi khi người dùng bấm. A đang có 5, B có 9. Cha đảo từ A, B thành B, A trong một lần build. Xét ba lần thử độc lập, mỗi lần giữ nguyên cách đặt key từ đầu.\n\n1. Chỉ Padding có `ValueKey(name)`.\n2. Chỉ Tile có `ValueKey(name)`.\n3. Cả hai tầng đều không có key.\n\nSau khi đảo, cặp số ở vị trí trái và phải theo từng lần thử là gì? Giả sử Row hiển thị từ trái sang phải.",
+    options: [
+      { content: "(9, 5) · (9, 5) · (5, 9)" },
+      { content: "(0, 0) · (9, 5) · (5, 9)" },
+      { content: "(9, 5) · (5, 9) · (0, 0)" },
+      { content: "(9, 5) · (0, 0) · (5, 9)", correct: true },
+    ],
+  },
+  {
+    seedId: "8e6dc113-d2c5-4105-b044-bca6072cec51",
+    domain: "Layout & constraints",
+    difficulty: "easy", type: "single_choice",
+    stem: "`Column` cao 400, không spacing, hai con cao 50 và `MainAxisAlignment.spaceBetween`. Khoảng giữa hai con?",
+    options: [
+      { content: "300", correct: true },
+      { content: "150" },
+      { content: "100" },
+      { content: "200" },
+    ],
+  },
+  {
+    seedId: "340af733-4684-43da-a78f-c5207ab0148f",
+    domain: "Layout & constraints",
+    difficulty: "medium", type: "single_choice",
+    stem: "Cha truyền ràng buộc chặt 200 × 100 cho `SizedBox(width:40,height:40)`. Kích thước thực của SizedBox?",
+    options: [
+      { content: "200 × 40" },
+      { content: "200 × 100", correct: true },
+      { content: "40 × 40" },
+      { content: "100 × 100" },
+    ],
+  },
+  {
+    seedId: "74a565e3-b4b7-4129-a535-7f6c36239544",
+    domain: "Layout & constraints",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`Column` bên trong `SingleChildScrollView` dọc không giới hạn chiều cao, chứa `Expanded`. Chọn các cách xử lý lỗi flex không giới hạn nếu nội dung còn lại có chiều cao hữu hạn.",
+    options: [
+      { content: "Đổi `Expanded` thành `SizedBox(height:120)`", correct: true },
+      { content: "Đổi `Expanded` thành `Spacer`" },
+      { content: "Giữ `Expanded`, đặt `mainAxisSize:MainAxisSize.min`" },
+      { content: "Bọc `Column` trong `SizedBox(height:600)` đủ cao", correct: true },
+    ],
+  },
+  {
+    seedId: "fb7c877f-0682-48cb-bcaf-469a0c814df3",
+    domain: "State & lifecycle",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nút gọi `setState(() { n++; })` khi `n=4`. Ngay sau lời gọi, trước lần build tiếp, `print(n)` cho gì?",
+    options: [
+      { content: "0" },
+      { content: "5", correct: true },
+      { content: "4" },
+      { content: "`null`" },
+    ],
+  },
+  {
+    seedId: "2e96905b-bc7d-4f0c-b588-7d69a18218fc",
+    domain: "State & lifecycle",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`State` có `GlobalKey` được chuyển sang cha mới trong cùng frame. Chọn các nhận định đúng khi framework giữ lại State.",
+    options: [
+      { content: "`activate` chạy khi gắn lại", correct: true },
+      { content: "`initState` chạy lại sau khi chuyển" },
+      { content: "`deactivate` có thể chạy", correct: true },
+      { content: "`dispose` bắt buộc chạy trước `activate`" },
+    ],
+  },
+  {
+    seedId: "21b9d436-f76b-4738-8243-4ba3e297e3af",
+    domain: "State & lifecycle",
+    difficulty: "hard", type: "single_choice",
+    stem: "Cha cập nhật cấu hình widget con cùng kiểu và key, cùng vị trí, truyền instance mới. Con không có dependency kế thừa thay đổi. Cặp phương thức nào được gọi theo thứ tự?",
+    options: [
+      { content: "`initState`, `build`" },
+      { content: "`build`, `didUpdateWidget`" },
+      { content: "`didUpdateWidget`, `build`", correct: true },
+      { content: "`dispose`, `initState`" },
+    ],
+  },
+  {
+    seedId: "895b595e-1512-4b04-bd3a-ba95bbe27879",
+    domain: "Lists, navigation & input",
+    difficulty: "easy", type: "single_choice",
+    stem: "`ListView.builder(itemCount:3,...)`. Các chỉ số hợp lệ truyền vào `itemBuilder` là gì?",
+    options: [
+      { content: "0, 1, 2, 3" },
+      { content: "1, 2, 3" },
+      { content: "0, 1, 2", correct: true },
+      { content: "0, 1" },
+    ],
+  },
+  {
+    seedId: "a0ea4cb9-8e0c-4a3e-938d-888473091a46",
+    domain: "Lists, navigation & input",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`TextField` có controller `c` và `onChanged`. Script gán `c.text=\"An\"`. Chọn các nhận định đúng nếu trước đó ô trống.",
+    options: [
+      { content: "Ô hiển thị An sau cập nhật", correct: true },
+      { content: "`onChanged` nhận An do phép gán này" },
+      { content: "Phải gõ thêm mới cập nhật `c.value`" },
+      { content: "Listener gắn bằng `c.addListener` được báo", correct: true },
+    ],
+  },
+  {
+    seedId: "96c65a27-85b6-49e2-98b1-7c944c07ae61",
+    domain: "Lists, navigation & input",
+    difficulty: "hard", type: "single_choice",
+    stem: "`TextEditingController` đang chứa `\"abc\"`, selection ở offset 2. Muốn thay bằng `\"xyz\"` và đặt con trỏ ở offset 1, thông báo một lần. Chọn cách làm.",
+    options: [
+      { content: "Gán `value` với cả text và selection", correct: true },
+      { content: "Gán `selection` rồi gán `text`" },
+      { content: "Gán `text` rồi gọi `notifyListeners()`" },
+      { content: "Gán `text` rồi gán `selection`" },
+    ],
+  },
+  {
+    seedId: "7b6f4792-2784-44ba-884a-d58dce06c190",
+    domain: "Async UI",
+    difficulty: "easy", type: "single_choice",
+    stem: "`FutureBuilder<int>` nhận `initialData:7`, đang `waiting` ở lần đầu khi future chưa xong. `snapshot.data` là gì?",
+    options: [
+      { content: "`null`" },
+      { content: "Ném ngoại lệ" },
+      { content: "7", correct: true },
+      { content: "0" },
+    ],
+  },
+  {
+    seedId: "8363d255-0a63-439e-8a58-f43c26864c51",
+    domain: "Async UI",
+    difficulty: "medium", type: "single_choice",
+    stem: "`FutureBuilder<String?>` nhận future trả thành công `null`. Khi `done`, `hasData` và `hasError` là gì?",
+    options: [
+      { content: "`true, false`" },
+      { content: "`false, false`", correct: true },
+      { content: "`false, true`" },
+      { content: "`true, true`" },
+    ],
+  },
+  {
+    seedId: "f76bab18-8183-4e70-81f9-d769a0937b41",
+    domain: "Async UI",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`StreamBuilder<int>` nhận 1 rồi 2 rồi đóng stream trước frame kế. Chọn nhận định đúng theo cơ chế build.",
+    options: [
+      { content: "Builder cần build đủ từng sự kiện trước `done`" },
+      { content: "Builder có thể bỏ qua snapshot chứa 1", correct: true },
+      { content: "Snapshot cuối có `done` và dữ liệu 2", correct: true },
+      { content: "Stream đóng khiến dữ liệu chuyển về `null`" },
+    ],
+  },
+  {
+    seedId: "2b800b75-546a-47df-a5f3-d44bb9e50311",
+    domain: "Async UI",
+    difficulty: "hard", type: "single_choice",
+    stem: "`FutureBuilder` đang đợi future A. Cha thay bằng future B ở cùng vị trí. B trả 2 trước, A trả 1 sau. Sau khi cả hai xong, snapshot cuối chứa gì?",
+    options: [
+      { content: "2 vì callback của A đã hết hiệu lực", correct: true },
+      { content: "1 vì A hoàn tất sau cùng" },
+      { content: "Lỗi vì đổi future trước khi hoàn tất" },
+      { content: "`null` vì cả hai future bị huỷ" },
+    ],
+  },
+  {
+    seedId: "e70bb140-07f2-444d-81e4-648ad314d08d",
+    domain: "Testing & performance",
+    difficulty: "easy", type: "single_choice",
+    stem: "Test có hai `Text(\"OK\")` đang hiển thị. Assertion nào đạt?",
+    options: [
+      { content: "`expect(find.text(\"OK\"),findsNWidgets(2))`", correct: true },
+      { content: "`expect(find.text(\"OK\"),findsOneWidget)`" },
+      { content: "`expect(find.text(\"OK\").first,findsNWidgets(2))`" },
+      { content: "`expect(find.text(\"OK\"),findsNothing)`" },
+    ],
+  },
+  {
+    seedId: "6752c47a-9612-4f71-8737-9add69794afc",
+    domain: "Testing & performance",
+    difficulty: "medium", type: "single_choice",
+    stem: "Một widget con tốn thời gian vẽ nhưng hình ảnh tĩnh. Cha repaint thường xuyên, layout ổn định. Bọc con trong `RepaintBoundary` chủ yếu giúp gì?",
+    options: [
+      { content: "Bỏ bước layout khi kích thước đổi" },
+      { content: "Ngăn mọi lần build của con" },
+      { content: "Tự chạy build trên isolate khác" },
+      { content: "Tách vùng vẽ lại của con", correct: true },
+    ],
+  },
+  {
+    seedId: "529205fb-a455-40dc-9712-a1864dbc0ead",
+    domain: "Testing & performance",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong một `testWidgets` chạy bằng `flutter test` với binding tự động mặc định, vừa hoàn tất `pumpWidget(const SizedBox())`. Không còn frame nào chờ và không có animation hay tác vụ khác. Sau đoạn sau, bộ `(n, before, m, log.join())` là gì?\n\n```dart\nfinal log = <String>[];\nfinal binding = tester.binding;\nbinding.addPostFrameCallback((_) {\n  log.add('A');\n  binding.addPostFrameCallback((_) => log.add('B'));\n  binding.scheduleFrame();\n});\nbinding.scheduleFrame();\nfinal n = await tester.pumpAndSettle();\nfinal before = log.join();\nbinding.addPostFrameCallback((_) => log.add('C'));\nfinal m = await tester.pumpAndSettle();\n```",
+    options: [
+      { content: "(1, 'A', 1, 'ABC')" },
+      { content: "(2, 'AB', 0, 'AB')" },
+      { content: "(2, 'AB', 1, 'ABC')" },
+      { content: "(2, 'AB', 1, 'AB')", correct: true },
+    ],
+  },
+  {
+    seedId: "eb701f76-e304-439f-a522-a01c73dc9135",
+    domain: "Testing & performance",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Widget test dùng `Offstage(offstage:true, child:Text(\"A\"))`, không chữ A nào khác. Chọn nhận định đúng.",
+    options: [
+      { content: "`tester.tap` vào chữ theo toạ độ sẽ kích hoạt handler của chữ đang ẩn" },
+      { content: "`find.text(\"A\")` mặc định bỏ qua chữ này", correct: true },
+      { content: "`find.text(\"A\",skipOffstage:false)` tìm được một widget", correct: true },
+      { content: "`Offstage` đã tháo widget con khỏi cây" },
     ],
   },
 ];

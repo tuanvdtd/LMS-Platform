@@ -186,12 +186,26 @@ describe('Ngân hàng câu kỹ năng (e2e)', () => {
     expect(questions.every((q: { difficulty: string }) => q.difficulty === 'hard')).toBe(true);
   }, SLOW);
 
-  it('domain: tạo cắt khoảng trắng, PATCH chuỗi rỗng về null, > 60 ký tự bị 400', async () => {
-    const q = (await create(admin, { ...body('Câu domain'), domain: '  Undo & recovery ' }).expect(201)).body;
-    expect(q.domain).toBe('Undo & recovery');
-    const res = await call('patch', `/api/admin/skill-questions/${q.id}`, admin, { ...body('Câu domain'), domain: '' }).expect(200);
-    expect(res.body.domain).toBeNull();
-    await create(admin, { ...body('Câu domain dài'), domain: 'x'.repeat(61) }).expect(400);
-    expect((await list()).questions.find((x: { id: string }) => x.id === q1.id).domain).toBeNull(); // câu không gửi domain
+  it('domain: topic đã chia thì bắt buộc chọn domain của chính nó; topic chưa chia thì không nhận domain', async () => {
+    const other = await prisma.topic.create({ data: { slug: `e2e-bank-${randomUUID()}`, name: 'E2E khác' } });
+    const mine = await prisma.skillDomain.create({ data: { topicId: topic.id, name: 'Undo & recovery', position: 0 } });
+    const foreign = await prisma.skillDomain.create({ data: { topicId: other.id, name: 'Undo & recovery', position: 0 } });
+    const importUrl = `/api/admin/skill-topics/${topic.id}/questions/import`;
+    try {
+      const q = (await create(admin, { ...body('Câu domain'), domainId: mine.id }).expect(201)).body;
+      expect(q.domain).toEqual({ id: mine.id, name: 'Undo & recovery' });
+      expect((await list()).domains).toEqual([{ id: mine.id, name: 'Undo & recovery' }]);
+      for (const domainId of [foreign.id, null, undefined, randomUUID()]) {
+        expect((await create(admin, { ...body('Sai domain'), domainId }).expect(400)).body.code).toBe('SKILL_DOMAIN_INVALID');
+        await call('patch', `/api/admin/skill-questions/${q.id}`, admin, { ...body('Câu domain'), domainId }).expect(400);
+      }
+      const before = await count();
+      await call('post', importUrl, admin, { questions: [{ ...body('I5'), domainId: mine.id }, body('I6')] }).expect(400);
+      expect(await count()).toBe(before);
+    } finally {
+      await prisma.topic.delete({ where: { id: other.id } });
+      await prisma.skillDomain.delete({ where: { id: mine.id } });
+    }
+    await create(admin, { ...body('Chưa chia'), domainId: randomUUID() }).expect(400);
   }, SLOW);
 });

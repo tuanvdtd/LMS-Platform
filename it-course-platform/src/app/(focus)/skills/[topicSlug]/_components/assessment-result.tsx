@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { CircleCheck, CircleHelp, CircleMinus, CircleX, TrendingDown, TrendingUp, Minus, TriangleAlert } from 'lucide-react';
+import { BookOpen, CircleCheck, CircleHelp, CircleMinus, CircleX, TrendingDown, TrendingUp, Minus, TriangleAlert } from 'lucide-react';
 import { Markdown } from '@/components/markdown';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
@@ -87,8 +87,48 @@ export function AssessmentResult({ result }: { result: AttemptResult }) {
         </div>
       </section>
 
+      {result.weakDomains.length > 0 && (
+        <section aria-labelledby="review-heading" className="mt-8 flex flex-col gap-3">
+          <h2 id="review-heading" className="text-lg font-semibold text-foreground">Nên ôn trước</h2>
+          <p className="text-sm text-muted-foreground">
+            {result.reviewAttempts > 1
+              ? `Số câu đúng theo từng phần được tính từ ${result.reviewAttempts} lượt làm gần nhất, tính đến bài này.`
+              : 'Gợi ý dựa trên các câu bạn đã trả lời trong bài này.'}
+          </p>
+          <ol className="divide-y rounded-lg border bg-card">
+            {result.weakDomains.map((d) => (
+              <li key={d.id} className="flex flex-col gap-1.5 p-4">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-semibold text-foreground">{d.name}</h3>
+                  <p className="shrink-0 text-sm text-muted-foreground">
+                    Đúng <span className="font-mono font-semibold text-foreground">{d.correct}/{d.answered}</span> câu
+                  </p>
+                </div>
+                {d.courses.length > 0 ? (
+                  <ul aria-label={`Khoá học có dạy ${d.name}`} className="flex flex-col">
+                    {d.courses.map((c) => (
+                      <li key={c.slug}>
+                        <Link
+                          href={`/course/${c.slug}`}
+                          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline sm:min-h-8"
+                        >
+                          <BookOpen className="size-4 shrink-0" aria-hidden />
+                          {c.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Chưa có khoá học mới phù hợp cho phần này.</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <section aria-labelledby="items-heading" className="mt-8 flex flex-col gap-3">
-        <h2 id="items-heading" className="text-lg font-semibold text-foreground">Từng câu</h2>
+        <h2 id="items-heading" className="text-lg font-semibold text-foreground">Từng câu trong lượt này</h2>
         <ol className="flex flex-col gap-2">
           {result.items.map((it) => {
             const { label, Icon, tone } = itemStatus(it);

@@ -28,7 +28,7 @@ Aolumi là nền tảng khoá học IT trực tuyến. Người dùng tự đăn
 - Tìm khoá theo danh mục, topic và từ khoá (gõ không dấu vẫn ra), mua qua giỏ hàng bằng Stripe Checkout, yêu cầu hoàn tiền trong 7 ngày.
 - Học bằng video HLS, PDF, quiz và bài tập code. Có ghi chú theo mốc video và hỏi đáp với giảng viên.
 - Nộp bài code bằng JavaScript, Python, C++, Java hoặc C#. Code chạy trong sandbox không có mạng, giới hạn CPU và bộ nhớ.
-- Làm bài đánh giá kỹ năng: 12 câu trong 15 phút, câu sau chọn theo kết quả câu trước.
+- Làm bài đánh giá kỹ năng: 20 câu trong 25 phút, câu sau chọn theo kết quả câu trước.
 - Nhận gợi ý khoá theo lỗ hổng kỹ năng, mục tiêu, nghề nghiệp và nội dung tương tự.
 - Nhận chứng chỉ PDF có mã QR để người khác xác thực.
 
@@ -221,7 +221,7 @@ Chạy trong `back-end/`:
 
 | Lệnh | Việc |
 |---|---|
-| `pnpm seed:skills` | Nạp 1.680 câu hỏi kỹ năng cho 42 topic, bỏ qua topic đã có câu |
+| `pnpm seed:skills` | Nạp lần lượt 2.476 câu kỹ năng (39 topic × 60 câu, 2 topic × 45 câu, 1 topic × 46 câu). Dùng `pnpm seed:skills html` để nạp riêng HTML. Topic đã có dữ liệu chỉ nhận câu bổ sung còn thiếu, giữ nguyên câu đã sửa hoặc ẩn và điểm Elo. |
 | `pnpm seed:demo` | Xoá dữ liệu demo cũ rồi tạo lại người dùng, khoá học, đơn hàng, lịch sử học |
 | `pnpm seed:demo:clean` | Xoá dữ liệu demo |
 | `pnpm seed:learners` | Thêm học viên giả lập để thử gợi ý |

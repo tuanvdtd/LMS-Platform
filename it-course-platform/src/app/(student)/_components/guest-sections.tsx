@@ -228,7 +228,7 @@ const FAQ: [string, string][] = [
   ],
   [
     'Bài đánh giá kỹ năng tính điểm thế nào?',
-    'Bạn trả lời 12 câu trong 15 phút. Điểm tính bằng Elo, cách xếp hạng kỳ thủ cờ vua: đúng câu khó được cộng nhiều hơn.',
+    'Bạn trả lời 20 câu trong 25 phút. Điểm tính bằng Elo, cách xếp hạng kỳ thủ cờ vua: đúng câu khó được cộng nhiều hơn.',
   ],
   [
     'Điểm quiz và bài code trong khoá có tính vào hồ sơ kỹ năng không?',
@@ -273,7 +273,7 @@ export function SignupSection() {
         <Words>{'20 phút nữa bạn có hồ\u00a0sơ kỹ năng đầu tiên'}</Words>
       </h2>
       <div style={order(0, 500)} className="arrive-soft flex-[0_1_22.5rem]">
-        <p className="mb-4.5 text-lg/relaxed text-pretty">3 phút đăng ký, 15 phút làm bài đánh giá, rồi nhận gợi ý khoá học. Không mất phí.</p>
+        <p className="mb-4.5 text-lg/relaxed text-pretty">3 phút đăng ký, 25 phút làm bài đánh giá, rồi nhận gợi ý khoá học. Không mất phí.</p>
         <Link href="/register" className={cn(buttonVariants({ size: 'lg' }), 'h-14 px-7 text-lg font-bold shadow-none hover:shadow-none')}>
           Đăng ký miễn phí
         </Link>

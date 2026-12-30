@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Playwright Test cho TypeScript, Chromium.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Playwright Test cho TypeScript, Chromium.
 // Đáp án về hành vi locator, chờ, assertion, fixture và thứ tự chạy đã chạy thật bằng Playwright 1.66.
 export const PLAYWRIGHT: SkillSeedQuestion[] = [
   // Locators & strictness
@@ -451,6 +451,247 @@ export const PLAYWRIGHT: SkillSeedQuestion[] = [
       { content: "t1, t2, t3, t2" },
       { content: "t1, t2, t3, t1, t2, t3" },
       { content: "t1, t2, t1, t2, t3", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "79e81598-4c7c-4eaa-b8b7-4f74f360e36c",
+    domain: "Locators & strictness",
+    difficulty: "easy", type: "single_choice",
+    stem: "`items` khớp 4 sản phẩm theo thứ tự A, B, C, D. `items.nth(2)` nhắm tới mục nào?",
+    options: [
+      { content: "C", correct: true },
+      { content: "D" },
+      { content: "A" },
+      { content: "B" },
+    ],
+  },
+  {
+    seedId: "dbc1faab-b813-4e2e-9c9e-7f3850588698",
+    domain: "Locators & strictness",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trang có `<button data-testid=\"pay\">Mua</button>`. Locator nào khớp theo cấu hình mặc định?",
+    options: [
+      { content: "`page.getByRole(\"button\",{name:\"pay\"})`" },
+      { content: "`page.getByLabel(\"pay\")`" },
+      { content: "`page.getByTestId(\"Mua\")`" },
+      { content: "`page.getByTestId(\"pay\")`", correct: true },
+    ],
+  },
+  {
+    seedId: "a59a7e20-ec06-48a3-b3e1-232d0e7395c2",
+    domain: "Locators & strictness",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai nút khác nhau cùng hiện, khớp lần lượt `a` và `b`. `await expect(a.or(b)).toBeVisible()` rồi `await a.click()`. Kết quả?",
+    options: [
+      { content: "Lỗi strictness trước click", correct: true },
+      { content: "Khớp một trong hai nên click A" },
+      { content: "Chờ A hiện rồi bỏ kết quả B" },
+      { content: "Click cả hai theo thứ tự DOM" },
+    ],
+  },
+  {
+    seedId: "c6e8ccc0-58b9-4398-82f0-509863aba40e",
+    domain: "Actions & auto-waiting",
+    difficulty: "easy", type: "single_choice",
+    stem: "Checkbox đang được tích. Chạy `await box.check()` rồi đọc `isChecked()`. Kết quả?",
+    options: [
+      { content: "Ném lỗi do đã tích" },
+      { content: "Timeout chờ bỏ tích" },
+      { content: "`false`" },
+      { content: "`true`", correct: true },
+    ],
+  },
+  {
+    seedId: "494a146e-552e-4f80-9308-5080cd058f70",
+    domain: "Actions & auto-waiting",
+    difficulty: "medium", type: "single_choice",
+    stem: "Nút ổn định, có kích thước, `opacity:0`, không bị che, không disabled, vẫn nhận pointer events. `await btn.click()` mặc định làm gì?",
+    options: [
+      { content: "Tự đổi opacity rồi bấm" },
+      { content: "Chờ opacity lớn hơn 0" },
+      { content: "Ném lỗi vì opacity không hợp lệ" },
+      { content: "Bấm được dù trong suốt", correct: true },
+    ],
+  },
+  {
+    seedId: "109e3090-b9cb-4ba5-98dd-c863aa233580",
+    domain: "Actions & auto-waiting",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`await btn.click({trial:true})` trên nút khả dụng, không có modifier. Chọn các phát biểu đúng.",
+    options: [
+      { content: "Bỏ qua kiểm tra nút bị che" },
+      { content: "Không phát click thật vào nút", correct: true },
+      { content: "Phát click nhưng huỷ tác dụng của handler" },
+      { content: "Kiểm tra khả năng tương tác", correct: true },
+    ],
+  },
+  {
+    seedId: "0e110b01-857c-4e62-bf39-e1d4e6b44cd1",
+    domain: "Assertions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Danh sách phải có đúng 3 dòng sau khi tải. Chọn assertion tự chờ số dòng này.",
+    options: [
+      { content: "`expect(await rows.all()).toHaveLength(3)`" },
+      { content: "`await expect(rows).toHaveCount(3)`", correct: true },
+      { content: "`expect(await rows.count()).toBe(3)`" },
+      { content: "`await expect(rows).toHaveLength(3)`" },
+    ],
+  },
+  {
+    seedId: "9126f69c-9e0a-40be-82fa-1c1403c91eb6",
+    domain: "Assertions",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`p` chứa text `A   B` với ba dấu cách thường. Chọn các assertion đạt khi dùng `expect(p)`.",
+    options: [
+      { content: "`toHaveText(/A +B/)`", correct: true },
+      { content: "`toHaveText(/^A B$/)`" },
+      { content: "`toHaveText(\"A B\")`", correct: true },
+      { content: "`toHaveText(\"AB\")`" },
+    ],
+  },
+  {
+    seedId: "3441ad84-a852-4b39-8a09-5e743da37647",
+    domain: "Assertions",
+    difficulty: "hard", type: "single_choice",
+    stem: "`x` không khớp phần tử nào trong suốt test. Xét riêng `toBeHidden()` và `toBeAttached()` trên `expect(x)`. Kết quả?",
+    options: [
+      { content: "Đạt, rồi timeout", correct: true },
+      { content: "Cả hai timeout" },
+      { content: "Timeout, rồi đạt" },
+      { content: "Cả hai đạt" },
+    ],
+  },
+  {
+    seedId: "74901177-4ae7-4ff7-be62-af350a11f923",
+    domain: "Fixtures, hooks & isolation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hai test cùng dùng fixture `page` mặc định. Cần có sẵn một cookie trước mỗi test. Đặt thao tác vào đâu?",
+    options: [
+      { content: "`beforeAll` với `page`" },
+      { content: "`beforeEach` với `context`", correct: true },
+      { content: "`afterEach` với `context`" },
+      { content: "`afterAll` với `page`" },
+    ],
+  },
+  {
+    seedId: "7b496ac7-1f5f-4834-b4a5-bf3f4267ad07",
+    domain: "Fixtures, hooks & isolation",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một test dùng `page` mở tab mới bằng `context.newPage()`. Tab mới truy cập cùng origin. Chọn dữ liệu được chia sẻ mặc định trong context này.",
+    options: [
+      { content: "Biến toàn cục `window.x`" },
+      { content: "Lịch sử Back của mỗi tab" },
+      { content: "`localStorage`", correct: true },
+      { content: "Cookie cùng URL", correct: true },
+    ],
+  },
+  {
+    seedId: "88c16b7f-759a-43b0-96b0-ad1d8ae67a24",
+    domain: "Fixtures, hooks & isolation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Fixture scope worker phụ thuộc fixture scope test do người dùng định nghĩa. Cả hai đều được yêu cầu. Playwright xử lý thế nào?",
+    options: [
+      { content: "Nâng fixture test lên worker" },
+      { content: "Báo lỗi vì phụ thuộc sai scope", correct: true },
+      { content: "Khởi tạo worker fixture lại cho từng test" },
+      { content: "Lấy instance từ test đầu cho cả worker" },
+    ],
+  },
+  {
+    seedId: "fd96225f-45f7-4eea-9a34-eba1f390e84a",
+    domain: "Network & authentication",
+    difficulty: "easy", type: "single_choice",
+    stem: "App đợi JSON `{\"ok\":true}`. Trong `page.route`, cách nào trả mock trực tiếp?",
+    options: [
+      { content: "`route.continue({postData:{ok:true}})`" },
+      { content: "`route.fetch({data:{ok:true}})`" },
+      { content: "`route.fulfill({json:{ok:true}})`", correct: true },
+      { content: "`route.abort(\"ok\")`" },
+    ],
+  },
+  {
+    seedId: "48123495-1499-4a04-bf27-cbf8cacd47a9",
+    domain: "Network & authentication",
+    difficulty: "medium", type: "single_choice",
+    stem: "`page.route` và `context.route` cùng khớp một request của page đã mở. Cả hai đều `fulfill` nếu được gọi. Handler nào quyết định response?",
+    options: [
+      { content: "Handler của page", correct: true },
+      { content: "Handler đăng ký trước" },
+      { content: "Handler có glob ngắn hơn" },
+      { content: "Handler của context" },
+    ],
+  },
+  {
+    seedId: "5cf9a3f6-0256-48fa-903f-f7b78ec2ca95",
+    domain: "Network & authentication",
+    difficulty: "medium", type: "single_choice",
+    stem: "Ngay khi bấm, app gọi `POST /save`. Để tránh bỏ lỡ phản hồi nhanh, chọn thứ tự phù hợp.",
+    options: [
+      { content: "Await click xong mới đăng ký `waitForResponse`" },
+      { content: "Tạo promise `waitForResponse`, click rồi await promise", correct: true },
+      { content: "Click rồi tạo listener ở lần `load` tiếp theo" },
+      { content: "Await `waitForResponse` xong mới click" },
+    ],
+  },
+  {
+    seedId: "b3e41c2e-0370-460c-9ad2-2a3a5b383ac0",
+    domain: "Network & authentication",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Hai handler cùng khớp, đăng ký A rồi B trên một page. A trả mock. Chọn các nhận định đúng.",
+    options: [
+      { content: "B gọi `fallback()` thì A có thể trả mock", correct: true },
+      { content: "A luôn nhận request trước B" },
+      { content: "B gọi `continue()` thì A không chạy", correct: true },
+      { content: "`fallback()` tự trả mock trước khi gọi A" },
+    ],
+  },
+  {
+    seedId: "c479a642-e024-45a5-9b0e-63169a24f0c1",
+    domain: "Configuration, parallelism & debugging",
+    difficulty: "easy", type: "single_choice",
+    stem: "Có bốn test độc lập, hai project, `repeatEach:2`, không retry hay lọc. Có bao nhiêu lượt chạy test?",
+    options: [
+      { content: "12" },
+      { content: "16", correct: true },
+      { content: "8" },
+      { content: "4" },
+    ],
+  },
+  {
+    seedId: "ac9b23b4-c746-4663-82ec-692f7233b65a",
+    domain: "Configuration, parallelism & debugging",
+    difficulty: "medium", type: "single_choice",
+    stem: "Một test đỏ rồi xanh ở lần retry duy nhất. Theo báo cáo mặc định, test được xếp loại nào?",
+    options: [
+      { content: "`skipped`" },
+      { content: "`failed`" },
+      { content: "`flaky`", correct: true },
+      { content: "`expected`" },
+    ],
+  },
+  {
+    seedId: "7bf38d2c-67df-459b-bf54-ffa0b2de4065",
+    domain: "Configuration, parallelism & debugging",
+    difficulty: "hard", type: "single_choice",
+    stem: "Khi worker bị thay sau lỗi và worker mới nhận cùng vị trí, `parallelIndex` và `workerIndex` thay đổi thế nào?",
+    options: [
+      { content: "Đổi, giữ" },
+      { content: "Giữ cả hai" },
+      { content: "Giữ, đổi", correct: true },
+      { content: "Đổi cả hai" },
+    ],
+  },
+  {
+    seedId: "08c7e5dd-1a63-4fc7-802c-a9a3ab549442",
+    domain: "Configuration, parallelism & debugging",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Chạy với `workers:1`, `retries:2`, test trượt hai lần rồi đạt. Chọn các nhận định đúng trong thân test.",
+    options: [
+      { content: "`workerIndex` giữ nguyên cả ba lần" },
+      { content: "`testInfo.retry` lúc đạt là 2", correct: true },
+      { content: "`parallelIndex` tăng qua từng lần thử" },
+      { content: "`testInfo.retry` lần đầu là 0", correct: true },
     ],
   },
 ];

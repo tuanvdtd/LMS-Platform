@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import type { CategoryNode } from '@/types';
 import {
   type CourseDetail,
+  type CourseDomain,
   type CourseLanguage,
   type CourseTopic,
   LANGUAGE_LABEL,
@@ -25,6 +26,8 @@ import {
 } from '@/types/instructor-course';
 import { CategoryPicker } from './category-picker';
 import { useCourse, useDirtySync } from './course-provider';
+import { domainsOf, sortDomains } from './course-topics';
+import { DomainPicker } from './domain-picker';
 import { applySaveError, PageHeader, SaveBar, submitToPromise } from './form-save';
 import { PromoVideoUpload } from './promo-video-upload';
 import { ThumbnailUpload } from './thumbnail-upload';
@@ -44,6 +47,7 @@ const schema = z.object({
   level: z.custom<SkillLevel | null>(),
   categoryId: z.string().nullable(),
   topics: z.custom<CourseTopic[]>(),
+  domains: z.custom<CourseDomain[]>(),
 });
 type Values = z.infer<typeof schema>;
 
@@ -55,6 +59,7 @@ const toValues = (c: CourseDetail): Values => ({
   level: c.level,
   categoryId: c.category?.id ?? null,
   topics: c.topics,
+  domains: sortDomains(c.domains),
 });
 
 export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
@@ -77,14 +82,16 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
   const words = countWords(description);
 
   async function onSubmit(values: Values): Promise<boolean> {
-    const { topics, ...fields } = values;
+    const { topics, domains: picked, ...fields } = values;
+    const domains = domainsOf(picked, topics);
     try {
       const updated = await updateCourse(course.id, {
         ...fields,
         topics: topics.map(({ id, isPrimary }) => ({ id, isPrimary })),
+        domainIds: domains.map((d) => d.id),
       });
       setCourse(updated);
-      reset(values);
+      reset({ ...values, domains });
       toast.success('Đã lưu');
       return true;
     } catch (err) {
@@ -210,6 +217,12 @@ export function BasicsForm({ categories }: { categories: CategoryNode[] }) {
                   render={({ field }) => <TopicPicker value={field.value} onChange={field.onChange} invalid={!!errors.topics} />}
                 />
               </FormField>
+
+              <Controller
+                control={control}
+                name="domains"
+                render={({ field }) => <DomainPicker topics={topics} value={field.value} onChange={field.onChange} />}
+              />
             </CardContent>
           </Card>
 

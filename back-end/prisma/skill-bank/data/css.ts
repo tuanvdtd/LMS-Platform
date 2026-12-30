@@ -1,11 +1,12 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice.
 // Đáp án đối chiếu MDN / CSSWG (selectors-4, css-variables-1, css-cascade-5, css-grid-1, css-flexbox-1) ngày 2026-11-04.
 // Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const CSS: SkillSeedQuestion[] = [
   // ───── easy (13) ─────
   {
+    domain: 'Selectors & cascade',
     difficulty: 'easy', type: 'single_choice',
     stem: `Chữ "Hello" hiển thị màu gì, và vì sao?
 
@@ -24,6 +25,7 @@ export const CSS: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Selectors & cascade',
     difficulty: 'easy', type: 'single_choice',
     stem: `Liên kết "Trang chủ" có màu gì, và vì sao?
 
@@ -44,6 +46,7 @@ export const CSS: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Box model & sizing',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Những khai báo nào làm hộp có tổng chiều rộng (tính cả padding và border, chưa tính margin) đúng 300px?',
     options: [
@@ -54,6 +57,7 @@ export const CSS: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Selectors & cascade',
     difficulty: 'easy', type: 'multiple_choice',
     stem: `Không có CSS nào khác ngoài đoạn dưới đây. Những phát biểu nào đúng về thẻ \`<p>\`?
 
@@ -71,6 +75,7 @@ export const CSS: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'easy', type: 'single_choice',
     stem: `\`.box\` có padding và margin bằng bao nhiêu px?
 
@@ -86,6 +91,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'easy', type: 'single_choice',
     stem: `\`.parent\` không đặt \`position\`. Badge "3" nằm ở đâu?
 
@@ -104,6 +110,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Ba nút A, B, C lần lượt có `visibility: hidden`, `display: none` và `opacity: 0`. Những phát biểu nào đúng?',
     options: [
@@ -114,6 +121,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Selectors & cascade',
     difficulty: 'easy', type: 'single_choice',
     stem: `Chấm đỏ trước chữ "Email" không hiện. Nguyên nhân là gì?
 
@@ -136,6 +144,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Container `.stack { display: flex; flex-direction: column; }`. Muốn các item con nằm giữa theo chiều ngang (không bị kéo giãn hết bề ngang), cần thêm gì cho `.stack`?',
     options: [
@@ -146,6 +155,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'easy', type: 'single_choice',
     stem: `Mỗi cột rộng bao nhiêu?
 
@@ -165,6 +175,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'easy', type: 'single_choice',
     stem: `Chữ trên hai nút có màu gì?
 
@@ -185,6 +196,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Trang có `@media (max-width: 600px) { ... }`. Thu nhỏ cửa sổ trên máy tính thì media query chạy đúng, nhưng mở trên điện thoại rộng 390px thì trang hiện như bản desktop thu nhỏ và rule trong media query không áp dụng. Nguyên nhân khả dĩ nhất?',
     options: [
@@ -195,6 +207,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Một khối nằm giữa hai đoạn văn được đặt `position: relative; top: 20px;`. Kết quả là gì?',
     options: [
@@ -207,6 +220,7 @@ html { font-size: 16px; }
 
   // ───── medium (14) ─────
   {
+    domain: 'Selectors & cascade',
     difficulty: 'medium', type: 'single_choice',
     stem: `Viewport rộng 1024px. \`.col\` rộng bao nhiêu, và vì sao?
 
@@ -225,6 +239,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Box model & sizing',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Khối hero đặt `height: 100vh`. Trên trình duyệt di động (Safari iOS, Chrome Android), lúc thanh địa chỉ đang hiện thì phần đáy hero bị khuất dưới mép màn hình. Giải thích và cách sửa nào đúng?',
     options: [
@@ -235,6 +250,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Box model & sizing',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`padding-top\` và \`margin-top\` của \`.child\` bằng bao nhiêu?
 
@@ -253,6 +269,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Box model & sizing',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`.child\` (box-sizing mặc định, không padding/border, hướng LTR) hiển thị thế nào trong \`.parent\`?
 
@@ -268,6 +285,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Container `display: flex; width: 600px` có hai item A, B đều `flex: auto`; nội dung (max-content) rộng lần lượt 100px và 300px; không padding, border, gap. Kích thước cuối của A và B?',
     options: [
@@ -278,6 +296,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Thanh điều hướng `display: flex` có 4 item theo thứ tự: Logo, Khoá học, Blog, Đăng nhập. Muốn chỉ "Đăng nhập" nằm sát mép phải, ba item còn lại giữ bên trái, không sửa HTML. Những cách nào đạt được?',
     options: [
@@ -288,6 +307,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Grid container rộng 1000px, không gap, chỉ có 2 item. Mỗi item rộng bao nhiêu với `grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))` và với `repeat(auto-fit, minmax(200px, 1fr))`?',
     options: [
@@ -298,6 +318,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Selectors & cascade',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Với đoạn HTML dưới đây, những phát biểu nào đúng?
 
@@ -317,6 +338,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Cho `.box { --s: 8; --m: 10px; }`. Những khai báo nào (đặt trong `.box`) hợp lệ và cho đúng giá trị ghi bên cạnh?',
     options: [
@@ -328,6 +350,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'medium', type: 'single_choice',
     stem: `Ở phần chồng lên nhau 20px, banner đè lên menu. Vì sao?
 
@@ -347,6 +370,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'medium', type: 'single_choice',
     stem: `Trong 2 giây đầu sau khi trang tải (trước khi animation chạy), \`.box\` nằm ở đâu?
 
@@ -365,6 +389,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'medium', type: 'single_choice',
     stem: `Thẻ \`<span>\` không đặt \`top\`/\`right\`/\`bottom\`/\`left\`. Nó hiển thị ở đâu?
 
@@ -383,6 +408,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'medium', type: 'single_choice',
     stem: `Người dùng rê chuột vào nút rồi rê ra. Màu nền thay đổi thế nào?
 
@@ -401,6 +427,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Menu trượt vào bằng `transition: left 0.3s` (`left` từ `-300px` về `0`) bị giật trên điện thoại cấu hình yếu. Thay đổi nào thường cải thiện rõ nhất?',
     options: [
@@ -413,6 +440,7 @@ html { font-size: 16px; }
 
   // ───── hard (13) ─────
   {
+    domain: 'Selectors & cascade',
     difficulty: 'hard', type: 'single_choice',
     stem: `Trang không có phần tử nào mang \`id="a"\`. Chữ "Xin chào" màu gì?
 
@@ -431,6 +459,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Selectors & cascade',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Những phát biểu nào đúng về nút "Lưu"?
 
@@ -452,6 +481,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Box model & sizing',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Trong `.wrap` (đang là block thường), khối A có `margin-bottom: 30px`, khối B ngay sau có `margin-top: 20px`; khoảng cách giữa A và B đang là 30px. Thay đổi nào làm khoảng cách đó thành 50px?',
     options: [
@@ -462,6 +492,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`.main\` bị nới rộng theo \`<pre>\` và tràn khỏi \`.row\`, thay vì để \`<pre>\` tự cuộn ngang. Sửa thế nào cho đúng gốc?
 
@@ -485,6 +516,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'hard', type: 'single_choice',
     stem: 'Container `display: flex; width: 500px` chứa A `flex: 0 1 400px` và B `flex: 0 3 200px`; nội dung đều là chữ ngắn, không padding, border, gap. Kích thước cuối của A và B?',
     options: [
@@ -495,6 +527,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Box model & sizing',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`.wrap\` là block thường, trang ở standards mode. \`.box\` cao bao nhiêu?
 
@@ -513,6 +546,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Trang cuộn bằng thanh cuộn của cửa sổ. Header đặt `position: sticky; top: 0` nhưng không dính lại khi cuộn. Những nguyên nhân nào có thể gây ra điều đó?',
     options: [
@@ -523,6 +557,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`.toast\` hiển thị ở đâu?
 
@@ -544,6 +579,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Flexbox & Grid',
     difficulty: 'hard', type: 'single_choice',
     stem: `Item ở cột 1 chứa một URL không ngắt dòng được (min-content 300px), item ở cột 2 không có nội dung. Hai cột rộng bao nhiêu?
 
@@ -562,6 +598,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Selectors & cascade',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Mỗi phương án là một khai báo riêng, thêm vào rule \`.x { … }\` (thắng được rule \`p\`). Những phát biểu nào đúng?
 
@@ -579,6 +616,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Responsive, variables & motion',
     difficulty: 'hard', type: 'single_choice',
     stem: `Chữ "Ghi chú" màu gì?
 
@@ -598,6 +636,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Positioning & stacking',
     difficulty: 'hard', type: 'single_choice',
     stem: `Tooltip chồng lên vùng của \`.b\`. Phần tử nào hiện ở trên, và vì sao?
 
@@ -615,6 +654,7 @@ html { font-size: 16px; }
     ],
   },
   {
+    domain: 'Box model & sizing',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`line-height\` của \`.child\` là bao nhiêu?
 
@@ -630,6 +670,248 @@ html { font-size: 16px; }
       { content: '22.5px, vì `.child` lấy 150% của line-height 15px của cha' },
       { content: 'Khoảng 36px (`normal`), vì `line-height` không được kế thừa' },
       { content: '15px, vì 150% được đổi ra px ở `.parent` rồi mới kế thừa', correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "772a1360-d2f1-47dd-b8a0-a0ef3e706f09",
+    domain: "Box model & sizing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ảnh rộng 400px cao 200px trong hộp ảnh 100px vuông. `object-fit: contain` cho phần ảnh thực rộng × cao bao nhiêu?",
+    options: [
+      { content: "100 × 50", correct: true },
+      { content: "50 × 100" },
+      { content: "100 × 100" },
+      { content: "200 × 100" },
+    ],
+  },
+  {
+    seedId: "083a7e33-9dee-4fce-8590-c6edaa802d2d",
+    domain: "Selectors & cascade",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các selector khớp với `<p data-tag=\"red blue\">X</p>`.",
+    options: [
+      { content: "`[data-tag^=\"red\"]`", correct: true },
+      { content: "`[data-tag|=\"red\"]`" },
+      { content: "`[data-tag~=\"red\"]`", correct: true },
+      { content: "`[data-tag=\"red\"]`" },
+      { content: "`[data-tag$=\"blue\"]`", correct: true },
+    ],
+  },
+  {
+    seedId: "52bafb17-44bb-41b0-9dc7-ffa4442222f7",
+    domain: "Box model & sizing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong văn bản LTR nằm ngang, `margin: 2px 4px 8px` đặt lề trái bao nhiêu?",
+    options: [
+      { content: "4px", correct: true },
+      { content: "8px" },
+      { content: "0px" },
+      { content: "2px" },
+    ],
+  },
+  {
+    seedId: "62eeaa59-4645-4d7e-96f3-6bc093ce1ccb",
+    domain: "Box model & sizing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một `div` có `width: 80%; max-width: 300px`. Cha có content rộng 500px. Không padding hay border. Chiều rộng div là bao nhiêu?",
+    options: [
+      { content: "240px" },
+      { content: "500px" },
+      { content: "400px" },
+      { content: "300px", correct: true },
+    ],
+  },
+  {
+    seedId: "ba09381b-6093-4e2a-a3f1-a4f81ef657be",
+    domain: "Box model & sizing",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Đoạn văn dài có nhiều dấu cách liên tiếp và ký tự xuống dòng. Chọn các giá trị `white-space` giữ cả hai.",
+    options: [
+      { content: "`pre-wrap`", correct: true },
+      { content: "`pre-line`" },
+      { content: "`nowrap`" },
+      { content: "`pre`", correct: true },
+    ],
+  },
+  {
+    seedId: "d0ed5323-1e3b-41ca-baef-03a0dbe047ea",
+    domain: "Box model & sizing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nút có `border: 2px solid red; border-color: blue`. Viền cuối cùng ra sao?",
+    options: [
+      { content: "2px liền đỏ" },
+      { content: "Không có viền" },
+      { content: "2px liền xanh", correct: true },
+      { content: "3px liền xanh" },
+    ],
+  },
+  {
+    seedId: "40cab9a4-a283-435b-80fb-1deea7a4572e",
+    domain: "Flexbox & Grid",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bố cục ngang LTR dùng `display:flex; flex-direction:row-reverse`. Ba item A B C cùng `order`. Thứ tự nhìn từ trái qua phải là gì?",
+    options: [
+      { content: "C B A", correct: true },
+      { content: "C A B" },
+      { content: "B C A" },
+      { content: "A B C" },
+    ],
+  },
+  {
+    seedId: "eea9ea94-f1de-4781-8c02-777ab57753c9",
+    domain: "Selectors & cascade",
+    difficulty: "easy", type: "single_choice",
+    stem: "Selector `.x + li` khớp các mục nào trong danh sách?\n\n```html\n<ul><li class=\"x\">A</li><li>B</li><li>C</li><li class=\"x\">D</li><li class=\"x\">E</li></ul>\n```",
+    options: [
+      { content: "B" },
+      { content: "B và E", correct: true },
+      { content: "A, D và E" },
+      { content: "B, C, D và E" },
+    ],
+  },
+  {
+    seedId: "bf615596-7169-468d-a029-ea442e24281b",
+    domain: "Box model & sizing",
+    difficulty: "medium", type: "single_choice",
+    stem: "Một ảnh `width:200px; height:auto; aspect-ratio:4/3` đã tải xong, tỉ lệ tự nhiên 2/1. Không giới hạn kích thước khác. Ảnh cao bao nhiêu?",
+    options: [
+      { content: "200px" },
+      { content: "266,67px" },
+      { content: "100px" },
+      { content: "150px", correct: true },
+    ],
+  },
+  {
+    seedId: "04edb99d-355e-4a3f-86ab-9e0e2133bda3",
+    domain: "Flexbox & Grid",
+    difficulty: "medium", type: "single_choice",
+    stem: "Grid có ba cột. Item A dùng `grid-column:2/-1` ở hàng 1. A phủ cột nào?",
+    options: [
+      { content: "Cột 2 và 3", correct: true },
+      { content: "Riêng cột 2" },
+      { content: "Cột 2 đến 4" },
+      { content: "Cột 1 và 2" },
+    ],
+  },
+  {
+    seedId: "d737958d-c892-4a46-9cda-ed2738250462",
+    domain: "Box model & sizing",
+    difficulty: "medium", type: "single_choice",
+    stem: "`.box { writing-mode: vertical-rl; inline-size: 80px; block-size: 120px }`. Kích thước vật lý rộng × cao là gì?",
+    options: [
+      { content: "120 × 80px", correct: true },
+      { content: "80 × 120px" },
+      { content: "80 × 80px" },
+      { content: "120 × 120px" },
+    ],
+  },
+  {
+    seedId: "2f9e4701-5471-4dc2-8d54-aa9430497dc0",
+    domain: "Responsive, variables & motion",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đối với hộp 100 × 40px không viền hay padding, `transform:translate(50%,25%)` dịch bao nhiêu theo X, Y?",
+    options: [
+      { content: "20px, 25px" },
+      { content: "20px, 10px" },
+      { content: "50px, 10px", correct: true },
+      { content: "50px, 25px" },
+    ],
+  },
+  {
+    seedId: "55d00555-5062-47f0-93c0-24099a95e372",
+    domain: "Positioning & stacking",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các khai báo tự tạo stacking context cho một block tĩnh bình thường, xét riêng từng cái.",
+    options: [
+      { content: "`isolation:isolate`", correct: true },
+      { content: "`z-index:2`" },
+      { content: "`overflow:hidden`" },
+      { content: "`opacity:.99`", correct: true },
+    ],
+  },
+  {
+    seedId: "0a59b9b9-6e94-4f2e-9ec2-46baec3f81bd",
+    domain: "Box model & sizing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hộp `width:200px; min-width:320px; max-width:260px; box-sizing:border-box; padding:20px` không viền. Content rộng bao nhiêu?",
+    options: [
+      { content: "280px", correct: true },
+      { content: "320px" },
+      { content: "160px" },
+      { content: "220px" },
+    ],
+  },
+  {
+    seedId: "9d6c80dc-ef7a-4090-8688-290bc93fb941",
+    domain: "Flexbox & Grid",
+    difficulty: "hard", type: "single_choice",
+    stem: "Flex hàng ngang rộng 400px, hai item có `flex: .25 0 100px`, không margin, min-width 0, justify-content mặc định. Mỗi item rộng bao nhiêu?",
+    options: [
+      { content: "125px" },
+      { content: "150px", correct: true },
+      { content: "200px" },
+      { content: "100px" },
+    ],
+  },
+  {
+    seedId: "11652086-a0f1-4978-bdb9-308b6385fd0c",
+    domain: "Responsive, variables & motion",
+    difficulty: "hard", type: "single_choice",
+    stem: "`.outer { --a:red; --b:var(--a) } .inner { --a:blue; color:var(--b) }`. Inner là con của outer. Chữ của inner màu gì?",
+    options: [
+      { content: "Màu chữ kế thừa từ outer do biến lỗi" },
+      { content: "Xanh do tham chiếu lại biến ở inner" },
+      { content: "Đỏ từ giá trị đã tính ở outer", correct: true },
+      { content: "Màu chữ ban đầu do biến chưa khai báo ở inner" },
+    ],
+  },
+  {
+    seedId: "bbddba8d-920d-4508-9891-509538c5ef55",
+    domain: "Positioning & stacking",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Một item grid không định vị có `z-index:1`. Con nó `position:absolute;z-index:99`. Item grid anh em có `z-index:2`. Chọn các nhận định đúng khi các hộp giao nhau.",
+    options: [
+      { content: "Cả hai item cần `position:relative` để `z-index` có tác dụng" },
+      { content: "Item thứ hai vẽ trên phần con giao nhau", correct: true },
+      { content: "Con có mức 99 ở cùng context với item thứ hai" },
+      { content: "Item đầu tạo stacking context", correct: true },
+    ],
+  },
+  {
+    seedId: "37e4ad20-2e06-4515-8b26-d03aaf80e0ca",
+    domain: "Selectors & cascade",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong Chromium 156, không có CSS nào khác. Chữ X có màu nào?\n\n```html\n<style>\n@layer a, b, c;\n@layer a { #t {color:red} }\n@layer b { p {color:blue} }\n@layer c {\n  p {color:green}\n  .x {color:revert-layer}\n}\n</style>\n<p class=\"x\" id=\"t\">X</p>\n```",
+    options: [
+      { content: "Đỏ" },
+      { content: "Xanh lá" },
+      { content: "Đen" },
+      { content: "Xanh dương", correct: true },
+    ],
+  },
+  {
+    seedId: "9031e5e4-1e00-4a87-9369-a892d67cc316",
+    domain: "Responsive, variables & motion",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một animation tuyến tính một lượt, chạy ngay từ lúc áp style, thời lượng 8s, `animation-delay:-2s; animation-direction:reverse`. Keyframe từ `left:0` tới `left:80px`. Sau 1s giá trị là gì?",
+    options: [
+      { content: "60px" },
+      { content: "70px" },
+      { content: "50px", correct: true },
+      { content: "30px" },
+    ],
+  },
+  {
+    seedId: "83932626-3453-43c2-89cf-c6a3c76b3a74",
+    domain: "Responsive, variables & motion",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`.p { --a:var(--b); --b:var(--a,red); color:var(--a,blue) }`. Chọn các nhận định đúng về phần tử `.p` với biến chưa đăng ký.",
+    options: [
+      { content: "Chữ dùng màu kế thừa do khai báo bị loại" },
+      { content: "Biến `--b` nhận màu đỏ từ fallback" },
+      { content: "Chữ nhận màu xanh dương", correct: true },
+      { content: "Hai biến phụ thuộc vòng tròn", correct: true },
     ],
   },
 ];

@@ -1,5 +1,5 @@
 // back-end/src/recommendations/recommend-rules.spec.ts
-import { type CandidateCourse, recommend, type RecommendInput, similarPaidFirst } from './recommend-rules.js';
+import { type CandidateCourse, nextTopics, recommend, type RecommendInput, similarPaidFirst } from './recommend-rules.js';
 
 const T = (id: string) => ({ id, slug: id, name: id.toUpperCase() });
 const course = (id: string, topicId: string, extra: Partial<CandidateCourse> = {}): CandidateCourse => ({
@@ -8,6 +8,7 @@ const course = (id: string, topicId: string, extra: Partial<CandidateCourse> = {
   ratingAvg: 4,
   paid: false,
   topics: [{ topicId, isPrimary: true }],
+  domainIds: [],
   ...extra,
 });
 const base = (over: Partial<RecommendInput> = {}): RecommendInput => ({
@@ -17,6 +18,7 @@ const base = (over: Partial<RecommendInput> = {}): RecommendInput => ({
   userLevel: null,
   courses: [],
   skills: new Map(),
+  weakDomains: new Map(),
   prereqs: new Map(),
   ...over,
 });
@@ -64,10 +66,13 @@ describe('recommend', () => {
     expect(sorted.map((x) => x.courseId)).toEqual(['paid', 'free', 'free-far', 'paid-far']);
   });
 
-  it('khoá dạy 2 topic theo dõi chỉ xuất hiện 1 lần, ở topic đầu tiên', () => {
+  it('khoá dạy 2 topic theo dõi nằm ở cả hai topic', () => {
     const both = course('both', 'react', { topics: [{ topicId: 'react', isPrimary: true }, { topicId: 'ts', isPrimary: true }] });
     const g = recommend(base({ targets: ['ts', 'react'], courses: [both] }));
-    expect(g[0].picks).toEqual([{ courseId: 'both', reason: { type: 'goal', topic: T('ts') } }]);
+    expect(g[0].picks).toEqual([
+      { courseId: 'both', reason: { type: 'goal', topic: T('ts') } },
+      { courseId: 'both', reason: { type: 'goal', topic: T('react') } },
+    ]);
   });
 
   it('occupation: hợp level trước (lệch level xếp sau chứ không loại), nhiều topic khớp trước, đúng level trước all_levels, rồi rating', () => {
@@ -107,16 +112,35 @@ describe('recommend', () => {
     expect(ids(g, 'occupation')).toEqual(['t']);
   });
 
-  it('tối đa 8 khoá mỗi nhóm', () => {
+  it('goal: tối đa 8 khoá mỗi topic, topic nhiều khoá không lấn topic sau', () => {
+    const many = (topicId: string) => Array.from({ length: 10 }, (_, i) => course(`${topicId}${i}`, topicId));
+    const g = recommend(base({ targets: ['docker', 'react'], courses: [...many('docker'), ...many('react')] }));
+    const topics = g[0].picks.map((p) => p.reason.type === 'goal' && p.reason.topic.id);
+    expect(topics).toEqual([...Array(8).fill('docker'), ...Array(8).fill('react')]);
+  });
+
+  it('goal: chỉ 5 topic theo dõi đầu tiên, topic không còn khoá không chiếm chỗ', () => {
+    const targets = ['t1', 'het-khoa', 't2', 't3', 't4', 't5', 't6'];
+    const g = recommend(
+      base({
+        topics: new Map(targets.map((id) => [id, T(id)])),
+        targets,
+        courses: ['t6', 't5', 't4', 't3', 't2', 't1'].map((id) => course(`c-${id}`, id)),
+      }),
+    );
+    expect(ids(g, 'goal')).toEqual(['c-t1', 'c-t2', 'c-t3', 'c-t4', 'c-t5']);
+  });
+
+  it('occupation: tối đa 8 khoá', () => {
     const many = Array.from({ length: 10 }, (_, i) => course(`d${i}`, 'docker'));
-    expect(ids(recommend(base({ targets: ['docker'], courses: many })), 'goal')).toHaveLength(8);
+    expect(ids(recommend(base({ occupation: { value: 'devops_engineer', topicIds: ['docker'] }, courses: many })), 'occupation')).toHaveLength(8);
   });
 
   describe('similar_content', () => {
     const C = (id: string) => ({ id, slug: id, title: id.toUpperCase() });
     const sim = (courseId: string) => ({ courseId, reason: { type: 'similar_content' as const, course: C('html') } });
 
-    it('đứng trước goal; khoá đã ở nhóm trước không lặp lại', () => {
+    it('đứng trước goal; goal vẫn đủ khoá của topic dù khoá đã ở nhóm trước', () => {
       const g = recommend(
         base({
           targets: ['react'],
@@ -126,7 +150,7 @@ describe('recommend', () => {
       );
       expect(g.map((x) => x.type)).toEqual(['similar_content', 'goal']);
       expect(ids(g, 'similar_content')).toEqual(['r1', 'y1']);
-      expect(ids(g, 'goal')).toEqual(['r2']);
+      expect(ids(g, 'goal')).toEqual(['r1', 'r2']);
       expect(g[0].picks[0].reason).toEqual({ type: 'similar_content', course: C('html') });
     });
 
@@ -157,20 +181,20 @@ describe('recommend — nhóm gap', () => {
   });
 
   it('mọi topic đã đo từ 60% trở lên → không có nhóm gap', () => {
-    expect(run({ react: 60, js: 95 }, all)).toEqual([]);
+    expect(ids(run({ react: 60, js: 95 }, all), 'gap')).toEqual([]);
   });
 
   it('topic hụt, tiên quyết vững → gợi ý thẳng khoá topic đó', () => {
     const g = run({ react: 35, js: 80 }, all);
     expect(ids(g, 'gap')).toEqual(['r1']);
-    expect(reasons(g)).toEqual([{ type: 'gap', topic: T('react'), pct: 35, unmeasuredPrereqs: [] }]);
+    expect(reasons(g)).toEqual([{ type: 'gap', topic: T('react'), pct: 35, domains: [], unmeasuredPrereqs: [] }]);
   });
 
   it('tiên quyết trực tiếp cũng hụt → chuyển về tiên quyết, kèm topic bị chặn', () => {
     const g = run({ react: 35, js: 40 }, all);
     expect(ids(g, 'gap')).toEqual(['j1']);
     expect(reasons(g)).toEqual([
-      { type: 'gap', topic: T('js'), pct: 40, blockedTopic: T('react'), unmeasuredPrereqs: [T('html')] },
+      { type: 'gap', topic: T('js'), pct: 40, domains: [], blockedTopic: T('react'), unmeasuredPrereqs: [T('html')] },
     ]);
   });
 
@@ -184,7 +208,7 @@ describe('recommend — nhóm gap', () => {
     const g = run({ next: 20, react: 50, js: 30, html: 90 }, all);
     expect(ids(g, 'gap')).toEqual(['j1']);
     expect(reasons(g)).toEqual([
-      { type: 'gap', topic: T('js'), pct: 30, blockedTopic: T('next'), unmeasuredPrereqs: [] },
+      { type: 'gap', topic: T('js'), pct: 30, domains: [], blockedTopic: T('next'), unmeasuredPrereqs: [] },
     ]);
   });
 
@@ -242,11 +266,11 @@ describe('recommend — nhóm gap', () => {
     expect(ids(g, 'similar_content')).toEqual(['x1']);
   });
 
-  it('nhóm gap đứng trước; khoá đã ở gap không lặp lại ở goal', () => {
+  it('nhóm gap đứng trước; goal vẫn giữ khoá đã ở gap', () => {
     const g = run({ react: 35 }, [one('r1', 'react'), one('s1', 'sql')], { targets: ['react', 'sql'] });
     expect(g.map((x) => x.type)).toEqual(['gap', 'goal']);
     expect(ids(g, 'gap')).toEqual(['r1']);
-    expect(ids(g, 'goal')).toEqual(['s1']);
+    expect(ids(g, 'goal')).toEqual(['r1', 's1']);
   });
 
   it('dữ liệu cạnh tạo vòng → không lặp vô hạn, vẫn ra gợi ý', () => {
@@ -259,5 +283,75 @@ describe('recommend — nhóm gap', () => {
       }),
     );
     expect(ids(g, 'gap').sort()).toEqual(['a1', 'b1']);
+  });
+
+  describe('phần đang yếu', () => {
+    const D = (id: string) => ({ id, name: id });
+    const weakDomains = new Map([['sql', [D('tx'), D('join')]]]);
+    const teach = (id: string, domainIds: string[], extra: Partial<CandidateCourse> = {}) => course(id, 'sql', { domainIds, ...extra });
+
+    it('dạy nhiều phần yếu hơn đứng trước, thắng cả hợp mức và sao; lý do chỉ nêu phần khoá đó dạy', () => {
+      const g = run(
+        { sql: 30 },
+        [
+          teach('khong-day', [], { level: 'beginner', ratingAvg: 5 }),
+          teach('mot-phan', ['join', 'window'], { level: 'advanced', ratingAvg: 3 }),
+          teach('hai-phan', ['tx', 'join'], { level: 'advanced', ratingAvg: 2 }),
+        ],
+        { weakDomains },
+      );
+      expect(ids(g, 'gap')).toEqual(['hai-phan', 'mot-phan', 'khong-day']);
+      expect(reasons(g)).toMatchObject([{ domains: [D('tx'), D('join')] }, { domains: [D('join')] }, { domains: [] }]);
+    });
+
+    it('khoá topic phụ có dạy phần yếu đứng trước khoá topic chính không dạy', () => {
+      const phu = teach('phu', ['tx'], { topics: [{ topicId: 'sql', isPrimary: false }] });
+      expect(ids(run({ sql: 30 }, [teach('chinh', ['window']), phu], { weakDomains }), 'gap')).toEqual(['phu', 'chinh']);
+    });
+
+    it('chưa khoá nào dạy phần yếu → xếp theo mức như khi không biết phần yếu', () => {
+      const g = run({ sql: 30 }, [teach('trung-cap', ['window'], { level: 'intermediate' }), teach('co-ban', [], { level: 'beginner' })], { weakDomains });
+      expect(ids(g, 'gap')).toEqual(['co-ban', 'trung-cap']);
+    });
+  });
+});
+
+describe('học tiếp', () => {
+  const topics = new Map(['js', 'react', 'vue', 'next'].map((id) => [id, T(id)]));
+  const prereqs = new Map([['react', ['js']], ['vue', ['js']], ['next', ['react']]]);
+  const next = (skills: Record<string, number>, goals: string[] = []) => nextTopics(new Map(Object.entries(skills)), prereqs, goals).map((n) => n.topicId);
+
+  it('topic tiên quyết đã vững → mở topic kế tiếp chưa đo, không nhảy cóc', () => {
+    expect(next({ js: 60 })).toEqual(['react', 'vue']);
+    expect(next({ js: 59 })).toEqual([]);
+    expect(next({ js: 80, react: 70 })).toEqual(['vue', 'next']);
+  });
+
+  it('còn topic tiên quyết hụt thì chưa mở', () => {
+    expect(next({ js: 30, react: 80 })).toEqual([]);
+  });
+
+  it('có mục tiêu thì chỉ lấy trong mục tiêu, theo thứ tự mục tiêu', () => {
+    expect(next({ js: 80 }, ['vue', 'sql', 'react'])).toEqual(['vue', 'react']);
+    expect(next({ js: 80 }, ['sql'])).toEqual([]);
+  });
+
+  it('chỉ khoá lấy topic đó làm chính, khoá cơ bản trước, kèm lý do; đứng sau gap', () => {
+    const g = recommend(
+      base({
+        topics,
+        prereqs,
+        skills: new Map([['js', 72]]),
+        occupation: { value: 'frontend_developer', topicIds: ['react'] },
+        courses: [
+          course('nang-cao', 'react', { level: 'advanced', ratingAvg: 5 }),
+          course('co-ban', 'react', { level: 'beginner', ratingAvg: 3 }),
+          course('phu', 'react', { topics: [{ topicId: 'react', isPrimary: false }] }),
+        ],
+      }),
+    );
+    expect(g[0].type).toBe('next');
+    expect(ids(g, 'next')).toEqual(['co-ban', 'nang-cao']);
+    expect(g[0].picks[0].reason).toEqual({ type: 'next', topic: T('react'), after: T('js'), pct: 72 });
   });
 });

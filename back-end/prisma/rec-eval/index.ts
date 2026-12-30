@@ -25,7 +25,7 @@ async function main() {
       prisma.skillQuestion.findMany({
         where: { archivedAt: null },
         orderBy: { id: 'asc' },
-        select: { id: true, topicId: true, rating: true, answerCount: true, correctCount: true },
+        select: { id: true, topicId: true, domainId: true, rating: true, answerCount: true, correctCount: true },
       }),
     ]);
 
@@ -41,7 +41,8 @@ async function main() {
     const catalog: Catalog = {
       topics: new Map(topicRows.map((t) => [t.id, { id: t.id, slug: t.slug, name: t.name }])),
       prereqs: new Map(topicRows.filter((t) => t.prerequisites.length).map((t) => [t.id, t.prerequisites.map((p) => p.id)])),
-      courses: courseRows.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg), paid: c.priceAmount > 0 })),
+      // Học viên giả lập chỉ có năng lực theo topic, không có phần yếu riêng → bỏ trống domain.
+      courses: courseRows.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg), paid: c.priceAmount > 0, domainIds: [] })),
       occupations: [...byOccupation].filter(([, ids]) => ids.length >= 2).map(([value, topicIds]) => ({ value, topicIds })),
       questions,
     };

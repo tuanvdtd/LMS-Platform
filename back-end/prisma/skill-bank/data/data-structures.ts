@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 6–7 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 6–7 câu/domain.
 // Code mẫu Python 3.13 chỉ là phương tiện; mọi đáp án có code/đếm bước đã chạy thật bằng `python` 3.13, phần lý thuyết đối chiếu CLRS.
 // Vị trí đáp án đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const DATA_STRUCTURES: SkillSeedQuestion[] = [
@@ -443,6 +443,247 @@ export const DATA_STRUCTURES: SkillSeedQuestion[] = [
       { content: "Insertion sort trên 10⁵ phần tử mà mỗi phần tử chỉ lệch tối đa 2 vị trí vẫn tốn cỡ n² phép so sánh vì có hai vòng lặp lồng nhau" },
       { content: "Counting sort không so sánh các phần tử với nhau nên không bị ràng buộc bởi cận dưới Ω(n log n) của sắp xếp dựa trên so sánh", correct: true },
       { content: "Merge sort trên mảng, với cách trộn chuẩn, cần thêm O(n) bộ nhớ phụ để trộn hai nửa đã sắp", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "ef1f73ee-cc91-41bd-9b00-a233daf06d4f",
+    domain: "Complexity analysis",
+    difficulty: "easy", type: "single_choice",
+    stem: "Mỗi bản ghi trong n bản ghi được so với đúng 7 mẫu cố định, mỗi lần tốn một bước. Tổng số bước thuộc lớp nào?",
+    options: [
+      { content: "Θ(log n)" },
+      { content: "Θ(1)" },
+      { content: "Θ(n²)" },
+      { content: "Θ(n)", correct: true },
+    ],
+  },
+  {
+    seedId: "2efe6b14-ef45-4f3f-b0f9-cae390afb27c",
+    domain: "Complexity analysis",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Với mảng n số, chọn các thao tác cần Θ(1) bộ nhớ phụ nếu mỗi số vừa một ô.",
+    options: [
+      { content: "Duyệt để cộng dồn vào một biến", correct: true },
+      { content: "Đảo tại chỗ bằng hai chỉ số", correct: true },
+      { content: "Sao chép mảng rồi đảo bản sao" },
+      { content: "Đưa từng số vào stack trước khi lấy ra" },
+    ],
+  },
+  {
+    seedId: "e9aac8a1-77af-471d-9d25-d122f4e050f7",
+    domain: "Complexity analysis",
+    difficulty: "hard", type: "single_choice",
+    stem: "Danh sách liên kết đôi chứa các số từ 0 đến n−1 theo thứ tự tăng, n là lũy thừa của 2. Mỗi lần đọc a[i] đều đi từ đầu gần i hơn, không giữ con trỏ từ lần trước. Đã lưu sẵn độ dài. Dùng tìm nhị phân dưới đây. Với x = −1 và x = n/2, tổng số nút được thăm (tính cả các lần thăm lại) có bậc tăng lần lượt là gì?\n\n```python\nlo, hi = 0, n\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if a[mid] < x:\n        lo = mid + 1\n    else:\n        hi = mid\n```",
+    options: [
+      { content: "Θ(n) và Θ(n)" },
+      { content: "Θ(log n) và Θ(log n)" },
+      { content: "Θ(n log n) và Θ(n log n)" },
+      { content: "Θ(n) và Θ(n log n)", correct: true },
+    ],
+  },
+  {
+    seedId: "750ec3ff-04db-4881-aeaa-ea38d9807d74",
+    domain: "Linear structures",
+    difficulty: "easy", type: "single_choice",
+    stem: "Deque rỗng nhận lần lượt thêm phải A, thêm trái B, thêm phải C rồi lấy trái hai lần. Lần thứ hai lấy gì?",
+    options: [
+      { content: "B" },
+      { content: "A", correct: true },
+      { content: "Deque rỗng" },
+      { content: "C" },
+    ],
+  },
+  {
+    seedId: "d5292b32-d492-45f2-8988-b95047c9309f",
+    domain: "Linear structures",
+    difficulty: "medium", type: "single_choice",
+    stem: "Buffer vòng 8 ô đánh số từ 0, phần tử đầu ở ô 6, đang có 4 phần tử liên tiếp theo chiều tăng chỉ số. Lần ghi nối đuôi sẽ dùng ô nào?",
+    options: [
+      { content: "2", correct: true },
+      { content: "3" },
+      { content: "1" },
+      { content: "4" },
+    ],
+  },
+  {
+    seedId: "eb667ebb-162a-4ec2-9e73-4ad4e468939b",
+    domain: "Linear structures",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Có con trỏ tới nút giữa x của danh sách liên kết đôi, không lưu độ dài. Chọn thao tác làm được trong O(1).",
+    options: [
+      { content: "Đếm số nút đứng sau x" },
+      { content: "Tính chỉ số của x từ đầu" },
+      { content: "Chèn nút mới ngay trước x", correct: true },
+      { content: "Tách x khỏi danh sách", correct: true },
+    ],
+  },
+  {
+    seedId: "12c0151f-51c3-4daa-b62e-16b4d10a5281",
+    domain: "Linear structures",
+    difficulty: "hard", type: "single_choice",
+    stem: "Danh sách có 5 nút trước khi vào chu trình dài 4. Hai con trỏ cùng xuất phát ở đầu, mỗi vòng đi 1 và 2 bước rồi so sánh. Lần đầu gặp lại sau mấy vòng?",
+    options: [
+      { content: "4" },
+      { content: "9" },
+      { content: "5" },
+      { content: "8", correct: true },
+    ],
+  },
+  {
+    seedId: "f74b8f05-c7b3-455c-aa4e-9836c36c066a",
+    domain: "Hash tables",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong Python 3.13, cặp nào có thể dùng trực tiếp làm khóa của dict?",
+    options: [
+      { content: "`(1, (2,))`", correct: true },
+      { content: "`(1, {2})`" },
+      { content: "`(1, [2])`" },
+      { content: "`(1, {2: 3})`" },
+    ],
+  },
+  {
+    seedId: "20218ec4-2778-4442-ae96-0bdddcfe3fb6",
+    domain: "Hash tables",
+    difficulty: "medium", type: "single_choice",
+    stem: "Bảng 12 ô dò bằng `(h + 4i) % 12` với i từ 0. Một khoá có thể thử tối đa bao nhiêu ô khác nhau?",
+    options: [
+      { content: "12" },
+      { content: "6" },
+      { content: "3", correct: true },
+      { content: "4" },
+    ],
+  },
+  {
+    seedId: "fee5fb23-65ce-419c-b6ce-1e7243a3f9b1",
+    domain: "Hash tables",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bảng dò tuyến tính không có tombstone, không vòng qua cuối. Cụm ở ô 2…5 có vị trí băm gốc lần lượt 2, 3, 2, 4. Xoá ô 2, quét sang phải và chỉ dịch khoá nếu lỗ nằm trên đường dò của nó. Các khoá ở ô cũ nào sẽ dịch?",
+    options: [
+      { content: "3 và 5" },
+      { content: "3, 4 và 5" },
+      { content: "Chỉ ô 4" },
+      { content: "4 và 5", correct: true },
+    ],
+  },
+  {
+    seedId: "83ac3615-8772-42dd-a704-fba0ac271454",
+    domain: "Trees & heaps",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cây thư mục có một gốc và 18 thư mục con trực tiếp hoặc gián tiếp, mỗi thư mục con có một cha. Có bao nhiêu cạnh?",
+    options: [
+      { content: "18", correct: true },
+      { content: "19" },
+      { content: "17" },
+      { content: "36" },
+    ],
+  },
+  {
+    seedId: "5514071d-8fee-459b-80ef-cf8395fdc20b",
+    domain: "Trees & heaps",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Trie lưu các từ `an`, `and`, `ant` và `at`. Mỗi cạnh mang một ký tự, kết thúc từ đánh dấu ngay ở nút. Chọn phát biểu đúng.",
+    options: [
+      { content: "Bỏ từ an sẽ giải phóng một nút lá" },
+      { content: "Có 5 nút ngoài gốc", correct: true },
+      { content: "Nút ứng với an vừa kết thúc từ vừa có con", correct: true },
+      { content: "Gốc có hai cạnh đi ra" },
+    ],
+  },
+  {
+    seedId: "6edafe4c-858a-4de1-8786-a8cf7724432f",
+    domain: "Trees & heaps",
+    difficulty: "hard", type: "single_choice",
+    stem: "Cây nhị phân đầy đủ theo nghĩa mỗi nút trong có đúng hai con. Biết có 10 nút ở độ sâu chẵn và 7 nút ở độ sâu lẻ, gốc ở 0. Kết luận nào đúng?",
+    options: [
+      { content: "Có 5 nút trong ở độ sâu lẻ" },
+      { content: "Có 4 nút trong ở độ sâu chẵn" },
+      { content: "Cây có đúng 8 lá" },
+      { content: "Không tồn tại cây như vậy", correct: true },
+    ],
+  },
+  {
+    seedId: "7626ac51-db2d-40f1-be11-4085c5e3dda4",
+    domain: "Graphs",
+    difficulty: "easy", type: "single_choice",
+    stem: "Đồ thị có hướng có A→B, C→B, B→D và D→B. Bậc vào và ra của B lần lượt là bao nhiêu?",
+    options: [
+      { content: "3 và 1", correct: true },
+      { content: "1 và 3" },
+      { content: "2 và 1" },
+      { content: "3 và 2" },
+    ],
+  },
+  {
+    seedId: "38d7bd5d-42ab-43c4-bef4-9eb93a747e93",
+    domain: "Graphs",
+    difficulty: "medium", type: "single_choice",
+    stem: "Một rừng vô hướng gồm 14 đỉnh và 10 cạnh, tính cả đỉnh cô lập. Có mấy thành phần liên thông?",
+    options: [
+      { content: "3" },
+      { content: "7" },
+      { content: "5" },
+      { content: "4", correct: true },
+    ],
+  },
+  {
+    seedId: "32042a24-5dd7-4424-84e7-215bd839ba3f",
+    domain: "Graphs",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Xét một đồ thị vô hướng đơn liên thông có đúng một chu trình. Chọn các kết luận đúng.",
+    options: [
+      { content: "Bỏ một cạnh bất kỳ thuộc chu trình vẫn còn liên thông", correct: true },
+      { content: "Số cạnh bằng số đỉnh", correct: true },
+      { content: "Bỏ một đỉnh thuộc chu trình luôn cho một cây liên thông" },
+      { content: "Mọi đỉnh đều có bậc chẵn" },
+    ],
+  },
+  {
+    seedId: "401e711b-2305-4b55-be7c-9b3074f85d9e",
+    domain: "Sorting & searching",
+    difficulty: "easy", type: "single_choice",
+    stem: "Danh sách đơn hàng đã xếp theo giờ tăng. Sắp xếp ổn định theo giá tăng thì hai đơn cùng giá có thời điểm đặt khác nhau được xếp thế nào?",
+    options: [
+      { content: "Đơn muộn đứng trước" },
+      { content: "Đơn sớm đứng trước", correct: true },
+      { content: "Không xác định thứ tự" },
+      { content: "Đơn ít hàng đứng trước" },
+    ],
+  },
+  {
+    seedId: "e213182c-ad51-4461-a45a-6e366486ec91",
+    domain: "Sorting & searching",
+    difficulty: "medium", type: "single_choice",
+    stem: "Mỗi cặp trong rows là (mã, điểm). Trong Python 3.13, thứ tự mã sau khi sắp xếp là gì?\n\n```python\nrows = [(3,2), (1,2), (4,1), (2,1)]\nout = sorted(rows, key=lambda x: (x[1], -x[0]), reverse=True)\nprint([x[0] for x in out])\n```",
+    options: [
+      { content: "[2, 4, 1, 3]" },
+      { content: "[3, 1, 4, 2]" },
+      { content: "[1, 3, 2, 4]", correct: true },
+      { content: "[4, 2, 3, 1]" },
+    ],
+  },
+  {
+    seedId: "083aa185-df55-431f-8f7c-a49ff8a2679f",
+    domain: "Sorting & searching",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Sắp xếp 5 khoá phân biệt chỉ bằng so sánh hai khoá. Chọn phát biểu đúng về cây quyết định của thuật toán đúng với mọi hoán vị.",
+    options: [
+      { content: "Cần ít nhất 120 lá có thể tới được", correct: true },
+      { content: "Cây sâu 6 có thể phân biệt đủ hoán vị" },
+      { content: "Mọi đầu vào đều cần ít nhất 7 so sánh" },
+      { content: "Có đầu vào cần ít nhất 7 so sánh", correct: true },
+    ],
+  },
+  {
+    seedId: "b5430b0e-89a2-41f8-a7b5-4b9fcb55dd30",
+    domain: "Sorting & searching",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một chỉ mục sắp bản ghi theo hàng chục, cho phép trùng khóa. Python 3.13 in gì sau khi cập nhật và tra cứu như sau?\n\n```python\nfrom bisect import insort_right, bisect_left\na = [12, 26, 21, 34]\ndef key(x): return x // 10\ninsort_right(a, 24, key=key)\np = bisect_left(a, 24, key=key)\nprint(p, a[2])\n```",
+    options: [
+      { content: "1 21" },
+      { content: "1 26" },
+      { content: "5 21", correct: true },
+      { content: "5 26" },
     ],
   },
 ];

@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import { COOLDOWN_MS, expected, pickNext, QUESTIONS_PER_ATTEMPT, rate, START_RATING } from '../../src/skills/skill-elo.ts';
 import { DAY, HOUR, type Rng } from './rng.ts';
 
-type Q = { id: string; rating: number; answerCount: number; correctCount: number };
+type Q = { id: string; domainId: string | null; rating: number; answerCount: number; correctCount: number };
 export type SkillPlan = {
   attempts: { id: string; userId: string; topicId: string; startedAt: Date; finishedAt: Date; ratingBefore: number; ratingAfter: number }[];
   answers: {
@@ -37,7 +37,12 @@ export function planSkillHistory(
       let t = startedAt.getTime();
       const used = new Set<string>();
       for (let pos = 1; pos <= QUESTIONS_PER_ATTEMPT; pos++) {
-        const pick = pickNext(rating, pool.filter((q) => !used.has(q.id)).map((q) => ({ id: q.id, rating: qs.get(q.id)!.rating, lastSeenAt: seen.get(q.id) ?? null })), rng);
+        const pick = pickNext(
+          rating,
+          pool.filter((q) => !used.has(q.id)).map((q) => ({ id: q.id, domainId: q.domainId, rating: qs.get(q.id)!.rating, lastSeenAt: seen.get(q.id) ?? null })),
+          [...used].map((x) => qs.get(x)!.domainId),
+          rng,
+        );
         if (!pick) break;
         const q = qs.get(pick)!;
         used.add(pick);

@@ -1,12 +1,13 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice.
 // Phạm vi: App Router, Next.js 16 (bản ổn định hiện tại 16.4). Câu nào phụ thuộc mô hình cache đều ghi rõ
 // "không bật Cache Components" (mặc định của dự án có sẵn, cấu hình `cacheComponents` chưa bật).
 // Đáp án rà theo nextjs.org/docs (2026-11-04). Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const NEXTJS: SkillSeedQuestion[] = [
   // ───── easy (13) ─────
   {
+    domain: 'Server & Client Components',
     difficulty: 'easy', type: 'single_choice',
     stem: 'File `app/products/page.tsx` không có directive nào ở đầu file, export `async function Page()` gọi `await db.product.findMany()` rồi render danh sách. Phát biểu nào đúng?',
     options: [
@@ -17,6 +18,7 @@ export const NEXTJS: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Server & Client Components',
     difficulty: 'easy', type: 'single_choice',
     stem: `\`Hello\` là Client Component được render trong một page. Chạy \`next dev\`, người dùng mở trực tiếp URL của page đó (tải trang lần đầu). Dòng log xuất hiện ở đâu?
 
@@ -36,6 +38,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Trong Next.js 16, route `app/blog/[slug]/page.tsx`. Cách đọc `slug` nào đúng?',
     options: [
@@ -46,6 +49,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Route `app/shop/[...slug]/page.tsx`. Những phát biểu nào đúng?',
     options: [
@@ -56,6 +60,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Menu trong root layout dùng `<a href="/about">` thay vì `<Link href="/about">`. Khi người dùng bấm, khác biệt chính là gì?',
     options: [
@@ -66,6 +71,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'easy', type: 'single_choice',
     stem: '`app/dashboard/layout.tsx` render một ô tìm kiếm (Client Component có state). Người dùng gõ chữ vào ô, rồi bấm `<Link>` từ `/dashboard/orders` sang `/dashboard/users`. Ô tìm kiếm thế nào?',
     options: [
@@ -76,6 +82,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Có file `app/dashboard/loading.tsx`. Từ trang chủ, người dùng bấm `<Link>` tới `/dashboard`; page này mất vài giây để lấy dữ liệu. Người dùng thấy gì trong lúc chờ?',
     options: [
@@ -86,6 +93,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Trong `app/posts/[id]/page.tsx`, truy vấn không tìm thấy bài viết theo `id`. Cách nào hiển thị UI của file `not-found.tsx` gần nhất?',
     options: [
@@ -96,6 +104,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Với component `next/image`, khi nào **bắt buộc** truyền cả `width` và `height`?',
     options: [
@@ -106,6 +115,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Server & Client Components',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Những việc nào buộc component phải là Client Component?',
     options: [
@@ -116,6 +126,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Cách nào đặt `<title>` cho trang `/about` đúng chuẩn App Router?',
     options: [
@@ -126,6 +137,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Server Actions & Route Handlers',
     difficulty: 'easy', type: 'single_choice',
     stem: `Khi người dùng bấm "Đăng", Server Action \`createPost\` nhận được gì làm tham số đầu tiên?
 
@@ -143,6 +155,7 @@ export default function Hello() {
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Next.js 16, không bật Cache Components. `app/products/page.tsx` đang được prerender tĩnh lúc build. Lập trình viên thêm `const { sort } = await searchParams` để sắp xếp danh sách. Route này thay đổi thế nào?',
     options: [
@@ -155,6 +168,7 @@ export default function Hello() {
 
   // ───── medium (14) ─────
   {
+    domain: 'Server & Client Components',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`Modal\` là Client Component; \`Cart\` là async Server Component đọc giỏ hàng từ database. Phát biểu nào đúng về đoạn code sau?
 
@@ -179,6 +193,7 @@ export default function Page() {
     ],
   },
   {
+    domain: 'Server & Client Components',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`lib/data.ts\` không có directive nào và không import \`server-only\`:
 
@@ -200,6 +215,7 @@ Một Client Component import \`getData\` và gọi nó trong \`useEffect\`. Đi
     ],
   },
   {
+    domain: 'Server & Client Components',
     difficulty: 'medium', type: 'single_choice',
     stem: '`app/shop/layout.tsx` (Server Component) muốn tô đậm danh mục đang chọn theo `?category=` trên URL, và phải cập nhật khi người dùng đổi danh mục bằng `<Link>`. Cách nào đúng?',
     options: [
@@ -210,6 +226,7 @@ Một Client Component import \`getData\` và gọi nó trong \`useEffect\`. Đi
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'medium', type: 'multiple_choice',
     stem: "Next.js 16, không bật Cache Components. `app/posts/[id]/page.tsx` có `generateStaticParams()` trả về `[{ id: '1' }, { id: '2' }]` và **không** khai báo `dynamicParams`. Những phát biểu nào đúng?",
     options: [
@@ -220,6 +237,7 @@ Một Client Component import \`getData\` và gọi nó trong \`useEffect\`. Đi
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Next.js 16, không bật Cache Components / Partial Prefetching. Với `<Link>` để `prefetch` mặc định, những phát biểu nào đúng?',
     options: [
@@ -230,6 +248,7 @@ Một Client Component import \`getData\` và gọi nó trong \`useEffect\`. Đi
     ],
   },
   {
+    domain: 'Server Actions & Route Handlers',
     difficulty: 'medium', type: 'single_choice',
     stem: `Bấm nút submit thì báo lỗi \`formData.get is not a function\` (các import đã đủ). Vì sao?
 
@@ -256,6 +275,7 @@ export function Form() {
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'medium', type: 'single_choice',
     stem: `Trang \`/blog\` có những thẻ Open Graph nào?
 
@@ -280,6 +300,7 @@ export const metadata = {
     ],
   },
   {
+    domain: 'Server Actions & Route Handlers',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`db.post.create\` chạy thành công. Kết quả khi form gọi action này?
 
@@ -304,6 +325,7 @@ export async function save(prev: unknown, formData: FormData) {
     ],
   },
   {
+    domain: 'Server Actions & Route Handlers',
     difficulty: 'medium', type: 'single_choice',
     stem: "Trong `app/page.tsx` (Server Component), lập trình viên viết `(await cookies()).set('visited', '1')` ngay trong thân component để đánh dấu người dùng đã ghé. Điều gì xảy ra?",
     options: [
@@ -314,6 +336,7 @@ export async function save(prev: unknown, formData: FormData) {
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Next.js 16, không bật Cache Components. Trang tĩnh `app/blog/page.tsx` có `export const revalidate = 60`. Điều gì xảy ra với trang này sau khi deploy?',
     options: [
@@ -324,6 +347,7 @@ export async function save(prev: unknown, formData: FormData) {
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'medium', type: 'single_choice',
     stem: `Next.js 16 (file \`middleware.ts\` đã đổi tên thành \`proxy.ts\`). Người chưa đăng nhập mở \`/login\`: HTML trả về nhưng trang mất toàn bộ CSS và nút bấm không phản hồi. Nguyên nhân?
 
@@ -346,6 +370,7 @@ export function proxy(request: NextRequest) {
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'medium', type: 'single_choice',
     stem: `Ảnh chỉ hiển thị trong khung 300×200px, nhưng trên màn hình rộng 1920px, file ảnh tải về có độ rộng gần bằng màn hình. Nguyên nhân?
 
@@ -362,6 +387,7 @@ export function proxy(request: NextRequest) {
     ],
   },
   {
+    domain: 'Server & Client Components',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`tab-panel.tsx\` **không** có \`'use client'\` nhưng có dùng \`useState\`. Phát biểu nào đúng?
 
@@ -382,6 +408,7 @@ export default function Tabs() {
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Dự án có `app/(marketing)/layout.tsx` và `app/(shop)/layout.tsx` là hai root layout (không có `app/layout.tsx`). Những phát biểu nào đúng?',
     options: [
@@ -394,6 +421,7 @@ export default function Tabs() {
 
   // ───── hard (13) ─────
   {
+    domain: 'Server & Client Components',
     difficulty: 'hard', type: 'multiple_choice',
     stem: '`Chart` là Client Component, được render từ một Server Component. Những giá trị nào truyền được qua props của `Chart`?',
     options: [
@@ -404,6 +432,7 @@ export default function Tabs() {
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'hard', type: 'single_choice',
     stem: '`app/dashboard/layout.tsx` ném lỗi trong lúc render. Có cả `app/error.tsx` và `app/dashboard/error.tsx` (không có `global-error.tsx`). Người dùng mở `/dashboard/stats` thấy gì?',
     options: [
@@ -414,6 +443,7 @@ export default function Tabs() {
     ],
   },
   {
+    domain: 'Routing & navigation',
     difficulty: 'hard', type: 'single_choice',
     stem: 'Next.js 16. Route `app/blog/[slug]/page.tsx`. File `app/blog/template.tsx` render trực tiếp một Client Component `<Counter />` (có state đếm) phía trên `{children}`. Người dùng bấm tăng bộ đếm lên 5, rồi điều hướng bằng `<Link>`: `/blog/a` → `/blog/b` → `/blog/b?sort=new`. Giá trị bộ đếm sau mỗi bước?',
     options: [
@@ -424,6 +454,7 @@ export default function Tabs() {
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'hard', type: 'single_choice',
     stem: `Next.js 16, không bật Cache Components. Sau \`next build && next start\`, giá trên API thay đổi mỗi phút. Người dùng tải lại \`/\` nhiều lần thấy gì?
 
@@ -443,6 +474,7 @@ export default async function Page() {
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'hard', type: 'single_choice',
     stem: `Next.js 16, không bật Cache Components. Hai trang cùng gắn tag \`posts\`:
 
@@ -466,6 +498,7 @@ Một Server Action thêm bài mới rồi chỉ gọi \`revalidatePath('/blog')
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Next.js 16. Những phát biểu nào đúng về `updateTag` và `revalidateTag`?',
     options: [
@@ -476,6 +509,7 @@ Một Server Action thêm bài mới rồi chỉ gọi \`revalidatePath('/blog')
     ],
   },
   {
+    domain: 'Server Actions & Route Handlers',
     difficulty: 'hard', type: 'multiple_choice',
     stem: "Trang `/admin` kiểm tra quyền admin rồi `redirect('/login')` nếu không đạt; trang render một form gọi Server Action `deleteAllUsers` (export từ file `'use server'`). Những biện pháp nào thực sự ngăn người không phải admin gọi được `deleteAllUsers`?",
     options: [
@@ -486,6 +520,7 @@ Một Server Action thêm bài mới rồi chỉ gọi \`revalidatePath('/blog')
     ],
   },
   {
+    domain: 'Data fetching & caching',
     difficulty: 'hard', type: 'single_choice',
     stem: 'Next.js 16, không bật Cache Components. `app/dashboard/layout.tsx` gọi `await cookies()` rồi một `fetch` không cache mất 3 giây; `app/dashboard/loading.tsx` tồn tại (không có `loading.tsx` nào khác). Từ `/`, người dùng bấm `<Link href="/dashboard" prefetch={false}>`. Điều gì xảy ra trong 3 giây đó?',
     options: [
@@ -496,6 +531,7 @@ Một Server Action thêm bài mới rồi chỉ gọi \`revalidatePath('/blog')
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'hard', type: 'single_choice',
     stem: 'Next.js 16. `app/posts/[id]/loading.tsx` tồn tại. Page lấy bài viết mất 2 giây rồi gọi `notFound()` vì không có bài. Trình duyệt mở trực tiếp `/posts/999`. Response HTTP thế nào?',
     options: [
@@ -506,6 +542,7 @@ Một Server Action thêm bài mới rồi chỉ gọi \`revalidatePath('/blog')
     ],
   },
   {
+    domain: 'Server Actions & Route Handlers',
     difficulty: 'hard', type: 'single_choice',
     stem: `Biến \`token\` bị closure của Server Action \`sync\` giữ lại. Điều gì xảy ra với giá trị của \`token\`?
 
@@ -527,6 +564,7 @@ export default async function Page() {
     ],
   },
   {
+    domain: 'Server & Client Components',
     difficulty: 'hard', type: 'single_choice',
     stem: `File \`menu.tsx\`:
 
@@ -551,6 +589,7 @@ Một Server Component render \`<Menu><Menu.Item>Hồ sơ</Menu.Item></Menu>\`. 
     ],
   },
   {
+    domain: 'Server Actions & Route Handlers',
     difficulty: 'hard', type: 'single_choice',
     stem: `Next.js 16. \`saveA\`, \`saveB\`, \`saveC\` là ba Server Action độc lập, mỗi action mất khoảng 1 giây trên server. Một Client Component gọi:
 
@@ -567,6 +606,7 @@ Tổng thời gian chờ phía client xấp xỉ bao nhiêu?`,
     ],
   },
   {
+    domain: 'Errors, metadata & optimization',
     difficulty: 'hard', type: 'single_choice',
     stem: `Hai trang hiển thị \`<title>\` gì?
 
@@ -585,6 +625,248 @@ export const metadata = { title: 'Giới thiệu' }
       { content: '`/`: Acme — `/about`: Giới thiệu | Acme' },
       { content: '`/`: Trang chủ — `/about`: Giới thiệu | Acme', correct: true },
       { content: '`/`: Trang chủ — `/about`: Giới thiệu' },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "3b4d07af-72f4-4fed-b2da-f8ef84df5657",
+    domain: "Data fetching & caching",
+    difficulty: "easy", type: "single_choice",
+    stem: "Next.js 16.4 App Router, production. Một Server Component gọi `fetch(url, {next:{revalidate:30}})`. Giá trị này đặt thời hạn cho dữ liệu theo đơn vị nào?",
+    options: [
+      { content: "Mili giây" },
+      { content: "Phút" },
+      { content: "Lượt truy cập" },
+      { content: "Giây", correct: true },
+    ],
+  },
+  {
+    seedId: "7cbea1a0-13f7-4ca1-bddf-b7f11c81287b",
+    domain: "Server Actions & Route Handlers",
+    difficulty: "easy", type: "single_choice",
+    stem: "Next.js 16.4 App Router, production. Hàm POST trả về `NextResponse.json({status:409}, {status:202})`. Client đọc `response.status` được số nào?",
+    options: [
+      { content: "200" },
+      { content: "201" },
+      { content: "202", correct: true },
+      { content: "409" },
+    ],
+  },
+  {
+    seedId: "695b911e-a697-4e91-b816-84cb9f2c3616",
+    domain: "Routing & navigation",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chọn các URL khớp `app/docs/[[...parts]]/page.tsx` khi không có route khác.",
+    options: [
+      { content: "`/a/docs`" },
+      { content: "`/doc/a`" },
+      { content: "`/docs`", correct: true },
+      { content: "`/docs/a/b`", correct: true },
+    ],
+  },
+  {
+    seedId: "79e66768-d490-4b74-a5b7-d1bdd6e8629b",
+    domain: "Errors, metadata & optimization",
+    difficulty: "easy", type: "single_choice",
+    stem: "Đặt ảnh `public/logo.svg`. Không cấu hình `basePath`. `src` nào dùng được từ mọi trang?",
+    options: [
+      { content: "`/logo.svg`", correct: true },
+      { content: "`/app/logo.svg`" },
+      { content: "`./logo.svg`" },
+      { content: "`/public/logo.svg`" },
+    ],
+  },
+  {
+    seedId: "cb6c5859-2591-411d-a558-7cf05dba59bc",
+    domain: "Routing & navigation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nút cần điều hướng sang `/done` và thay trang hiện tại trong lịch sử. Với `useRouter` của App Router, dùng gì?",
+    options: [
+      { content: "`router.push(\"/done\")`" },
+      { content: "`router.prefetch(\"/done\")`" },
+      { content: "`router.refresh(\"/done\")`" },
+      { content: "`router.replace(\"/done\")`", correct: true },
+    ],
+  },
+  {
+    seedId: "f6091c7e-cb99-4472-ae04-8f4ce6906e19",
+    domain: "Server Actions & Route Handlers",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chọn các đường dẫn file tạo endpoint GET tại `/api/ping` nếu xét riêng từng file với `export function GET()` hợp lệ.",
+    options: [
+      { content: "`app/api/ping/page.ts`" },
+      { content: "`app/(tools)/api/ping/route.ts`", correct: true },
+      { content: "`app/api/ping/route.ts`", correct: true },
+      { content: "`app/api/route/ping.ts`" },
+    ],
+  },
+  {
+    seedId: "87775ede-c73b-4e56-9299-b78dab72d253",
+    domain: "Routing & navigation",
+    difficulty: "easy", type: "single_choice",
+    stem: "`usePathname()` trong App Router thuần trả gì tại `https://x.test/blog/42?q=a#intro`?",
+    options: [
+      { content: "`/blog/42`", correct: true },
+      { content: "`/blog/[id]`" },
+      { content: "`/blog/42?q=a`" },
+      { content: "`/blog/42?q=a#intro`" },
+    ],
+  },
+  {
+    seedId: "9c63ce97-8841-4c00-8e65-926b55b6b545",
+    domain: "Routing & navigation",
+    difficulty: "medium", type: "single_choice",
+    stem: "Next.js 16 App Router. URL `/?tag=a&tag=b`. Trong Server Page, `(await searchParams).tag` là gì?",
+    options: [
+      { content: "`\"a\"`" },
+      { content: "`[\"a\",\"b\"]`", correct: true },
+      { content: "`\"a,b\"`" },
+      { content: "`\"b\"`" },
+    ],
+  },
+  {
+    seedId: "659c89b4-d172-4b37-af50-0821798f1a5b",
+    domain: "Errors, metadata & optimization",
+    difficulty: "medium", type: "single_choice",
+    stem: "Next.js 16.4 App Router, production. Không có layout trung gian. Hai trang `/test` và `/test/child` lần lượt có `document.title` nào?\n\n```js\n// app/layout.js\nexport const metadata = {title:{default:\"Home\",template:\"%s - X\"}};\n// app/test/page.js\nexport const metadata = {title:{absolute:\"An\"}};\n// app/test/child/page.js\nexport const metadata = {title:\"B\"};\n```",
+    options: [
+      { content: "`An - X` và `B - X`" },
+      { content: "`An` và `An`" },
+      { content: "`An` và `B - X`", correct: true },
+      { content: "`An` và `B`" },
+    ],
+  },
+  {
+    seedId: "00f1b476-3f3c-484c-9f9a-77aa9ea11f51",
+    domain: "Routing & navigation",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Client Component App Router đọc `const q=useSearchParams()` tại `/?x=1&x=2`. Chọn các nhận định đúng.",
+    options: [
+      { content: "`q.set(\"x\",\"3\")` cập nhật URL" },
+      { content: "`q.getAll(\"x\")` là `[\"1\",\"2\"]`", correct: true },
+      { content: "`q.get(\"y\")` là `undefined`" },
+      { content: "`q.get(\"x\")` là `\"1\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "db4f54c9-8389-4c20-8e0a-79976e8953f3",
+    domain: "Server Actions & Route Handlers",
+    difficulty: "medium", type: "single_choice",
+    stem: "Next.js 16. Route Handler chỉ định nghĩa `GET`. Request `POST` trực tiếp nhận mã gì nếu không qua proxy?",
+    options: [
+      { content: "404" },
+      { content: "400" },
+      { content: "501" },
+      { content: "405", correct: true },
+    ],
+  },
+  {
+    seedId: "c84d3a93-077e-46d8-aaef-91c5f27f51da",
+    domain: "Routing & navigation",
+    difficulty: "medium", type: "single_choice",
+    stem: "Client Component trong `app/shop/layout.tsx` gọi `useSelectedLayoutSegment()` khi URL là `/shop/shoes/red`. Cấu trúc thư mục tĩnh trùng URL. Kết quả là gì?",
+    options: [
+      { content: "`\"shoes/red\"`" },
+      { content: "`\"red\"`" },
+      { content: "`\"shop\"`" },
+      { content: "`\"shoes\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "f5ea596e-98ed-4c2d-9143-2f04c3cd53d3",
+    domain: "Data fetching & caching",
+    difficulty: "medium", type: "single_choice",
+    stem: "App Router có `app/blog/[slug]/page.tsx`. Muốn dựng sẵn `a` và `b`, `generateStaticParams` trả gì?",
+    options: [
+      { content: "`{slug:[\"a\",\"b\"]}`" },
+      { content: "`[\"/blog/a\",\"/blog/b\"]`" },
+      { content: "`[{slug:\"a\"},{slug:\"b\"}]`", correct: true },
+      { content: "`[{params:{slug:\"a\"}},{params:{slug:\"b\"}}]`" },
+    ],
+  },
+  {
+    seedId: "19c4e337-e227-4b74-a76c-803983a0f14c",
+    domain: "Routing & navigation",
+    difficulty: "hard", type: "single_choice",
+    stem: "App Router có `app/feed/@modal/`. Cần intercept route `app/photo/[id]` từ feed. Dùng nhánh nào dưới `@modal`?",
+    options: [
+      { content: "`(.)feed/photo/[id]`" },
+      { content: "`(..)photo/[id]`", correct: true },
+      { content: "`(.)photo/[id]`" },
+      { content: "`(..)(..)photo/[id]`" },
+    ],
+  },
+  {
+    seedId: "7f58971c-5b64-4d1a-9719-d97ebc109598",
+    domain: "Routing & navigation",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "App Router. Slot `@stats` ở `/panel` đang hiện trang A, không khớp `/panel/team`, có `default.tsx` trả B. Chọn các hành vi đúng.",
+    options: [
+      { content: "Đi tới team bằng soft navigation giữ A", correct: true },
+      { content: "Tải lại toàn trang ở team hiện B", correct: true },
+      { content: "Tải lại toàn trang ở team khôi phục A" },
+      { content: "Soft navigation thay A bằng B" },
+    ],
+  },
+  {
+    seedId: "451924bc-1c89-44c3-ad61-c623c7fb14af",
+    domain: "Data fetching & caching",
+    difficulty: "hard", type: "single_choice",
+    stem: "Next.js 16, không Cache Components. `app/[region]/[city]` tạo 3 region bằng `generateStaticParams` ở layout cha. Tại build, hàm cùng tên ở page con trả 4 city mỗi lần gọi. Số lần chạy hàm con và số cặp params?",
+    options: [
+      { content: "3 lần, 12 cặp", correct: true },
+      { content: "12 lần, 12 cặp" },
+      { content: "4 lần, 12 cặp" },
+      { content: "1 lần, 4 cặp" },
+    ],
+  },
+  {
+    seedId: "763d6e57-1435-49ac-87c3-af622f5eead0",
+    domain: "Data fetching & caching",
+    difficulty: "hard", type: "single_choice",
+    stem: "Next.js 16, không Cache Components. Route `[slug]` có ISR, `generateStaticParams` trả `a`, `dynamicParams=false`. Thêm `b` vào CMS rồi ISR tái tạo `a`. Mở `b` trước build mới thì sao?",
+    options: [
+      { content: "Dựng `b` khi truy cập lần đầu" },
+      { content: "404 vì danh sách không sinh lại lúc ISR", correct: true },
+      { content: "Chuyển hướng về `a` do dùng chung route" },
+      { content: "ISR của `a` đã dựng cả `b`" },
+    ],
+  },
+  {
+    seedId: "f82960ff-5b86-4fe8-a529-466ada9d2563",
+    domain: "Errors, metadata & optimization",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Next.js 16.4 App Router, production. Trang `/test` không có file metadata riêng. Chọn các giá trị có trong HTML ở đúng trường được nêu.\n\n```js\n// app/layout.js\nexport const metadata = {metadataBase:new URL(\"https://x.test/docs/\")};\n// app/test/page.js\nexport const metadata = {\n  alternates:{canonical:\"/a\"},\n  openGraph:{url:\"https://y.test/b\"}\n};\n```",
+    options: [
+      { content: "og:url là `https://y.test/b`", correct: true },
+      { content: "og:url là `https://x.test/docs/b`" },
+      { content: "canonical là `https://x.test/docs/test/a`" },
+      { content: "canonical là `https://x.test/docs/a`", correct: true },
+      { content: "canonical là `https://x.test/a`" },
+    ],
+  },
+  {
+    seedId: "6a2f27ac-fe2a-4051-9ee8-2642cac9d7c5",
+    domain: "Server & Client Components",
+    difficulty: "hard", type: "single_choice",
+    stem: "Next.js 16.4 App Router, production. Đọc text của nút trong HTML ban đầu, rồi đọc lại sau khi effect và cập nhật state hoàn tất. Cặp nào đúng?\n\n```jsx\n// shared.js\nexport function side(){return typeof window===\"undefined\"?\"S\":\"C\"}\nexport function Mark(){return <i>{side()}</i>}\n// page.js\nimport {Mark} from \"./shared\";\nimport Button from \"./button\";\nexport default function Page(){return <Button><Mark/></Button>}\n// button.js\n\"use client\";\nimport {Mark} from \"./shared\";\nimport {useState,useEffect} from \"react\";\nexport default function Button({children}){\n  const [x,setX]=useState(false);\n  useEffect(()=>setX(true),[]);\n  return <button>{x?<Mark/>:\"-\"}{children}</button>\n}\n```",
+    options: [
+      { content: "`-S` rồi `CC`" },
+      { content: "`-S` rồi `SS`" },
+      { content: "`-C` rồi `CC`" },
+      { content: "`-S` rồi `CS`", correct: true },
+    ],
+  },
+  {
+    seedId: "0e5e69d3-fd96-4fcf-9864-7ff2e6cfcb2e",
+    domain: "Server Actions & Route Handlers",
+    difficulty: "hard", type: "single_choice",
+    stem: "Next.js 16.4 App Router, production. File `app/count/route.js` chỉ export `GET` trả JSON với status 201 và `POST` trả JSON với status 202. Không có proxy. Client gọi HEAD rồi OPTIONS tới `/count`. Cặp gồm status của HEAD và tập phương thức trong Allow của OPTIONS là gì?",
+    options: [
+      { content: "`405 · GET, OPTIONS, POST`" },
+      { content: "`200 · GET, HEAD, OPTIONS, POST`" },
+      { content: "`201 · GET, HEAD, OPTIONS, POST`", correct: true },
+      { content: "`201 · GET, POST`" },
     ],
   },
 ];

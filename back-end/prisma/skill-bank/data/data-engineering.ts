@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 15 easy · 15 medium · 15 hard; 9 câu multiple_choice; 9 câu/domain.
 // Trung lập công cụ; Airflow, Kafka, Spark, Parquet, Iceberg ghi rõ trong đề. Câu có số liệu đã chạy lại bằng Python 3 (sqlite3, pandas, pyarrow);
 // khái niệm đối chiếu docs của Airflow, Kafka, Spark, Flink, Iceberg, Avro và Kimball Group. Vị trí đúng rải có chủ ý (validateBank strict kiểm).
 export const DATA_ENGINEERING: SkillSeedQuestion[] = [
@@ -460,6 +460,66 @@ export const DATA_ENGINEERING: SkillSeedQuestion[] = [
       { content: "`unique(promo_code)` trên `dim_promotion` trước bước join", correct: true },
       { content: "Mọi `promotion_id` khác null trong `fact_orders` đều có trong `dim_promotion`" },
       { content: "`COUNT(*)` của `fact_orders` bằng `COUNT(*)` của staging", correct: true },
+    ],
+  },
+  {
+    seedId: "3cb429b6-1229-4927-b14a-3251ae3950c4",
+    domain: "Data modeling & warehousing",
+    difficulty: "medium", type: "single_choice",
+    stem: "Kho có hai bảng fact. `orders(k,v)` ghi mỗi đơn một dòng, `refunds(k,r)` ghi mỗi lần hoàn tiền một dòng. Cả hai dùng mã khách `k`. Truy vấn đối soát trả cặp nào?\n\n```sql\n-- orders: (1,40), (1,60)\n-- refunds: (1,5), (1,8)\nSELECT SUM(v), SUM(r) FROM orders\nJOIN refunds USING (k) GROUP BY k;\n```",
+    options: [
+      { content: "200 và 13" },
+      { content: "100 và 26" },
+      { content: "200 và 26", correct: true },
+      { content: "100 và 13" },
+    ],
+  },
+  {
+    seedId: "634d9329-3b24-485c-bedd-94dab3776765",
+    domain: "Batch pipelines & orchestration",
+    difficulty: "easy", type: "single_choice",
+    stem: "DAG Airflow 3 dùng múi giờ UTC và `schedule=\"@weekly\"`. Mốc lịch hằng tuần tương ứng với thời điểm nào theo UTC?",
+    options: [
+      { content: "12:00 Chủ nhật" },
+      { content: "00:00 Thứ hai" },
+      { content: "Cùng giờ và thứ với start_date" },
+      { content: "00:00 Chủ nhật", correct: true },
+    ],
+  },
+  {
+    seedId: "c93f9033-bc51-453c-b9ea-7480434f739b",
+    domain: "Streaming & CDC",
+    difficulty: "hard", type: "single_choice",
+    stem: "Kafka 3.7. Một partition CDC có các bản ghi dữ liệu A, B, C, D, E theo thứ tự offset. A, C, E ngoài giao dịch. Giao dịch chứa B đã abort. Giao dịch khác chứa D còn mở. Tất cả đã nhân bản đủ. Consumer `read_committed` đọc từ đầu đến khi không còn gì đọc được. Sau đó giao dịch của D abort, consumer đọc tiếp đến hết. Hai lượt lần lượt trả các bản ghi nào?",
+    options: [
+      { content: "A C rồi E", correct: true },
+      { content: "A C E rồi rỗng" },
+      { content: "A C rồi D E" },
+      { content: "A B C rồi E" },
+    ],
+  },
+  {
+    seedId: "780f95e6-9340-47c2-96df-5a0aaffb30f7",
+    domain: "Storage formats & performance",
+    difficulty: "hard", type: "single_choice",
+    stem: "DuckDB 2.0. Hai file Parquet đều dùng cột INT. File a có `(id,qty)` là `(1,2),(2,0)`. File b đổi tên cột và có `(id,units)` là `(3,7)`. Truy vấn trả bộ nào?\n\n```sql\nSELECT count(*), sum(units), sum(qty)\nFROM read_parquet(['a.parquet','b.parquet'],union_by_name=true)\nWHERE qty<>0;\n```",
+    options: [
+      { content: "`(2,7,2)`" },
+      { content: "`(1,NULL,2)`", correct: true },
+      { content: "`(1,0,2)`" },
+      { content: "`(2,NULL,9)`" },
+    ],
+  },
+  {
+    seedId: "e02ef88b-94bd-416d-956b-4ed3fcef84a8",
+    domain: "Data quality & governance",
+    difficulty: "easy", type: "single_choice",
+    stem: "DuckDB 2.0. Cột `id INT` trong bảng đích cần từ chối cả mã đã xuất hiện lẫn giá trị NULL khi nạp. Chọn một ràng buộc đủ cho cột này.",
+    options: [
+      { content: "`CHECK (id > 0)`" },
+      { content: "`NOT NULL`" },
+      { content: "`UNIQUE`" },
+      { content: "`PRIMARY KEY`", correct: true },
     ],
   },
 ];

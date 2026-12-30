@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addTopic, removeTopic, setPrimary } from './course-topics.ts';
+import { addTopic, domainsOf, removeTopic, setPrimary, toggleDomain } from './course-topics.ts';
 
 const t = (id: string) => ({ id, slug: id, name: id.toUpperCase() });
 const ids = (list: { id: string; isPrimary: boolean }[]) => list.map((x) => `${x.id}${x.isPrimary ? '*' : ''}`);
@@ -30,4 +30,12 @@ test('xoá topic phụ → chủ đề chính giữ nguyên; xoá hết → rỗ
 test('setPrimary chuyển chủ đề chính, đúng 1', () => {
   const list = [t('a'), t('b'), t('c')].reduce(addTopic, []);
   assert.deepEqual(ids(setPrimary(list, 'c')), ['a', 'b', 'c*']);
+});
+
+test('phần kiến thức: tích, bỏ tích không để lại khác biệt; bỏ chủ đề thì bỏ luôn phần của nó', () => {
+  const d = (id: string, topicId: string) => ({ id, name: id, topicId });
+  const list = [d('1', 'a'), d('3', 'b')];
+  assert.deepEqual(toggleDomain(toggleDomain(list, d('1', 'a')), d('1', 'a')), list);
+  assert.deepEqual(toggleDomain(list, d('2', 'a')).map((x) => x.id), ['1', '2', '3']);
+  assert.deepEqual(domainsOf(list, addTopic([], t('b'))).map((x) => x.id), ['3']);
 });

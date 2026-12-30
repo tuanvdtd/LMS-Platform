@@ -1,6 +1,7 @@
 // Câu seed của ngân hàng kỹ năng. Đáp án đúng đánh dấu correct: true.
 export type SkillSeedQuestion = {
-  domain?: string; // bắt buộc với topic có trong SKILL_DOMAINS, cấm với topic còn lại
+  seedId?: string; // UUID cố định cho câu bổ sung, kể cả khi admin đổi đề hoặc ẩn câu.
+  domain?: string; // tên trong SKILL_DOMAINS của topic; seed đổi sang skill_domains.id
   difficulty: 'easy' | 'medium' | 'hard';
   type: 'single_choice' | 'multiple_choice';
   stem: string; // Markdown, code để trong ```lang
@@ -21,11 +22,32 @@ export const SKILL_BANK_TOPICS = [
   'google-flutter', 'apache-kafka', 'retrieval-augmented-generation',
   'c-sharp', 'unity',
 ] as const;
-export const PER_TOPIC = 40;
+export const PER_TOPIC = 60;
+// Ba kho nhỏ giữ 40 câu gốc và bổ sung đủ ba câu mỗi mức trong từng domain.
+export const SMALL_BANK_SIZES: Partial<Record<string, number>> = {
+  'data-engineering': 45,
+  'large-language-models': 45,
+  'retrieval-augmented-generation': 46,
+};
 
-// Domain = phần kiến thức nhỏ trong topic, tiếng Anh theo thuật ngữ docs (vừa là khoá vừa là tên hiển thị).
-// 8 topic đợt đầu chưa gắn domain.
+// Domain = phần kiến thức nhỏ trong topic, tiếng Anh theo cách tài liệu chính thức chia chương. Thứ tự là thứ tự hiển thị.
+// Đổi tên ở đây sẽ tạo domain mới khi seed, không đổi tên domain đang có trong DB.
 export const SKILL_DOMAINS: Partial<Record<string, readonly string[]>> = {
+  html: ['Semantic content & accessibility', 'Links & media', 'Forms', 'Document structure & parsing'],
+  css: ['Selectors & cascade', 'Box model & sizing', 'Flexbox & Grid', 'Positioning & stacking', 'Responsive, variables & motion'],
+  javascript: ['Types & operators', 'Functions, scope & modules', 'Objects, classes & this', 'Arrays & collections', 'Async & error handling'],
+  typescript: [
+    'Types, functions & inference', 'Unions & narrowing', 'Object types & compatibility', 'Generics & conditional types', 'Utility & mapped types',
+  ],
+  react: ['Components, JSX & lists', 'Events & state', 'Managing state & context', 'Effects, refs & custom hooks', 'Performance & Suspense'],
+  nextjs: [
+    'Routing & navigation', 'Server & Client Components', 'Data fetching & caching', 'Server Actions & Route Handlers', 'Errors, metadata & optimization',
+  ],
+  nodejs: ['Event loop & async', 'Modules & npm', 'Files, paths & process', 'Streams & buffers', 'HTTP servers & fetch'],
+  sql: [
+    'Filtering & NULL', 'Joins & set operations', 'Aggregation', 'Subqueries, CTEs & window functions',
+    'Data modification & constraints', 'Transactions & indexes',
+  ],
   python: [
     'Data types & collections', 'Functions & scope', 'OOP',
     'Error handling & context managers', 'Iterators & generators', 'Modules & environment',
@@ -126,5 +148,5 @@ export const SKILL_DOMAINS: Partial<Record<string, readonly string[]>> = {
     'Transforms, input & coordinates', 'Coroutines, assets & performance',
   ],
 };
-// Strict: mỗi domain đủ câu để sau này ước lượng được từng phần.
-export const DOMAIN_MIN = { total: 6, perDifficulty: 2 } as const;
+// Strict: mỗi domain đủ câu để chỉ ra phần yếu qua vài lượt làm bài mà không lặp câu.
+export const DOMAIN_MIN = { total: 10, perDifficulty: 3 } as const;

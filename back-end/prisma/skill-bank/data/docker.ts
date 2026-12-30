@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice. Mỗi domain 8 câu.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice. Mỗi domain 8 câu.
 // Docker Engine hiện hành + Compose v2 (`docker compose`, không dùng `version:` top-level).
 // Đáp án đã kiểm bằng cách chạy thật (Docker Engine 29, busybox) hoặc đối chiếu docs.docker.com — xem docker-report.md.
 export const DOCKER: SkillSeedQuestion[] = [
@@ -407,6 +407,247 @@ export const DOCKER: SkillSeedQuestion[] = [
       { content: '(rỗng), `8080`, `example`' },
       { content: '`8080`, `8080`, `example`' },
       { content: '`8080`, (rỗng), `example`', correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "593ba91b-31e2-4162-8db4-0726713b5ac9",
+    domain: "Images & Dockerfile",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dockerfile đặt `WORKDIR /srv` rồi `COPY config.json ./conf/`. File nằm ở đâu trong image?",
+    options: [
+      { content: "`/srv/conf`" },
+      { content: "`/conf/config.json`" },
+      { content: "`/srv/conf/config.json`", correct: true },
+      { content: "`/srv/config.json`" },
+    ],
+  },
+  {
+    seedId: "ede7272b-6f70-4ec0-9e8b-9080807f7a84",
+    domain: "Images & Dockerfile",
+    difficulty: "medium", type: "single_choice",
+    stem: "Image khai báo `ARG REV=7` rồi `ENV BUILD=$REV`. Build với `--build-arg REV=9`, không truyền biến khi chạy. Biến nào có trong môi trường container nếu base không đặt chúng?",
+    options: [
+      { content: "Chỉ `BUILD=7`" },
+      { content: "`REV=9` và `BUILD=9`" },
+      { content: "Chỉ `BUILD=9`", correct: true },
+      { content: "`REV=9` và `BUILD=7`" },
+    ],
+  },
+  {
+    seedId: "a4d211be-82d9-4c22-9878-ab253834b6ca",
+    domain: "Images & Dockerfile",
+    difficulty: "hard", type: "single_choice",
+    stem: "Dùng BuildKit với `--target child --build-arg MODE=ci`, sau đó chạy image không truyền thêm biến môi trường. Dòng nào được in ra?\n\n```dockerfile\nARG MODE=global\nFROM alpine:3.21.3 AS base\nARG MODE\nENV COLOR=red\nFROM base AS child\nENV COLOR=blue LABEL=$COLOR BUILD=$MODE\nCMD [\"sh\",\"-c\",\"echo $COLOR $LABEL $BUILD ${MODE:-unset}\"]\n```",
+    options: [
+      { content: "blue red ci ci" },
+      { content: "blue blue ci unset" },
+      { content: "blue red ci unset", correct: true },
+      { content: "blue red unset" },
+    ],
+  },
+  {
+    seedId: "5c203a69-9ba9-465c-a4b2-7d6347ada1c5",
+    domain: "Images & Dockerfile",
+    difficulty: "hard", type: "single_choice",
+    stem: "BuildKit tạo image từ stage cuối. Khi chạy image theo CMD, bốn dòng in ra theo thứ tự nào?\n\n```dockerfile\nFROM alpine:3.21.3 AS source\nRUN mkdir /data && echo src > /data/value\nFROM alpine:3.21.3 AS result\nRUN mkdir /work && echo old > /work/value\nRUN --mount=type=bind,from=source,source=/data,target=/work,rw cat /work/value > /before && echo edit > /work/value && cp /work/value /after\nCOPY --from=source /data/value /original\nCMD [\"cat\",\"/before\",\"/after\",\"/work/value\",\"/original\"]\n```",
+    options: [
+      { content: "old, edit, old, src" },
+      { content: "src, edit, old, edit" },
+      { content: "src, edit, edit, src" },
+      { content: "src, edit, old, src", correct: true },
+    ],
+  },
+  {
+    seedId: "104f0ded-ef48-4cb5-9b08-d3ee6c1f3ddf",
+    domain: "Containers & lifecycle",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bạn cần xem phần cuối log stdout của `api` đã thoát, dùng log driver mặc định. Lệnh nào phù hợp?",
+    options: [
+      { content: "`docker exec api tail -30`" },
+      { content: "`docker logs --tail 30 api`", correct: true },
+      { content: "`docker attach api`" },
+      { content: "`docker start -a api`" },
+    ],
+  },
+  {
+    seedId: "ceb1900e-b149-4bde-a08a-c989d5b77f6c",
+    domain: "Containers & lifecycle",
+    difficulty: "medium", type: "single_choice",
+    stem: "Container `api` đang chạy từ image `v1`. Bạn build lại cùng tag `v1` rồi `docker restart api`. Bản nào chạy?",
+    options: [
+      { content: "Image mới nếu giữ nguyên base" },
+      { content: "Image cũ của container", correct: true },
+      { content: "Image mới cùng tag" },
+      { content: "Image mới nếu `CMD` không đổi" },
+    ],
+  },
+  {
+    seedId: "4c32c7c0-274b-443d-8390-e8da1f64798b",
+    domain: "Containers & lifecycle",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chạy `docker run -d --name job alpine sleep 600`. Sau đó `docker exec job touch /tmp/x` thành công. Chọn phát biểu đúng khi `sleep` còn chạy.",
+    options: [
+      { content: "`exec` kết thúc mà container vẫn chạy", correct: true },
+      { content: "Lệnh `touch` thay `sleep` làm PID 1" },
+      { content: "Lần `exec` khác thấy file `/tmp/x`", correct: true },
+      { content: "Image `alpine` nhận thêm file `/tmp/x`" },
+    ],
+  },
+  {
+    seedId: "e27b2876-5a37-4a9b-8465-e9b2bde69ac6",
+    domain: "Containers & lifecycle",
+    difficulty: "hard", type: "single_choice",
+    stem: "Container độc lập có `HEALTHCHECK` thất bại quá ngưỡng, PID 1 vẫn sống. Dùng `--restart=always`, không có bộ điều phối. Trạng thái nào phù hợp?",
+    options: [
+      { content: "`exited` với mã của lần kiểm cuối" },
+      { content: "`restarting` do health check" },
+      { content: "`running` và `unhealthy`", correct: true },
+      { content: "`paused` chờ lần kiểm thành công" },
+    ],
+  },
+  {
+    seedId: "84559c7f-20fe-44db-bd3d-b7e6d4237516",
+    domain: "Networking",
+    difficulty: "easy", type: "single_choice",
+    stem: "Chạy DNS server chỉ dùng UDP cổng 53. Muốn máy khách gửi tới UDP 5353 của host. Dùng cờ nào?",
+    options: [
+      { content: "`-p 5353:53/udp`", correct: true },
+      { content: "`-p 5353:53`" },
+      { content: "`-p 53:5353/udp`" },
+      { content: "`-p 53:5353/tcp`" },
+    ],
+  },
+  {
+    seedId: "731487ce-1133-447d-b337-c6c1693415db",
+    domain: "Networking",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Hai container cùng bridge tự tạo. `api` nghe mọi interface cổng 3000, publish `9000:3000`. Chọn cách cho `worker` gọi trực tiếp `api` qua bridge.",
+    options: [
+      { content: "IP bridge của `api` và cổng 3000", correct: true },
+      { content: "IP bridge của `worker` và cổng 9000" },
+      { content: "Tên `api` và cổng 9000" },
+      { content: "Tên `api` và cổng 3000", correct: true },
+    ],
+  },
+  {
+    seedId: "ace7594a-14f6-4cd5-895a-0a6636f62193",
+    domain: "Networking",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trên Linux, `b` chạy với `--network container:a`. `a` nghe TCP `127.0.0.1:8000`. Với socket thông thường không chia sẻ cổng, `b` làm gì được?",
+    options: [
+      { content: "Kết nối được nhưng không bind lại cùng địa chỉ và cổng", correct: true },
+      { content: "Không thể kết nối vì chưa publish cổng 8000" },
+      { content: "Bind được nhưng không kết nối tới loopback của `a`" },
+      { content: "Vừa kết nối vừa bind được nhờ PID riêng" },
+    ],
+  },
+  {
+    seedId: "91a4b31a-75bd-4e74-a7b8-7dd78b5c75f6",
+    domain: "Networking",
+    difficulty: "hard", type: "single_choice",
+    stem: "Docker Engine 29 trên Linux, hai bridge tự tạo front và back. Container api có bí danh public-api riêng trên front và private-api riêng trên back, mỗi mạng một địa chỉ IPv4. API đang lắng nghe TCP 8000 trên đúng IP của front. Khởi chạy sidecar với `--network container:api`, trong đó một tiến trình thử lắng nghe TCP 127.0.0.1:8000. Không dùng wildcard hay SO_REUSEPORT. Với DNS mặc định, kết nối nào sau đây thành công sau khi thử mở socket thứ hai?\n\n(1) Từ api tới 127.0.0.1:8000.\n(2) Từ sidecar tới public-api:8000.\n(3) Từ sidecar tới private-api:8000.",
+    options: [
+      { content: "Chỉ (2)" },
+      { content: "Cả (1), (2) và (3)" },
+      { content: "Chỉ (1)" },
+      { content: "(1) và (2)", correct: true },
+    ],
+  },
+  {
+    seedId: "e978f889-afbd-4107-826d-07634d9f4cc5",
+    domain: "Volumes & storage",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ứng dụng phải đọc file cấu hình từ host tại `/cfg` nhưng không được ghi qua mount này. Dùng tuỳ chọn nào?",
+    options: [
+      { content: "`-v /opt/cfg:/cfg:rw`" },
+      { content: "`-v cfg:/cfg:rw`" },
+      { content: "`-v /cfg:/opt/cfg:ro`" },
+      { content: "`-v /opt/cfg:/cfg:ro`", correct: true },
+    ],
+  },
+  {
+    seedId: "144f5315-d2c6-4c2b-abd3-0fb741a3f983",
+    domain: "Volumes & storage",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "`a` và `b` gắn cùng named volume `cache` ở `/data` và `/work`. `a` ghi xong `/data/x`. Chọn kết quả.",
+    options: [
+      { content: "`b` thấy `/work/x`", correct: true },
+      { content: "Xoá riêng container `a` vẫn giữ file", correct: true },
+      { content: "File được ghi vào layer của image `a`" },
+      { content: "`b` chỉ thấy file sau khi restart" },
+    ],
+  },
+  {
+    seedId: "9377f591-fda6-4ca0-8aad-2f1d89ad71b0",
+    domain: "Volumes & storage",
+    difficulty: "medium", type: "single_choice",
+    stem: "Linux Docker Engine mặc định, thư mục nguồn bind mount chưa tồn tại. So sánh `-v /new:/d` với `--mount type=bind,src=/new,dst=/d` khi thử độc lập.",
+    options: [
+      { content: "`-v` báo lỗi, `--mount` tạo thư mục" },
+      { content: "`-v` tạo thư mục, `--mount` báo lỗi", correct: true },
+      { content: "Cả hai tự tạo thư mục nguồn" },
+      { content: "Cả hai báo thiếu thư mục nguồn" },
+    ],
+  },
+  {
+    seedId: "fc5ede9b-ccb4-4398-ae27-af49743817b2",
+    domain: "Volumes & storage",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trên Linux, volume v có sẵn team/cache/k chứa old. Chạy Alpine 3.21.3 dưới quyền root với các tùy chọn sau trên Docker Engine 29.\n\n```text\n--read-only --mount type=volume,src=v,dst=/data,volume-subpath=team --tmpfs /data/cache\n```\nTrong container, chạy `echo new > /data/cache/k` rồi `echo saved > /data/n`. Xóa container và gắn toàn bộ v vào /v của container khác, không dùng tmpfs. Đọc /v/team/cache/k và /v/team/n lần lượt được gì?",
+    options: [
+      { content: "old và không có tệp n" },
+      { content: "Không có tệp k và có saved" },
+      { content: "new và saved" },
+      { content: "old và saved", correct: true },
+    ],
+  },
+  {
+    seedId: "f5044924-a828-4e58-ac76-59537e991386",
+    domain: "Docker Compose",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dự án Compose có `web` và `db` đang chạy. Muốn tạm dừng hẳn tiến trình `web` nhưng giữ container để `start` lại, không tác động `db`. Dùng gì?",
+    options: [
+      { content: "`docker compose stop web`", correct: true },
+      { content: "`docker compose rm -sf web`" },
+      { content: "`docker compose down`" },
+      { content: "`docker compose pause web`" },
+    ],
+  },
+  {
+    seedId: "ae65c49d-c3c0-4677-84c4-47b4bbf3a1c5",
+    domain: "Docker Compose",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chạy cùng file Compose với hai tên dự án khác nhau, không đặt tên tài nguyên thủ công, không dùng external. Tài nguyên nào được tách theo dự án?",
+    options: [
+      { content: "Image công khai cùng tag đã tải về" },
+      { content: "Named volume khai báo trong file", correct: true },
+      { content: "Cổng 8080 trên cùng IP host" },
+      { content: "Mạng mặc định", correct: true },
+    ],
+  },
+  {
+    seedId: "908f5221-57f1-499b-b8d6-074d374ed948",
+    domain: "Docker Compose",
+    difficulty: "medium", type: "single_choice",
+    stem: "Sửa biến `environment` của service `web` trong file Compose. Muốn áp dụng cấu hình mới vào container bằng một lệnh. Chọn lệnh phù hợp.",
+    options: [
+      { content: "`docker compose build web`" },
+      { content: "`docker compose up -d web`", correct: true },
+      { content: "`docker compose start web`" },
+      { content: "`docker compose restart web`" },
+    ],
+  },
+  {
+    seedId: "c17f41fc-c5cb-47cb-bf6a-05bafb536d66",
+    domain: "Docker Compose",
+    difficulty: "hard", type: "single_choice",
+    stem: "Docker Compose 2.40.3 chạy `docker compose -f base.yml -f extra.yml config`. Hai đoạn dưới thuộc cùng service worker, các named volume đều được khai báo. Cấu hình sau khi gộp có command nào, volume nào tại /data và /logs, và danh sách expose nào?\n\n```yaml\n# base.yml\ncommand: [\"echo\",\"base\"]\nvolumes: [\"mainvol:/data\",\"logsvol:/logs\"]\nexpose: [\"8000\"]\n# extra.yml\ncommand: [\"echo\",\"extra\"]\nvolumes: [\"nextvol:/data\",\"mainvol:/tmp\"]\nexpose: [\"9000\"]\n```",
+    options: [
+      { content: "echo extra · nextvol và không có volume tại /logs · 9000" },
+      { content: "echo base echo extra · nextvol và logsvol · 8000, 9000" },
+      { content: "echo extra · nextvol và logsvol · 8000, 9000", correct: true },
+      { content: "echo extra · nextvol và logsvol · 9000" },
     ],
   },
 ];

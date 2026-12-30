@@ -29,8 +29,8 @@ describe('validateBank', () => {
     validateBank({ html: qs }, { strict: true }).filter((e) => /multiple_choice|dài nhất|vị trí/.test(e)).join('\n');
   const single = (correctAt: number, lens: number[]): SkillSeedQuestion =>
     q({ options: lens.map((n, i) => ({ content: 'x'.repeat(n) + i, ...(i === correctAt ? { correct: true as const } : {}) })) });
-  it('strict: bắt topic có ngoài 8–10 câu multiple_choice', () => {
-    expect(guards([q()])).toMatch(/cần 8–10 câu multiple_choice, có 0/);
+  it('strict: bắt topic có ngoài 12–15 câu multiple_choice', () => {
+    expect(guards([q()])).toMatch(/cần 12–15 câu multiple_choice, có 0/);
   });
   it('strict: bắt > 35% câu có đáp án đúng dài nhất duy nhất', () => {
     expect(guards([single(0, [9, 3, 3, 3]), single(1, [3, 9, 3, 3])])).toMatch(/dài nhất duy nhất/);
@@ -58,15 +58,17 @@ describe('validateBank', () => {
     expect(validateBank({ git: [q({ domain: 'Undo & recovery' })] }, { strict: false })).toEqual([]);
   });
   it('bắt câu của topic chưa có danh sách domain mà lại gắn domain', () => {
-    expect(validateBank({ html: [q({ domain: 'Forms' })] }, { strict: false }).join()).toMatch(/không được gắn domain/);
+    expect(validateBank({ 'topic-la': [q({ domain: 'Forms' })] }, { strict: false }).join()).toMatch(/không được gắn domain/);
   });
   it('strict: bắt domain thiếu câu hoặc thiếu một độ khó', () => {
     const errs = validateBank({ git: [q({ domain: 'Undo & recovery' })] }, { strict: true }).join('\n');
-    expect(errs).toMatch(/domain "Undo & recovery" có 1 câu, cần ≥ 6/);
-    expect(errs).toMatch(/domain "Undo & recovery" có 0 câu hard, cần ≥ 2/);
+    expect(errs).toMatch(/domain "Undo & recovery" có 1 câu, cần ≥ 10/);
+    expect(errs).toMatch(/domain "Undo & recovery" có 0 câu hard, cần ≥ 3/);
     expect(errs).toMatch(/domain "Staging & commits" có 0 câu/);
   });
-  it('strict: đủ 42 topic × 40 câu, độ khó 12–14 / 13–15 / 12–14, domain đủ phân bố', () => {
+  it('strict: đủ số câu từng topic và từng mức trong mỗi domain', () => {
+    expect(Object.keys(SKILL_BANK)).toHaveLength(42);
+    expect(Object.values(SKILL_BANK).flat()).toHaveLength(2476);
     expect(validateBank(SKILL_BANK, { strict: true })).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 14 easy · 14 medium · 12 hard; 9 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 14 easy · 14 medium · 12 hard; 9 câu multiple_choice; 8 câu/domain.
 // Ví dụ code dùng Playwright Test 1.5x và Vitest 4. Câu có logic chạy được (hoist vi.mock, fake timers, đếm tổ hợp, xác suất)
 // đã chạy thật; hành vi Playwright đối chiếu playwright.dev/docs. Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const AUTOMATION_TESTING: SkillSeedQuestion[] = [
@@ -457,6 +457,247 @@ export const AUTOMATION_TESTING: SkillSeedQuestion[] = [
       { content: "Nếu bỏ retry, khoảng 95% số lượt CI sẽ bị đỏ giả", correct: true },
       { content: "Một lỗi thật khiến test đỏ ở mọi lần chạy có 1% khả năng bị retry che mất" },
       { content: "Lỗi thật chỉ làm test đỏ ở 10% số lần chạy sẽ khiến test bị tính đỏ ở khoảng 1% số lượt CI", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "ab36464f-8766-4340-999b-5ca146ba2649",
+    domain: "Test strategy & levels",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bug chỉ xuất hiện khi lưu tên có dấu vào cột DB thật. Test nào tái hiện trực tiếp nhất?",
+    options: [
+      { content: "Chụp màn hình biểu mẫu trước khi lưu" },
+      { content: "Ghi và đọc lại qua repository với cùng loại DB", correct: true },
+      { content: "So sánh hai chuỗi trong bộ nhớ" },
+      { content: "Mock repository trả lại chính chuỗi đầu vào" },
+    ],
+  },
+  {
+    seedId: "56bb48fb-b0e4-4382-85ce-257ed2408a77",
+    domain: "Test strategy & levels",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Dịch vụ tìm kiếm dùng thư viện chuẩn hoá chuỗi, một chỉ mục thật và giao diện web. Chọn kiểm tra có thể làm ở tầng unit mà không cần trình duyệt hay chỉ mục.",
+    options: [
+      { content: "Hàm thuần xử lý khoảng trắng đầu cuối", correct: true },
+      { content: "Hàm dựng query từ danh sách bộ lọc", correct: true },
+      { content: "Phím Enter có kích hoạt tìm kiếm trong trình duyệt" },
+      { content: "Kết quả xếp hạng do chỉ mục production trả về" },
+    ],
+  },
+  {
+    seedId: "8fa3d7b3-e65f-4bc1-bc27-689ea7940d1e",
+    domain: "Test strategy & levels",
+    difficulty: "hard", type: "single_choice",
+    stem: "Điều kiện `A && (B || C)` với đầu vào Boolean. Đã có ba ca `110`, `101`, `100` theo thứ tự ABC. Thêm ca nào để chứng minh ảnh hưởng độc lập của A bằng một cặp chỉ đổi A?",
+    options: [
+      { content: "`111`" },
+      { content: "`011`" },
+      { content: "`010`", correct: true },
+      { content: "`000`" },
+    ],
+  },
+  {
+    seedId: "fa56f4f3-0f42-4a7b-af0f-41c2b60129ea",
+    domain: "Test strategy & levels",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đặc tả JS yêu cầu trả về [undefined, 1]. Hai mutant trả về M1 = [, 1] (ô trống) và M2 = [null, 1]. Bộ test Vitest 4.1.11 có T1 so trực tiếp kết quả với mảng mong đợi bằng toEqual, T2 dùng toStrictEqual trực tiếp, T3 dùng toStrictEqual sau khi đưa cả hai vế qua JSON.parse(JSON.stringify(x)). Những test nào diệt từng mutant?",
+    options: [
+      { content: "M1 chỉ T2, M2 cả T1 và T2", correct: true },
+      { content: "M1 bị T2 và T3, M2 bị cả ba diệt" },
+      { content: "M1 và M2 đều bị T1 và T2 diệt" },
+      { content: "M1 và M2 đều chỉ bị T2 diệt" },
+    ],
+  },
+  {
+    seedId: "01b9cde8-0807-4949-9229-1d924032af58",
+    domain: "Test design techniques",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cước giao hàng miễn phí từ 500 nghìn đồng, đầu vào theo đơn vị nghìn đồng nguyên. Cặp nào phân biệt đúng biên chuyển từ mất phí sang miễn phí?",
+    options: [
+      { content: "499 và 500", correct: true },
+      { content: "500 và 501" },
+      { content: "501 và 502" },
+      { content: "498 và 499" },
+    ],
+  },
+  {
+    seedId: "6f6e8d60-a46d-4001-a5ba-111cd5e7990c",
+    domain: "Test design techniques",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chức năng đảo chuỗi phải xử lý mọi chuỗi ASCII. Chọn các thuộc tính đúng cho mọi đầu vào mà test tự sinh có thể kiểm tra.",
+    options: [
+      { content: "Số lần xuất hiện của từng ký tự giữ nguyên", correct: true },
+      { content: "Kết quả phải khác đầu vào khi dài hơn một" },
+      { content: "Đảo hai phần rồi ghép cùng thứ tự bằng đảo cả chuỗi" },
+      { content: "Đảo hai lần thu lại chuỗi gốc", correct: true },
+    ],
+  },
+  {
+    seedId: "b67827a1-f104-4ad2-b11c-3b1dd102873d",
+    domain: "Test design techniques",
+    difficulty: "medium", type: "single_choice",
+    stem: "Khoá tài khoản sau ba lần sai liên tiếp, đúng một lần sẽ reset bộ đếm. Chuỗi nào phát hiện lỗi đăng nhập đúng nhưng không reset, nếu chỉ kiểm tra trạng thái khoá cuối chuỗi?",
+    options: [
+      { content: "Sai, sai, đúng, sai", correct: true },
+      { content: "Đúng, sai, sai, sai" },
+      { content: "Sai, đúng, sai" },
+      { content: "Sai, sai, đúng" },
+    ],
+  },
+  {
+    seedId: "80840297-c0cf-4799-82e5-83cafa9df0d1",
+    domain: "Test design techniques",
+    difficulty: "hard", type: "single_choice",
+    stem: "Ba biến nhị phân A, B, C chỉ cho phép cấu hình có nhiều nhất một biến bật. Muốn phủ mọi cặp giá trị khả thi của từng cặp biến, tối thiểu bao nhiêu test?",
+    options: [
+      { content: "4" },
+      { content: "3", correct: true },
+      { content: "6" },
+      { content: "2" },
+    ],
+  },
+  {
+    seedId: "f903fa1b-855d-4066-902f-0a68664447b4",
+    domain: "Isolation & test doubles",
+    difficulty: "easy", type: "single_choice",
+    stem: "Test tính ngày hết hạn bị lệch theo ngày chạy. Thay đổi nào giúp kiểm tra đúng một ngày mốc đã biết?",
+    options: [
+      { content: "Chạy test vào cùng giờ mỗi ngày" },
+      { content: "Bỏ assertion về ngày hết hạn" },
+      { content: "Truyền đồng hồ cố định vào hàm", correct: true },
+      { content: "Đọc ngày thực hai lần liên tiếp" },
+    ],
+  },
+  {
+    seedId: "a94717f9-217e-4644-8811-7a964f034157",
+    domain: "Isolation & test doubles",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một test thay `fetch` toàn cục để mô phỏng lỗi mạng. Chọn cách hạn chế ảnh hưởng sang test khác.",
+    options: [
+      { content: "Để test tiếp theo gán lại nếu cần" },
+      { content: "Chỉ khôi phục sau dòng assertion cuối" },
+      { content: "Tiêm hàm giả riêng cho đối tượng đang test", correct: true },
+      { content: "Khôi phục `fetch` trong teardown kể cả khi assertion lỗi, chạy tuần tự", correct: true },
+    ],
+  },
+  {
+    seedId: "bb4a356c-09a3-4ee0-a5e5-62c76ccf57bd",
+    domain: "Isolation & test doubles",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong Vitest 4.1.11, đoạn sau tạo ra mảng out nào?\n\n```js\nconst f = vi.fn(() => 'D').mockReturnValueOnce('A').mockReturnValueOnce('B')\nconst out = [f()]\nf.withImplementation(() => 'T', () => { out.push(f()) })\nf.mockClear()\nout.push(f(), f(), f.mock.calls.length)\n```",
+    options: [
+      { content: "['A', 'T', 'B', 'D', 4]" },
+      { content: "['A', 'B', 'D', 'D', 2]" },
+      { content: "['A', 'T', 'D', 'D', 2]" },
+      { content: "['A', 'T', 'B', 'D', 2]", correct: true },
+    ],
+  },
+  {
+    seedId: "1bf4d754-a363-4be7-b60d-b8c127c62c70",
+    domain: "Isolation & test doubles",
+    difficulty: "hard", type: "single_choice",
+    stem: "Vitest 4.1.11, dep.mjs xuất hằng value = 'real'. consumer.mjs dùng import {value} from './dep.mjs' và export const read = () => value. Chưa module nào trong hai module được nạp. Trong một test async, kết quả in ra là gì?\n\n```js\nvi.doMock('./dep.mjs', () => ({value:'fake'}))\nconst a = await import('./consumer.mjs')\nvi.resetModules()\nconst b = await import('./consumer.mjs')\nvi.doUnmock('./dep.mjs')\nconst c = await import('./consumer.mjs')\nvi.resetModules()\nconst d = await import('./consumer.mjs')\nconsole.log(a.read(), b.read(), c.read(), d.read())\n```",
+    options: [
+      { content: "fake real real real" },
+      { content: "real real real real" },
+      { content: "fake fake fake real", correct: true },
+      { content: "fake fake real real" },
+    ],
+  },
+  {
+    seedId: "c57f8303-1310-45f9-b1ea-1a4eb6dfc13e",
+    domain: "UI & API automation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trang chỉ có `<button aria-label=\"Mua ngay\" title=\"Giỏ\" id=\"add\">Thêm</button>`. Trong Playwright 1.55.1, giá trị nào của name khiến `page.getByRole('button', { name, exact: true })` khớp nút?",
+    options: [
+      { content: "Thêm" },
+      { content: "add" },
+      { content: "Giỏ" },
+      { content: "Mua ngay", correct: true },
+    ],
+  },
+  {
+    seedId: "b00d4335-c51b-41a5-8b41-d1dc78d48e0c",
+    domain: "UI & API automation",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "API trả `201` và ID mới khi tạo sản phẩm. Chọn các kiểm tra bổ sung để phát hiện trường hợp trả thành công nhưng không lưu đúng dữ liệu.",
+    options: [
+      { content: "Chỉ kiểm tra kiểu dữ liệu của ID" },
+      { content: "Đo thời gian phản hồi nhỏ hơn một giây" },
+      { content: "Kiểm tra bản ghi đã commit qua kết nối DB độc lập", correct: true },
+      { content: "Đọc lại bằng ID và so sánh các trường với input", correct: true },
+    ],
+  },
+  {
+    seedId: "dd667fa9-bccd-4e37-b498-8863072a778f",
+    domain: "UI & API automation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Playwright 1.55.1, không có service worker. Trên một trang và context chứa nó, đăng ký lần lượt các handler sau, đều khớp URL và đều ghi tên khi được gọi.\n- N (page) gọi fulfill nếu `route.request().method()` là POST, còn lại gọi fallback.\n- O (page) gọi fulfill nếu cùng phép kiểm tra cho GET, còn lại gọi fallback.\n- P (page) gọi `route.fallback({method:'POST'})`.\n- C (context) gọi fulfill.\n\nMọi thao tác đều được await. Trang này điều hướng bằng GET. Log cho riêng request đó là gì?",
+    options: [
+      { content: "P O N", correct: true },
+      { content: "P O" },
+      { content: "N O" },
+      { content: "C" },
+    ],
+  },
+  {
+    seedId: "4280ac74-75e3-4197-9ed5-c5e2371c425a",
+    domain: "UI & API automation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Playwright 1.55.1, DOM cố định gồm `<button hidden id=\"a\">A</button><button id=\"b\">B</button>`. Đặt `u = page.locator('#b').or(page.locator('#a'))`. Trong ba test độc lập, gọi click() với timeout hữu hạn trên (1) u, (2) u.first(), (3) u.filter({visible:true}).first(). Kết quả theo thứ tự là gì?",
+    options: [
+      { content: "Lỗi strict mode, bấm B, bấm B" },
+      { content: "Lỗi strict mode, timeout, bấm B", correct: true },
+      { content: "Bấm B, bấm B, bấm B" },
+      { content: "Lỗi strict mode, timeout, timeout" },
+    ],
+  },
+  {
+    seedId: "65ff90f1-ff1b-4dcb-807b-7136f34993aa",
+    domain: "Reliability & CI",
+    difficulty: "medium", type: "single_choice",
+    stem: "Vitest 4.1.11 chạy với CI=true và cấu hình mặc định. File có it.only('A', ...) và it('B', ...). Cả hai thân test đều đúng nếu chạy. Kết quả nào xuất hiện trên CI?",
+    options: [
+      { content: "A và B cùng đạt" },
+      { content: "Báo lỗi ở A, bỏ qua B", correct: true },
+      { content: "A đạt, bỏ qua B" },
+      { content: "B đạt, bỏ qua A" },
+    ],
+  },
+  {
+    seedId: "dd76baf7-0eca-4070-b557-2f151913f4b6",
+    domain: "Reliability & CI",
+    difficulty: "easy", type: "single_choice",
+    stem: "Các test cùng ghi `result.json` rồi xoá sau khi đọc. Khi chạy song song, cách nào giữ độc lập mà không cần khoá chung?",
+    options: [
+      { content: "Chỉ đổi tên file theo ngày chạy" },
+      { content: "Ghi nối tiếp vào cuối file chung" },
+      { content: "Xoá mọi file trước khi ghi" },
+      { content: "Mỗi test dùng thư mục tạm riêng", correct: true },
+    ],
+  },
+  {
+    seedId: "71e9de60-fe4b-4ed4-8383-d0f87c48b6a7",
+    domain: "Reliability & CI",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một ca kiểm thử Vitest 4.1.11 được đánh dấu it.fails để theo dõi một lỗi đã biết. Sau khi sửa lỗi, mọi assertion trong ca này đều đạt. Nếu giữ nguyên dấu it.fails, Vitest báo gì cho ca đó?",
+    options: [
+      { content: "Bỏ qua" },
+      { content: "Đạt" },
+      { content: "Thất bại", correct: true },
+      { content: "Chờ triển khai (todo)" },
+    ],
+  },
+  {
+    seedId: "52f11d04-3288-47c4-9f8b-5d74a35f8bad",
+    domain: "Reliability & CI",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Một job lỗi do môi trường hỏng với xác suất 5%. Nếu môi trường hỏng thì retry trên cùng máy vẫn lỗi, nếu tốt thì luôn xanh. Chọn nhận định đúng.",
+    options: [
+      { content: "Retry một lần trên môi trường độc lập cùng phân bố cho xác suất đỏ cuối 0,25%", correct: true },
+      { content: "Retry một lần cùng máy vẫn có xác suất đỏ cuối là 5%", correct: true },
+      { content: "Nếu lần đầu đỏ thì đổi máy độc lập chắc chắn xanh" },
+      { content: "Retry cùng máy hai lần cho xác suất đỏ cuối 0,0125%" },
     ],
   },
 ];

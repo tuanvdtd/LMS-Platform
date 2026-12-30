@@ -5,14 +5,13 @@ import axios from 'axios';
 import { TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert } from '@/components/ui/alert';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { createSkillQuestion, updateSkillQuestion } from '@/lib/api/skill-bank';
 import { DIFFICULTY_LABEL } from '@/lib/skills';
 import type { QuestionPayload, QuizQuestion } from '@/types/curriculum';
-import type { AdminSkillQuestion, SkillDifficulty } from '@/types/skills';
+import type { AdminSkillQuestion, SkillDifficulty, SkillDomain } from '@/types/skills';
 import { QuestionForm } from '../../../../instructor/(manage)/courses/[id]/manage/_components/curriculum/question-form';
 
 const DIFFICULTIES = (Object.keys(DIFFICULTY_LABEL) as SkillDifficulty[]).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }));
@@ -40,7 +39,7 @@ export function SkillQuestionSheet({
   onOpenChange: (open: boolean) => void;
   topicId: string;
   question: AdminSkillQuestion | null;
-  domains: string[]; // domain đã có trong topic, để gợi ý
+  domains: SkillDomain[];
   onSaved: () => void;
 }) {
   return (
@@ -76,18 +75,23 @@ function SheetBody({
 }: {
   topicId: string;
   question: AdminSkillQuestion | null;
-  domains: string[];
+  domains: SkillDomain[];
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [difficulty, setDifficulty] = useState<SkillDifficulty>(question?.difficulty ?? 'medium');
-  const [domain, setDomain] = useState(question?.domain ?? '');
+  const [domainId, setDomainId] = useState(question?.domain?.id ?? null);
+  const [domainMissing, setDomainMissing] = useState(false);
   const changed = !!question && difficulty !== question.difficulty;
-  const domainChanged = !!question && domain.trim() !== (question.domain ?? '');
+  const domainChanged = !!question && domainId !== (question.domain?.id ?? null);
 
   async function save(body: QuestionPayload) {
+    if (domains.length && !domainId) {
+      setDomainMissing(true);
+      return false;
+    }
     try {
-      const payload = { ...body, difficulty, domain: domain.trim() || null };
+      const payload = { ...body, difficulty, domainId };
       if (question) await updateSkillQuestion(question.id, payload);
       else await createSkillQuestion(topicId, payload);
     } catch (e) {
@@ -124,25 +128,31 @@ function SheetBody({
           </Alert>
         )}
       </Field>
-      <Field>
-        <FieldLabel htmlFor="skill-domain">Domain</FieldLabel>
-        <Input
-          id="skill-domain"
-          list="skill-domain-options"
-          value={domain}
-          onChange={(e) => setDomain(e.target.value)}
-          maxLength={60}
-          placeholder="Ví dụ: Branching & merging"
-          autoComplete="off"
-          className="sm:w-80"
-        />
-        <datalist id="skill-domain-options">
-          {domains.map((d) => (
-            <option key={d} value={d} />
-          ))}
-        </datalist>
-        <FieldDescription>Nhóm kiến thức trong topic, nhập bằng tiếng Anh. Để trống nếu topic chưa chia domain.</FieldDescription>
-      </Field>
+      {domains.length > 0 && (
+        <Field data-invalid={domainMissing || undefined}>
+          <FieldLabel id="skill-domain">Phần kiến thức</FieldLabel>
+          <Select
+            items={domains.map((d) => ({ value: d.id, label: d.name }))}
+            value={domainId}
+            onValueChange={(v) => {
+              setDomainId(v);
+              setDomainMissing(false);
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-80" aria-labelledby="skill-domain" aria-invalid={domainMissing}>
+              <SelectValue placeholder="Chọn phần kiến thức" />
+            </SelectTrigger>
+            <SelectContent>
+              {domains.map((d) => (
+                <SelectItem key={d.id} value={d.id}>
+                  {d.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {domainMissing && <FieldError>Vui lòng chọn phần kiến thức của câu hỏi</FieldError>}
+        </Field>
+      )}
       <QuestionForm
         question={question ? toQuizQuestion(question) : undefined}
         locked={false}

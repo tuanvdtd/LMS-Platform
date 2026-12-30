@@ -16,7 +16,7 @@ import type { AdminSkillTopic } from '@/types/skills';
 import { HEAD, PageHeader, QueueMessage, ROW } from '../../_components/queue';
 import { TOPIC_COLS } from './topic-cols';
 
-const OPEN_MIN = 12; // khớp ngưỡng mở topic cho học viên (skill-elo.ts ở BE)
+const OPEN_MIN = 20; // khớp ngưỡng mở topic cho học viên (skill-elo.ts ở BE)
 
 export const activeTotal = (a: Record<'easy' | 'medium' | 'hard', number>) => a.easy + a.medium + a.hard;
 
@@ -27,7 +27,7 @@ export function TopicStatusChip({ total }: { total: number }) {
   return (
     <Badge className={cn('gap-1 font-semibold', open ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning')}>
       <Icon aria-hidden />
-      {open ? 'Đang mở cho học viên' : 'Chưa đủ 12 câu'}
+      {open ? 'Đang mở cho học viên' : 'Chưa đủ 20 câu'}
     </Badge>
   );
 }
@@ -58,7 +58,7 @@ export function SkillTopicsView() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title="Ngân hàng kỹ năng"
-          description="Câu hỏi cho bài đánh giá năng lực. Mỗi topic cần tối thiểu 12 câu đang dùng để học viên có thể làm bài."
+          description="Câu hỏi cho bài đánh giá năng lực. Mỗi topic cần tối thiểu 20 câu đang dùng để học viên có thể làm bài."
         />
         <Button onClick={() => setAdding(true)}>
           <Plus data-icon="inline-start" /> Thêm topic

@@ -78,7 +78,7 @@ export function SkillsView() {
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
           <EmptyArt scene="Peak" className="mx-0 max-w-[260px] shrink-0" />
           <p className="max-w-prose text-sm text-muted-foreground">
-            Mỗi bài đánh giá gồm 12 câu hỏi trong 15 phút, giúp xác định điểm mạnh và điểm cần cải thiện để chọn khoá học phù hợp. Kết quả được lưu vào hồ sơ năng lực của bạn.
+            Mỗi bài đánh giá gồm 20 câu hỏi trong 25 phút, giúp xác định điểm mạnh và điểm cần cải thiện để chọn khoá học phù hợp. Kết quả được lưu vào hồ sơ năng lực của bạn.
           </p>
         </div>
       )}

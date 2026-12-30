@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
 // Code mẫu Python 3.13 chỉ là phương tiện; đáp án có code hoặc số liệu đã chạy thật, phần lý thuyết đối chiếu CLRS.
 export const ALGORITHMS: SkillSeedQuestion[] = [
   // Divide & conquer
@@ -451,6 +451,247 @@ export const ALGORITHMS: SkillSeedQuestion[] = [
       { content: "Bảng quy hoạch động cần O(n·W) bộ nhớ, mà lớp P giới hạn cả bộ nhớ ở mức tuyến tính" },
       { content: "Độ dài đầu vào tăng theo số chữ số của W, nên n·W có thể lớn theo hàm mũ so với độ dài đó", correct: true },
       { content: "Quy hoạch động cho lời giải gần đúng, vì nó làm tròn khối lượng các món về số nguyên" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "68366b1a-5193-4241-852b-9691470503e6",
+    domain: "Divide & conquer",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trộn hai dãy tăng `[2,6,8]` và `[1,3,4,9]` bằng cách lấy đầu nhỏ hơn. Sau 4 lần lấy, hai phần tử đầu còn lại là gì?",
+    options: [
+      { content: "8 và 4" },
+      { content: "8 và 9" },
+      { content: "6 và 9", correct: true },
+      { content: "6 và 4" },
+    ],
+  },
+  {
+    seedId: "143a7ec1-41ed-4559-9ccd-50ca245d40f9",
+    domain: "Divide & conquer",
+    difficulty: "medium", type: "single_choice",
+    stem: "Chia mảng n phần tử thành hai nửa bằng nhau cho đến khi còn 1. Mỗi lần chia chỉ truyền chỉ số, mỗi lần ghép tốn đúng một phép cộng. Với n = 64 có bao nhiêu phép cộng?",
+    options: [
+      { content: "64" },
+      { content: "63", correct: true },
+      { content: "127" },
+      { content: "384" },
+    ],
+  },
+  {
+    seedId: "fbf2c792-fc26-43b3-b63e-2ea7563fe9d5",
+    domain: "Divide & conquer",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Thuật toán tạo 4 bài con cỡ n/2, cộng chi phí ngoài đệ quy là n² cho mỗi bài cỡ n. Chọn kết luận đúng với n là luỹ thừa của 2, dừng ở 1.",
+    options: [
+      { content: "Thời gian tổng là Θ(n²)" },
+      { content: "Có Θ(n) tầng" },
+      { content: "Có n² lá", correct: true },
+      { content: "Tổng chi phí ngoài đệ quy trên mỗi tầng trong là n²", correct: true },
+    ],
+  },
+  {
+    seedId: "de1435bb-f031-410c-89e1-2e15d8e191ff",
+    domain: "Divide & conquer",
+    difficulty: "hard", type: "single_choice",
+    stem: "Tìm cả min và max của 16 số bằng cách chia đôi đều, ở cặp hai số chỉ so sánh một lần. Khi ghép hai kết quả cần so hai min và hai max. Tổng số so sánh là bao nhiêu?",
+    options: [
+      { content: "30" },
+      { content: "15" },
+      { content: "22", correct: true },
+      { content: "24" },
+    ],
+  },
+  {
+    seedId: "c6176318-2b98-4a05-9dbf-5b6afd7f3e24",
+    domain: "Greedy",
+    difficulty: "easy", type: "single_choice",
+    stem: "Để mua được nhiều cuốn sách nhất với 15 đồng, mỗi cuốn mua tối đa một lần, giá là 4, 9, 2, 6, 3. Nếu luôn mua cuốn rẻ nhất còn lại thì còn mấy đồng?",
+    options: [
+      { content: "0", correct: true },
+      { content: "1" },
+      { content: "6" },
+      { content: "3" },
+    ],
+  },
+  {
+    seedId: "8c198e10-7e69-4ec6-95a3-275bcf50f3d3",
+    domain: "Greedy",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đi từ km 0 tới km 25, bình đầy đi được 10 km, xuất phát đầy. Có trạm ở km 6, 9, 14, 17, 23. Để ít lần đổ nhất, mỗi lần chọn trạm xa nhất còn tới được và đổ đầy. Dừng ở đâu?",
+    options: [
+      { content: "9, 17", correct: true },
+      { content: "6, 14" },
+      { content: "9, 17, 23" },
+      { content: "9, 14, 23" },
+    ],
+  },
+  {
+    seedId: "4f25c0ec-7c29-4aec-b66f-fc36c9caebf7",
+    domain: "Greedy",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Phải nối các tệp dài 2, 3, 4 và 9 thành một. Mỗi lần nối hai tệp tốn tổng độ dài của chúng. Với mục tiêu ít chi phí nhất, chọn kết luận đúng.",
+    options: [
+      { content: "Chi phí nhỏ nhất là 32", correct: true },
+      { content: "Có cách tối ưu để tệp ban đầu dài 9 chỉ tham gia một lần", correct: true },
+      { content: "Có thể đạt chi phí 27 nếu luôn giữ hai nhóm cân bằng" },
+      { content: "Nối 3 với 4 trước vẫn đạt tối ưu" },
+    ],
+  },
+  {
+    seedId: "56b5dd90-4505-4a0d-9bfb-fec22cb80647",
+    domain: "Greedy",
+    difficulty: "hard", type: "single_choice",
+    stem: "Cần đặt ít điểm nhất trên trục số sao cho mỗi đoạn đóng chứa một điểm. Đoạn kết thúc sớm nhất có đầu phải r. Lập luận nào đảm bảo chọn r là an toàn?",
+    options: [
+      { content: "Mọi đoạn còn lại đều bắt đầu trước hoặc ngay tại r" },
+      { content: "Dời điểm phủ đoạn này sang r vẫn phủ các đoạn nó từng phủ", correct: true },
+      { content: "Mọi nghiệm tối ưu đều phải có điểm nằm đúng tại r" },
+      { content: "Đoạn có đầu phải nhỏ nhất cũng là đoạn ngắn nhất" },
+    ],
+  },
+  {
+    seedId: "b4e56f27-88dc-40cb-870b-4cd74db5f65a",
+    domain: "Dynamic programming",
+    difficulty: "easy", type: "single_choice",
+    stem: "Có thể ghép chuỗi `abab` bằng các mảnh `a`, `b` và `ab`, dùng lại tuỳ ý. Ít nhất cần mấy mảnh?",
+    options: [
+      { content: "3" },
+      { content: "1" },
+      { content: "2", correct: true },
+      { content: "4" },
+    ],
+  },
+  {
+    seedId: "a1b2b192-1959-43c9-bac2-3eb170a95b39",
+    domain: "Dynamic programming",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Tìm tổng lớn nhất của đoạn con liên tiếp không rỗng trong `[-5,-2,-7]`. Chọn các cách xử lý đúng.",
+    options: [
+      { content: "Khởi tạo kết quả bằng 0 rồi chỉ cập nhật khi có tổng lớn hơn" },
+      { content: "Trả về phần tử lớn nhất khi mọi số âm", correct: true },
+      { content: "Cho phép chọn đoạn rỗng với tổng 0" },
+      { content: "Khởi tạo cả tổng tốt nhất và tổng kết thúc tại vị trí đầu bằng −5, rồi xét các vị trí sau", correct: true },
+    ],
+  },
+  {
+    seedId: "a2c913f8-8578-4e8b-8a02-c5724459c3ea",
+    domain: "Dynamic programming",
+    difficulty: "medium", type: "single_choice",
+    stem: "Chi phí nhân hai ma trận p×q và q×r là pqr. Với A, B, C có kích thước 10×2, 2×20, 20×3, chi phí tối thiểu để tính ABC là bao nhiêu?",
+    options: [
+      { content: "1000" },
+      { content: "720" },
+      { content: "460" },
+      { content: "180", correct: true },
+    ],
+  },
+  {
+    seedId: "9872144f-9607-480b-8980-619caab6b518",
+    domain: "Dynamic programming",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đếm dãy con tăng nghiêm ngặt dài nhất, phân biệt theo chỉ số. Với `[1,3,2,4,4,5]`, cặp (độ dài, số dãy) là gì?",
+    options: [
+      { content: "(5, 2)" },
+      { content: "(4, 2)" },
+      { content: "(4, 4)", correct: true },
+      { content: "(5, 4)" },
+    ],
+  },
+  {
+    seedId: "6e28df62-1c54-47c1-b538-ef781a967d4a",
+    domain: "Graph algorithms",
+    difficulty: "easy", type: "single_choice",
+    stem: "Mạng có các đường hai chiều A–B dài 1, B–C dài 2, A–C dài 5. Tìm đường ít cạnh nhất từ A tới C, tổng độ dài sẽ là bao nhiêu?",
+    options: [
+      { content: "1" },
+      { content: "5", correct: true },
+      { content: "3" },
+      { content: "2" },
+    ],
+  },
+  {
+    seedId: "be8527ad-29ef-498b-8b29-97a500cbe0ff",
+    domain: "Graph algorithms",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Dự án yêu cầu A trước C, B trước C và C trước D. Chọn các thứ tự khả thi.",
+    options: [
+      { content: "BACD", correct: true },
+      { content: "BADC" },
+      { content: "ABCD", correct: true },
+      { content: "ACBD" },
+    ],
+  },
+  {
+    seedId: "7e2ffc7d-6739-45fd-ba81-7cd429f00dac",
+    domain: "Graph algorithms",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đồ thị vô hướng gồm tam giác A–B–C–A và cạnh C–D. Được đi qua một đỉnh nhiều lần. Muốn đi qua mỗi cạnh đúng một lần, hai đầu hành trình phải là cặp nào?",
+    options: [
+      { content: "B và D" },
+      { content: "A và D" },
+      { content: "C và C" },
+      { content: "C và D", correct: true },
+    ],
+  },
+  {
+    seedId: "060f042c-fe5f-4ffc-912a-cbcf46679e63",
+    domain: "Graph algorithms",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Đường đi từ S tới T bắt buộc qua cạnh đỏ đúng một lần, được lặp đỉnh. Mọi trọng số dương. Khi chạy Dijkstra trên trạng thái (đỉnh, số lần qua đỏ), chọn các quy tắc đúng.",
+    options: [
+      { content: "Dừng khi vừa đưa (T,1) vào hàng đợi lần đầu" },
+      { content: "Bỏ chuyển tiếp làm số lần vượt 1", correct: true },
+      { content: "Chỉ chấp nhận đích ở trạng thái (T,1)", correct: true },
+      { content: "Gộp hai trạng thái cùng đỉnh bằng chi phí nhỏ hơn" },
+    ],
+  },
+  {
+    seedId: "6490597d-5db5-4514-8023-3f59d0a37b9f",
+    domain: "Backtracking & intractability",
+    difficulty: "easy", type: "single_choice",
+    stem: "Xếp ba thẻ A, B, C thành hàng, mỗi thẻ dùng một lần. Khi đã cố định B ở đầu, nhánh đó còn bao nhiêu cách hoàn tất?",
+    options: [
+      { content: "4" },
+      { content: "3" },
+      { content: "6" },
+      { content: "2", correct: true },
+    ],
+  },
+  {
+    seedId: "fc1ef484-62af-4c2d-9634-b151359780f2",
+    domain: "Backtracking & intractability",
+    difficulty: "medium", type: "single_choice",
+    stem: "Sinh chuỗi nhị phân dài 5 không có hai bit 1 kề nhau. Nhánh bắt đầu bằng `101` có bao nhiêu lá hợp lệ?",
+    options: [
+      { content: "2", correct: true },
+      { content: "1" },
+      { content: "4" },
+      { content: "3" },
+    ],
+  },
+  {
+    seedId: "12781158-31d6-44d6-b25e-1591461fe694",
+    domain: "Backtracking & intractability",
+    difficulty: "medium", type: "single_choice",
+    stem: "Liệt kê mọi hoán vị khác nhau của `AABC`. Ở mỗi độ sâu chỉ thử mỗi ký tự còn lại một lần. Cây có bao nhiêu lá thành công?",
+    options: [
+      { content: "24" },
+      { content: "6" },
+      { content: "8" },
+      { content: "12", correct: true },
+    ],
+  },
+  {
+    seedId: "2c2aadac-fcaa-425f-9a89-07f1856e3680",
+    domain: "Backtracking & intractability",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bài toán chọn đúng 3 việc có tổng chi phí nhỏ nhất. Đã chọn 1 việc giá 8, các việc còn lại giá 3, 5, 9, 12 và có thể xung đột. Đã có nghiệm giá 16. Nếu cần liệt kê mọi nghiệm tối ưu, chỉ dựa trên các số trên thì xử lý nhánh này thế nào?",
+    options: [
+      { content: "Giữ nhánh vì cận dưới bằng 16", correct: true },
+      { content: "Cắt nhánh vì cận dưới bằng 20" },
+      { content: "Cắt nhánh vì cận dưới bằng 16" },
+      { content: "Giữ nhánh vì cận trên bằng 16" },
     ],
   },
 ];

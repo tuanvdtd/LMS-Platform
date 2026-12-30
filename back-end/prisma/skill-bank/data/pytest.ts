@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Cấu hình pytest mặc định, không plugin.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Cấu hình pytest mặc định, không plugin.
 // Đáp án về hành vi thu thập, fixture, marker, mock đã chạy thật bằng pytest 9.2 trên Python 3.13.
 export const PYTEST: SkillSeedQuestion[] = [
   // Discovery & running
@@ -454,6 +454,247 @@ export const PYTEST: SkillSeedQuestion[] = [
       { content: "Đỏ, vì `save` được ghi nhận là chưa được gọi lần nào" },
       { content: "Đỏ, vì hai danh sách khác nhau về địa chỉ bộ nhớ" },
       { content: "Xanh, vì `save` đã được gọi đúng một lần với `[1, 2]`" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "b5f7f07c-112b-451f-9a6e-07a1db0d2dc2",
+    domain: "Discovery & running",
+    difficulty: "easy", type: "single_choice",
+    stem: "Với pytest mặc định, trong `test_math.py` có hai hàm `test_add` và `helper`, không có class. Chạy `pytest test_math.py` sẽ thu thập hàm nào làm test?",
+    options: [
+      { content: "Chỉ `helper`" },
+      { content: "Cả hai hàm" },
+      { content: "Không hàm nào" },
+      { content: "Chỉ `test_add`", correct: true },
+    ],
+  },
+  {
+    seedId: "85ff5ea1-48cb-480b-b2dd-958b746698b2",
+    domain: "Discovery & running",
+    difficulty: "easy", type: "single_choice",
+    stem: "Thư mục `tests` chứa cả test nhanh và chậm. Muốn xem danh sách test pytest phát hiện mà không chạy thân test, dùng lệnh nào?",
+    options: [
+      { content: "`pytest -q tests`" },
+      { content: "`pytest --collect-only tests`", correct: true },
+      { content: "`pytest --setup-show tests`" },
+      { content: "`pytest --maxfail=1 tests`" },
+    ],
+  },
+  {
+    seedId: "81b62af0-a508-41c5-bf91-0fa495c2fc26",
+    domain: "Discovery & running",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`test_api.py` có `test_read`, `test_write`, `test_write_slow`. Chọn các lệnh chỉ chạy `test_write` trong cấu hình mặc định, không có marker hay từ khóa phụ.",
+    options: [
+      { content: "`pytest test_api.py -k \"write and not slow\"`", correct: true },
+      { content: "`pytest test_api.py::test_write`", correct: true },
+      { content: "`pytest test_api.py -k write`" },
+      { content: "`pytest test_api.py -k \"not read\"`" },
+    ],
+  },
+  {
+    seedId: "5d82d2ac-4e4b-467e-805f-bff4573756a6",
+    domain: "Discovery & running",
+    difficulty: "hard", type: "single_choice",
+    stem: "Ở thư mục gốc, `pytest.ini` chỉ đặt `python_files = check_*.py` trong mục `[pytest]`. Dự án có hai file `suite/other.py` và `extra/cases.py`. Mỗi file có ba hàm test hợp lệ tên `test_pay`, `test_pay_fee`, `test_refund`. Không có hook tùy chỉnh. Lệnh sau chạy những test nào trên pytest 8.4.1?\n\n`pytest suite extra/cases.py --deselect=extra/cases.py::test_pay`",
+    options: [
+      { content: "Cả ba hàm trong suite và test_refund trong extra" },
+      { content: "Chỉ test_refund trong extra", correct: true },
+      { content: "Cả test_pay_fee và test_refund trong extra" },
+      { content: "Không chạy test nào ở cả hai file" },
+    ],
+  },
+  {
+    seedId: "fcb5b7c4-f909-4a81-bfa8-30af86b800bb",
+    domain: "Assertions & exceptions",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Với `a=[1,2]` và `b=[1,2]` tạo riêng, chọn các assertion đúng.",
+    options: [
+      { content: "`assert a is not b`", correct: true },
+      { content: "`assert a != b`" },
+      { content: "`assert a is b`" },
+      { content: "`assert a == b`", correct: true },
+    ],
+  },
+  {
+    seedId: "d7df11fd-40e7-404c-a5cf-069e7ffbf113",
+    domain: "Assertions & exceptions",
+    difficulty: "medium", type: "single_choice",
+    stem: "`class BadId(ValueError): pass`. Trong `with pytest.raises(ValueError) as err:` có `raise BadId('id')`. Sau khối đó, `err.type` là gì?",
+    options: [
+      { content: "`Exception`" },
+      { content: "`ValueError`" },
+      { content: "`BadId`", correct: true },
+      { content: "Test thất bại vì lớp không khớp chính xác" },
+    ],
+  },
+  {
+    seedId: "534c1ca0-38c5-457f-94d3-6e51f067952e",
+    domain: "Assertions & exceptions",
+    difficulty: "hard", type: "single_choice",
+    stem: "Test sau có kết quả nào?\n\n```python\ndef test_value():\n    assert 100.05 == pytest.approx(100, abs=0.01, rel=0.001)\n    assert 0.0001 == pytest.approx(0, rel=1)\n```",
+    options: [
+      { content: "Lỗi vì không được kết hợp `abs` và `rel`" },
+      { content: "Chỉ assertion thứ hai thất bại", correct: true },
+      { content: "Assertion thứ nhất thất bại" },
+      { content: "Cả hai assertion đều đạt" },
+    ],
+  },
+  {
+    seedId: "d88a1efb-42b6-4df1-997b-cf5592192d72",
+    domain: "Fixtures",
+    difficulty: "easy", type: "single_choice",
+    stem: "Fixture `@pytest.fixture` tên `user` trả về chuỗi `'An'`. Không có autouse. Cách nào dùng cơ chế inject fixture để kiểm tên?",
+    options: [
+      { content: "`def test_user(): assert user() == 'An'`" },
+      { content: "`def test_user(user): assert user == 'An'`", correct: true },
+      { content: "`def test_user(): assert user == 'An'`" },
+      { content: "`def test_user(name): assert name == 'An'`" },
+    ],
+  },
+  {
+    seedId: "e5a3e27b-28b7-4f54-8f88-f0a9c7d9b70b",
+    domain: "Fixtures",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Fixture `db` đã `yield`. Fixture `client(db)` ném lỗi trước `yield` của chính nó. Cả hai chỉ có mã dọn dẹp ngay sau `yield`, không có `finally`. Chọn các nhận định đúng.",
+    options: [
+      { content: "Mã sau `yield` của `client` vẫn chạy" },
+      { content: "Thân test yêu cầu `client` không chạy", correct: true },
+      { content: "Test được báo là `SKIPPED`" },
+      { content: "Mã dọn của `db` vẫn chạy", correct: true },
+    ],
+  },
+  {
+    seedId: "07f559cb-6ed7-4bb2-82c5-1b31f61a76d3",
+    domain: "Fixtures",
+    difficulty: "hard", type: "single_choice",
+    stem: "Fixture `r(request)` đăng ký `request.addfinalizer(clean)` rồi ném `ValueError` trước khi trả về. `clean` chạy bình thường nếu được gọi. Test chỉ yêu cầu `r`. Kết quả nào đúng?",
+    options: [
+      { content: "Lỗi setup, `clean` vẫn chạy", correct: true },
+      { content: "Lỗi setup, `clean` bị bỏ qua" },
+      { content: "Thất bại trong thân test rồi gọi `clean`" },
+      { content: "Bỏ qua test và không gọi `clean`" },
+    ],
+  },
+  {
+    seedId: "e1d83365-8e50-486c-a9dd-8772b70b829b",
+    domain: "Parametrization",
+    difficulty: "easy", type: "single_choice",
+    stem: "Đặt `@pytest.mark.parametrize(\"n\", [1, 2, 3])` trên `test_n(n)`. Nếu cả ba bộ dữ liệu đạt, pytest báo bao nhiêu test passed?",
+    options: [
+      { content: "6" },
+      { content: "2" },
+      { content: "1" },
+      { content: "3", correct: true },
+    ],
+  },
+  {
+    seedId: "fd969e27-6e51-4384-a095-a28b66da2d38",
+    domain: "Parametrization",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Với `@pytest.mark.parametrize(\"x\", [\"a\",\"b\"], ids=[\"one\",\"two\"])` trên `test_x(x)` trong `test_s.py`, chọn các node ID hợp lệ.",
+    options: [
+      { content: "`test_s.py::test_x[one]`", correct: true },
+      { content: "`test_s.py::test_x[b]`" },
+      { content: "`test_s.py::test_x[two]`", correct: true },
+      { content: "`test_s.py::test_x[a]`" },
+    ],
+  },
+  {
+    seedId: "c7299b1d-b7e2-4110-a2aa-39891c700806",
+    domain: "Parametrization",
+    difficulty: "hard", type: "single_choice",
+    stem: "Fixture `db` có `params=[1,2,3]` và trả về `request.param * 10`. Test `test_x(db)` lại dùng `@pytest.mark.parametrize(\"db\",[4,5])` không có `indirect`. Test nhận những gì?",
+    options: [
+      { content: "Sáu lượt theo tích Descartes" },
+      { content: "Ba lượt, 10, 20 và 30" },
+      { content: "Hai lượt, 40 và 50" },
+      { content: "Hai lượt, 4 và 5", correct: true },
+    ],
+  },
+  {
+    seedId: "73fb7cbe-5a75-499b-976a-c53579bc836e",
+    domain: "Markers & configuration",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một test được đánh dấu `@pytest.mark.skip(reason=\"thiếu GPU\")`. Thân test sẽ ném lỗi nếu được gọi. Khi chạy thông thường pytest báo gì?",
+    options: [
+      { content: "`FAILED`" },
+      { content: "`XFAIL`" },
+      { content: "`SKIPPED`", correct: true },
+      { content: "`ERROR`" },
+    ],
+  },
+  {
+    seedId: "fb967204-1bba-47b3-bed4-eddda2ef488f",
+    domain: "Markers & configuration",
+    difficulty: "medium", type: "single_choice",
+    stem: "Một test có `@pytest.mark.xfail(strict=True)` nay đã chạy thành công. Nếu không có test nào khác, kết quả của lượt chạy thông thường là gì?",
+    options: [
+      { content: "Lỗi thu thập vì dùng `strict`" },
+      { content: "Thất bại do XPASS nghiêm ngặt", correct: true },
+      { content: "Bỏ qua vì còn marker xfail" },
+      { content: "Thành công do test đã đạt" },
+    ],
+  },
+  {
+    seedId: "a7dc1c46-2e5b-4754-8376-1ef3d198e9c8",
+    domain: "Markers & configuration",
+    difficulty: "medium", type: "single_choice",
+    stem: "`test_a` có marker `api`, `test_b` có `slow`, `test_c` có cả hai, marker đã đăng ký. Những test nào chạy với `-m \"api or not slow\"`?",
+    options: [
+      { content: "Cả ba test" },
+      { content: "`test_b` và `test_c`" },
+      { content: "Chỉ `test_a`" },
+      { content: "`test_a` và `test_c`", correct: true },
+    ],
+  },
+  {
+    seedId: "9e41540e-a44d-482e-bc79-f7ae883d35ba",
+    domain: "Markers & configuration",
+    difficulty: "hard", type: "single_choice",
+    stem: "Test có `@pytest.mark.xfail(run=False)`, thân test gọi `pytest.xfail(\"bug\")` rồi `assert False`. Chạy với `--runxfail` thì sao?",
+    options: [
+      { content: "Test dừng với XFAIL tại `pytest.xfail`" },
+      { content: "Test bị bỏ qua do `run=False`" },
+      { content: "Test thất bại ở `assert False`", correct: true },
+      { content: "Test thành XPASS vì `xfail` bị bỏ qua" },
+    ],
+  },
+  {
+    seedId: "b7730542-5282-4253-901d-f56d3eb8bb11",
+    domain: "Monkeypatching & built-in fixtures",
+    difficulty: "medium", type: "single_choice",
+    stem: "Tiến trình pytest ban đầu có biến môi trường `MODE=dev`. Gọi `monkeypatch.setenv(\"MODE\",\"test\")` rồi `monkeypatch.delenv(\"MODE\")`. Giá trị ngay sau hai lệnh và sau teardown là gì?",
+    options: [
+      { content: "Không có biến, rồi `dev`", correct: true },
+      { content: "`dev` rồi `dev`" },
+      { content: "Không có biến ở cả hai thời điểm" },
+      { content: "`test` rồi `dev`" },
+    ],
+  },
+  {
+    seedId: "6fbca5e0-2c14-4c81-87af-83f735aa2e2e",
+    domain: "Monkeypatching & built-in fixtures",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`MODE` ban đầu là `dev`. Gọi `monkeypatch.setenv(\"MODE\",\"outer\")` rồi dùng `with monkeypatch.context() as m:` để chạy `m.setenv(\"MODE\",\"inner\")`. Chọn các nhận định đúng.",
+    options: [
+      { content: "Thao tác với `m` cũng hủy thay đổi trước khối ngay khi thoát" },
+      { content: "Ngay khi ra khỏi khối, giá trị là `outer`", correct: true },
+      { content: "Trong khối sau lệnh gán, giá trị là `inner`", correct: true },
+      { content: "Sau teardown test, giá trị còn là `outer`" },
+    ],
+  },
+  {
+    seedId: "bff114b8-d44c-4c59-8a95-f134956c525e",
+    domain: "Monkeypatching & built-in fixtures",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong test có `capsys`, gọi `print(\"A\")` rồi `a=capsys.readouterr()`. Tiếp theo chạy `with capsys.disabled(): print(\"B\")` rồi `print(\"C\")` bên ngoài khối. `a.out.strip()` và `capsys.readouterr().out.strip()` lần lượt là gì?",
+    options: [
+      { content: "`A` và `AC`" },
+      { content: "`A` và `BC`" },
+      { content: "`A` và `C`", correct: true },
+      { content: "`AB` và `C`" },
     ],
   },
 ];

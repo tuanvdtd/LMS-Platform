@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 6–7 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 6–7 câu/domain.
 // Java 21 LTS. Mọi đáp án có code đã chạy thật bằng `java Main.java` (JDK 21.0.2) hoặc đối chiếu JLS 21 / javadoc.
 // Câu đa luồng chỉ hỏi điều được đảm bảo. Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const JAVA: SkillSeedQuestion[] = [
@@ -442,6 +442,247 @@ export const JAVA: SkillSeedQuestion[] = [
       { content: "`map.merge(key, 1, Integer::sum)` được thực hiện nguyên tử, nên nhiều thread cùng gọi không làm mất lần cộng nào", correct: true },
       { content: "`map.put(\"k\", null)` ném `NullPointerException`", correct: true },
       { content: "`computeIfAbsent(k, f)` gọi `f` nhiều nhất một lần cho khoá `k` đang vắng, dù nhiều thread cùng gọi", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "a49bf96f-f836-4f39-be57-087eb01052d5",
+    domain: "Language basics & types",
+    difficulty: "easy", type: "single_choice",
+    stem: "Kết quả của `\"A\" + 2 + 3` trong Java là gì?",
+    options: [
+      { content: "`\"A23\"`", correct: true },
+      { content: "Lỗi biên dịch" },
+      { content: "`\"A5\"`" },
+      { content: "`\"702\"`" },
+    ],
+  },
+  {
+    seedId: "19bf81f7-192d-4e53-96e1-c580748b35df",
+    domain: "Language basics & types",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Xét riêng từng dòng sau `byte b = 10;`. Chọn các dòng hợp lệ khiến `b` bằng 11.",
+    options: [
+      { content: "`b += 1;`", correct: true },
+      { content: "`b = (byte)(b + 1);`", correct: true },
+      { content: "`b = b + 1;`" },
+      { content: "`b = 11L;`" },
+    ],
+  },
+  {
+    seedId: "458acbec-246b-445d-809a-9c0e21e8b7bc",
+    domain: "Language basics & types",
+    difficulty: "hard", type: "single_choice",
+    stem: "Biến `i` và phần tử mảng có giá trị nào sau lệnh cuối?\n\n```java\nint i = 0;\nint[] a = {3, 7};\na[i++] += (a[0] = 5);\n```",
+    options: [
+      { content: "`i=1, a=[10, 7]`" },
+      { content: "`i=2, a=[8, 7]`" },
+      { content: "`i=1, a=[5, 12]`" },
+      { content: "`i=1, a=[8, 7]`", correct: true },
+    ],
+  },
+  {
+    seedId: "95d526f9-586e-4d33-9f9a-6e6cde276bc5",
+    domain: "OOP & interfaces",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "`class B extends A` và `A a = new B();`. Chọn các biểu thức có kết quả `true`.",
+    options: [
+      { content: "`a instanceof B`", correct: true },
+      { content: "`a.getClass() == A.class`" },
+      { content: "`a == new B()`" },
+      { content: "`a instanceof A`", correct: true },
+    ],
+  },
+  {
+    seedId: "bd022791-5645-44f3-b73c-342d27b0c1c9",
+    domain: "OOP & interfaces",
+    difficulty: "medium", type: "single_choice",
+    stem: "Lớp `A` có trường `int x=1` và phương thức `int read(){return x;}`. Lớp `B extends A` chỉ khai báo `int x=2`. Với `B b=new B();`, cặp `b.x` và `b.read()` là gì?",
+    options: [
+      { content: "`2, 2`" },
+      { content: "Lỗi biên dịch do trùng tên" },
+      { content: "`1, 1`" },
+      { content: "`2, 1`", correct: true },
+    ],
+  },
+  {
+    seedId: "3563f422-2c5c-4ef8-b289-653d1f657148",
+    domain: "OOP & interfaces",
+    difficulty: "hard", type: "single_choice",
+    stem: "`interface I` có `default int n(){return 1;}`. `abstract class A` khai báo `public abstract int n();`. Khi viết `class B extends A implements I {}` thì sao?",
+    options: [
+      { content: "`B` tự trở thành lớp trừu tượng" },
+      { content: "`B` biên dịch, gọi `n()` mới lỗi" },
+      { content: "`B` kế thừa phần thân từ `I`" },
+      { content: "`B` phải triển khai `n()`", correct: true },
+    ],
+  },
+  {
+    seedId: "2ba2da65-6040-4d9e-ae48-7b61fc5846eb",
+    domain: "Collections & generics",
+    difficulty: "easy", type: "single_choice",
+    stem: "Với `var xs = new ArrayList<>(List.of(2, 0, 1));`, gọi `xs.remove(1);` thì `xs` còn gì?",
+    options: [
+      { content: "`[2, 0, 1]`" },
+      { content: "`[2, 0]`" },
+      { content: "`[0, 1]`" },
+      { content: "`[2, 1]`", correct: true },
+    ],
+  },
+  {
+    seedId: "51113726-fe12-46ef-af1b-7f4b34b23208",
+    domain: "Collections & generics",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Cho `List<?> a = new ArrayList<String>();`. Chọn các dòng biên dịch được khi xét riêng, không ép kiểu.",
+    options: [
+      { content: "`a.add(null);`", correct: true },
+      { content: "`a.add(a.get(0));`" },
+      { content: "`Object x = a.get(0);`", correct: true },
+      { content: "`List<Object> b = a;`" },
+    ],
+  },
+  {
+    seedId: "cdd910ba-8a51-415a-ad4d-c95393e763ba",
+    domain: "Collections & generics",
+    difficulty: "hard", type: "single_choice",
+    stem: "`var m = new HashMap<String,Integer>();` rồi `m.put(\"x\", null);`. Sau `m.merge(\"x\", 2, Integer::sum);` và `m.merge(\"x\", 3, (a,b) -> null);`, `m` là gì?",
+    options: [
+      { content: "Ném `NullPointerException`" },
+      { content: "`{}`", correct: true },
+      { content: "`{x=5}`" },
+      { content: "`{x=null}`" },
+    ],
+  },
+  {
+    seedId: "d8fdabca-3074-477e-9447-60e63b403bf3",
+    domain: "Exceptions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Gọi `Integer.parseInt(\"2.5\")`. Ngoại lệ trực tiếp có lớp nào?",
+    options: [
+      { content: "`ArithmeticException`" },
+      { content: "`ClassCastException`" },
+      { content: "`NumberFormatException`", correct: true },
+      { content: "`IOException`" },
+    ],
+  },
+  {
+    seedId: "3fed87ec-d927-436d-9f9e-a698a8a83f66",
+    domain: "Exceptions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hàm `void read() throws IOException` có thể ném lỗi. Trong phương thức không khai báo `throws`, cách nào hợp lệ?",
+    options: [
+      { content: "`try { read(); } catch (IOException e) {}`", correct: true },
+      { content: "`if (true) read();`" },
+      { content: "`try { read(); } finally {}`" },
+      { content: "`try { read(); } catch (RuntimeException e) {}`" },
+    ],
+  },
+  {
+    seedId: "f05b2430-1569-4fdb-b4ab-5e59a98ae772",
+    domain: "Exceptions",
+    difficulty: "medium", type: "single_choice",
+    stem: "`try` ném `IllegalArgumentException`, khối `catch` tương ứng ném `IllegalStateException` rồi `finally` ném `NullPointerException`. Ngoại lệ nào thoát ra theo cơ chế thông thường (không dùng tài nguyên)?",
+    options: [
+      { content: "`IllegalStateException`" },
+      { content: "Cả ba được gộp vào `Exception`" },
+      { content: "`IllegalArgumentException`" },
+      { content: "`NullPointerException`", correct: true },
+    ],
+  },
+  {
+    seedId: "31d63992-5161-471e-8499-573bd255c614",
+    domain: "Streams & lambdas",
+    difficulty: "easy", type: "single_choice",
+    stem: "`Stream.of(3, 1, 3, 2).distinct().limit(2).toList()` trả về gì?",
+    options: [
+      { content: "`[3, 1]`", correct: true },
+      { content: "`[3, 1, 2]`" },
+      { content: "`[3, 3]`" },
+      { content: "`[1, 2]`" },
+    ],
+  },
+  {
+    seedId: "ea70decb-9570-43a8-b429-1f1b7e1abe95",
+    domain: "Streams & lambdas",
+    difficulty: "medium", type: "single_choice",
+    stem: "`Stream.of(1, 4, 2, 5).takeWhile(x -> x < 4).toList()` trả về gì?",
+    options: [
+      { content: "`[1]`", correct: true },
+      { content: "`[1, 4]`" },
+      { content: "`[1, 2]`" },
+      { content: "`[2, 5]`" },
+    ],
+  },
+  {
+    seedId: "d3ba00f0-60db-4018-b0e3-ab4f1b209e0b",
+    domain: "Streams & lambdas",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các biểu thức trả về số nguyên 6.",
+    options: [
+      { content: "`Stream.of(1,2,3).reduce(1, Integer::sum)`" },
+      { content: "`IntStream.rangeClosed(1, 4).sum()`" },
+      { content: "`Stream.of(1,2,3).reduce(0, Integer::sum)`", correct: true },
+      { content: "`IntStream.range(1, 4).sum()`", correct: true },
+    ],
+  },
+  {
+    seedId: "2055938f-3dfd-482f-9ac7-b129175fe15b",
+    domain: "Streams & lambdas",
+    difficulty: "hard", type: "single_choice",
+    stem: "Luồng song song chia `[1,2,3,4]` thành hai nửa, mỗi nửa tính riêng `reduce(10, Integer::sum)` rồi cộng hai kết quả. Vì sao ra 30 thay vì 20 như khi chạy tuần tự?",
+    options: [
+      { content: "Phép cộng `Integer` thiếu tính kết hợp" },
+      { content: "10 không phải phần tử trung hòa của phép cộng", correct: true },
+      { content: "Luồng song song bỏ qua giá trị ban đầu" },
+      { content: "Hai nửa chia sẻ cùng một đối tượng tích lũy bị sửa" },
+    ],
+  },
+  {
+    seedId: "3fafae71-fa52-4127-8926-c3b0a7b0465d",
+    domain: "Concurrency",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong `main`, gọi `t.start(); t.join(); System.out.print(\"M\");`. Thread `t` chỉ in `T`. Nếu không bị ngắt, kết quả là gì?",
+    options: [
+      { content: "`MT`" },
+      { content: "Có thể là `TM` hoặc `MT`" },
+      { content: "`TM`", correct: true },
+      { content: "Chỉ `M`" },
+    ],
+  },
+  {
+    seedId: "1546505e-69c9-4f57-b9b6-4747b5454569",
+    domain: "Concurrency",
+    difficulty: "medium", type: "single_choice",
+    stem: "Một thread gọi `synchronized(lock){ lock.wait(); }`. Trong khi thread còn chờ tín hiệu trên `lock`, điều gì đúng?",
+    options: [
+      { content: "Thread vẫn giữ monitor của `lock`" },
+      { content: "Thread nhả mọi monitor đang giữ" },
+      { content: "Thread nhả monitor của `lock`", correct: true },
+      { content: "Thread khác phải gọi `join` để lấy monitor" },
+    ],
+  },
+  {
+    seedId: "38ab4925-1105-4f4a-adf9-7bd5d4f2788f",
+    domain: "Concurrency",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`s` là `new Semaphore(1)`. Một thread gọi `s.acquire()` thành công. Chọn các phát biểu đúng khi xét riêng, không có ngắt.",
+    options: [
+      { content: "Thread đang giữ permit được lấy lại ngay vì khóa reentrant" },
+      { content: "Thread khác được phép gọi `s.release()`", correct: true },
+      { content: "Thread vừa lấy permit gọi `s.tryAcquire()` sẽ nhận `false`", correct: true },
+      { content: "Gọi `s.release()` hai lần liên tiếp sẽ ném lỗi ở lần hai" },
+    ],
+  },
+  {
+    seedId: "ef0251b4-eb0f-4c46-aead-eb520ab87969",
+    domain: "Concurrency",
+    difficulty: "hard", type: "single_choice",
+    stem: "Chỉ thread A ghi `data=7; ready=true;` theo thứ tự đó. `data` là `int` thường ban đầu 0, `ready` là `volatile boolean` ban đầu `false`. Thread B đọc `int x=data;` rồi thấy `ready` là `true` và đọc lại `data` thành `y`. Cặp nào có thể xảy ra?",
+    options: [
+      { content: "`(0,0)` hoặc `(7,7)`" },
+      { content: "Cả bốn tổ hợp của 0 và 7" },
+      { content: "`(0,7)` hoặc `(7,7)`", correct: true },
+      { content: "Chỉ `(7,7)`" },
     ],
   },
 ];

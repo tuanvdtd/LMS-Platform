@@ -3,7 +3,9 @@ import { type AttemptStatus, Prisma } from '@prisma/client';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { seededShuffle } from '../quiz/grading.js';
-import { ancestors } from '../recommendations/recommend-rules.js';
+import { courseCandidates } from '../recommendations/course-candidates.js';
+import { domainReviews } from './domain-review.js';
+import { ancestors, rankGapCourses } from '../recommendations/recommend-rules.js';
 import { buildRoadmap, frameSlugs } from './roadmap.js';
 import * as elo from './skill-elo.js';
 import type { AnswerInput } from './skills.schemas.js';
@@ -26,6 +28,8 @@ export type AttemptState =
   | {
       state: 'result'; attemptId: string; topic: TopicRef; status: 'submitted' | 'expired'; startedAt: string; finishedAt: string;
       pctBefore: number | null; pctAfter: number; ratingBefore: number; ratingAfter: number; answered: number; correct: number;
+      reviewAttempts: number;
+      weakDomains: { id: string; name: string; correct: number; answered: number; courses: { slug: string; title: string }[] }[];
       items: { position: number; stem: string; isCorrect: boolean | null; skipped: boolean }[];
     };
 
@@ -225,15 +229,16 @@ export class SkillsService {
   // Phát câu kế tiếp = tạo dòng skill_answers chưa trả lời. false = hết câu để phát.
   private async serveNext(db: Db, attemptId: string, userId: string, topicId: string, rUser: number, position: number) {
     const [questions, seen, inAttempt] = await Promise.all([
-      db.skillQuestion.findMany({ where: { topicId, archivedAt: null }, select: { id: true, rating: true } }),
+      db.skillQuestion.findMany({ where: { topicId, archivedAt: null }, select: { id: true, rating: true, domainId: true } }),
       db.skillAnswer.groupBy({ by: ['questionId'], where: { attempt: { userId, topicId } }, _max: { servedAt: true } }),
-      db.skillAnswer.findMany({ where: { attemptId }, select: { questionId: true } }),
+      db.skillAnswer.findMany({ where: { attemptId }, select: { questionId: true, question: { select: { domainId: true } } } }),
     ]);
     const lastSeen = new Map(seen.map((s) => [s.questionId, s._max.servedAt!.getTime()]));
     const used = new Set(inAttempt.map((a) => a.questionId));
     const id = elo.pickNext(
       rUser,
-      questions.filter((q) => !used.has(q.id)).map((q) => ({ id: q.id, rating: q.rating, lastSeenAt: lastSeen.get(q.id) ?? null })),
+      questions.filter((q) => !used.has(q.id)).map((q) => ({ ...q, lastSeenAt: lastSeen.get(q.id) ?? null })),
+      inAttempt.map((a) => a.question.domainId),
       Math.random,
     );
     if (!id) return false;
@@ -276,7 +281,9 @@ export class SkillsService {
           select: {
             position: true, answeredAt: true, isCorrect: true, skipped: true,
             question: {
-              select: { id: true, type: true, stem: true, options: { orderBy: { position: 'asc' }, select: { id: true, content: true } } },
+              select: {
+                id: true, type: true, stem: true, options: { orderBy: { position: 'asc' }, select: { id: true, content: true } },
+              },
             },
           },
         },
@@ -293,19 +300,44 @@ export class SkillsService {
         state: 'question', attemptId: a.id, topic: a.topic, position: cur.position, total: elo.QUESTIONS_PER_ATTEMPT,
         deadlineAt: elo.deadlineOf(a.startedAt).toISOString(), now: new Date().toISOString(),
         // Xáo đáp án theo seed attemptId + questionId → F5 vẫn cùng thứ tự (như quiz).
-        question: { ...cur.question, options: seededShuffle(cur.question.options, a.id + cur.question.id) },
+        question: {
+          id: cur.question.id, type: cur.question.type, stem: cur.question.stem,
+          options: seededShuffle(cur.question.options, a.id + cur.question.id),
+        },
       };
     }
     const answered = a.answers.filter((x) => x.answeredAt);
-    const prior = await this.prisma.skillAnswer.count({
-      where: { answeredAt: { not: null }, attempt: { userId, topicId: a.topicId, startedAt: { lt: a.startedAt } } },
-    });
+    const [prior, reviews] = await Promise.all([
+      this.prisma.skillAnswer.count({
+        where: { answeredAt: { not: null }, attempt: { userId, topicId: a.topicId, startedAt: { lt: a.startedAt } } },
+      }),
+      answered.length ? domainReviews(this.prisma, userId, a) : [],
+    ]);
+    const review = reviews[0];
+    const weak = review?.weak ?? [];
+    const ids = weak.map((d) => d.domainId);
+    const [domains, courses] = await Promise.all([
+      ids.length ? this.prisma.skillDomain.findMany({
+        where: { id: { in: ids }, topicId: a.topicId }, select: { id: true, name: true },
+      }) : [],
+      ids.length ? courseCandidates(this.prisma, userId, [a.topicId], ids) : [],
+    ]);
+    const pctAfter = elo.masteryPct(a.ratingAfter!);
+    const ranked = rankGapCourses(courses, a.topicId, pctAfter, domains);
     return {
       state: 'result', attemptId: a.id, topic: a.topic, status: a.status as 'submitted' | 'expired',
       startedAt: a.startedAt.toISOString(), finishedAt: a.finishedAt!.toISOString(),
-      pctBefore: prior > 0 ? elo.masteryPct(a.ratingBefore) : null, pctAfter: elo.masteryPct(a.ratingAfter!),
+      pctBefore: prior > 0 ? elo.masteryPct(a.ratingBefore) : null, pctAfter,
       ratingBefore: Math.round(a.ratingBefore), ratingAfter: Math.round(a.ratingAfter!),
       answered: answered.length, correct: answered.filter((x) => x.isCorrect).length,
+      reviewAttempts: review?.attempts ?? 0,
+      weakDomains: weak.flatMap(({ domainId, correct, answered: n }) => {
+        const d = domains.find((x) => x.id === domainId);
+        if (!d) return [];
+        const picks = ranked.filter((x) => x.c.domainIds.includes(domainId)).slice(0, 2)
+          .map(({ c }) => ({ slug: c.slug, title: c.title }));
+        return [{ id: d.id, name: d.name, correct, answered: n, courses: picks }];
+      }),
       items: a.answers.map((x) => ({ position: x.position, stem: x.question.stem, isCorrect: x.answeredAt ? x.isCorrect : null, skipped: x.skipped })),
     };
   }

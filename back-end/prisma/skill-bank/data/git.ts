@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 8 câu/domain.
 // Đáp án đã chạy thật với Git 2.47 trong repo tạm (cấu hình mặc định, init.defaultBranch=main); câu phụ thuộc cấu hình ghi rõ trong đề.
 // Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const GIT: SkillSeedQuestion[] = [
@@ -442,6 +442,247 @@ export const GIT: SkillSeedQuestion[] = [
       { content: "Lệnh báo lỗi, vì `git reset` không nhận đồng thời commit và đường dẫn" },
       { content: "HEAD không đổi; index chứa `notes.txt` bản `A` (staged), file trên đĩa vẫn là `B`", correct: true },
       { content: "HEAD không đổi; `notes.txt` trên đĩa trở về `A` và index vẫn khớp với HEAD" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "4365764f-e6fc-43ad-bf6b-52523bc0c859",
+    domain: "Staging & commits",
+    difficulty: "easy", type: "single_choice",
+    stem: "File mới `a.txt` chưa bị ignore. Bạn chạy `git add a.txt` nhưng chưa commit. `git status --short` hiển thị trạng thái nào?",
+    options: [
+      { content: "`?? a.txt`" },
+      { content: "`M  a.txt`" },
+      { content: "` D a.txt`" },
+      { content: "`A  a.txt`", correct: true },
+    ],
+  },
+  {
+    seedId: "13472869-2092-4597-bb32-a79a71706c27",
+    domain: "Staging & commits",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Trong thư mục gốc repo, bạn xóa file đã theo dõi `old.txt` và tạo file chưa bị ignore `new.txt`. Chọn các lệnh đưa cả hai thay đổi vào index khi xét riêng.",
+    options: [
+      { content: "`git add .`", correct: true },
+      { content: "`git add -u`" },
+      { content: "`git add -A`", correct: true },
+      { content: "`git add new.txt`" },
+    ],
+  },
+  {
+    seedId: "2e6bcecf-b362-425c-9e1f-0be9a2994e8d",
+    domain: "Staging & commits",
+    difficulty: "hard", type: "single_choice",
+    stem: "File `f` có nội dung A ở HEAD, B ở index và C trong thư mục làm việc. File `g` có sửa đổi đã stage. Chạy `git commit -m pick -- f`. Commit mới và index sau đó ra sao?",
+    options: [
+      { content: "Commit lấy C của `f`, `g` vẫn staged", correct: true },
+      { content: "Commit lấy B của `f`, `g` vẫn staged" },
+      { content: "Commit lấy C của `f` và thay đổi `g`" },
+      { content: "Commit lấy B của `f` và thay đổi `g`" },
+    ],
+  },
+  {
+    seedId: "6ee9968a-ad90-4523-a703-cab795cfc561",
+    domain: "Staging & commits",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "File `f` có nội dung A ở HEAD, B ở index, C trong thư mục làm việc. Bạn tự sửa nội dung về A mà không add. Cả A, B, C khác nhau. Chọn các lệnh hiển thị khác biệt nội dung lúc này.",
+    options: [
+      { content: "`git diff HEAD~0 -- f`" },
+      { content: "`git diff HEAD -- f`" },
+      { content: "`git diff --cached -- f`", correct: true },
+      { content: "`git diff -- f`", correct: true },
+    ],
+  },
+  {
+    seedId: "fcde1f84-3d06-419d-9b71-c79f256a1636",
+    domain: "Branching & merging",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bạn ở `main` và chạy `git branch report`. Lệnh thành công. HEAD đang trỏ vào đâu?",
+    options: [
+      { content: "Nhánh `origin/report`" },
+      { content: "Nhánh `main`", correct: true },
+      { content: "Nhánh `report`" },
+      { content: "Detached tại commit hiện tại" },
+    ],
+  },
+  {
+    seedId: "adce3993-fa7c-4c49-8e02-ab24d6d99565",
+    domain: "Branching & merging",
+    difficulty: "medium", type: "single_choice",
+    stem: "`main` và `dev` đã phân kỳ, mỗi nhánh có commit riêng. Trên `main` sạch, chạy `git merge --ff-only dev`. Không có xung đột nội dung. Kết quả?",
+    options: [
+      { content: "Git từ chối vì không thể fast-forward", correct: true },
+      { content: "Git di chuyển `main` thẳng đến `dev`" },
+      { content: "Git phát lại commit `dev` trên `main`" },
+      { content: "Git tạo merge commit bình thường" },
+    ],
+  },
+  {
+    seedId: "e5240ca2-99e2-4ed5-9699-f15a85c28a89",
+    domain: "Branching & merging",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`feature` đi trước `main` hai commit tuyến tính. Từ `main` sạch chạy `git merge --no-commit feature` với cấu hình mặc định. Chọn các nhận định đúng.",
+    options: [
+      { content: "Không tạo merge commit mới", correct: true },
+      { content: "Git để lại trạng thái chờ `git merge --continue`" },
+      { content: "`main` tiến tới commit mới nhất của `feature` hiện tại", correct: true },
+      { content: "`HEAD` giữ nguyên vì có `--no-commit`" },
+    ],
+  },
+  {
+    seedId: "ffa157c9-571d-4a21-8fec-e7fb2d9f8fd6",
+    domain: "Branching & merging",
+    difficulty: "hard", type: "single_choice",
+    stem: "Từ `main` sạch, chạy `git merge --squash topic` rồi `git commit` thành công. `topic` có hai commit riêng, không có merge nào khác. `git merge-base --is-ancestor topic main` trả mã nào?",
+    options: [
+      { content: "1 vì commit squash chỉ có cha là `main` cũ", correct: true },
+      { content: "0 vì squash giữ cha thứ hai là `topic`" },
+      { content: "0 vì thay đổi của `topic` đã được nhập" },
+      { content: "128 vì `topic` đã mất sau squash" },
+    ],
+  },
+  {
+    seedId: "175484f6-da21-47cc-8ac6-7447c8dd3c58",
+    domain: "Rebase & history",
+    difficulty: "easy", type: "single_choice",
+    stem: "Đang ở `feature` sạch, muốn phát lại commit riêng của `feature` trên `main`. Lệnh nào thực hiện đúng hướng?",
+    options: [
+      { content: "`git rebase main`", correct: true },
+      { content: "`git rebase feature main`" },
+      { content: "`git rebase feature`" },
+      { content: "`git merge main`" },
+    ],
+  },
+  {
+    seedId: "0ef18816-9015-4e80-a4ad-cf9c29bc7744",
+    domain: "Rebase & history",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Lịch sử tuyến tính theo thời gian `A → B → C → D` với HEAD ở D. Chọn các biểu thức chỉ commit B.",
+    options: [
+      { content: "`HEAD~1~1`", correct: true },
+      { content: "`HEAD~3`" },
+      { content: "`HEAD~2`", correct: true },
+      { content: "`HEAD^2`" },
+    ],
+  },
+  {
+    seedId: "24382729-40e7-4973-b7cd-f8f9d339a893",
+    domain: "Rebase & history",
+    difficulty: "medium", type: "single_choice",
+    stem: "Merge commit M có cha thứ nhất P, cha thứ hai Q. P có cha duy nhất R. `M~2` và `M^2` lần lượt chỉ đâu?",
+    options: [
+      { content: "R và P" },
+      { content: "Q và R" },
+      { content: "R và Q", correct: true },
+      { content: "P và Q" },
+    ],
+  },
+  {
+    seedId: "74f84946-057e-4a95-8e4e-a51be16635b0",
+    domain: "Rebase & history",
+    difficulty: "hard", type: "single_choice",
+    stem: "Cùng tách từ A, `main` có B, C, `topic` có D, E. D là bản cherry-pick sạch của B, cùng patch ID. C và E độc lập. `git log --cherry-pick --right-only main...topic` hiển thị gì?",
+    options: [
+      { content: "Chỉ E", correct: true },
+      { content: "C và E" },
+      { content: "D và E" },
+      { content: "B và D" },
+    ],
+  },
+  {
+    seedId: "63f87568-bdb9-4fe4-9df4-a17951a27759",
+    domain: "Remotes & collaboration",
+    difficulty: "easy", type: "single_choice",
+    stem: "Repo cục bộ chưa có remote `team`. Muốn thêm `team` trỏ tới URL `U` mà chưa tải lịch sử. Chọn lệnh đúng.",
+    options: [
+      { content: "`git fetch U team`" },
+      { content: "`git clone U team`" },
+      { content: "`git remote add team U`", correct: true },
+      { content: "`git remote set-url team U`" },
+    ],
+  },
+  {
+    seedId: "2ce5456d-7e30-4a17-a1ab-b837dad44156",
+    domain: "Remotes & collaboration",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Đang ở `feature`, nhánh `review` chưa có trên origin. Chọn các lệnh đẩy tip hiện tại lên nhánh `review` của origin nếu có quyền ghi và không có ref trùng tên.",
+    options: [
+      { content: "`git push origin HEAD:review`", correct: true },
+      { content: "`git push origin feature:refs/heads/review`", correct: true },
+      { content: "`git push origin feature`" },
+      { content: "`git push origin review:feature`" },
+    ],
+  },
+  {
+    seedId: "a197a6c3-48ae-4352-b991-0efc3d443374",
+    domain: "Remotes & collaboration",
+    difficulty: "medium", type: "single_choice",
+    stem: "`origin/main` đang ở A. Đồng nghiệp đẩy B lên `main` rồi bạn chạy `git fetch origin` theo cấu hình clone mặc định. Nhánh `main` cục bộ vẫn ở A. `git log main..origin/main` hiện gì?",
+    options: [
+      { content: "Chỉ B", correct: true },
+      { content: "A và B" },
+      { content: "Không có commit" },
+      { content: "Chỉ A" },
+    ],
+  },
+  {
+    seedId: "d0114b61-f795-4001-b8a3-96494e7d1b02",
+    domain: "Remotes & collaboration",
+    difficulty: "hard", type: "single_choice",
+    stem: "Repo clone mặc định đã sở hữu `refs/remotes/origin/main` ở A. Server tiến tới B. Chạy `git fetch origin main` không chỉ đích, refspec cấu hình vẫn là `+refs/heads/*:refs/remotes/origin/*`. Kết quả nào đúng?",
+    options: [
+      { content: "`main` cục bộ tiến tới B và `origin/main` vẫn ở A" },
+      { content: "Chỉ `FETCH_HEAD` chỉ B, `origin/main` vẫn ở A" },
+      { content: "Không fetch được vì thiếu đích sau dấu hai chấm" },
+      { content: "`FETCH_HEAD` và `origin/main` cùng chỉ B", correct: true },
+    ],
+  },
+  {
+    seedId: "26e406ce-d52e-4aa4-bb00-b98bd930acd7",
+    domain: "Undo & recovery",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bạn lỡ xóa `a.txt` đã theo dõi khỏi thư mục làm việc, chưa stage, index vẫn đúng. Lệnh nào lấy lại file từ index?",
+    options: [
+      { content: "`git restore -- a.txt`", correct: true },
+      { content: "`git add -- a.txt`" },
+      { content: "`git restore --staged -- a.txt`" },
+      { content: "`git rm --cached -- a.txt`" },
+    ],
+  },
+  {
+    seedId: "0e9d3b71-8cd9-4f15-9a72-36b1674cce0a",
+    domain: "Undo & recovery",
+    difficulty: "medium", type: "single_choice",
+    stem: "`git stash pop` gặp xung đột nội dung trên một file đã theo dõi. Mục stash vừa dùng thế nào?",
+    options: [
+      { content: "Bị xóa ngay khi bắt đầu áp dụng" },
+      { content: "Chuyển thành commit trên nhánh hiện tại" },
+      { content: "Còn trong danh sách stash", correct: true },
+      { content: "Được chuyển thành file chưa theo dõi" },
+    ],
+  },
+  {
+    seedId: "4778babf-aa42-4bdc-acef-27a4b877fbfb",
+    domain: "Undo & recovery",
+    difficulty: "medium", type: "single_choice",
+    stem: "Muốn hoàn tác commit C bằng `git revert --no-commit C` trong thư mục sạch. C là commit thường, thay đổi ngược áp dụng sạch và có hiệu lực. Kết quả ngay sau lệnh?",
+    options: [
+      { content: "HEAD tiến đến commit hoàn tác mới" },
+      { content: "HEAD quay về cha của C" },
+      { content: "Thay đổi ngược chưa staged, HEAD giữ nguyên" },
+      { content: "Thay đổi ngược đã staged, HEAD giữ nguyên", correct: true },
+    ],
+  },
+  {
+    seedId: "5a71ccf9-1471-4cc3-955e-4a885bf1d51e",
+    domain: "Undo & recovery",
+    difficulty: "hard", type: "single_choice",
+    stem: "M là merge commit với cha thứ nhất P và cha thứ hai Q. Sau M có thêm commit độc lập N. Chạy `git revert -m 1 M` tại N thành công. Git áp dụng phần thay đổi nào?",
+    options: [
+      { content: "Đưa cây về đúng P, kể cả thay đổi riêng ở N" },
+      { content: "Đảo diff từ P tới N lên N" },
+      { content: "Đảo diff từ Q tới M lên N" },
+      { content: "Đảo diff từ P tới M lên N", correct: true },
     ],
   },
 ];

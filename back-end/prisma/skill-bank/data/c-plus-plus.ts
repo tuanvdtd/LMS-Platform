@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 6–7 câu/domain. Theo C++17 nếu đề không ghi khác.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 6–7 câu/domain. Theo C++17 nếu đề không ghi khác.
 // Đáp án có code đã biên dịch và chạy bằng g++ 10 -std=c++17; phần undefined behavior đối chiếu cppreference và C++ Core Guidelines.
 export const C_PLUS_PLUS: SkillSeedQuestion[] = [
   // Types & references
@@ -453,6 +453,247 @@ export const C_PLUS_PLUS: SkillSeedQuestion[] = [
       { content: "LLR", correct: true },
       { content: "RLR" },
       { content: "LRR" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "17c19f53-a345-429d-b979-5b56aa6d05fd",
+    domain: "Types & references",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cho `int a=2; int b=a; ++b;`. Cặp `a, b` bằng bao nhiêu?",
+    options: [
+      { content: "`2, 2`" },
+      { content: "`2, 3`", correct: true },
+      { content: "`3, 3`" },
+      { content: "`3, 2`" },
+    ],
+  },
+  {
+    seedId: "bfcad1dd-cdc5-4d63-9781-707572c5be85",
+    domain: "Types & references",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Với `int i=3; const int* p=&i;`, chọn các lệnh hợp lệ khi xét riêng.",
+    options: [
+      { content: "`p = nullptr;`", correct: true },
+      { content: "`i = 4;`", correct: true },
+      { content: "`*p = 4;`" },
+      { content: "`int* q = p;`" },
+    ],
+  },
+  {
+    seedId: "6b951905-b430-409e-afff-60b26aa752cb",
+    domain: "Types & references",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn C++17 sau in gì?\n\n```cpp\nint i=1;\ndecltype(i) a=i;\ndecltype((i)) b=i;\n++a; ++b;\nstd::cout << i << a << b;\n```",
+    options: [
+      { content: "`222`", correct: true },
+      { content: "`212`" },
+      { content: "`122`" },
+      { content: "`333`" },
+    ],
+  },
+  {
+    seedId: "8744f69f-66f2-4996-88bf-4b3734888021",
+    domain: "Memory & undefined behavior",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cần giải phóng `int* p = new int[4];`. Chọn câu lệnh đúng với cách cấp phát này.",
+    options: [
+      { content: "`delete[] &p;`" },
+      { content: "`delete p;`" },
+      { content: "`delete[] p;`", correct: true },
+      { content: "`std::free(p);`" },
+    ],
+  },
+  {
+    seedId: "9017ed15-8633-4cd2-abb1-6174c37541f9",
+    domain: "Memory & undefined behavior",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Với `int a[3]={1,2,3};`, chọn các biểu thức có hành vi xác định theo C++17.",
+    options: [
+      { content: "`*(a+3)+1`" },
+      { content: "`(a+4)-a`" },
+      { content: "`(a+3)-a`", correct: true },
+      { content: "`*(a+2)`", correct: true },
+    ],
+  },
+  {
+    seedId: "b22cbe55-bafe-4ffc-b955-38551d8c40b0",
+    domain: "Memory & undefined behavior",
+    difficulty: "hard", type: "single_choice",
+    stem: "Sau `std::vector<int> v; v.reserve(8); v.push_back(1);` lưu `auto it=v.begin(); auto e=v.end();`. Gọi `v.push_back(2);` thành công. Iterator cũ nào còn hiệu lực?",
+    options: [
+      { content: "Chỉ `e`" },
+      { content: "Chỉ `it`", correct: true },
+      { content: "Cả hai đều mất hiệu lực" },
+      { content: "Cả `it` lẫn `e`" },
+    ],
+  },
+  {
+    seedId: "966eea16-8605-454d-b5e8-279645bb8cf7",
+    domain: "Classes & polymorphism",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "`struct Cat : Animal {};` với `Animal` là lớp cụ thể, constructor mặc định công khai. Sau `Cat c;`, chọn các khai báo hợp lệ.",
+    options: [
+      { content: "`Cat& b=Animal{};`" },
+      { content: "`Animal* p=c;`" },
+      { content: "`Animal& a=c;`", correct: true },
+      { content: "`Animal* p=&c;`", correct: true },
+    ],
+  },
+  {
+    seedId: "4632826a-89a9-4466-a084-9d135683d5b9",
+    domain: "Classes & polymorphism",
+    difficulty: "medium", type: "single_choice",
+    stem: "`struct A { void f(int); }; struct B:A { void f(); };`. Tại sao `B b; b.f(1);` không biên dịch?",
+    options: [
+      { content: "`A::f` thiếu từ khóa `virtual`" },
+      { content: "`B::f` che tên `A::f`", correct: true },
+      { content: "`A::f` là thành viên private" },
+      { content: "`B` kế thừa private mặc định" },
+    ],
+  },
+  {
+    seedId: "e9922e02-1582-4003-84ae-0f5244fb32a5",
+    domain: "Classes & polymorphism",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```cpp\nstruct A { virtual int f() { return 1; } };\nstruct B: virtual A { int f() override { return 2; } };\nstruct C: virtual A {};\nstruct D: B, C {};\nD d;\nC& r=d;\nstd::cout << r.f() << r.A::f();\n```",
+    options: [
+      { content: "Lỗi biên dịch do có hai lớp cơ sở `A`" },
+      { content: "`22`" },
+      { content: "`11`" },
+      { content: "`21`", correct: true },
+    ],
+  },
+  {
+    seedId: "a0b9d456-4d5f-438d-bfc7-1fbf8f1eaf67",
+    domain: "RAII & smart pointers",
+    difficulty: "easy", type: "single_choice",
+    stem: "Sau `auto p=std::make_unique<int>(7); p.reset();`, điều gì xảy ra?",
+    options: [
+      { content: "Số nguyên được hủy, `p` rỗng", correct: true },
+      { content: "Số nguyên còn sống, `p` rỗng" },
+      { content: "`p` giữ số nguyên mới bằng 0" },
+      { content: "`p` vẫn giữ số nguyên bằng 7" },
+    ],
+  },
+  {
+    seedId: "d11cbcfd-a700-43eb-a70a-ee87930fe43d",
+    domain: "RAII & smart pointers",
+    difficulty: "easy", type: "single_choice",
+    stem: "`auto p=std::make_shared<int>(3); auto q=p; *q=5;`. Kết quả `*p` và `p.use_count()` là gì?",
+    options: [
+      { content: "`5, 1`" },
+      { content: "`3, 2`" },
+      { content: "`5, 2`", correct: true },
+      { content: "`3, 1`" },
+    ],
+  },
+  {
+    seedId: "bd7775be-ca87-402e-a8d6-82583835ee6a",
+    domain: "RAII & smart pointers",
+    difficulty: "hard", type: "single_choice",
+    stem: "Kết quả in ra là gì?\n\n```cpp\nstruct S { int n=7; };\nauto p=std::make_shared<S>();\nstd::weak_ptr<S> w=p;\nstd::shared_ptr<int> q(p, &p->n);\np.reset();\nstd::cout << w.expired() << q.use_count() << *q;\n```",
+    options: [
+      { content: "Hành vi không xác định vì `q` trỏ tới thành viên đã hủy" },
+      { content: "`027`" },
+      { content: "`117`" },
+      { content: "`017`", correct: true },
+    ],
+  },
+  {
+    seedId: "14e434c7-d6ee-4126-ad80-256d7b8baabc",
+    domain: "Move semantics & value categories",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "`int a=2; int b=std::move(a);`. Chọn các nhận định đúng ngay sau đó.",
+    options: [
+      { content: "`a` tự về 0" },
+      { content: "`a` vẫn bằng 2", correct: true },
+      { content: "`b` bằng 2", correct: true },
+      { content: "`b` là tham chiếu đến `a`" },
+    ],
+  },
+  {
+    seedId: "b552ac86-28c8-47d6-aa66-b7247d370987",
+    domain: "Move semantics & value categories",
+    difficulty: "medium", type: "single_choice",
+    stem: "Có hai overload `f(int&)` và `f(int&&)`. Sau `int i=2;`, lệnh `f(i++); f(++i);` lần lượt gọi bản nào?",
+    options: [
+      { content: "Cả hai gọi `int&&`" },
+      { content: "Cả hai gọi `int&`" },
+      { content: "`int&&` rồi `int&`", correct: true },
+      { content: "`int&` rồi `int&&`" },
+    ],
+  },
+  {
+    seedId: "7332d01b-25f0-44be-b385-a9bf3f86d4c1",
+    domain: "Move semantics & value categories",
+    difficulty: "medium", type: "single_choice",
+    stem: "`struct X { X()=default; X(const X&)=delete; X(X&&)=delete; };`. Theo C++17, `X make(){ return X{}; }` rồi `X x=make();` có hợp lệ không?",
+    options: [
+      { content: "Chỉ hợp lệ nếu trình biên dịch bật NRVO" },
+      { content: "Không, `return` cần move constructor" },
+      { content: "Có, prvalue khởi tạo trực tiếp kết quả", correct: true },
+      { content: "Không, khởi tạo `x` phải sao chép" },
+    ],
+  },
+  {
+    seedId: "01a85368-a4dc-4fd1-89ef-2d81d46241b0",
+    domain: "Move semantics & value categories",
+    difficulty: "hard", type: "single_choice",
+    stem: "`struct X { X()=default; X(const X&)=default; X(X&&)=delete; };`. Với `X a;`, kết quả `X b=std::move(a);` là gì?",
+    options: [
+      { content: "Gọi copy constructor thay cho move" },
+      { content: "Gọi constructor mặc định của `b`" },
+      { content: "Tạo trực tiếp `b` nhờ copy elision" },
+      { content: "Lỗi vì overload tốt nhất đã bị xóa", correct: true },
+    ],
+  },
+  {
+    seedId: "71d8671d-84d0-4772-b0f8-ac088663ab14",
+    domain: "Templates & standard library",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "`std::set<int> s{4,2,4};`. Chọn các biểu thức cho kết quả 2.",
+    options: [
+      { content: "`*s.begin()`", correct: true },
+      { content: "`s.size()`", correct: true },
+      { content: "`s.count(4)`" },
+      { content: "`*s.rbegin()`" },
+    ],
+  },
+  {
+    seedId: "1e5ce572-21d6-4b04-a677-cb5a0e3a037f",
+    domain: "Templates & standard library",
+    difficulty: "medium", type: "single_choice",
+    stem: "`std::vector<int> v{1,3,3,5};`. Giá trị `std::upper_bound(v.begin(),v.end(),3)-v.begin()` là gì?",
+    options: [
+      { content: "`3`", correct: true },
+      { content: "`1`" },
+      { content: "`2`" },
+      { content: "`4`" },
+    ],
+  },
+  {
+    seedId: "051ea75e-d0c6-4fdf-8161-eb81d323c86a",
+    domain: "Templates & standard library",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong C++17, `std::vector<bool> v{false}; auto a=v[0]; bool b=v[0]; v[0]=true;`. Khi in `std::cout << a << b;` với thiết lập mặc định, kết quả nào đúng?",
+    options: [
+      { content: "`10`", correct: true },
+      { content: "`11`" },
+      { content: "Lỗi vì `vector<bool>` không có `operator[]`" },
+      { content: "`00`" },
+    ],
+  },
+  {
+    seedId: "12b2252e-65b3-4d91-9fd0-377d6091b386",
+    domain: "Templates & standard library",
+    difficulty: "hard", type: "single_choice",
+    stem: "Kết quả in ra là gì?\n\n```cpp\ntemplate<class T> void f(T) { std::cout << 1; }\ntemplate<> void f<int*>(int*) { std::cout << 2; }\ntemplate<class T> void f(T*) { std::cout << 3; }\nint main() { int x=0; f(&x); f<int*>(&x); }\n```",
+    options: [
+      { content: "`31`" },
+      { content: "`32`", correct: true },
+      { content: "`33`" },
+      { content: "`22`" },
     ],
   },
 ];

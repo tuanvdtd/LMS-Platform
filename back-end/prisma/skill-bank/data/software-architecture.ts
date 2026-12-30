@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 8 câu/domain.
 // Khái niệm kiến trúc phần mềm; câu có số (instability, availability, error budget, Little, Amdahl, fan-out, retry) đã tính bằng Python.
 // Mỗi tình huống ghim đủ ràng buộc để chỉ một phương án đứng vững. Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const SOFTWARE_ARCHITECTURE: SkillSeedQuestion[] = [
@@ -454,6 +454,247 @@ export const SOFTWARE_ARCHITECTURE: SkillSeedQuestion[] = [
       { content: "Bật mTLS giữa mọi pod, pod nào có chứng chỉ của cluster thì gọi được; `Orders` vẫn đọc người dùng từ `X-User-Id`" },
       { content: "Trong `Orders`, kiểm tra `X-User-Id` có tồn tại trong cơ sở dữ liệu và tài khoản đó chưa bị khoá" },
       { content: "Gateway phát token nội bộ có chữ ký, hạn ngắn; `Orders` kiểm chữ ký rồi lấy người dùng từ token, bỏ `X-User-Id`", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "0b4dd440-fecb-4443-8b86-83505ea629a4",
+    domain: "Coupling & design principles",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dự án Kho khai báo giao diện TimHang. Dự án MySql chứa lớp triển khai TimHang. Khi xét riêng quan hệ implements, dự án nào cần tham chiếu dự án nào để biên dịch?",
+    options: [
+      { content: "Kho tham chiếu MySql" },
+      { content: "Hai dự án tham chiếu lẫn nhau" },
+      { content: "MySql tham chiếu Kho", correct: true },
+      { content: "Hai dự án đều không cần tham chiếu nhau" },
+    ],
+  },
+  {
+    seedId: "226805ab-05ed-4ccd-b2ef-676698453af3",
+    domain: "Coupling & design principles",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Interface máy văn phòng có `print`, `scan`, `fax`. Máy in cơ bản phải ném lỗi ở hai hàm cuối. Chọn các cách để client chỉ phụ thuộc vào khả năng in mà vẫn dùng được cả hai loại máy.",
+    options: [
+      { content: "Thêm cờ `supportsFax` vào interface chung" },
+      { content: "Cho client nhận hàm in qua tham số", correct: true },
+      { content: "Bắt client kiểm tra kiểu máy trước mọi lời gọi" },
+      { content: "Tách interface `Printer` với riêng `print`", correct: true },
+    ],
+  },
+  {
+    seedId: "56d8578a-d6e0-4ff1-8d60-501fddf97161",
+    domain: "Coupling & design principles",
+    difficulty: "hard", type: "single_choice",
+    stem: "Container DI mặc định của .NET 8 tắt kiểm tra scope. Checkout (singleton) giữ Formatter (transient), Formatter giữ Tenant (scoped), đều tiêm qua constructor. Trong từng request A rồi B, từ scope của request ta lấy Checkout và lấy riêng Tenant. Gọi X, Y là Tenant qua Checkout ở A, B và P, Q là Tenant lấy riêng ở A, B. Quan hệ đồng nhất đối tượng nào đúng? Các lớp đều do container tạo.",
+    options: [
+      { content: "X = Y = P = Q" },
+      { content: "X = Y = P và Q khác P" },
+      { content: "X = Y, P và Q khác nhau và khác X", correct: true },
+      { content: "X = P, Y = Q và X khác Y" },
+    ],
+  },
+  {
+    seedId: "7ce1152b-366e-43d4-a192-3be579468c5a",
+    domain: "Coupling & design principles",
+    difficulty: "hard", type: "single_choice",
+    stem: "Thư viện lõi có 40 module phụ thuộc và không phụ thuộc module nào. Adapter có 1 module phụ thuộc và phụ thuộc 4 module khác. Với `I = Ce/(Ca+Ce)`, `Ce` là số phụ thuộc đi ra. Nếu lõi import adapter, hệ quả nào đúng?",
+    options: [
+      { content: "Adapter có I bằng 0 sau thay đổi" },
+      { content: "Hai module có cùng I nhờ cạnh mới" },
+      { content: "Lõi có I bằng 1 do lần đầu import" },
+      { content: "Có cạnh từ phần ổn định hơn sang phần kém ổn định", correct: true },
+    ],
+  },
+  {
+    seedId: "a409532f-7a8c-420b-beee-378cae86c0e3",
+    domain: "Architectural styles",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ứng dụng bán hàng cần nhận đơn từ cả HTTP và CLI, dùng chung quy tắc kiểm tồn. Đặt quy tắc ở đâu để hai đường vào dùng chung?",
+    options: [
+      { content: "Bộ chuyển đổi JSON của HTTP" },
+      { content: "Use case được cả hai adapter gọi", correct: true },
+      { content: "Hàm phân tích tham số CLI" },
+      { content: "Middleware của HTTP server" },
+    ],
+  },
+  {
+    seedId: "519414b0-2610-4762-8337-b63317f405c0",
+    domain: "Architectural styles",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một hệ thống plugin chạy mã mở rộng trong cùng process với lõi. Chọn các rủi ro còn tồn tại dù đã định nghĩa interface chặt chẽ.",
+    options: [
+      { content: "Lỗi native trong plugin có thể làm sập tiến trình", correct: true },
+      { content: "Lõi bắt buộc mã hoá mọi lời gọi thành JSON" },
+      { content: "Mỗi plugin phải có cổng TCP riêng" },
+      { content: "Plugin có thể chiếm CPU của tiến trình", correct: true },
+    ],
+  },
+  {
+    seedId: "9235f950-d2ef-4173-bf13-c8d3d69a3992",
+    domain: "Architectural styles",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong Clean Architecture, Core định nghĩa IPrice. Hai adapter SqlPrice() và Cache(IPrice inner) cùng triển khai IPrice. Tại Boot, DI mặc định .NET 8 đăng ký AddTransient<IPrice, SqlPrice>() rồi AddTransient<IPrice, Cache>(). Một use case yêu cầu một IPrice. Nếu đảo thứ tự hai đăng ký và dựng lại container cho lần thử thứ hai, mỗi lần phân giải sẽ thế nào? Không dùng factory hay thư viện trang trí.",
+    options: [
+      { content: "Lần đầu lấy Cache bọc SqlPrice, lần sau lấy SqlPrice" },
+      { content: "Lần đầu lỗi vòng phụ thuộc, lần sau lấy SqlPrice", correct: true },
+      { content: "Cả hai lần đều lỗi vòng phụ thuộc" },
+      { content: "Lần đầu lấy SqlPrice, lần sau lỗi vòng phụ thuộc" },
+    ],
+  },
+  {
+    seedId: "80279b64-f826-48be-95e5-8b3b7fc57754",
+    domain: "Architectural styles",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một hệ thống hướng sự kiện dùng Kafka Streams 4.0. KStream đơn hàng leftJoin với bảng ưu đãi tạo bằng KTable.filter(chỉ giữ khách đang hoạt động). Bảng không lưu phiên bản, tắt cache, cùng khóa khách và cùng partition. Thứ tự xử lý thực tế là hồ sơ Gold hoạt động (t=10), hồ sơ Gold ngừng hoạt động (t=30), đơn X (t=20), hồ sơ Silver hoạt động (t=50), đơn Y (t=40). t là thời gian sự kiện. Joiner ghi dấu – nếu không có hồ sơ phù hợp. Toàn bộ đầu ra là gì?",
+    options: [
+      { content: "X:–, X:Silver, Y:Silver" },
+      { content: "X:Gold, Y:Silver" },
+      { content: "X:Gold, Y:–" },
+      { content: "X:–, Y:Silver", correct: true },
+    ],
+  },
+  {
+    seedId: "cf869bb7-9b50-4482-8e07-ebff02155f51",
+    domain: "Data & consistency",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong PostgreSQL 17, c.parent cho phép NULL và có khóa ngoại REFERENCES p(id) với các tùy chọn mặc định. Một dòng c đang trỏ tới p có id 7. Khi xóa riêng dòng p đó, điều gì xảy ra?",
+    options: [
+      { content: "Lệnh xóa thất bại, hai dòng còn nguyên", correct: true },
+      { content: "Dòng p bị xóa, c.parent vẫn bằng 7" },
+      { content: "Cả dòng p và dòng c bị xóa" },
+      { content: "Dòng p bị xóa, c.parent thành NULL" },
+    ],
+  },
+  {
+    seedId: "a2b71af0-2e55-4401-a9a0-a70736a8a4e6",
+    domain: "Data & consistency",
+    difficulty: "easy", type: "single_choice",
+    stem: "PostgreSQL 17 có bảng t(code text UNIQUE) đang rỗng. Sau một lệnh INSERT INTO t VALUES (NULL), (NULL), bảng ở trạng thái nào?",
+    options: [
+      { content: "Bảng rỗng vì cột bắt buộc có giá trị" },
+      { content: "Có một hàng mang giá trị NULL" },
+      { content: "Có hai hàng mang giá trị NULL", correct: true },
+      { content: "Bảng rỗng vì vi phạm tính duy nhất" },
+    ],
+  },
+  {
+    seedId: "4eda09b8-acf8-4423-bd7d-3e2b23b56136",
+    domain: "Data & consistency",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một aggregate event-sourced có snapshot sau sự kiện 80 và log liên tục từ 1 đến 100. Chọn phát biểu đúng.",
+    options: [
+      { content: "Có thể dựng lại bằng snapshot và các sự kiện 81–100", correct: true },
+      { content: "Phải gọi lại cổng thanh toán khi replay để khớp trạng thái" },
+      { content: "Cần phát lại cả sự kiện 80 trên snapshot" },
+      { content: "Có thể dựng lại từ đầu nếu còn đủ log và logic replay", correct: true },
+    ],
+  },
+  {
+    seedId: "438ed553-2cc6-422d-b261-96d3c94ae83f",
+    domain: "Data & consistency",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai bác sĩ cùng trực, phải còn ít nhất một người. Mỗi transaction đọc snapshot thấy cả hai trực rồi cho một người khác nhau nghỉ. Snapshot isolation chỉ chặn xung đột ghi cùng dòng. Kết quả nào có thể xảy ra?",
+    options: [
+      { content: "Cả hai commit, vi phạm điều kiện do write skew", correct: true },
+      { content: "Một bị từ chối vì cùng đọc hai dòng" },
+      { content: "Cả hai bị huỷ vì sửa hai dòng khác nhau" },
+      { content: "Transaction sau phải thấy commit của transaction đầu" },
+    ],
+  },
+  {
+    seedId: "23547d81-50e4-4317-9177-52143b88487b",
+    domain: "Communication & integration",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hệ thống nhận yêu cầu xuất báo cáo cần 5 phút. Client muốn nhận mã theo dõi ngay sau khi yêu cầu được ghi bền. Phản hồi HTTP nào phù hợp?",
+    options: [
+      { content: "`204` kèm file kết quả" },
+      { content: "`202` kèm mã job", correct: true },
+      { content: "`504` kèm thời gian chờ" },
+      { content: "`304` kèm địa chỉ worker" },
+    ],
+  },
+  {
+    seedId: "0af92076-7ffa-48f1-ace2-aded502ff822",
+    domain: "Communication & integration",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Producer thêm trường tuỳ chọn `currency` vào JSON. Consumer cũ bỏ qua trường lạ. Chọn tình huống vẫn đọc được theo giả định trên.",
+    options: [
+      { content: "Consumer mới có giá trị mặc định khi nhận message cũ", correct: true },
+      { content: "Consumer cũ nhận message mới có thêm `currency`", correct: true },
+      { content: "Consumer cũ cần `id` nhưng producer đổi tên thành `key`" },
+      { content: "Consumer mới bắt buộc `currency` khi nhận message cũ thiếu trường" },
+    ],
+  },
+  {
+    seedId: "87484628-4e01-480d-bd8b-ab236c7f08cb",
+    domain: "Communication & integration",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong RabbitMQ, một queue có binding duy nhất là order.*.# trên topic exchange. Gửi lần lượt các routing key (1) order, (2) order.vn, (3) order.vn.paid, (4) order.vn.paid.card. Queue nhận những bản tin nào?",
+    options: [
+      { content: "2, 3, 4", correct: true },
+      { content: "3, 4" },
+      { content: "1, 2, 3, 4" },
+      { content: "3" },
+    ],
+  },
+  {
+    seedId: "56d82ac2-c205-4eb2-8d73-d4e564e7b328",
+    domain: "Communication & integration",
+    difficulty: "hard", type: "single_choice",
+    stem: "RabbitMQ dùng publisher confirms. Publisher gửi một tin mandatory tới direct exchange X. Không binding nào ở X khớp. Alternate exchange của X là fanout và có một queue bền đã nhận, lưu thành công tin persistent này nhưng chưa có consumer. Trong lúc chưa có consumer, publisher nhận gì nếu kết nối ổn định?",
+    options: [
+      { content: "Có basic.ack, không có basic.return", correct: true },
+      { content: "Có basic.return rồi basic.ack" },
+      { content: "Chưa có basic.return hay basic.ack cho đến khi có consumer" },
+      { content: "Có basic.return rồi basic.nack" },
+    ],
+  },
+  {
+    seedId: "d62c59d8-9928-404a-b14c-9077ea875613",
+    domain: "Quality attributes & trade-offs",
+    difficulty: "easy", type: "single_choice",
+    stem: "Theo bốn tín hiệu của Google SRE, số phiên nghe nhạc đồng thời trên toàn dịch vụ thuộc nhóm nào khi dùng để đo nhu cầu của người nghe?",
+    options: [
+      { content: "Saturation" },
+      { content: "Latency" },
+      { content: "Errors" },
+      { content: "Traffic", correct: true },
+    ],
+  },
+  {
+    seedId: "bf3297e8-39ad-42e2-b40b-72efba10aea6",
+    domain: "Quality attributes & trade-offs",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các biện pháp hỗ trợ tìm nguyên nhân request chậm xuyên qua nhiều service.",
+    options: [
+      { content: "Tạo một trace độc lập mới ở mỗi service" },
+      { content: "Chỉ đo thời gian HTTP tại gateway" },
+      { content: "Ghi thời gian bắt đầu và kết thúc từng span", correct: true },
+      { content: "Truyền trace context qua các lời gọi", correct: true },
+    ],
+  },
+  {
+    seedId: "2ccf96fd-b898-4ddf-8cdc-2e7a2d204fca",
+    domain: "Quality attributes & trade-offs",
+    difficulty: "medium", type: "single_choice",
+    stem: "Circuit breaker Resilience4j đang CLOSED với cửa sổ đếm 10 lần gọi, minimumNumberOfCalls = 4 và failureRateThreshold = 50%. Bắt đầu với cửa sổ rỗng, backend lần lượt lỗi, lỗi, thành công, thành công, thành công. Không có cuộc gọi chậm. Sau lần gọi thứ mấy mạch chuyển sang OPEN lần đầu?",
+    options: [
+      { content: "Sau lần 2" },
+      { content: "Sau lần 1" },
+      { content: "Sau lần 4", correct: true },
+      { content: "Chưa mở sau cả 5 lần" },
+    ],
+  },
+  {
+    seedId: "fb1e2758-100e-4be6-a598-391bafd9482e",
+    domain: "Quality attributes & trade-offs",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trên Kubernetes, Deployment có 5 replica, chiến lược RollingUpdate đặt maxSurge = 0 và maxUnavailable = 2. PDB khớp đúng nhóm này đặt maxUnavailable = \"20%\". Giữa đợt cập nhật, 4 Pod Ready, 1 Pod mới chưa Ready. PDB đã cập nhật trạng thái. Xét riêng từng thao tác từ cùng thời điểm, thao tác nào được phép khi mọi điều kiện khác đều đạt? (1) Drain qua Eviction API một Pod Ready. (2) Deployment thu hồi thêm một Pod cũ Ready để cập nhật.",
+    options: [
+      { content: "Chỉ (1)" },
+      { content: "Cả (1) và (2)" },
+      { content: "Chỉ (2)", correct: true },
+      { content: "Không thao tác nào" },
     ],
   },
 ];

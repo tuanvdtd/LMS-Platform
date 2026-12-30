@@ -1,10 +1,11 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice.
 // Đáp án đã được reviewer rà theo MDN / WHATWG (2026-11-04). Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const HTML: SkillSeedQuestion[] = [
   // ───── easy (13) ─────
   {
+    domain: 'Forms',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Đoạn markup nào làm cho việc bấm vào chữ "Email" sẽ đưa con trỏ vào ô nhập?',
     options: [
@@ -15,6 +16,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Một bài viết có tiêu đề chính và hai mục con. Cách chọn thẻ heading nào đúng?',
     options: [
@@ -25,6 +27,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Logo của website là một ảnh nằm trong liên kết về trang chủ: `<a href="/"><img src="logo.png" alt="..."></a>`. Giá trị `alt` nào phù hợp nhất?',
     options: [
@@ -35,6 +38,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Những tình huống nào nên dùng `<button>` thay vì `<a href>`?',
     options: [
@@ -45,6 +49,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Đoạn markup nào lồng đúng danh sách con "HTML" vào mục "Frontend"?',
     options: [
@@ -55,6 +60,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Form đăng nhập hiển thị bình thường nhưng server không nhận được mật khẩu: `<input type="password" id="pw">`. Nguyên nhân khả dĩ nhất?',
     options: [
@@ -65,6 +71,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Trang có menu điều hướng chính, nội dung chính và chân trang. Những cặp thẻ - vai trò nào đúng?',
     options: [
@@ -75,6 +82,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Những phần tử nào nhận focus bằng phím Tab mặc định, không cần thêm `tabindex`?',
     options: [
@@ -85,6 +93,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Người dùng phải chọn đúng một trong ba gói cước. Cách dựng nào đúng?',
     options: [
@@ -95,6 +104,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Trang `https://site.com/blog/post.html` có `<img src="images/a.png">`. Ảnh được tải từ địa chỉ nào?',
     options: [
@@ -105,6 +115,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Trong một `<form>` có nút `<button>Huỷ</button>` (không khai báo `type`) dùng để đóng hộp thoại bằng JavaScript. Ngoài việc chạy handler, bấm nút đó còn gây ra điều gì?',
     options: [
@@ -115,6 +126,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Trang có `<a href="#faq">Câu hỏi thường gặp</a>` và `<h2 id="faq">...</h2>` ở phía dưới. Bấm vào liên kết thì xảy ra điều gì?',
     options: [
@@ -125,6 +137,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Muốn hiển thị đúng chữ `<div>` như văn bản bình thường trên trang (không để trình duyệt hiểu là thẻ), nên viết thế nào?',
     options: [
@@ -137,6 +150,7 @@ export const HTML: SkillSeedQuestion[] = [
 
   // ───── medium (14) ─────
   {
+    domain: 'Forms',
     difficulty: 'medium', type: 'single_choice',
     stem: `Người dùng bấm nút "Tìm". Địa chỉ được yêu cầu (GET) có query string nào?
 
@@ -156,6 +170,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'medium', type: 'single_choice',
     stem: `Bấm vào chữ "Tên" thì trình duyệt đưa focus vào ô nào, và ô nào được gắn nhãn "Tên"?
 
@@ -173,6 +188,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`a.js\` nặng và tải chậm hơn \`b.js\`. Thứ tự thực thi hai script là gì?
 
@@ -188,6 +204,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Trình duyệt kiểm tra ràng buộc HTML5 khi gửi form. Những ô nào dưới đây làm form bị chặn gửi (ở trạng thái như viết sẵn)?',
     options: [
@@ -198,6 +215,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'medium', type: 'single_choice',
     stem: `Video dưới đây không tự phát khi vừa mở trang trên Chrome và Safari. Chỉnh sửa nào hợp lý nhất để autoplay hoạt động?
 
@@ -212,6 +230,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Một ảnh hero nằm ngay đầu trang (trong khung nhìn khi vừa tải) được gắn `loading="lazy"`. Hệ quả đáng lo nhất là gì?',
     options: [
@@ -222,6 +241,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Những phát biểu nào đúng về thuộc tính `alt` của ảnh?',
     options: [
@@ -232,6 +252,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'medium', type: 'single_choice',
     stem: `Radio nào đang được chọn sau khi trang tải xong?
 
@@ -248,6 +269,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'medium', type: 'single_choice',
     stem: `Người dùng chọn "Lào" rồi gửi form. Giá trị của \`c\` trong dữ liệu gửi đi là gì?
 
@@ -265,6 +287,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Ba mục FAQ dùng chung \`name\` như dưới đây, ban đầu đều đóng. Những phát biểu nào đúng?
 
@@ -281,6 +304,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'medium', type: 'single_choice',
     stem: `Ô "D" nằm ở cột thứ mấy của bảng (tính từ 1)?
 
@@ -298,6 +322,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Gán `input.value = "25/12/2026"` cho một `<input type="date">`. Kết quả là gì?',
     options: [
@@ -308,6 +333,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Một câu tiếng Việt có chèn từ tiếng Anh `responsive`; trình đọc màn hình đọc từ đó bằng giọng tiếng Việt nên nghe sai. Cách khắc phục đúng chuẩn là gì?',
     options: [
@@ -318,6 +344,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'medium', type: 'single_choice',
     stem: `Đoạn mã dưới đây gây ra điều gì?
 
@@ -337,6 +364,7 @@ export const HTML: SkillSeedQuestion[] = [
 
   // ───── hard (13) ─────
   {
+    domain: 'Forms',
     difficulty: 'hard', type: 'single_choice',
     stem: `Người dùng nhấn Enter khi con trỏ đang ở ô \`q\`. Điều gì xảy ra?
 
@@ -356,6 +384,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'hard', type: 'single_choice',
     stem: `Tên truy cập được (accessible name) mà trình đọc màn hình đọc cho ô nhập này là gì?
 
@@ -371,6 +400,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'hard', type: 'single_choice',
     stem: `Viewport rộng 400 CSS px, màn hình có devicePixelRatio = 2. Giả sử trình duyệt chọn ứng viên nhỏ nhất có mật độ hiệu dụng ≥ DPR. Ảnh nào được chọn?
 
@@ -386,6 +416,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Với đoạn HTML dưới đây (\`m.js\` là module), những phát biểu nào đúng?
 
@@ -403,6 +434,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'hard', type: 'single_choice',
     stem: `Dòng \`console.log\` trong script cuối in ra gì, và trình duyệt có tải \`a.png\` vào lúc đó không?
 
@@ -420,6 +452,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Semantic content & accessibility',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Những phát biểu nào đúng về `<dialog>`?',
     options: [
@@ -430,6 +463,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'hard', type: 'single_choice',
     stem: 'Trang `https://site.com/` có `<a href="https://cdn.other.com/report.pdf" download="bao-cao.pdf">`, server CDN không gửi header `Content-Disposition`. Trình duyệt hiện đại xử lý thuộc tính `download` thế nào?',
     options: [
@@ -440,6 +474,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Những phát biểu nào đúng về kiểm tra ràng buộc (constraint validation) của form?',
     options: [
@@ -450,6 +485,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'hard', type: 'single_choice',
     stem: `Phần tử dưới đây hiển thị hay bị ẩn, và vì sao?
 
@@ -465,6 +501,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Links & media',
     difficulty: 'hard', type: 'single_choice',
     stem: `Trình duyệt hỗ trợ AVIF, viewport rộng 1000px. Ảnh nào được dùng?
 
@@ -483,6 +520,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'hard', type: 'single_choice',
     stem: 'Một trang tiếng Việt lưu UTF-8 (không BOM), server không gửi charset trong header HTTP. Dev đặt `<meta charset="utf-8">` sau một khối `<style>` inline dài ~3KB trong `<head>`. Nhận định nào đúng?',
     options: [
@@ -493,6 +531,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Document structure & parsing',
     difficulty: 'hard', type: 'single_choice',
     stem: `Trình duyệt phân tích đoạn HTML sau. Có bao nhiêu \`<p>\` trong DOM, và chữ "C" nằm ở đâu?
 
@@ -507,6 +546,7 @@ export const HTML: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Forms',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Hai nút submit cùng \`name\` trong một form, ô \`title\` đã được điền. Những phát biểu nào đúng?
 
@@ -522,6 +562,247 @@ export const HTML: SkillSeedQuestion[] = [
       { content: '`f.requestSubmit(nútNháp)` gửi `action=draft` và vẫn chạy kiểm tra validation', correct: true },
       { content: '`f.submit()` không gửi cặp `action` nào và bỏ qua kiểm tra validation', correct: true },
       { content: '`f.submit()` gửi kèm `action=save` vì đó là nút submit đầu tiên' },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "59afd4c1-25b9-4a72-a64b-7d851f81eae7",
+    domain: "Forms",
+    difficulty: "easy", type: "single_choice",
+    stem: "Khách hàng sửa ghi chú nhiều dòng. Markup nào hiện sẵn hai dòng khi chưa nhập?",
+    options: [
+      { content: "`<textarea value=\"A&#10;B\"></textarea>`" },
+      { content: "`<textarea rows=\"2\" value=\"A B\"></textarea>`" },
+      { content: "`<textarea>A&#10;B</textarea>`", correct: true },
+      { content: "`<input type=\"text\" value=\"A&#10;B\">`" },
+    ],
+  },
+  {
+    seedId: "aaa051cd-9f05-4f95-b17c-dc53773e7343",
+    domain: "Links & media",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Đang ở `https://x.test/a/b/`, không có `base`. Chọn các `href` dẫn đến `https://x.test/a/c`.",
+    options: [
+      { content: "`a/c`" },
+      { content: "`./c`" },
+      { content: "`../c`", correct: true },
+      { content: "`/a/c`", correct: true },
+    ],
+  },
+  {
+    seedId: "79df3cde-2823-4fa2-9272-b04da5363e5a",
+    domain: "Forms",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cần gửi tệp PDF thực sự qua form POST HTML. Với ô file đã có tên, chọn `enctype` nào?",
+    options: [
+      { content: "`application/pdf`" },
+      { content: "`application/x-www-form-urlencoded`" },
+      { content: "`multipart/form-data`", correct: true },
+      { content: "`application/octet-stream`" },
+    ],
+  },
+  {
+    seedId: "ee240844-3c89-4f4a-94f9-23a18fbfdc5b",
+    domain: "Document structure & parsing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một ô nhập có `disabled=\"false\"`. Không có script. Người dùng gõ và gửi giá trị được không?",
+    options: [
+      { content: "Gõ được, giá trị vẫn được gửi" },
+      { content: "Không gõ được, giá trị vẫn được gửi" },
+      { content: "Không gõ được, giá trị bị bỏ qua", correct: true },
+      { content: "Gõ được, giá trị bị bỏ qua" },
+    ],
+  },
+  {
+    seedId: "a18c8b40-b151-4a26-8564-3e4173891e6c",
+    domain: "Semantic content & accessibility",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Mục danh sách đánh số bắt đầu từ 5. Chọn các cách khiến mục đầu tiên hiện số 5 theo mặc định.",
+    options: [
+      { content: "`<ol><li value=\"5\">A</li></ol>`", correct: true },
+      { content: "`<ol start=\"5\"><li>A</li></ol>`", correct: true },
+      { content: "`<ol><li start=\"5\">A</li></ol>`" },
+      { content: "`<ol value=\"5\"><li>A</li></ol>`" },
+    ],
+  },
+  {
+    seedId: "99453f17-5d6e-4844-874d-ae6801b1c915",
+    domain: "Document structure & parsing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Tài liệu `text/html` dưới đây mở ở chế độ nào trong Chromium?\n\n```html\n<!doctype html><title>Trang</title>\n```",
+    options: [
+      { content: "Chế độ chuẩn (no-quirks)", correct: true },
+      { content: "Chế độ quirks" },
+      { content: "Chế độ XML" },
+      { content: "Chế độ gần chuẩn (limited-quirks)" },
+    ],
+  },
+  {
+    seedId: "0c60ef97-81c3-40a9-8f8e-4df89ea1ad87",
+    domain: "Semantic content & accessibility",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một bảng có tiêu đề hàng ở ô đầu mỗi hàng. Cần chỉ rõ tiêu đề áp dụng theo chiều ngang. Chọn markup cho ô đó.",
+    options: [
+      { content: "`<th scope=\"rowgroup\">Huế</th>`" },
+      { content: "`<th scope=\"row\">Huế</th>`", correct: true },
+      { content: "`<th scope=\"col\">Huế</th>`" },
+      { content: "`<td headers=\"row\">Huế</td>`" },
+    ],
+  },
+  {
+    seedId: "35b845bb-7ea8-4b17-92d7-d03c6ea4b8aa",
+    domain: "Forms",
+    difficulty: "medium", type: "single_choice",
+    stem: "Hai checkbox cùng `name=\"tag\"` đều được tích. Ô đầu không khai báo `value`, ô sau có `value=\"y\"`. `new FormData(form).getAll(\"tag\")` trả gì?",
+    options: [
+      { content: "`[\"\",\"y\"]`" },
+      { content: "`[\"on\",\"y\"]`", correct: true },
+      { content: "`[\"y\"]`" },
+      { content: "`[\"true\",\"y\"]`" },
+    ],
+  },
+  {
+    seedId: "f1dbeb16-7911-4b57-9e81-834e1c3448ad",
+    domain: "Document structure & parsing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Chromium tải tài liệu `text/html` ở chế độ chuẩn. Khi trang tải xong, biểu thức này trả về gì?\n\n```html\n<p class=\"red\" CLASS=\"blue\">X</p>\n```\n\n```js\ndocument.querySelector(\"p\").className\n```",
+    options: [
+      { content: "`\"red blue\"`" },
+      { content: "`\"\"`" },
+      { content: "`\"blue\"`" },
+      { content: "`\"red\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "5e394117-7bbf-4549-bc21-4f52c1359967",
+    domain: "Forms",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong Chromium, khi trang đã tải xong, đoạn JavaScript trả về mảng nào?\n\n```html\n<form id=\"f\"><input name=\"a\" form=\"g\"><input name=\"b\"></form><form id=\"g\"></form>\n```\n\n```js\n[...new FormData(document.querySelector(\"#f\")).keys()]\n```",
+    options: [
+      { content: "`[\"a\"]`" },
+      { content: "`[]`" },
+      { content: "`[\"a\",\"b\"]`" },
+      { content: "`[\"b\"]`", correct: true },
+    ],
+  },
+  {
+    seedId: "c8e5b71a-a3ce-422c-a86d-0e886772a5d9",
+    domain: "Forms",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong Chromium, chưa có thao tác người dùng. Biểu thức cuối trả về mảng nào?\n\n```html\n<form><input type=\"checkbox\" name=\"x\" value=\"A\" checked><input type=\"checkbox\" name=\"x\" value=\"B\"></form>\n```\n\n```js\ndocument.querySelectorAll(\"input\").forEach(c => c.indeterminate = true);\nnew FormData(document.querySelector(\"form\")).getAll(\"x\")\n```",
+    options: [
+      { content: "`[]`" },
+      { content: "`[\"on\"]`" },
+      { content: "`[\"A\"]`", correct: true },
+      { content: "`[\"A\",\"B\"]`" },
+    ],
+  },
+  {
+    seedId: "dc7070d1-5cc0-4899-9125-3a61b45aab6b",
+    domain: "Links & media",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Trang có `<base href=\"https://cdn.test/v2/\">`. Chọn các liên kết dẫn đến máy chủ `cdn.test`.",
+    options: [
+      { content: "`href=\"https://site.test/\"`" },
+      { content: "`href=\"//site.test/news\"`" },
+      { content: "`href=\"#bio\"`", correct: true },
+      { content: "`href=\"/intro\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "f3ed055b-3880-4d9e-99cb-ff1252e627ca",
+    domain: "Forms",
+    difficulty: "medium", type: "single_choice",
+    stem: "Ô số có `min=\"2\" max=\"12\" step=\"3\"`. Giá trị nào không gây lỗi kiểm tra hợp lệ?",
+    options: [
+      { content: "`11`", correct: true },
+      { content: "`9`" },
+      { content: "`6`" },
+      { content: "`12`" },
+    ],
+  },
+  {
+    seedId: "6e2a568b-0d02-451e-ae56-59d851b6f3f5",
+    domain: "Document structure & parsing",
+    difficulty: "medium", type: "single_choice",
+    stem: "Chromium đã phân tích xong đoạn `text/html` này. Biểu thức JavaScript trả về chuỗi nào?\n\n```html\n<table><tr><td>A</td></tr><tr><td>B</td></tr></table>\n```\n\n```js\ndocument.querySelector(\"tr\").parentElement.tagName\n```",
+    options: [
+      { content: "`\"TBODY\"`", correct: true },
+      { content: "`\"TD\"`" },
+      { content: "`\"THEAD\"`" },
+      { content: "`\"TABLE\"`" },
+    ],
+  },
+  {
+    seedId: "fd6fcc8f-94dc-41e2-a556-6de27ed662df",
+    domain: "Forms",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một `fieldset disabled` có hai `legend` trực tiếp, mỗi cái chứa một input tên `a` và `b` tương ứng. Input `c` đứng sau cả hai trong fieldset. Các ô đều có giá trị. `FormData` chứa tên nào?",
+    options: [
+      { content: "`a, b, c`" },
+      { content: "`a`", correct: true },
+      { content: "Không tên nào" },
+      { content: "`a, b`" },
+    ],
+  },
+  {
+    seedId: "9c390f0c-e504-4917-a1a6-d82ee5897290",
+    domain: "Document structure & parsing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Chromium phân tích tài liệu `text/html` ở chế độ chuẩn, không dùng innerHTML. Sau khi tải xong, mảng thu được là gì?\n\n```html\n<form id=\"a\"><input name=\"x\"><form id=\"b\"><input name=\"y\"></form><input name=\"z\"></form>\n```\n\n```js\nArray.from(document.querySelectorAll(\"input\"), el => el.form?.id ?? null)\n```",
+    options: [
+      { content: "`[\"a\",\"b\",null]`" },
+      { content: "`[\"a\",\"a\",\"a\"]`" },
+      { content: "`[\"a\",\"b\",\"a\"]`" },
+      { content: "`[\"a\",\"a\",null]`", correct: true },
+    ],
+  },
+  {
+    seedId: "fa1d2d4c-a6f6-4384-beaf-d8b3a84827b1",
+    domain: "Forms",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Ô text ban đầu `value=\"A\"`. Script chạy `el.value=\"B\"` rồi `el.setAttribute(\"value\",\"C\")`. Chọn các phát biểu đúng.",
+    options: [
+      { content: "Sau reset, `el.value` là `\"A\"`" },
+      { content: "`el.value` đang là `\"B\"`", correct: true },
+      { content: "`el.defaultValue` đang là `\"C\"`", correct: true },
+      { content: "`el.getAttribute(\"value\")` là `\"B\"`" },
+    ],
+  },
+  {
+    seedId: "2b3eee18-edda-4f30-b16c-ecaa2a85fe30",
+    domain: "Semantic content & accessibility",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong Chromium, nút dưới đây có tên truy cập (accessible name) nào? Trang không có CSS hay script khác.\n\n```html\n<span id=\"a\">Mở <span hidden>mới</span></span><span id=\"b\" hidden>Tệp</span><button aria-label=\"Xem\" aria-labelledby=\"b a\">Đọc</button>\n```",
+    options: [
+      { content: "Xem" },
+      { content: "Mở Tệp" },
+      { content: "Mở" },
+      { content: "Tệp Mở", correct: true },
+    ],
+  },
+  {
+    seedId: "679af97b-3442-40f5-9558-3c6e47f3eeb9",
+    domain: "Forms",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong Chromium, sau khi trang đã tải, giá trị của biểu thức cuối là gì? Không có thao tác người dùng.\n\n```html\n<form id=\"f\"><input name=\"x\" value=\"a\"><button name=\"x\" value=\"b\">Lưu</button></form>\n<button id=\"s\" name=\"x\" value=\"c\" form=\"f\">Gửi</button>\n```\n\n```js\nnew FormData(document.querySelector(\"#f\"), document.querySelector(\"#s\")).getAll(\"x\")\n```",
+    options: [
+      { content: "`[\"a\",\"b\",\"c\"]`" },
+      { content: "`[\"a\",\"c\"]`", correct: true },
+      { content: "`[\"a\",\"b\"]`" },
+      { content: "`[\"a\"]`" },
+    ],
+  },
+  {
+    seedId: "2e557ebe-c51b-4742-8760-49c23ed40f6f",
+    domain: "Forms",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một `select multiple` chỉ chọn hai option có giá trị `a` và `b` theo thứ tự DOM. Option `a` thuộc `optgroup disabled`, còn `b` bình thường. `select.value` và `new FormData(form).getAll(\"s\")` cho gì nếu select tên `s`?",
+    options: [
+      { content: "`\"a\"` và `[\"b\"]`", correct: true },
+      { content: "`\"b\"` và `[\"a\",\"b\"]`" },
+      { content: "`\"a\"` và `[\"a\",\"b\"]`" },
+      { content: "`\"b\"` và `[\"b\"]`" },
     ],
   },
 ];

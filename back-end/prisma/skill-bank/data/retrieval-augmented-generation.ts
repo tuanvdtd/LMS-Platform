@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 8 câu/domain. Không phụ thuộc thư viện hay nhà cung cấp cụ thể.
+// 15 easy · 16 medium · 15 hard; 8 câu multiple_choice; 9–10 câu/domain.
 // Số liệu trong đề là giả định, đã tính lại bằng script. Câu RAG tổng quan nằm ở topic large-language-models, không lặp lại ở đây.
 export const RETRIEVAL_AUGMENTED_GENERATION: SkillSeedQuestion[] = [
   // Ingestion & chunking
@@ -452,6 +452,78 @@ export const RETRIEVAL_AUGMENTED_GENERATION: SkillSeedQuestion[] = [
       { content: "Lấy mẫu câu hỏi từ nhật ký thật, đánh dấu đoạn đúng và đo lại trên đó", correct: true },
       { content: "Đổi mô hình ngôn ngữ sinh câu trả lời sang bản lớn hơn" },
       { content: "Tăng số đoạn lấy về cho tới khi recall trên bộ hiện tại đạt 0,99" },
+    ],
+  },
+  {
+    seedId: "2490f768-a5ef-4bd7-81dc-6bbaf1699489",
+    domain: "Ingestion & chunking",
+    difficulty: "hard", type: "single_choice",
+    stem: "Python 3.13, tiktoken 0.14. Với `cl100k_base`, ký tự 🙂 có hai token mang các byte hex `F0 9F` và `99 82`. Pipeline tách ngay giữa hai token. Hai độ dài Python in ra là gì?\n\n```python\ne = tiktoken.get_encoding(\"cl100k_base\")\na = e.encode(\"🙂\")\nprint(len(e.decode(a)), len(\"\".join(e.decode([t]) for t in a)))\n```",
+    options: [
+      { content: "1 và 2" },
+      { content: "1 và 3", correct: true },
+      { content: "1 và 4" },
+      { content: "1 và 1" },
+    ],
+  },
+  {
+    seedId: "57aa99ee-3012-4589-bd21-df7637b31215",
+    domain: "Embeddings & vector search",
+    difficulty: "medium", type: "single_choice",
+    stem: "Faiss `IndexFlatL2` trả điểm cho A, B, C, D lần lượt là 0,36, 0,64, 0,72 và 1,21. Cần giữ các đoạn có khoảng cách Euclid không quá 0,8. Xét số liệu chính xác, giữ những đoạn nào?",
+    options: [
+      { content: "C và D" },
+      { content: "A" },
+      { content: "A, B và C" },
+      { content: "A và B", correct: true },
+    ],
+  },
+  {
+    seedId: "921ca542-c0d2-4324-ae6b-b624ca66f584",
+    domain: "Hybrid search & reranking",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bộ tìm kiếm lai gộp hai danh sách bằng RRF chuẩn, không trọng số. Nếu nhân toàn bộ điểm BM25 với 100 trước khi gộp, giữ nguyên tập ứng viên và không có đồng hạng, điểm RRF thay đổi thế nào?",
+    options: [
+      { content: "Phần đóng góp BM25 giảm 100 lần" },
+      { content: "Phần đóng góp BM25 tăng 100 lần" },
+      { content: "Giữ nguyên", correct: true },
+      { content: "Điểm của cả hai nhánh tăng 100 lần" },
+    ],
+  },
+  {
+    seedId: "9d01811c-3598-4101-a538-c965fe152839",
+    domain: "Prompting & grounding",
+    difficulty: "hard", type: "single_choice",
+    stem: "Pipeline RAG dùng Jinja2 3.1 tạo mã nguồn trích dẫn. Ba tài liệu theo thứ tự có `(ok,lines)` là `(true,[A,B])`, `(false,[C])`, `(true,[D])`. Model cần trích đúng nhãn in trước B và D. Hai nhãn lần lượt là gì?\n\n```jinja\n{% set n=0 %}{% set ns=namespace(k=0) %}\n{% for doc in docs if doc.ok %}\n  {% set n=n+1 %}\n  {% for line in doc.lines %}\n    {% set ns.k=ns.k+1 %}\n    [{{ n }}.{{ ns.k }}] {{ line }}\n  {% endfor %}\n{% endfor %}\n```",
+    options: [
+      { content: "`[1.2], [1.3]`", correct: true },
+      { content: "`[1.2], [2.3]`" },
+      { content: "`[1.1], [1.1]`" },
+      { content: "`[1.2], [2.1]`" },
+    ],
+  },
+  {
+    seedId: "6b792867-fd97-4fb9-b47a-b1b4a3fe639e",
+    domain: "Evaluation & operations",
+    difficulty: "easy", type: "single_choice",
+    stem: "Khi chấm LLM-based Context Recall bằng Ragas, bộ chấm tách các mệnh đề cần tìm bằng chứng từ đâu?",
+    options: [
+      { content: "Câu hỏi người dùng" },
+      { content: "Các đoạn đã truy hồi" },
+      { content: "Câu trả lời của chatbot" },
+      { content: "Đáp án tham chiếu", correct: true },
+    ],
+  },
+  {
+    seedId: "cccb4913-ad87-470f-84f6-8b6516c1e522",
+    domain: "Evaluation & operations",
+    difficulty: "hard", type: "single_choice",
+    stem: "Ragas chấm Context Precision@3 có tham chiếu và LLM-based Context Recall. Đáp án chuẩn có ba ý A, B, C. Đoạn nào chứng minh ít nhất một ý thì được đánh dấu liên quan. Ký hiệu ∅ là đoạn không liên quan. Theo thứ tự từ hạng 1 đến 3, pipeline P trả ∅, {A}, ∅. Pipeline Q trả ∅, {A,B}, {C}. Cặp (Context Precision@3, Context Recall) của P và Q lần lượt là gì?",
+    options: [
+      { content: "`(1/6,1/3)` và `(7/18,1)`" },
+      { content: "`(1/3,1/3)` và `(2/3,1)`" },
+      { content: "`(1/2,1/3)` và `(7/12,1)`", correct: true },
+      { content: "`(1/2,1/3)` và `(7/12,2/3)`" },
     ],
   },
 ];

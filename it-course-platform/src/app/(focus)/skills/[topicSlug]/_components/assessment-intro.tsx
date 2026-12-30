@@ -10,7 +10,7 @@ import type { SkillTopic } from '@/types/skills';
 import { useCountdown } from './use-countdown';
 
 const RULES = [
-  { icon: Timer, text: '12 câu · 15 phút' },
+  { icon: Timer, text: '20 câu · 25 phút' },
   { icon: Undo2, text: 'Không quay lại câu trước' },
   { icon: ShieldQuestion, text: 'Chọn "Tôi không biết" nếu chưa chắc chắn, để kết quả phản ánh đúng năng lực của bạn' },
   { icon: LogOut, text: 'Thời gian vẫn được tính khi bạn rời trang' },

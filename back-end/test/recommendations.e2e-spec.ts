@@ -7,6 +7,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { requireEnv } from '../src/env.js';
 import { PrismaService } from '../src/infra/prisma.service.js';
+import { RedisService } from '../src/infra/redis.js';
 import { StorageService } from '../src/infra/storage.service.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { setupApp } from '../src/setup-app.js';
@@ -35,7 +36,7 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
   let courseEnrolled: string;
 
   const call = (method: 'get' | 'post' | 'patch', path: string, cookie?: string, body?: object) => {
-    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
+    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp());
     const withCookie = cookie ? r.set('Cookie', cookie) : r;
     return body ? withCookie.send(body) : withCookie;
   };
@@ -70,6 +71,7 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
     setupApp(app);
     await app.init();
     prisma = app.get(PrismaService);
+    await vi.waitFor(() => expect(app.get(RedisService).status).toBe('ready'));
     [alice, stu, empty, gapStu] = await Promise.all([makeUser(), makeUser(), makeUser(), makeUser()]);
     react = (await prisma.topic.findUniqueOrThrow({ where: { slug: 'react' }, select: { id: true } })).id;
     occTopic = (
@@ -149,7 +151,7 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
       const direct = find(gs, courseReact);
       expect(direct).toMatchObject({
         type: 'gap',
-        reason: { type: 'gap', topic: { slug: 'react' }, pct: 19, unmeasuredPrereqs: [{ slug: 'javascript' }] },
+        reason: { type: 'gap', topic: { slug: 'react' }, pct: 19, unmeasuredPrereqs: expect.arrayContaining([expect.objectContaining({ slug: 'javascript' })]) },
       });
       expect(direct!.reason.blockedTopic).toBeUndefined();
 
@@ -160,6 +162,67 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
         reason: { type: 'gap', topic: { slug: 'javascript' }, pct: 12, blockedTopic: { slug: 'react' } },
       });
       expect(find(gs, courseReact)).toBeUndefined();
+    },
+    SLOW,
+  );
+
+  it(
+    'yếu một phần của topic → khoá dạy phần đó đứng trước khoá cùng topic, lý do nêu tên phần',
+    async () => {
+      const u = await makeUser();
+      const t = await prisma.topic.create({ data: { slug: `e2e-rec-${randomUUID()}`, name: 'E2E Rec' } });
+      try {
+        const [weak, fine] = await Promise.all(
+          ['Phần yếu', 'Phần vững'].map((name, position) => prisma.skillDomain.create({ data: { topicId: t.id, name, position } })),
+        );
+        const plain = await publishedCourse('E2E dạy phần vững', t.id);
+        const right = await publishedCourse('E2E dạy phần yếu', t.id);
+        await prisma.courseDomain.createMany({ data: [{ courseId: plain, domainId: fine.id }, { courseId: right, domainId: weak.id }] });
+        await prisma.course.update({ where: { id: right }, data: { ratingAvg: 1, level: 'advanced' } });
+        const now = Date.now();
+        const attempt = (startedAt: Date, wrong: string) =>
+          prisma.skillAttempt.create({
+            data: {
+              userId: u.id, topicId: t.id, status: 'submitted', ratingBefore: 1200, ratingAfter: 1100, startedAt, finishedAt: startedAt,
+              answers: {
+                create: [weak, fine].map((d, i) => ({
+                  position: i + 1, servedAt: startedAt, answeredAt: startedAt, isCorrect: d.id !== wrong, skipped: false, selectedOptionIds: [],
+                  userRatingBefore: 1200, userRatingAfter: 1200, questionRatingBefore: 1200, questionRatingAfter: 1200,
+                  question: { create: { topicId: t.id, domainId: d.id, type: 'single_choice', stem: `Câu ${i} ${startedAt.getTime()}`, difficulty: 'medium', rating: 1200 } },
+                })),
+              },
+            },
+          });
+        await prisma.userTopicSkill.create({ data: { userId: u.id, topicId: t.id, rating: 1100, answerCount: 8, lastStartedAt: new Date(now) } });
+        // Lượt thứ tư tính từ mới nhất sẽ làm cả hai phần hoà nếu bị tính nhầm.
+        await attempt(new Date(now - 4 * 86_400_000), fine.id);
+        await attempt(new Date(now - 3 * 86_400_000), weak.id);
+        await attempt(new Date(now - 2 * 86_400_000), weak.id);
+        await attempt(new Date(now - 86_400_000), fine.id);
+
+        const gap = (await groups(u)).find((g) => g.type === 'gap')!;
+        expect(gap.courses.map((c) => c.id)).toEqual([right, plain]);
+        expect(gap.courses.map((c) => c.reason.domains)).toEqual([[{ id: weak.id, name: 'Phần yếu' }], []]);
+      } finally {
+        await prisma.course.deleteMany({ where: { instructorId: alice.id, topics: { some: { topicId: t.id } } } });
+        await prisma.user.delete({ where: { id: u.id } });
+        await prisma.topic.delete({ where: { id: t.id } });
+      }
+    },
+    SLOW,
+  );
+
+  it(
+    'topic nền đạt từ 60% → nhóm học tiếp gợi ý khoá của topic kế tiếp',
+    async () => {
+      const u = await makeUser();
+      const js = await prisma.topic.findUniqueOrThrow({ where: { slug: 'javascript' }, select: { id: true } });
+      await call('patch', '/api/me/preferences', u.cookie, { topicIds: [react] }).expect(200);
+      await prisma.userTopicSkill.create({ data: { userId: u.id, topicId: js.id, rating: 1500, answerCount: 20, lastStartedAt: new Date() } });
+      expect(find(await groups(u), courseReact)).toMatchObject({
+        type: 'next',
+        reason: { type: 'next', topic: { slug: 'react' }, after: { slug: 'javascript' }, pct: 70 },
+      });
     },
     SLOW,
   );

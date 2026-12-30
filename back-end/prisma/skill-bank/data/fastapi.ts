@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. FastAPI với Pydantic v2; đoạn code lược bớt import.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. FastAPI với Pydantic v2; đoạn code lược bớt import.
 // Mã trạng thái, nội dung trả về, thứ tự chạy và thời gian đã kiểm bằng TestClient và server thật.
 export const FASTAPI: SkillSeedQuestion[] = [
   // Path operations & parameters
@@ -455,6 +455,247 @@ export const FASTAPI: SkillSeedQuestion[] = [
       { content: "200" },
       { content: "401" },
       { content: "422" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "2883a824-c80b-4ac8-a3a8-ff02b76a199a",
+    domain: "Path operations & parameters",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ứng dụng FastAPI chỉ khai báo `@app.post(\"/items\")`. Gửi `GET /items`, mã mặc định là gì?",
+    options: [
+      { content: "422" },
+      { content: "405", correct: true },
+      { content: "307" },
+      { content: "404" },
+    ],
+  },
+  {
+    seedId: "be98749c-403f-4d72-b3ff-398eb6e29f73",
+    domain: "Path operations & parameters",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Tham số `limit: Annotated[int, Query(ge=1, lt=5)]`. Chọn các query hợp lệ.",
+    options: [
+      { content: "`?limit=1`", correct: true },
+      { content: "`?limit=4`", correct: true },
+      { content: "`?limit=0`" },
+      { content: "`?limit=5`" },
+    ],
+  },
+  {
+    seedId: "a84c1257-5562-4ee6-82cc-f383807691fe",
+    domain: "Path operations & parameters",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đăng ký `GET /docs/{id:int}` trước `GET /docs/{slug}`, handler đầu có `id: int`, handler sau có `slug: str`. Request `GET /docs/-3` đến đâu với bộ chuyển đổi đường dẫn mặc định của Starlette?",
+    options: [
+      { content: "Handler đầu với `id=-3`" },
+      { content: "Trả 422 do chuyển đổi số thất bại" },
+      { content: "Trả 404 vì dấu trừ bị cấm" },
+      { content: "Handler sau với `slug=\"-3\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "db46fa0d-e2cf-4c69-9fda-7fde988650fe",
+    domain: "Request bodies & validation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Body dùng Pydantic v2 có `tags: list[str]` bắt buộc, không có trường khác. JSON nào hợp lệ?",
+    options: [
+      { content: "`{\"tags\":{}}`" },
+      { content: "`{\"tags\":\"a,b\"}`" },
+      { content: "`{\"tags\":null}`" },
+      { content: "`{\"tags\":[]}`", correct: true },
+    ],
+  },
+  {
+    seedId: "9aefc821-f2df-44b6-a8e0-93f46d86ff54",
+    domain: "Request bodies & validation",
+    difficulty: "medium", type: "single_choice",
+    stem: "Chỉ có một tham số body `item: Annotated[Item, Body(embed=True)]`. `Item` yêu cầu `name: str`. Dữ liệu nào qua kiểm tra?",
+    options: [
+      { content: "`{\"item\":{\"name\":\"An\"}}`", correct: true },
+      { content: "`{\"name\":\"An\"}`" },
+      { content: "`[{\"name\":\"An\"}]`" },
+      { content: "`{\"item\":[{\"name\":\"An\"}]}`" },
+    ],
+  },
+  {
+    seedId: "46b2515b-d44d-4554-a214-eb0688fd40c7",
+    domain: "Request bodies & validation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Pydantic v2 mặc định có `class Data(BaseModel): code: int | str`. Với body `{\"code\":\"007\"}`, handler nhận `code` dạng gì?",
+    options: [
+      { content: "Chuỗi `\"7\"`" },
+      { content: "Số nguyên `7`" },
+      { content: "Bị từ chối vì kiểu không rõ" },
+      { content: "Chuỗi `\"007\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "c1cbc3a9-c49b-48db-b6e7-e164a7da5458",
+    domain: "Responses & errors",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một endpoint DELETE của FastAPI khai báo `status_code=204` và kết thúc bằng `return None`. Khi yêu cầu thành công, client nhận được gì trong phần thân phản hồi?",
+    options: [
+      { content: "Hai dấu nháy kép `\"\"`" },
+      { content: "Không có byte nào", correct: true },
+      { content: "Bốn ký tự `null`" },
+      { content: "Hai ký tự `{}`" },
+    ],
+  },
+  {
+    seedId: "809274f7-eadf-4bca-adac-85349bb3b4f4",
+    domain: "Responses & errors",
+    difficulty: "medium", type: "single_choice",
+    stem: "Handler khai báo `status_code=201`, nhận `response: Response`, gán `response.status_code = 202` rồi trả một dict hợp lệ. Mã nào tới client?",
+    options: [
+      { content: "200" },
+      { content: "201" },
+      { content: "500" },
+      { content: "202", correct: true },
+    ],
+  },
+  {
+    seedId: "acb5a587-542e-42d9-8298-800337b3bb7d",
+    domain: "Responses & errors",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Model phản hồi có `n: int = 1`, `x: str | None = None`. Handler trả `{\"n\":1}`. Chọn các cấu hình xét riêng cho JSON chỉ gồm `{\"n\":1}`.",
+    options: [
+      { content: "`response_model_exclude_none=True`", correct: true },
+      { content: "`response_model_exclude_defaults=True`" },
+      { content: "`response_model_by_alias=False` với tên trường gốc" },
+      { content: "`response_model_exclude_unset=True`", correct: true },
+    ],
+  },
+  {
+    seedId: "c4557254-53c8-4bfe-97b1-26ae4cdd2804",
+    domain: "Responses & errors",
+    difficulty: "hard", type: "single_choice",
+    stem: "Handler đồng thời có `response_model=Public` chỉ khai báo `id: int` và chú thích trả về `-> dict[str, int]`. Hàm trả dict `{\"id\":1, \"score\":3}`. Theo mặc định, client nhận gì?",
+    options: [
+      { content: "`{\"id\":1}`", correct: true },
+      { content: "`{\"id\":1,\"score\":3}`" },
+      { content: "Lỗi khởi động vì hai kiểu khác nhau" },
+      { content: "Lỗi 500 do trường `score` bị thừa" },
+    ],
+  },
+  {
+    seedId: "e09404ec-d718-4bbf-9da2-232e0f90cb9a",
+    domain: "Dependencies",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dependency `def page(n: int=1): return n+1` được dùng qua `Depends(page)`. `GET /items?n=4` truyền giá trị nào từ dependency vào handler?",
+    options: [
+      { content: "5", correct: true },
+      { content: "Chuỗi `\"4\"`" },
+      { content: "2" },
+      { content: "4" },
+    ],
+  },
+  {
+    seedId: "82938f29-c2d7-4ddf-bf22-5e196260498b",
+    domain: "Dependencies",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Cần dùng giá trị trả về từ hàm `user` không có tham số làm đối số `u` cho handler. Chọn các khai báo hợp lệ để FastAPI gọi `user` theo request.",
+    options: [
+      { content: "`u: str = user()`" },
+      { content: "`u: Annotated[str, Depends(user)]`", correct: true },
+      { content: "`u: str = Depends(user)`", correct: true },
+      { content: "`u: str = Depends(user())` khi `user` trả chuỗi" },
+    ],
+  },
+  {
+    seedId: "eb87a0a7-a81c-45cd-90b0-06daa3aa2a65",
+    domain: "Dependencies",
+    difficulty: "hard", type: "single_choice",
+    stem: "Dependency `get_n` tăng bộ đếm từ 0 thêm 1 rồi trả số mới. Handler có ba tham số theo thứ tự `a=Depends(get_n)`, `b=Depends(get_n,use_cache=False)`, `c=Depends(get_n)`. Trong một request đơn, bộ `(a,b,c)` là gì?",
+    options: [
+      { content: "`(1,1,1)`" },
+      { content: "`(1,2,2)`" },
+      { content: "`(1,2,3)`" },
+      { content: "`(1,2,1)`", correct: true },
+    ],
+  },
+  {
+    seedId: "ab41ea91-9018-4718-9c2a-cec46ae189b6",
+    domain: "Async & background work",
+    difficulty: "easy", type: "single_choice",
+    stem: "`async def price(): return 9`. Trong handler `async def`, biểu thức nào cho số 10?",
+    options: [
+      { content: "`await (price() + 1)`" },
+      { content: "`(await price()) + 1`", correct: true },
+      { content: "`price() + 1`" },
+      { content: "`await price`" },
+    ],
+  },
+  {
+    seedId: "5892e58a-e0de-4de2-9ba0-37ac638c80b1",
+    domain: "Async & background work",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Trong `async def`, bên trong hàm tiện ích `def slow()` có `time.sleep(1)`. Chọn các cách gọi giúp tránh chặn thread chạy event loop khi chờ `slow`.",
+    options: [
+      { content: "`await run_in_threadpool(slow)` từ Starlette", correct: true },
+      { content: "`await asyncio.to_thread(slow)`", correct: true },
+      { content: "`await asyncio.to_thread(slow())`" },
+      { content: "`slow()` vì hàm khai báo bằng `def`" },
+    ],
+  },
+  {
+    seedId: "5a48cc45-9c17-48cf-84a4-5d86fde4b147",
+    domain: "Async & background work",
+    difficulty: "medium", type: "single_choice",
+    stem: "Với `BackgroundTasks`, `write(name)` là hàm đồng bộ trả `None`. Viết nhầm `tasks.add_task(write(\"An\"))` thì `write` chạy khi nào?",
+    options: [
+      { content: "Ngay lúc tính đối số cho `add_task`", correct: true },
+      { content: "Trong một worker khác sau khi handler kết thúc" },
+      { content: "Sau khi gửi xong phản hồi" },
+      { content: "Không chạy vì quên truyền hàm" },
+    ],
+  },
+  {
+    seedId: "e1aa4339-4df3-450a-a0f7-86b55b10f207",
+    domain: "Async & background work",
+    difficulty: "hard", type: "single_choice",
+    stem: "Ba background task được thêm theo thứ tự A, B, C vào cùng `BackgroundTasks`. A xong bình thường, B ném lỗi không được bắt. Giả sử đã gửi xong HTTP 200. Kết quả nào đúng?",
+    options: [
+      { content: "C bị bỏ qua, client nhận 500 thay 200" },
+      { content: "C bị bỏ qua, client vẫn đã nhận 200", correct: true },
+      { content: "A và C chạy song song với B" },
+      { content: "C vẫn chạy, client đã nhận 200" },
+    ],
+  },
+  {
+    seedId: "969a1192-c978-44d5-8ab4-cf145d782734",
+    domain: "Security, middleware & testing",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong handler, tham số `x_trace_id: Annotated[str, Header()]` không đặt alias. Header nào được đọc theo mặc định?",
+    options: [
+      { content: "`X_Trace_Id`" },
+      { content: "`Trace-Id`" },
+      { content: "`X-Trace-Id`", correct: true },
+      { content: "`XTraceId`" },
+    ],
+  },
+  {
+    seedId: "1578680a-d96a-4670-97ad-7a17958ea2be",
+    domain: "Security, middleware & testing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong FastAPI 0.115.12, ứng dụng vừa khởi tạo. Sau đoạn sau, lần đầu gọi `TestClient(app).get(\"/\").json()` cho kết quả nào?\n\n```python\nlog = []\ndef tick():\n    log.append(\"T\")\n    return len(log)\n\ndef auth(n=Depends(tick)):\n    log.append(\"A\")\n    return n\n\ndef fake():\n    log.append(\"F\")\n    return 0\n\n@app.get(\"/\")\ndef read(a=Depends(auth), b=Depends(tick),\n         c=Depends(tick, use_cache=False), d=Depends(tick)):\n    return [a, b, c, d]\n\napp.dependency_overrides[auth] = fake\n```",
+    options: [
+      { content: "[0, 2, 2, 2]" },
+      { content: "[0, 1, 3, 1]" },
+      { content: "[0, 2, 3, 2]", correct: true },
+      { content: "[0, 2, 3, 3]" },
+    ],
+  },
+  {
+    seedId: "3626abb2-2dcc-4ed3-904f-7230c267c674",
+    domain: "Security, middleware & testing",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`APIKeyHeader(name=\"X-Key\", auto_error=False)` được dùng qua `Depends`, không có kiểm tra khác. Chọn các nhận định đúng.",
+    options: [
+      { content: "Gửi `X-Key: abc`, handler nhận `\"abc\"`", correct: true },
+      { content: "Thiếu header, FastAPI chặn request bằng 422" },
+      { content: "Thiếu header, handler nhận `None`", correct: true },
+      { content: "Key lạ bị đối chiếu với danh sách mặc định rồi từ chối" },
     ],
   },
 ];

@@ -6,8 +6,9 @@ import { PrismaService } from '../infra/prisma.service.js';
 import { DIFFICULTY_RATING } from './skill-elo.js';
 import type { ImportSkillQuestionsInput, ListQuestionsQuery, SkillQuestionInput } from './skill-bank.schemas.js';
 
+const DOMAIN = { select: { id: true, name: true } } as const;
 const SELECT = {
-  id: true, type: true, stem: true, difficulty: true, domain: true, rating: true, answerCount: true, correctCount: true, archivedAt: true,
+  id: true, type: true, stem: true, difficulty: true, domain: DOMAIN, rating: true, answerCount: true, correctCount: true, archivedAt: true,
   options: { orderBy: { position: 'asc' }, select: { id: true, content: true, isCorrect: true, explanation: true } },
 } satisfies Prisma.SkillQuestionSelect;
 type Row = Prisma.SkillQuestionGetPayload<{ select: typeof SELECT }>;
@@ -42,19 +43,23 @@ export class SkillBankService {
 
   async questions(topicId: string, query: ListQuestionsQuery) {
     const topic = await this.topic(topicId);
-    const rows = await this.prisma.skillQuestion.findMany({
-      where: { topicId, archivedAt: query.status === 'active' ? null : { not: null }, ...(query.difficulty && { difficulty: query.difficulty }) },
-      orderBy: { createdAt: 'asc' },
-      select: SELECT,
-    });
-    return { topic, questions: rows.map(view) };
+    const [rows, domains] = await Promise.all([
+      this.prisma.skillQuestion.findMany({
+        where: { topicId, archivedAt: query.status === 'active' ? null : { not: null }, ...(query.difficulty && { difficulty: query.difficulty }) },
+        orderBy: { createdAt: 'asc' },
+        select: SELECT,
+      }),
+      this.prisma.skillDomain.findMany({ where: { topicId }, orderBy: { position: 'asc' }, ...DOMAIN }),
+    ]);
+    return { topic, domains, questions: rows.map(view) };
   }
 
   async create(topicId: string, input: SkillQuestionInput) {
     await this.topic(topicId);
+    await this.checkDomains(topicId, [input]);
     const row = await this.prisma.skillQuestion.create({
       data: {
-        topicId, type: input.type, stem: input.stem, difficulty: input.difficulty, domain: input.domain, rating: DIFFICULTY_RATING[input.difficulty],
+        topicId, type: input.type, stem: input.stem, difficulty: input.difficulty, domainId: input.domainId, rating: DIFFICULTY_RATING[input.difficulty],
         options: { create: optionRows(input) },
       },
       select: SELECT,
@@ -65,11 +70,12 @@ export class SkillBankService {
   // Tất cả hoặc không câu nào (zod đã kiểm cả mảng). id sinh sẵn → 2 createMany thay vì N nested create.
   async import(topicId: string, input: ImportSkillQuestionsInput) {
     await this.topic(topicId);
+    await this.checkDomains(topicId, input.questions);
     const rows = input.questions.map((q) => ({ id: randomUUID(), q }));
     await this.prisma.$transaction([
       this.prisma.skillQuestion.createMany({
         data: rows.map(({ id, q }) => ({
-          id, topicId, type: q.type, stem: q.stem, difficulty: q.difficulty, domain: q.domain, rating: DIFFICULTY_RATING[q.difficulty],
+          id, topicId, type: q.type, stem: q.stem, difficulty: q.difficulty, domainId: q.domainId, rating: DIFFICULTY_RATING[q.difficulty],
         })),
       }),
       this.prisma.skillQuestionOption.createMany({
@@ -85,13 +91,14 @@ export class SkillBankService {
     if (input.type !== q.type) {
       throw new BadRequestException({ statusCode: 400, code: 'SKILL_TYPE_LOCKED', message: 'Không thể thay đổi loại của câu hỏi đã lưu' });
     }
+    await this.checkDomains(q.topicId, [input]);
     const reset = input.difficulty !== q.difficulty;
     const row = await this.prisma.$transaction(async (tx) => {
       await tx.skillQuestionOption.deleteMany({ where: { questionId: id } });
       return tx.skillQuestion.update({
         where: { id },
         data: {
-          stem: input.stem, difficulty: input.difficulty, domain: input.domain,
+          stem: input.stem, difficulty: input.difficulty, domainId: input.domainId,
           ...(reset && { rating: DIFFICULTY_RATING[input.difficulty], answerCount: 0, correctCount: 0 }),
           options: { create: optionRows(input) },
         },
@@ -107,6 +114,15 @@ export class SkillBankService {
     return view(row);
   }
 
+  // Topic đã chia domain thì câu nào cũng phải thuộc một domain của nó, nếu không lượt làm bài chia câu bị lệch.
+  private async checkDomains(topicId: string, inputs: { domainId: string | null }[]) {
+    const ids = new Set((await this.prisma.skillDomain.findMany({ where: { topicId }, select: { id: true } })).map((d) => d.id));
+    if (inputs.every((q) => (ids.size ? q.domainId !== null && ids.has(q.domainId) : q.domainId === null))) return;
+    throw new BadRequestException({
+      statusCode: 400, code: 'SKILL_DOMAIN_INVALID', message: ids.size ? 'Chọn một domain của topic' : 'Topic này chưa chia domain',
+    });
+  }
+
   private async topic(id: string) {
     const t = isGuid(id) ? await this.prisma.topic.findUnique({ where: { id }, select: { id: true, slug: true, name: true } }) : null;
     if (!t) throw topicNotFound();
@@ -114,7 +130,7 @@ export class SkillBankService {
   }
 
   private async question(id: string) {
-    const q = isGuid(id) ? await this.prisma.skillQuestion.findUnique({ where: { id }, select: { type: true, difficulty: true } }) : null;
+    const q = isGuid(id) ? await this.prisma.skillQuestion.findUnique({ where: { id }, select: { topicId: true, type: true, difficulty: true } }) : null;
     if (!q) throw questionNotFound();
     return q;
   }

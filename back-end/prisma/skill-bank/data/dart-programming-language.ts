@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Dart 3, chỉ ngôn ngữ và thư viện lõi, không Flutter.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Dart 3, chỉ ngôn ngữ và thư viện lõi, không Flutter.
 // Kết quả in ra và lỗi biên dịch đã kiểm bằng Dart SDK thật.
 export const DART_PROGRAMMING_LANGUAGE: SkillSeedQuestion[] = [
   // Null safety & types
@@ -454,6 +454,247 @@ export const DART_PROGRAMMING_LANGUAGE: SkillSeedQuestion[] = [
       { content: "xong, 2, 1" },
       { content: "xong, 1, 2", correct: true },
       { content: "2, 1, xong" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "f5998ad8-d9be-4806-b302-f6571160d6a4",
+    domain: "Null safety & types",
+    difficulty: "easy", type: "single_choice",
+    stem: "`String? name;` chưa được gán. Biểu thức `name?.length ?? 7` trả về gì?",
+    options: [
+      { content: "`0`" },
+      { content: "`null`" },
+      { content: "Ném lỗi khi đọc `length`" },
+      { content: "`7`", correct: true },
+    ],
+  },
+  {
+    seedId: "188ea64d-d680-4650-8ded-6147b7781868",
+    domain: "Null safety & types",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Với `Object? x = '8';`, chọn các biểu thức có kết quả `true`.",
+    options: [
+      { content: "`x is! int`", correct: true },
+      { content: "`x is String`", correct: true },
+      { content: "`x == 8`" },
+      { content: "`x == null`" },
+    ],
+  },
+  {
+    seedId: "07cde3cc-63aa-4824-b429-d6a504fbccfd",
+    domain: "Null safety & types",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```dart\nvoid main() {\n  int calls = 0;\n  int next() => ++calls;\n  List<int>? a;\n  a?[next()] = next();\n  print(calls);\n}\n```",
+    options: [
+      { content: "`0`", correct: true },
+      { content: "Ném `RangeError`" },
+      { content: "`2`" },
+      { content: "`1`" },
+    ],
+  },
+  {
+    seedId: "d06743b4-845b-4841-a981-c5a0a45993ca",
+    domain: "Functions & collections",
+    difficulty: "easy", type: "single_choice",
+    stem: "`final a = [1,2,3]; final b = [...a, 4]; b[0] = 9;`. Giá trị `a.first` và `b.length` là gì?",
+    options: [
+      { content: "Lỗi do `b` là `final`" },
+      { content: "`1, 4`", correct: true },
+      { content: "`9, 4`" },
+      { content: "`1, 3`" },
+    ],
+  },
+  {
+    seedId: "6fe3d49f-8c13-4d4e-8db1-eed5f3012dba",
+    domain: "Functions & collections",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`final m = {'a': 1, 'b': 2};`. Chọn các biểu thức khi xét riêng vừa trả về 1 vừa giữ nguyên nội dung `m`.",
+    options: [
+      { content: "`m.update('a', (x) => x+1)`" },
+      { content: "`m.putIfAbsent('a', () => 9)`", correct: true },
+      { content: "`m['a'] ?? 9`", correct: true },
+      { content: "`m.remove('a')`" },
+    ],
+  },
+  {
+    seedId: "68749daa-e39a-4392-8e80-0598028949e0",
+    domain: "Functions & collections",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```dart\nvoid main() {\n  final a = [1, 2];\n  final b = a..add(3)..removeAt(0);\n  print('$a $b ${identical(a,b)}');\n}\n```",
+    options: [
+      { content: "Không biên dịch vì `add` trả về `void`" },
+      { content: "`[1, 2] [2, 3] false`" },
+      { content: "`[2, 3] [2, 3] true`", correct: true },
+      { content: "`[2, 3] 1 false`" },
+    ],
+  },
+  {
+    seedId: "603c2f05-ef64-4708-9171-7d63bac74151",
+    domain: "Classes & constructors",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Cho `class Item { final int n; Item({required this.n}); }`. Chọn các biểu thức tạo hợp lệ một `Item` có `n` bằng 3.",
+    options: [
+      { content: "`Item(n: 3)`", correct: true },
+      { content: "`Item(3)`" },
+      { content: "`Item.new(n: 1+2)`", correct: true },
+      { content: "`const Item(n: 3)`" },
+    ],
+  },
+  {
+    seedId: "3f09aacd-1e43-4968-9c4e-9ed24c16dbca",
+    domain: "Classes & constructors",
+    difficulty: "hard", type: "single_choice",
+    stem: "Có `class A { final int x; A(this.x); }` và `class B extends A { B(super.x); int get x => 9; }`. Sau `A a = B(3);`, đọc `a.x` cho kết quả nào?",
+    options: [
+      { content: "`9`", correct: true },
+      { content: "`3`" },
+      { content: "Lỗi biên dịch vì getter bị ghi đè" },
+      { content: "`null`" },
+    ],
+  },
+  {
+    seedId: "f673a931-86b1-480e-aff3-6abf67436b9f",
+    domain: "Classes & constructors",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```dart\nclass A {\n  final int n;\n  const A(this.n);\n}\nvoid main() {\n  const a = [A(1)];\n  final b = [const A(1)];\n  print('${identical(a,b)} ${identical(a[0],b[0])}');\n}\n```",
+    options: [
+      { content: "`false false`" },
+      { content: "`false true`", correct: true },
+      { content: "`true false`" },
+      { content: "`true true`" },
+    ],
+  },
+  {
+    seedId: "8b15e95f-6e73-4e75-bd3a-9a54690c75e5",
+    domain: "Mixins, generics & extensions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cho `T pick<T>(T a, T b) => a;`. Lời gọi nào trả về số nguyên 2 và biên dịch được?",
+    options: [
+      { content: "`pick<int>(3, 2)`" },
+      { content: "`pick<String>('2','3')`" },
+      { content: "`pick<int>(2.5, 2)`" },
+      { content: "`pick<int>(2, 3)`", correct: true },
+    ],
+  },
+  {
+    seedId: "902e2f62-c4eb-4fca-9097-b7ebfb3c52b4",
+    domain: "Mixins, generics & extensions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Có `mixin M { int score() => 3; }` và `class A with M {}`. Biểu thức `A().score() + 1` cho kết quả gì?",
+    options: [
+      { content: "`4`", correct: true },
+      { content: "Lỗi vì `A` phải khai báo lại `score`" },
+      { content: "`3`" },
+      { content: "`1`" },
+    ],
+  },
+  {
+    seedId: "7ef47755-57fa-4175-afab-0b28b1170bae",
+    domain: "Mixins, generics & extensions",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các biểu thức hợp lệ khi chỉ có extension `extension E on String { int get size => length; }` và `Object x = 'ab';`. Xét biểu thức trả về 2 mà không phát sinh lỗi.",
+    options: [
+      { content: "`(x as dynamic).size`" },
+      { content: "`E(x as String).size`", correct: true },
+      { content: "`x.size`" },
+      { content: "`(x as String).size`", correct: true },
+    ],
+  },
+  {
+    seedId: "143b9840-c23b-4d85-bb9d-35a22a36404d",
+    domain: "Mixins, generics & extensions",
+    difficulty: "hard", type: "single_choice",
+    stem: "Có `extension A on Object { int get k => 1; }` và `extension B on String { int get k => 2; }`. Hàm `int f<T extends Object>(T x) => x.k;`. Cặp `f('a')` và `'a'.k` là gì?",
+    options: [
+      { content: "`2, 2`" },
+      { content: "`1, 1`" },
+      { content: "`1, 2`", correct: true },
+      { content: "Lỗi do hai extension cùng tên getter" },
+    ],
+  },
+  {
+    seedId: "b0338ad3-70cf-4ed9-acd1-a594f1e50044",
+    domain: "Records, patterns & enums",
+    difficulty: "easy", type: "single_choice",
+    stem: "`final r = (3, name: 'Vy', 7);`. Biểu thức `r.$2` trả về gì?",
+    options: [
+      { content: "`'Vy'`" },
+      { content: "`7`", correct: true },
+      { content: "Lỗi vì `r` có trường đặt tên" },
+      { content: "`3`" },
+    ],
+  },
+  {
+    seedId: "fe9c4f71-0500-48a4-b727-713637312d36",
+    domain: "Records, patterns & enums",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`enum State { open, done, closed }`. Chọn các biểu thức trả về `State.done`.",
+    options: [
+      { content: "`State.values.byName('State.done')`" },
+      { content: "`State.values.last`" },
+      { content: "`State.values[1]`", correct: true },
+      { content: "`State.values.byName('done')`", correct: true },
+    ],
+  },
+  {
+    seedId: "01e99f3a-10d3-468a-917f-6656625728bc",
+    domain: "Records, patterns & enums",
+    difficulty: "medium", type: "single_choice",
+    stem: "`final [first, ...mid, last] = [1,2,3,4];`. Biểu thức `[last, ...mid, first]` cho kết quả gì?",
+    options: [
+      { content: "`[4, 1]`" },
+      { content: "`[4, 2, 3, 1]`", correct: true },
+      { content: "`[4, [2, 3], 1]`" },
+      { content: "`[4, 3, 2, 1]`" },
+    ],
+  },
+  {
+    seedId: "58c4f191-d6b9-47f6-9cbb-99d0224f3d99",
+    domain: "Records, patterns & enums",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```dart\nString f(Object x) => switch (x) {\n  (int a, int b) when a > b => 'A',\n  (num _, num _) => 'B',\n  _ => 'C',\n};\nvoid main() => print(f((1, 2)) + f((a: 3, b: 1)));\n```",
+    options: [
+      { content: "`BA`" },
+      { content: "`CC`" },
+      { content: "`AC`" },
+      { content: "`BC`", correct: true },
+    ],
+  },
+  {
+    seedId: "9bbaefc6-9951-43a0-9e21-70cff4b90fc4",
+    domain: "Async & streams",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong `async`, `final xs = await Stream.fromIterable([1,2,3]).where((n) => n.isOdd).take(1).toList();`. Giá trị `xs` là gì?",
+    options: [
+      { content: "`[1, 3]`" },
+      { content: "`[3]`" },
+      { content: "`1`" },
+      { content: "`[1]`", correct: true },
+    ],
+  },
+  {
+    seedId: "ea240e32-927c-4e5c-9885-5fe57e5a9e2d",
+    domain: "Async & streams",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```dart\nFuture<void> main() async {\n  try {\n    await Future.value(2).then((x) => x+1)\n        .whenComplete(() => throw 'E').then(print);\n  } catch (e) { print(e); }\n}\n```",
+    options: [
+      { content: "Chỉ `E`", correct: true },
+      { content: "`E` rồi `3`" },
+      { content: "`3` rồi `E`" },
+      { content: "Chỉ `3`" },
+    ],
+  },
+  {
+    seedId: "a4621830-9894-41c1-817e-708547573c37",
+    domain: "Async & streams",
+    difficulty: "hard", type: "single_choice",
+    stem: "`final c = StreamController<int>.broadcast();` mặc định bất đồng bộ. Gọi `c.add(1);` rồi `final f = c.stream.toList();` rồi `c.add(2); await c.close();`. Giá trị `await f` là gì?",
+    options: [
+      { content: "Ném `StateError` vì nghe sau lần phát đầu" },
+      { content: "`[1, 2]`" },
+      { content: "`[2]`", correct: true },
+      { content: "`[]`" },
     ],
   },
 ];

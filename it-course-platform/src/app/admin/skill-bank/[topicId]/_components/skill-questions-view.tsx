@@ -21,7 +21,7 @@ import {
 } from '@/lib/api/skill-bank';
 import { DIFFICULTY_LABEL } from '@/lib/skills';
 import { QUESTION_TYPE_LABEL } from '@/types/curriculum';
-import type { AdminSkillQuestion, AdminSkillTopic, SkillDifficulty } from '@/types/skills';
+import type { AdminSkillQuestion, AdminSkillTopic, SkillDifficulty, SkillDomain } from '@/types/skills';
 import { ImportQuestionsDialog } from '../../../../instructor/(manage)/courses/[id]/manage/_components/curriculum/import-questions-dialog';
 import { BackLink } from '../../../_components/review-ui';
 import { QueueMessage } from '../../../_components/queue';
@@ -50,7 +50,7 @@ const plain = (md: string) =>
 export function SkillQuestionsView({ topicId }: { topicId: string }) {
   const [status, setStatus] = useState<Status>('active');
   const [filter, setFilter] = useState<Filter>('all');
-  const [data, setData] = useState<{ name: string; questions: AdminSkillQuestion[] } | null>(null);
+  const [data, setData] = useState<{ name: string; domains: SkillDomain[]; questions: AdminSkillQuestion[] } | null>(null);
   const [stats, setStats] = useState<AdminSkillTopic | null | undefined>(undefined); // undefined = chưa tải; null = topic chưa có câu
   const [failed, setFailed] = useState<'not_found' | 'failed' | null>(null);
   const [reload, setReload] = useState(0);
@@ -61,7 +61,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
     let stale = false;
     listSkillQuestions(topicId, { status, difficulty: filter === 'all' ? undefined : filter }).then(
       (d) => {
-        if (!stale) setData({ name: d.topic.name, questions: d.questions });
+        if (!stale) setData({ name: d.topic.name, domains: d.domains, questions: d.questions });
       },
       (e: unknown) => {
         if (!stale) setFailed(axios.isAxiosError(e) && e.response?.status === 404 ? 'not_found' : 'failed');
@@ -206,7 +206,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
                   <TableCell className="pl-5 text-muted-foreground tabular-nums">{i + 1}</TableCell>
                   <TableCell className="max-w-0 w-full">
                     <p className="truncate font-medium text-foreground">{plain(q.stem)}</p>
-                    {q.domain && <p className="truncate text-xs text-muted-foreground">{q.domain}</p>}
+                    {q.domain && <p className="truncate text-xs text-muted-foreground">{q.domain.name}</p>}
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap md:table-cell">{QUESTION_TYPE_LABEL[q.type]}</TableCell>
                   <TableCell>
@@ -247,7 +247,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
         onOpenChange={(o) => !o && setEditing(undefined)}
         topicId={topicId}
         question={editing ?? null}
-        domains={[...new Set(data?.questions.flatMap((q) => (q.domain ? [q.domain] : [])))].sort()}
+        domains={data?.domains ?? []}
         onSaved={refresh}
       />
       <ImportQuestionsDialog
@@ -257,7 +257,7 @@ export function SkillQuestionsView({ topicId }: { topicId: string }) {
         disabled={false}
         scope="bank"
         max={200}
-        parse={csvToSkillQuestions}
+        parse={(text) => csvToSkillQuestions(text, data?.domains ?? [])}
         templateHref="/templates/skill-questions.csv"
         onImport={async (questions) => {
           try {

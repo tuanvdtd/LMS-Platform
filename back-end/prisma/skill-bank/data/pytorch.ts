@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Chỉ hành vi của thư viện; lý thuyết mạng nơ-ron nằm ở topic deep-learning.
+// 40 câu đầu: 13 easy · 15 medium · 12 hard; 8 câu multiple_choice; 6–7 câu/domain. Chỉ hành vi của thư viện; lý thuyết mạng nơ-ron nằm ở topic deep-learning.
 // Kết quả các đoạn code đã chạy thật trên CPU; riêng câu về GPU dựa vào tài liệu.
 export const PYTORCH: SkillSeedQuestion[] = [
   // Tensors & broadcasting
@@ -454,6 +454,247 @@ export const PYTORCH: SkillSeedQuestion[] = [
       { content: "`1.0`" },
       { content: "`4.0`", correct: true },
       { content: "`6.0`" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "414a7a2d-6bb9-4b51-8ff1-c23cffb9574b",
+    domain: "Tensors & broadcasting",
+    difficulty: "easy", type: "single_choice",
+    stem: "Với `x = torch.arange(12).reshape(3,4)`, `x[1,-1].item()` bằng bao nhiêu?",
+    options: [
+      { content: "4" },
+      { content: "8" },
+      { content: "11" },
+      { content: "7", correct: true },
+    ],
+  },
+  {
+    seedId: "c7dbdf60-8367-4bf5-80c8-0a500bdd9615",
+    domain: "Tensors & broadcasting",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Cho `x = torch.ones(2,1,3)`. Chọn biểu thức có shape (2,3).",
+    options: [
+      { content: "`x.unsqueeze(1)`" },
+      { content: "`x.sum(dim=2)`" },
+      { content: "`x.reshape(2,3)`", correct: true },
+      { content: "`x.squeeze(1)`", correct: true },
+    ],
+  },
+  {
+    seedId: "8b6f6970-708e-4cc9-b3e4-9a5285aef2ea",
+    domain: "Tensors & broadcasting",
+    difficulty: "hard", type: "single_choice",
+    stem: "Với `x = torch.tensor([[2.],[3.]], requires_grad=True)` và `y = x.expand(2,4)`, gọi `y.mean().backward()`. `x.grad.flatten().tolist()` là gì?",
+    options: [
+      { content: "`[0.5, 0.5]`", correct: true },
+      { content: "`[1.0, 1.0]`" },
+      { content: "`[0.125, 0.125]`" },
+      { content: "`[4.0, 4.0]`" },
+    ],
+  },
+  {
+    seedId: "d223454a-d38e-4fef-911c-7e1aac4d4e7e",
+    domain: "Autograd",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong PyTorch, điều gì xảy ra ngay khi chạy `x = torch.tensor([1, 2], dtype=torch.int64, requires_grad=True)`?",
+    options: [
+      { content: "Phát sinh RuntimeError khi tạo tensor", correct: true },
+      { content: "Tạo tensor int64 với requires_grad=True" },
+      { content: "Tạo tensor int64 với requires_grad=False" },
+      { content: "Tạo tensor float32 với requires_grad=True" },
+    ],
+  },
+  {
+    seedId: "1f806606-a0d9-42e8-8128-24dc1ac56685",
+    domain: "Autograd",
+    difficulty: "medium", type: "single_choice",
+    stem: "Với x là scalar leaf cần gradient, x = 3, đặt `y = x * x.detach()`. `y.backward()` cho gradient của x bằng bao nhiêu?",
+    options: [
+      { content: "9" },
+      { content: "6" },
+      { content: "0" },
+      { content: "3", correct: true },
+    ],
+  },
+  {
+    seedId: "4017a502-e729-4e0e-b135-cb6c9d9790dd",
+    domain: "Autograd",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`x = torch.tensor([2.,3.], requires_grad=True)`, `y=x.square()`. Chọn nhận định đúng khi gọi `g, = torch.autograd.grad(y, x, grad_outputs=torch.tensor([1.,-2.]))` lần đầu.",
+    options: [
+      { content: "`x.grad` vẫn là `None`", correct: true },
+      { content: "`g.tolist()` là `[4., -6.]`" },
+      { content: "`x.grad` nhận bản sao của g" },
+      { content: "`g.tolist()` là `[4., -12.]`", correct: true },
+    ],
+  },
+  {
+    seedId: "624daa86-ca0c-4a0a-a9ad-6108605381f8",
+    domain: "nn.Module & layers",
+    difficulty: "easy", type: "single_choice",
+    stem: "Embedding có 100 hàng, mỗi vector 8 chiều. Đưa tensor chỉ số kiểu long shape (4,5) hợp lệ qua `nn.Embedding(100,8)`. Đầu ra có shape nào?",
+    options: [
+      { content: "(4,8,5)" },
+      { content: "(4,5,8)", correct: true },
+      { content: "(4,8)" },
+      { content: "(4,5,100)" },
+    ],
+  },
+  {
+    seedId: "6a36dc2d-a58d-4590-95b4-4d61c68bcf78",
+    domain: "nn.Module & layers",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Gán cùng một `nn.Linear(3,3,bias=False)` cho cả `self.a` và `self.b` của module, không có tham số khác. Chọn nhận định đúng với mặc định.",
+    options: [
+      { content: "`list(model.parameters())` có 1 phần tử", correct: true },
+      { content: "`state_dict()` có cả hai khoá `a.weight` và `b.weight`", correct: true },
+      { content: "`list(model.named_parameters())` có 2 phần tử" },
+      { content: "Hai lần gọi a và b dùng hai vùng nhớ trọng số riêng" },
+    ],
+  },
+  {
+    seedId: "6a0c139c-cbc1-4bfc-8257-34ccaa37c072",
+    domain: "nn.Module & layers",
+    difficulty: "hard", type: "single_choice",
+    stem: "`nn.LayerNorm((3,4))` mặc định với đầu vào (2,5,3,4). Có bao nhiêu tham số vô hướng học được và bao nhiêu nhóm tính thống kê riêng trong lần gọi?",
+    options: [
+      { content: "24 và 10", correct: true },
+      { content: "24 và 2" },
+      { content: "8 và 30" },
+      { content: "12 và 10" },
+    ],
+  },
+  {
+    seedId: "ebff3c29-ccb9-4a9b-a86d-afd72dd839de",
+    domain: "Training loop & optimizers",
+    difficulty: "easy", type: "single_choice",
+    stem: "SGD chỉ có một tham số scalar bằng 5, gradient bằng 2, lr=0,5, không momentum hay weight decay. Một lần `step()` đưa nó về bao nhiêu?",
+    options: [
+      { content: "4", correct: true },
+      { content: "6" },
+      { content: "2,5" },
+      { content: "3" },
+    ],
+  },
+  {
+    seedId: "5076238d-a0f5-415a-957d-3bbb081af8b7",
+    domain: "Training loop & optimizers",
+    difficulty: "medium", type: "single_choice",
+    stem: "Với gradient hiện tại là 4, gọi `optimizer.step()` hai lần liên tiếp trên cùng tham số mà không tính lại gradient. SGD lr=0,1, không momentum hay decay. Tổng thay đổi là gì?",
+    options: [
+      { content: "0" },
+      { content: "−0,8", correct: true },
+      { content: "−0,4" },
+      { content: "−0,76" },
+    ],
+  },
+  {
+    seedId: "f003af1f-2152-4fff-833a-cc41e3b78cff",
+    domain: "Training loop & optimizers",
+    difficulty: "hard", type: "single_choice",
+    stem: "SGD lr=0,1, weight decay=0,5, không momentum. Hai tham số đều bằng 2, gradient thứ nhất là `None`, thứ hai là tensor 0. Sau một bước, hai giá trị là gì?",
+    options: [
+      { content: "2 và 2" },
+      { content: "1,9 và 1,9" },
+      { content: "2 và 1,9", correct: true },
+      { content: "1,9 và 2" },
+    ],
+  },
+  {
+    seedId: "7367c24a-24b4-43ce-ae46-ccdb58651f2e",
+    domain: "Data loading",
+    difficulty: "easy", type: "single_choice",
+    stem: "DataLoader duyệt 13 mẫu đúng một lần, `num_workers=0`, `batch_size=5`, `drop_last=False`. Batch cuối có mấy mẫu?",
+    options: [
+      { content: "5" },
+      { content: "2" },
+      { content: "3", correct: true },
+      { content: "4" },
+    ],
+  },
+  {
+    seedId: "95335356-d602-41dd-bc98-1121fc9fa4ee",
+    domain: "Data loading",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Dataset mỗi lần trả về một dict có khoá x chứa tensor shape (3,) và y chứa số nguyên Python. Dùng collate mặc định, batch 4 mẫu. Chọn kết quả đúng.",
+    options: [
+      { content: "`batch['x']` có shape (3,4)" },
+      { content: "`batch['y']` là tensor (4,)", correct: true },
+      { content: "`batch['x']` có shape (4,3)", correct: true },
+      { content: "`batch` là list 4 dict" },
+    ],
+  },
+  {
+    seedId: "e95f682c-e496-47ed-b86b-aef3816223f8",
+    domain: "Data loading",
+    difficulty: "medium", type: "single_choice",
+    stem: "Sampler trả chỉ số `[2,2,0,1,1]`, dataset có 3 mẫu. Batch size 2, drop_last=True. Chỉ số của batch thứ hai là gì?",
+    options: [
+      { content: "`[2,0]`" },
+      { content: "`[1,1]`" },
+      { content: "Không có batch thứ hai" },
+      { content: "`[0,1]`", correct: true },
+    ],
+  },
+  {
+    seedId: "a842f250-2544-4127-9a71-3bf1ade5bfda",
+    domain: "Data loading",
+    difficulty: "hard", type: "single_choice",
+    stem: "IterableDataset chia đều hai worker, mỗi worker sinh đúng 5 mẫu riêng. Với batch size 3, drop_last=True và collate mặc định, có bao nhiêu mẫu được trả tổng cộng?",
+    options: [
+      { content: "10" },
+      { content: "9" },
+      { content: "6", correct: true },
+      { content: "3" },
+    ],
+  },
+  {
+    seedId: "a549ce38-97be-436b-b27a-1888c8536da0",
+    domain: "Saving, devices & inference",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cho `x = torch.tensor([1,2])`, `y = x.to(torch.float32)`. Dtype của x và y là gì?",
+    options: [
+      { content: "float32 và float32" },
+      { content: "int64 và float32", correct: true },
+      { content: "int32 và float32" },
+      { content: "int64 và int64" },
+    ],
+  },
+  {
+    seedId: "ebf3fd64-5209-4695-a8f6-70e2f44741ce",
+    domain: "Saving, devices & inference",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một module đăng ký buffer `scale` với `persistent=False`. Chọn các nhận định đúng.",
+    options: [
+      { content: "`scale` vắng trong `model.state_dict()`", correct: true },
+      { content: "`scale` có trong `model.parameters()`" },
+      { content: "`model.to(device)` cũng chuyển buffer đó", correct: true },
+      { content: "`model.eval()` tự đưa buffer về giá trị khởi tạo" },
+    ],
+  },
+  {
+    seedId: "1b159464-a01a-434d-ae30-5f55099fb2c7",
+    domain: "Saving, devices & inference",
+    difficulty: "hard", type: "single_choice",
+    stem: "Module có tham số `w` shape (2,3). Checkpoint có đúng tên w nhưng shape (3,2). Gọi `load_state_dict(..., strict=False)` mặc định cho module thông thường. Điều gì xảy ra?",
+    options: [
+      { content: "Tự chuyển vị vì khớp số phần tử" },
+      { content: "Ném RuntimeError do lệch shape", correct: true },
+      { content: "Chép tuần tự 6 giá trị vào w" },
+      { content: "Bỏ qua w như một unexpected key" },
+    ],
+  },
+  {
+    seedId: "1905482d-e888-44b7-b5eb-6b3b566dfc7d",
+    domain: "Saving, devices & inference",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một module chỉ có tham số scalar w bằng 2. Lấy `d = model.state_dict()` rồi trong `torch.no_grad()` gọi `model.w.add_(3)`. Trước khi ghi ra file, `d['w'].item()` là gì?",
+    options: [
+      { content: "Ném lỗi vì tensor đã đổi" },
+      { content: "3" },
+      { content: "5", correct: true },
+      { content: "2" },
     ],
   },
 ];

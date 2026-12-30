@@ -3,12 +3,14 @@
 import type { Occupation, SkillLevel } from '@prisma/client';
 
 export type TopicRef = { id: string; slug: string; name: string };
+export type DomainRef = { id: string; name: string };
 export type CandidateCourse = {
   id: string;
   level: SkillLevel | null;
   ratingAvg: number;
   paid: boolean;
-  topics: { topicId: string; isPrimary: boolean }[]; // chỉ các topic đang xét (mục tiêu / nghề / đã đo)
+  topics: { topicId: string; isPrimary: boolean }[]; // chỉ các topic đang xét (mục tiêu / nghề / đã đo / học tiếp)
+  domainIds: string[]; // các phần khoá có dạy; chỉ cần những phần học viên đang yếu
 };
 export type CourseRef = { id: string; slug: string; title: string };
 export type RecommendInput = {
@@ -18,12 +20,15 @@ export type RecommendInput = {
   userLevel: SkillLevel | null;
   courses: CandidateCourse[]; // đã loại khoá đã ghi danh và khoá của chính học viên
   skills: Map<string, number>; // topicId → % thành thạo; CHỈ topic đã làm bài đánh giá
+  weakDomains: Map<string, DomainRef[]>; // topicId → phần nên ôn trước trong tối đa 3 lượt đánh giá gần nhất
   prereqs: Map<string, string[]>; // topicId → topic tiên quyết trực tiếp
   // Khoá có nội dung gần khoá học gần nhất, giống nhất trước; đã loại khoá đã học và khoá của chính học viên.
   contentPicks?: RecPick[];
 };
 export type Reason =
-  | { type: 'gap'; topic: TopicRef; pct: number; blockedTopic?: TopicRef; unmeasuredPrereqs: TopicRef[] }
+  // domains: những phần đang yếu mà chính khoá này có dạy; rỗng khi chưa khoá nào dạy hoặc chưa rõ.
+  | { type: 'gap'; topic: TopicRef; pct: number; domains: DomainRef[]; blockedTopic?: TopicRef; unmeasuredPrereqs: TopicRef[] }
+  | { type: 'next'; topic: TopicRef; after: TopicRef; pct: number }
   | { type: 'similar_content'; course: CourseRef }
   | { type: 'goal'; topic: TopicRef }
   | { type: 'occupation'; occupation: Occupation; topics: TopicRef[] };
@@ -31,6 +36,7 @@ export type GroupType = Reason['type'];
 export type RecPick = { courseId: string; reason: Reason };
 
 export const GROUP_LIMIT = 8;
+export const GOAL_TOPIC_LIMIT = 5; // số topic theo dõi hiện ở nhóm goal, theo thứ tự học viên chọn
 export const WEAK_PCT = 60; // dưới mức này là topic hụt
 export const BEGINNER_PCT = 40; // dưới mức này hợp khoá cơ bản, từ đây tới WEAK_PCT hợp khoá trung cấp
 
@@ -46,10 +52,12 @@ export function similarPaidFirst<T extends { score: number; paid: boolean }>(nei
   return [...neighbors].sort((a, b) => pct(b) - pct(a) || paidFirst(a, b) || b.score - a.score);
 }
 
-// Nhóm xếp theo thứ tự trong mảng; khoá chỉ nằm ở nhóm đầu tiên khớp.
+// Nhóm xếp theo thứ tự trong mảng; khoá chỉ nằm ở nhóm đầu tiên khớp. Riêng goal hiện mỗi topic một tab, đã tự giới hạn
+// theo topic và giữ cả khoá nhóm trên đã có, nếu không tab của topic ít khoá sẽ trống.
 export function recommend(input: RecommendInput): { type: GroupType; picks: RecPick[] }[] {
   const steps: [GroupType, RecPick[]][] = [
     ['gap', gapPicks(input)],
+    ['next', nextPicks(input)],
     ['similar_content', input.contentPicks ?? []],
     ['goal', goalPicks(input)],
     ['occupation', occupationPicks(input)],
@@ -57,12 +65,8 @@ export function recommend(input: RecommendInput): { type: GroupType; picks: RecP
   const used = new Set<string>();
   const groups: { type: GroupType; picks: RecPick[] }[] = [];
   for (const [type, picks] of steps) {
-    const kept: RecPick[] = [];
-    for (const p of picks) {
-      if (used.has(p.courseId) || kept.length === GROUP_LIMIT) continue;
-      used.add(p.courseId);
-      kept.push(p);
-    }
+    const kept = type === 'goal' ? picks : picks.filter((p) => !used.has(p.courseId)).slice(0, GROUP_LIMIT);
+    for (const p of kept) used.add(p.courseId);
     if (kept.length) groups.push({ type, picks: kept });
   }
   return groups;
@@ -70,15 +74,20 @@ export function recommend(input: RecommendInput): { type: GroupType; picks: RecP
 
 // Không lọc level: học viên đã tự chọn topic, lọc thêm dễ ra rỗng.
 function goalPicks({ topics, targets, courses }: RecommendInput): RecPick[] {
-  return targets.flatMap((topicId) =>
-    courses
-      .flatMap((c) => {
-        const t = c.topics.find((x) => x.topicId === topicId);
-        return t ? [{ c, primary: t.isPrimary }] : [];
-      })
-      .sort((a, b) => Number(b.primary) - Number(a.primary) || byStars(a.c, b.c))
-      .map(({ c }) => ({ courseId: c.id, reason: { type: 'goal' as const, topic: topics.get(topicId)! } })),
-  );
+  return targets
+    .map((topicId) =>
+      courses
+        .flatMap((c) => {
+          const t = c.topics.find((x) => x.topicId === topicId);
+          return t ? [{ c, primary: t.isPrimary }] : [];
+        })
+        .sort((a, b) => Number(b.primary) - Number(a.primary) || byStars(a.c, b.c))
+        .slice(0, GROUP_LIMIT)
+        .map(({ c }) => ({ courseId: c.id, reason: { type: 'goal' as const, topic: topics.get(topicId)! } })),
+    )
+    .filter((picks) => picks.length)
+    .slice(0, GOAL_TOPIC_LIMIT)
+    .flat();
 }
 
 function occupationPicks({ topics, occupation, userLevel, courses }: RecommendInput): RecPick[] {
@@ -144,39 +153,22 @@ export function gapTargets(
   return [...targets.values()];
 }
 
-function gapPicks({ topics, skills, prereqs, courses }: RecommendInput): RecPick[] {
-  const teachable = new Set(courses.flatMap((c) => c.topics.map((t) => t.topicId)));
-  const queues = gapTargets(skills, prereqs, teachable).map((g) => {
-    const fitLevel: SkillLevel = g.pct < BEGINNER_PCT ? 'beginner' : 'intermediate';
-    const fits = (c: CandidateCourse) => c.level === fitLevel || c.level === 'all_levels';
-    const reason: Reason = {
-      type: 'gap',
-      topic: topics.get(g.topicId)!,
-      pct: g.pct,
-      ...(g.blockedId ? { blockedTopic: topics.get(g.blockedId)! } : {}),
-      unmeasuredPrereqs: (prereqs.get(g.topicId) ?? []).filter((id) => !skills.has(id)).map((id) => topics.get(id)!),
-    };
-    return courses
-      .flatMap((c) => {
-        const t = c.topics.find((x) => x.topicId === g.topicId);
-        return t ? [{ c, primary: t.isPrimary }] : [];
-      })
-      // Khoá lệch mức chỉ xếp sau chứ không loại: topic ít khoá thì vẫn có gợi ý.
-      .sort(
-        (a, b) =>
-          Number(b.primary) - Number(a.primary) ||
-          Number(fits(b.c)) - Number(fits(a.c)) ||
-          byStars(a.c, b.c),
-      )
-      .map(({ c, primary }) => ({ primary, pick: { courseId: c.id, reason } satisfies RecPick }));
+const teaching = <T extends CandidateCourse>(courses: readonly T[], topicId: string) =>
+  courses.flatMap((c) => {
+    const t = c.topics.find((x) => x.topicId === topicId);
+    return t ? [{ c, primary: t.isPrimary }] : [];
   });
-  // Xoay vòng giữa các đích để một topic nhiều khoá không chiếm hết chỗ của nhóm. Khoá dạy đúng topic hụt
-  // (topic chính) của MỌI đích đi trước; khoá chỉ nhắc tới topic đó như topic phụ xếp sau cùng, vì nó dạy
-  // thứ khác là chính (khoá React gắn phụ JavaScript không vá được lỗ hổng JavaScript).
+
+type Queued = { lead: boolean; pick: RecPick };
+
+// Xoay vòng giữa các đích để một topic nhiều khoá không chiếm hết chỗ của nhóm. Khoá dạy đúng thứ cần học (lead) của MỌI
+// đích đi trước; khoá chỉ nhắc tới topic đó như topic phụ xếp sau cùng, vì nó dạy thứ khác là chính
+// (khoá React gắn phụ JavaScript không vá được lỗ hổng JavaScript).
+function interleave(queues: readonly Queued[][]): RecPick[] {
   const picks: RecPick[] = [];
   const used = new Set<string>();
-  for (const primary of [true, false]) {
-    const qs = queues.map((q) => q.filter((x) => x.primary === primary).map((x) => x.pick));
+  for (const lead of [true, false]) {
+    const qs = queues.map((q) => q.filter((x) => x.lead === lead).map((x) => x.pick));
     for (let more = true; more; ) {
       more = false;
       for (const q of qs) {
@@ -190,4 +182,79 @@ function gapPicks({ topics, skills, prereqs, courses }: RecommendInput): RecPick
     }
   }
   return picks;
+}
+
+// Dùng cùng thứ tự cho nhóm lỗ hổng và từng phần ôn tập trên trang kết quả.
+export function rankGapCourses<T extends CandidateCourse>(
+  courses: readonly T[], topicId: string, pct: number, weak: readonly DomainRef[],
+) {
+  const fitLevel: SkillLevel = pct < BEGINNER_PCT ? 'beginner' : 'intermediate';
+  const fits = (c: CandidateCourse) => c.level === fitLevel || c.level === 'all_levels';
+  return teaching(courses, topicId)
+    .map((x) => ({ ...x, domains: weak.filter((d) => x.c.domainIds.includes(d.id)) }))
+    .sort((a, b) =>
+      b.domains.length - a.domains.length ||
+      Number(b.primary) - Number(a.primary) ||
+      Number(fits(b.c)) - Number(fits(a.c)) ||
+      byStars(a.c, b.c),
+    );
+}
+
+function gapPicks({ topics, skills, weakDomains, prereqs, courses }: RecommendInput): RecPick[] {
+  const teachable = new Set(courses.flatMap((c) => c.topics.map((t) => t.topicId)));
+  const queues = gapTargets(skills, prereqs, teachable).map((g) => {
+    return rankGapCourses(courses, g.topicId, g.pct, weakDomains.get(g.topicId) ?? [])
+      .map(({ c, primary, domains }): Queued => ({
+        lead: primary || domains.length > 0,
+        pick: {
+          courseId: c.id,
+          reason: {
+            type: 'gap',
+            topic: topics.get(g.topicId)!,
+            pct: g.pct,
+            domains,
+            ...(g.blockedId ? { blockedTopic: topics.get(g.blockedId)! } : {}),
+            unmeasuredPrereqs: (prereqs.get(g.topicId) ?? []).filter((id) => !skills.has(id)).map((id) => topics.get(id)!),
+          },
+        },
+      }));
+  });
+  return interleave(queues);
+}
+
+export type NextTopic = { topicId: string; afterId: string };
+
+// Topic học tiếp được: chưa đo, có topic tiên quyết trực tiếp đã vững và không còn topic tiên quyết nào hụt.
+// Có mục tiêu (goals: topic theo dõi rồi tới topic của nghề) thì chỉ lấy trong đó, vì một topic nền như Python mở ra
+// hàng chục hướng. Thứ tự theo goals; không có mục tiêu thì topic nền vững nhất trước.
+export function nextTopics(
+  skills: ReadonlyMap<string, number>,
+  prereqs: ReadonlyMap<string, readonly string[]>,
+  goals: readonly string[],
+): NextTopic[] {
+  const pct = (id: string) => skills.get(id) ?? -1;
+  const found = [...prereqs].flatMap(([topicId, direct]) => {
+    if (skills.has(topicId) || ancestors(topicId, prereqs).some((id) => skills.has(id) && pct(id) < WEAK_PCT)) return [];
+    const after = direct.filter((id) => pct(id) >= WEAK_PCT).sort((a, b) => pct(b) - pct(a) || a.localeCompare(b))[0];
+    return after && (!goals.length || goals.includes(topicId)) ? [{ topicId, afterId: after }] : [];
+  });
+  return found.sort(
+    (a, b) => goals.indexOf(a.topicId) - goals.indexOf(b.topicId) || pct(b.afterId) - pct(a.afterId) || a.topicId.localeCompare(b.topicId),
+  );
+}
+
+// Chỉ lấy khoá lấy topic đó làm chính; học viên mới vào topic nên khoá cơ bản trước.
+function nextPicks({ topics, targets, occupation, skills, prereqs, courses }: RecommendInput): RecPick[] {
+  const fits = (c: CandidateCourse) => c.level === 'beginner' || c.level === 'all_levels';
+  return interleave(
+    nextTopics(skills, prereqs, [...targets, ...(occupation?.topicIds ?? [])]).map(({ topicId, afterId }) =>
+      teaching(courses, topicId)
+        .filter((x) => x.primary)
+        .sort((a, b) => Number(fits(b.c)) - Number(fits(a.c)) || byStars(a.c, b.c))
+        .map(({ c }) => ({
+          lead: true,
+          pick: { courseId: c.id, reason: { type: 'next' as const, topic: topics.get(topicId)!, after: topics.get(afterId)!, pct: skills.get(afterId)! } },
+        })),
+    ),
+  );
 }

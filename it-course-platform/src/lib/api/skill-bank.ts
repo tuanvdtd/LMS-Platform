@@ -1,11 +1,11 @@
 // src/lib/api/skill-bank.ts — Ngân hàng câu hỏi kỹ năng (staff). Chỉ gọi từ client component.
 import { api } from '@/lib/api/client';
-import type { AdminSkillQuestion, AdminSkillTopic, SkillDifficulty, SkillQuestionPayload } from '@/types/skills';
+import type { AdminSkillQuestion, AdminSkillTopic, SkillDifficulty, SkillDomain, SkillQuestionPayload } from '@/types/skills';
 
 export const listSkillTopics = () => api.get<AdminSkillTopic[]>('/admin/skill-topics').then((r) => r.data);
 export const listSkillQuestions = (topicId: string, params: { status: 'active' | 'archived'; difficulty?: SkillDifficulty }) =>
   api
-    .get<{ topic: { id: string; slug: string; name: string }; questions: AdminSkillQuestion[] }>(
+    .get<{ topic: { id: string; slug: string; name: string }; domains: SkillDomain[]; questions: AdminSkillQuestion[] }>(
       `/admin/skill-topics/${topicId}/questions`,
       { params },
     )

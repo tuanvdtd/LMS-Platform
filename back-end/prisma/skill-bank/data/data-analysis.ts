@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
 // Độc lập công cụ: mọi con số trong đề và phương án đã tính lại bằng Python (numpy, scipy); định nghĩa dễ lệch (churn, retention, conversion, quartile) viết ngay trong đề.
 // Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const DATA_ANALYSIS: SkillSeedQuestion[] = [
@@ -455,6 +455,247 @@ export const DATA_ANALYSIS: SkillSeedQuestion[] = [
       { content: "B kém C và D: từ 50 phản hồi trở lên thì chênh lệch 4 điểm phần trăm là khác biệt thật" },
       { content: "A kém nhất: tỉ lệ thật của A là 56,6%, thấp hơn tỉ lệ của cả ba cửa hàng còn lại" },
       { content: "Chưa xếp hạng được: khoảng của A rất rộng, còn chênh lệch giữa B, C và D chưa vượt sai số", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "f80462f8-086e-412b-a15d-aabc585903ec",
+    domain: "Descriptive statistics",
+    difficulty: "easy", type: "single_choice",
+    stem: "Quán bán 2 ly giá 20 và 3 ly giá 30, đơn vị nghìn đồng. Giá trung bình một ly bán ra là bao nhiêu?",
+    options: [
+      { content: "26", correct: true },
+      { content: "24" },
+      { content: "25" },
+      { content: "28" },
+    ],
+  },
+  {
+    seedId: "74b905a0-d37e-4a5f-bd46-f024b013e9a3",
+    domain: "Descriptive statistics",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chuyển mọi giá trị nhiệt độ từ °C sang °F theo công thức `F = 1,8C + 32`. Chọn các nhận định đúng.",
+    options: [
+      { content: "Trung vị chỉ tăng thêm 32" },
+      { content: "Khoảng tứ phân vị nhân 1,8", correct: true },
+      { content: "Độ lệch chuẩn nhân 1,8", correct: true },
+      { content: "Phương sai nhân 1,8" },
+    ],
+  },
+  {
+    seedId: "6d1f6d31-070c-455e-a090-910349f64107",
+    domain: "Descriptive statistics",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai nhóm cùng 100 quan sát, trung bình lần lượt là 10 và 20, phương sai tổng thể trong mỗi nhóm bằng 4. Phương sai tổng thể của 200 quan sát gộp lại là bao nhiêu?",
+    options: [
+      { content: "54" },
+      { content: "8" },
+      { content: "29", correct: true },
+      { content: "4" },
+    ],
+  },
+  {
+    seedId: "67065b43-87c3-4a02-85c6-d0f5fff787d7",
+    domain: "Descriptive statistics",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Biết thời gian chờ không âm, 90 trong 100 người chờ đúng 2 phút, 10 người còn lại chờ ít nhất 20 phút. Với phân vị theo thứ hạng gần trên (nearest rank), chọn các kết luận chắc chắn đúng.",
+    options: [
+      { content: "P90 bằng 2 phút", correct: true },
+      { content: "Trung bình nhiều nhất 20 phút" },
+      { content: "P95 bằng 20 phút" },
+      { content: "Trung bình ít nhất 3,8 phút", correct: true },
+    ],
+  },
+  {
+    seedId: "34a00a47-4937-4525-97ea-815171d2773a",
+    domain: "Data quality & preparation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dữ liệu mã lớp có cả `\" A1\"` và `\"A1 \"`. Khoảng trắng đầu cuối không có ý nghĩa, chữ hoa thường có ý nghĩa. Trước khi đếm mã khác nhau nên làm gì?",
+    options: [
+      { content: "Cắt khoảng trắng hai đầu", correct: true },
+      { content: "Đổi toàn bộ mã thành chữ hoa" },
+      { content: "Xoá mọi dấu cách giữa các ký tự" },
+      { content: "Giữ lại hai ký tự đầu mỗi mã" },
+    ],
+  },
+  {
+    seedId: "742488cf-5312-4745-b182-809e933bfc26",
+    domain: "Data quality & preparation",
+    difficulty: "medium", type: "single_choice",
+    stem: "Mỗi sự kiện có mã duy nhất, thời điểm phát sinh và thời điểm hệ thống nhận. Một sự kiện có thể được gửi lại nhiều lần. Muốn đo độ trễ lần nhận đầu, tính thế nào theo từng mã?",
+    options: [
+      { content: "Thời điểm nhận lớn nhất trừ lúc phát sinh" },
+      { content: "Thời điểm nhận nhỏ nhất trừ lúc phát sinh", correct: true },
+      { content: "Trung bình thời điểm nhận trừ lúc phát sinh" },
+      { content: "Thời điểm nhận lớn nhất trừ nhỏ nhất" },
+    ],
+  },
+  {
+    seedId: "66a2990b-e4ea-4ea5-aeaa-8c938a8ea6f7",
+    domain: "Data quality & preparation",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Bảng lịch sử nhóm khách dùng khoảng hiệu lực đóng trái mở phải. Nối đơn với mọi dòng cùng khách chứa thời điểm mua. Chọn các lỗi có thể làm một đơn khớp nhiều dòng.",
+    options: [
+      { content: "Hai khoảng liên tiếp chạm nhau đúng lúc mua" },
+      { content: "Thời điểm mua rơi vào khoảng trống giữa hai dòng" },
+      { content: "Hai khoảng hiệu lực chồng nhau ngay lúc mua", correct: true },
+      { content: "Hai bản sao của cùng dòng hiệu lực lúc mua", correct: true },
+    ],
+  },
+  {
+    seedId: "a10af358-cafd-4e2f-a3f2-fd1189928933",
+    domain: "Data quality & preparation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong 200 đơn, 170 đơn có trạng thái cuối, 136 đơn trong số đó thành công. 30 đơn chưa rõ có thể thuộc bất kỳ trạng thái nào. Tỉ lệ thành công cuối cùng trên 200 đơn nằm trong khoảng chặt nhất nào?",
+    options: [
+      { content: "68% đến 83%", correct: true },
+      { content: "68% đến 80%" },
+      { content: "80% đến 95%" },
+      { content: "65% đến 95%" },
+    ],
+  },
+  {
+    seedId: "69f4ee33-319d-45e6-b984-16dc44e3cb9c",
+    domain: "Metrics & segmentation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một ngày có 80 khách mua và 120 đơn thành công, tổng thu 6 triệu. Giá trị trung bình mỗi đơn là bao nhiêu?",
+    options: [
+      { content: "30.000 đồng" },
+      { content: "60.000 đồng" },
+      { content: "75.000 đồng" },
+      { content: "50.000 đồng", correct: true },
+    ],
+  },
+  {
+    seedId: "fc6e9f0e-c5ed-455c-94a7-706ba6285819",
+    domain: "Metrics & segmentation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Thứ hai có 50 người dùng, thứ ba có 70, trong đó 20 người dùng cả hai ngày. Có bao nhiêu người dùng khác nhau trong hai ngày?",
+    options: [
+      { content: "100", correct: true },
+      { content: "120" },
+      { content: "80" },
+      { content: "90" },
+    ],
+  },
+  {
+    seedId: "0c5dffd1-20a8-4930-938f-254bb32bea52",
+    domain: "Metrics & segmentation",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Đo tỉ lệ mua lại trong 30 ngày kể từ đơn đầu, chưa xét kiểm duyệt phải bằng mô hình. Cửa sổ dữ liệu kết thúc hôm nay. Chọn cách tránh so người có thời gian theo dõi khác nhau.",
+    options: [
+      { content: "Chỉ lấy khách đã đủ 30 ngày theo dõi và xét đúng 30 ngày đầu", correct: true },
+      { content: "Đợi cả cohort đủ 30 ngày rồi chốt cùng cửa sổ cho từng khách", correct: true },
+      { content: "Đếm khách mới hôm qua chưa quay lại là không mua lại" },
+      { content: "Chỉ giữ khách đã có đơn thứ hai trước hôm nay" },
+    ],
+  },
+  {
+    seedId: "cbe5e37f-5b3b-457f-9ba4-b848364531f3",
+    domain: "Metrics & segmentation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Tháng trước, tỉ lệ mua ở mobile và desktop lần lượt là 2% và 8%, lưu lượng chia 50/50. Tháng này tương ứng 3% và 9%, lưu lượng chia 80/20. Nếu cố định cơ cấu tháng trước, tỉ lệ tháng này cao hơn tỉ lệ thực tế tháng này bao nhiêu điểm phần trăm?",
+    options: [
+      { content: "0,8" },
+      { content: "2,4" },
+      { content: "1,0" },
+      { content: "1,8", correct: true },
+    ],
+  },
+  {
+    seedId: "83814c35-d4d0-48bf-bac2-55ebd0189e1d",
+    domain: "Experiments & inference",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một lớp tự chọn học thêm, lớp kia không học thêm. Điểm lớp học thêm cao hơn. Điều gì cản trở kết luận học thêm gây ra chênh lệch?",
+    options: [
+      { content: "Điểm trung bình được tính theo từng lớp" },
+      { content: "Động lực sẵn có có thể ảnh hưởng cả hai", correct: true },
+      { content: "Cả hai lớp đều có điểm cao và thấp" },
+      { content: "Hai lớp thi cùng đề trong cùng ngày" },
+    ],
+  },
+  {
+    seedId: "60bec1d4-53ca-49b3-bef6-3a96736be039",
+    domain: "Experiments & inference",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cùng 30 người làm bài trước và sau khoá học. Để xem mỗi người cải thiện bao nhiêu, cần tạo dữ liệu nào?",
+    options: [
+      { content: "30 hiệu điểm sau trừ trước theo người", correct: true },
+      { content: "60 điểm trộn chung không giữ mã người" },
+      { content: "30 hiệu ghép theo thứ hạng ở mỗi kỳ" },
+      { content: "Hai trung vị trước và sau của cả lớp" },
+    ],
+  },
+  {
+    seedId: "f6eee77a-586a-423e-90b2-2a3c6e679552",
+    domain: "Experiments & inference",
+    difficulty: "medium", type: "single_choice",
+    stem: "Ước lượng chênh lệch trung bình A trừ B là −2, khoảng tin cậy 95% từ −5 tới 1. Với kiểm định hai phía tương ứng ở mức 5%, diễn giải nào đúng?",
+    options: [
+      { content: "Đã chứng minh hai nhóm tương đương nhau" },
+      { content: "Chưa bác bỏ giả thuyết chênh lệch bằng 0", correct: true },
+      { content: "Có 95% người có chênh lệch từ −5 đến 1" },
+      { content: "Có 95% xác suất A thấp hơn B" },
+    ],
+  },
+  {
+    seedId: "7dc08b50-a037-4e6a-ad69-aa6a1724a963",
+    domain: "Experiments & inference",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Thử nghiệm gán theo người, mỗi người có nhiều phiên tương quan. Cần bootstrap chênh lệch tỉ lệ chuyển đổi tính trên tổng phiên mỗi nhánh. Chọn thao tác phù hợp.",
+    options: [
+      { content: "Lấy mẫu từng phiên độc lập trong mỗi nhánh" },
+      { content: "Lấy mẫu lại người có hoàn lại trong từng nhánh", correct: true },
+      { content: "Giữ cả cụm phiên cho mỗi lần một người được lấy", correct: true },
+      { content: "Thay tỉ lệ gộp bằng trung bình không trọng số của tỉ lệ từng người" },
+    ],
+  },
+  {
+    seedId: "0dbe9093-c594-4016-9d7b-57dee4869801",
+    domain: "Visualization & communication",
+    difficulty: "easy", type: "single_choice",
+    stem: "Biểu đồ thể hiện cơ cấu chi phí của ba phòng có tổng chi khác nhau. Muốn so tỉ trọng lương, nên dùng đại lượng nào?",
+    options: [
+      { content: "Tiền lương chia số nhân viên từng phòng" },
+      { content: "Tổng chi chia số nhân viên từng phòng" },
+      { content: "Tiền lương chia tổng chi từng phòng", correct: true },
+      { content: "Tiền lương chia tổng lương công ty" },
+    ],
+  },
+  {
+    seedId: "b42d26d7-cb74-4181-8f3c-a7bc4d8dafec",
+    domain: "Visualization & communication",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trục tung log cơ số 10. Đường từ 10 lên 100 cao bằng đoạn tăng nào sau đây trên cùng trục?",
+    options: [
+      { content: "Từ 50 lên 150" },
+      { content: "Từ 50 lên 140" },
+      { content: "Từ 50 lên 500", correct: true },
+      { content: "Từ 50 lên 250" },
+    ],
+  },
+  {
+    seedId: "61ec6356-0532-4e40-8715-84a3107ebb55",
+    domain: "Visualization & communication",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đường trung bình trượt 7 ngày tính cả hôm nay. Từ hôm qua sang hôm nay, số mới là 80, số rời cửa sổ là 45. Đường này thay đổi thế nào?",
+    options: [
+      { content: "Tăng 35" },
+      { content: "Tăng 17,5" },
+      { content: "Tăng 5", correct: true },
+      { content: "Tăng 11,43" },
+    ],
+  },
+  {
+    seedId: "b721776c-24b7-4ea3-b257-6860cc6ed246",
+    domain: "Visualization & communication",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một báo cáo dùng biểu đồ dưới đây để so sánh hai nhóm a và b. Xét chiều cao toàn bộ cột sau khi xếp chồng và diện tích theo đơn vị hai trục. Cột nào cao hơn và phần của nhóm b trong cột bên phải có diện tích bao nhiêu?\n\n```python\nimport matplotlib.pyplot as plt\na = [0, 1, 1, 3]\nb = [0, 0, 2, 3]\nn, edges, bars = plt.hist([a, b], bins=[0, 1, 3],\n                          density=True, stacked=True)\n```",
+    options: [
+      { content: "Cột phải, 0,25" },
+      { content: "Cột trái, 0,50" },
+      { content: "Cột phải, 0,50" },
+      { content: "Cột trái, 0,25", correct: true },
     ],
   },
 ];

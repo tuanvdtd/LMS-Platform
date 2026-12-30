@@ -400,6 +400,7 @@ model Course {
   cartItems     CartItem[]
   orderItems    OrderItem[]
   topics        CourseTopic[]
+  domains       CourseDomain[]
   quizzes       Quiz[]
   exercises     Exercise[]
   certificates  Certificate[]
@@ -841,6 +842,7 @@ model Topic {
   occupations OccupationTopic[]
 
   skillQuestions SkillQuestion[]
+  skillDomains   SkillDomain[]
   skillAttempts  SkillAttempt[]
   userSkills     UserTopicSkill[]
   posts          PostTopic[]
@@ -1201,7 +1203,7 @@ model SkillQuestion {
   type         QuestionType
   stem         String // Markdown
   difficulty   SkillDifficulty
-  domain       String? // phần kiến thức nhỏ trong topic, tiếng Anh (vd "Branching & merging"); câu cũ để null
+  domainId     String?         @db.Uuid // null khi topic chưa chia domain
   rating       Float
   answerCount  Int             @default(0)
   correctCount Int             @default(0)
@@ -1210,11 +1212,41 @@ model SkillQuestion {
   updatedAt    DateTime        @updatedAt
 
   topic   Topic                 @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  domain  SkillDomain?          @relation(fields: [domainId], references: [id], onDelete: SetNull)
   options SkillQuestionOption[]
   answers SkillAnswer[]
 
   @@index([topicId])
+  @@index([domainId])
   @@map("skill_questions")
+}
+
+// Phần kiến thức nhỏ trong topic (vd Git: "Branching & merging"). Câu hỏi và khoá học cùng trỏ vào đây
+// nên biết học viên yếu phần nào là tìm được khoá dạy phần đó.
+model SkillDomain {
+  id       String @id @default(uuid(7)) @db.Uuid
+  topicId  String @db.Uuid
+  name     String // tiếng Anh theo thuật ngữ tài liệu chính thức; hai topic có thể trùng tên
+  position Int
+
+  topic     Topic           @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  questions SkillQuestion[]
+  courses   CourseDomain[]
+
+  @@unique([topicId, name])
+  @@map("skill_domains")
+}
+
+model CourseDomain {
+  courseId String @db.Uuid
+  domainId String @db.Uuid
+
+  course Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  domain SkillDomain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, domainId])
+  @@index([domainId])
+  @@map("course_domains")
 }
 
 model SkillQuestionOption {
@@ -1231,7 +1263,7 @@ model SkillQuestionOption {
   @@map("skill_question_options")
 }
 
-// Một lượt = 1 topic, ≤ 12 câu, hạn startedAt + 15 phút (không lưu cột). Mỗi user + topic chỉ 1 lượt in_progress
+// Một lượt = 1 topic, ≤ 20 câu, hạn startedAt + 25 phút (không lưu cột). Mỗi user + topic chỉ 1 lượt in_progress
 // (partial unique uq_skill_attempt_in_progress ở sql/11).
 model SkillAttempt {
   id           String        @id @default(uuid(7)) @db.Uuid

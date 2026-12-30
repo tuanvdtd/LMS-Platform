@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 6–7 câu/domain. C# 12 trở lên, bật nullable và implicit usings.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 6–7 câu/domain. C# 12 trở lên, bật nullable và implicit usings.
 export const C_SHARP: SkillSeedQuestion[] = [
   // Types & null safety
   {
@@ -454,6 +454,247 @@ export const C_SHARP: SkillSeedQuestion[] = [
       { content: "Ném `InvalidOperationException`, vì `.Result` được đọc khi tác vụ chưa hoàn thành" },
       { content: "Giao diện đứng khoảng 1 giây rồi hiện `xong`" },
       { content: "Giao diện treo mãi, vì phần sau `await` chờ luồng UI đang bị `.Result` giữ", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "4f616242-c82f-420e-8dad-3434386f2863",
+    domain: "Types & null safety",
+    difficulty: "easy", type: "single_choice",
+    stem: "Với `string? s = \"\";`, `s?.Length ?? -1` có giá trị gì?",
+    options: [
+      { content: "`null`" },
+      { content: "`0`", correct: true },
+      { content: "`-1`" },
+      { content: "Ném `NullReferenceException`" },
+    ],
+  },
+  {
+    seedId: "9cd16752-2cde-414c-a0d5-ad849a57ec9e",
+    domain: "Types & null safety",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Cho `int? x = null;`. Chọn các biểu thức có giá trị `true`.",
+    options: [
+      { content: "`x != 0`", correct: true },
+      { content: "`x >= 0`" },
+      { content: "`x + 1 == null`", correct: true },
+      { content: "`x < 0`" },
+    ],
+  },
+  {
+    seedId: "6dd5688e-d908-461e-b0a3-fc441240036b",
+    domain: "Types & null safety",
+    difficulty: "hard", type: "single_choice",
+    stem: "Kết quả in ra là gì?\n\n```csharp\nint? x = 4;\nobject? o = x;\nx = null;\nConsole.WriteLine($\"{o.GetType().Name} {o is int} {x is int}\");\n```",
+    options: [
+      { content: "`Int32 True False`", correct: true },
+      { content: "Ném `NullReferenceException`" },
+      { content: "`Nullable<Int32> False False`" },
+      { content: "`Int32 False False`" },
+    ],
+  },
+  {
+    seedId: "a8e80b45-ccd8-49a3-ae2e-bb53040609d7",
+    domain: "Methods & delegates",
+    difficulty: "easy", type: "single_choice",
+    stem: "`static void Inc(int n) => n++;` được gọi với `int x=2; Inc(x);`. Sau đó `x` là bao nhiêu?",
+    options: [
+      { content: "Không biên dịch vì thiếu `ref`" },
+      { content: "`0`" },
+      { content: "`2`", correct: true },
+      { content: "`3`" },
+    ],
+  },
+  {
+    seedId: "679662b7-c9ee-4df6-98d5-2613d68fe1f3",
+    domain: "Methods & delegates",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Cho `static void Set(out int n) => n=4;`. Chọn các đoạn biên dịch được.",
+    options: [
+      { content: "`Set(out var a); Console.Write(a);`", correct: true },
+      { content: "`int x; Set(out x);`", correct: true },
+      { content: "`int x=0; Set(ref x);`" },
+      { content: "`int x=0; Set(x);`" },
+    ],
+  },
+  {
+    seedId: "d0311fe9-ac6e-4162-85a8-8c6c499b732c",
+    domain: "Methods & delegates",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```csharp\nint n = 2;\nFunc<int,int> f = x => x + n;\nn = 5;\nConsole.WriteLine(f(3));\n```",
+    options: [
+      { content: "Không biên dịch vì `n` thay đổi" },
+      { content: "`3`" },
+      { content: "`8`", correct: true },
+      { content: "`5`" },
+    ],
+  },
+  {
+    seedId: "77ba0f34-18f0-4cab-a791-f602d65c8e25",
+    domain: "Methods & delegates",
+    difficulty: "hard", type: "single_choice",
+    stem: "Các hàm trong delegate được gọi theo thứ tự nào?\n\n```csharp\nAction a = () => Console.Write(\"A\");\nAction b = () => Console.Write(\"B\");\nAction c = a + b + b + a + b;\nc -= a + b;\nc?.Invoke();\n```",
+    options: [
+      { content: "`ABB`", correct: true },
+      { content: "`ABBAB`" },
+      { content: "`BAB`" },
+      { content: "`B`" },
+    ],
+  },
+  {
+    seedId: "1972fc1e-24f1-4a42-965d-7c65781ee5c3",
+    domain: "Classes, records & interfaces",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "`record User(int Id, string Name);`. Sau `var a=new User(1,\"An\"); var b=a with { Name=\"Vy\" };`, chọn các nhận định đúng.",
+    options: [
+      { content: "`a.Name` là `\"An\"`", correct: true },
+      { content: "`b.Id` là 1", correct: true },
+      { content: "`a == b` là `true`" },
+      { content: "`ReferenceEquals(a,b)` là `true`" },
+    ],
+  },
+  {
+    seedId: "8d38a5ef-f258-4d4d-b2b5-ff52496eef1f",
+    domain: "Classes, records & interfaces",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in ra gì?\n\n```csharp\nB b = new();\nConsole.Write($\"{b.F()} {((I)b).F()}\");\ninterface I { int F(); }\nclass A : I { public int F() => 1; }\nclass B : A { public new int F() => 2; }\n```",
+    options: [
+      { content: "`2 2`" },
+      { content: "`2 1`", correct: true },
+      { content: "`1 1`" },
+      { content: "Lỗi biên dịch do `B` thiếu `override`" },
+    ],
+  },
+  {
+    seedId: "43d1db21-57ec-48d9-8e6b-c97ba62bd6d4",
+    domain: "Classes, records & interfaces",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```csharp\nA a = new B(2);\nA b = a with { X = 3 };\nConsole.Write($\"{b.GetType().Name} {b == new A(3)}\");\nrecord A(int X);\nrecord B(int X) : A(X);\n```",
+    options: [
+      { content: "`A True`" },
+      { content: "`B False`", correct: true },
+      { content: "`A False`" },
+      { content: "`B True`" },
+    ],
+  },
+  {
+    seedId: "114da10c-f3ff-4d0d-a769-7d8087a8c176",
+    domain: "Collections & LINQ",
+    difficulty: "easy", type: "single_choice",
+    stem: "`new[] {3,1,3,2}.Distinct().Count()` trả về gì?",
+    options: [
+      { content: "`4`" },
+      { content: "`2`" },
+      { content: "`1`" },
+      { content: "`3`", correct: true },
+    ],
+  },
+  {
+    seedId: "f20d561e-35b5-4f42-90d0-3d88540288f7",
+    domain: "Collections & LINQ",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Cho `int[] a = {2, 4, 5};`. Chọn các biểu thức trả về 6.",
+    options: [
+      { content: "`a.Skip(1).Sum()`" },
+      { content: "`a.Where(x => x % 2 == 0).Sum()`", correct: true },
+      { content: "`a.Take(2).Sum()`", correct: true },
+      { content: "`a.Select(x => x + 1).Sum()`" },
+    ],
+  },
+  {
+    seedId: "618ea0dd-20eb-4ae6-b81b-63f9ada41ef7",
+    domain: "Collections & LINQ",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in ra gì với LINQ to Objects?\n\n```csharp\nvar xs = new List<int>{1,2};\nvar groups = xs.GroupBy(x => x % 2);\nvar lookup = xs.ToLookup(x => x % 2);\nxs.Add(3);\nConsole.Write($\"{groups.First().Count()} {lookup[1].Count()} {lookup[7].Count()}\");\n```",
+    options: [
+      { content: "`2 2 0`" },
+      { content: "`2 1 0`", correct: true },
+      { content: "`1 1 0`" },
+      { content: "Ném `KeyNotFoundException` ở `lookup[7]`" },
+    ],
+  },
+  {
+    seedId: "c486c491-6e1e-46d0-b856-cb5d28e736c5",
+    domain: "Exceptions & resource management",
+    difficulty: "easy", type: "single_choice",
+    stem: "Với `int n = 0;`, tính `10 / n` khi chạy sẽ ném ngoại lệ gì?",
+    options: [
+      { content: "`OverflowException`" },
+      { content: "`InvalidCastException`" },
+      { content: "`DivideByZeroException`", correct: true },
+      { content: "`FormatException`" },
+    ],
+  },
+  {
+    seedId: "bb5d27e9-5dd3-40e2-ade4-b7bc3f1fef4b",
+    domain: "Exceptions & resource management",
+    difficulty: "medium", type: "single_choice",
+    stem: "Nếu `try` ném `IOException` rồi `finally` ném `FormatException` mà không tự bọc lỗi, khối `catch` bên ngoài nhận gì?",
+    options: [
+      { content: "`AggregateException`" },
+      { content: "`InvalidOperationException`" },
+      { content: "`IOException`" },
+      { content: "`FormatException`", correct: true },
+    ],
+  },
+  {
+    seedId: "b191f865-d259-466f-80e9-0b9a0c19ad8f",
+    domain: "Exceptions & resource management",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`class R : IDisposable` có constructor không tham số công khai. Chọn các cách đảm bảo gọi `Dispose` khi `Work()` ném lỗi thông thường sau khi tạo `r`.",
+    options: [
+      { content: "`var r = new R(); Work(); r.Dispose();`" },
+      { content: "`var r = new R(); try { Work(); } catch { throw; } r.Dispose();`" },
+      { content: "`var r = new R(); try { Work(); } finally { r.Dispose(); }`", correct: true },
+      { content: "`using (var r = new R()) { Work(); }`", correct: true },
+    ],
+  },
+  {
+    seedId: "f800c2c4-a9ea-4057-aa6a-ee258f88689b",
+    domain: "Exceptions & resource management",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```csharp\nIEnumerable<int> Read() {\n    try { yield return 1; Console.Write(\"A\"); }\n    finally { Console.Write(\"F\"); }\n}\nforeach (var x in Read()) { Console.Write(x); break; }\nConsole.Write(\"Z\");\n```",
+    options: [
+      { content: "`1Z`" },
+      { content: "`1AFZ`" },
+      { content: "`1FZ`", correct: true },
+      { content: "`1ZF`" },
+    ],
+  },
+  {
+    seedId: "53fd3b1b-a959-4ab7-a6f7-c450bb08cbe4",
+    domain: "Async & concurrency",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong một phương thức `async`, `var n = await Task.FromResult(3);` suy ra kiểu nào cho `n`?",
+    options: [
+      { content: "`Task`" },
+      { content: "`ValueTask<int>`" },
+      { content: "`int`", correct: true },
+      { content: "`Task<int>`" },
+    ],
+  },
+  {
+    seedId: "a7989799-3b49-4ca1-b2d3-61282b04c355",
+    domain: "Async & concurrency",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đã gọi `cts.Cancel()` trên `CancellationTokenSource` mới. Nếu `token = cts.Token`, gọi `token.ThrowIfCancellationRequested()` sẽ làm gì?",
+    options: [
+      { content: "Đặt lại cờ hủy rồi tiếp tục" },
+      { content: "Ném `OperationCanceledException`", correct: true },
+      { content: "Ném `TimeoutException`" },
+      { content: "Chờ mọi tác vụ liên quan kết thúc" },
+    ],
+  },
+  {
+    seedId: "5bcad260-a833-4076-917f-22dd7979848d",
+    domain: "Async & concurrency",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn sau in gì?\n\n```csharp\nvar a = Task.FromException<int>(new FormatException());\nvar b = new TaskCompletionSource<int>();\ntry {\n    var t = await Task.WhenAny(a, b.Task);\n    Console.Write(\"A\");\n    Console.Write(await t);\n} catch (FormatException) { Console.Write(\"B\"); }\n```",
+    options: [
+      { content: "`AB`", correct: true },
+      { content: "`B`" },
+      { content: "`A` rồi chờ `b.Task`" },
+      { content: "Chờ `b.Task` trước khi in" },
     ],
   },
 ];

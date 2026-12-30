@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 15 easy · 15 medium · 15 hard; 9 câu multiple_choice; 9 câu/domain.
 // Nội dung trung lập với nhà cung cấp, không phụ thuộc đời model. Câu có số (softmax + temperature, top-p, KV cache,
 // lượng tử hoá, cosine, MRR, LoRA, đếm token) đã tính bằng Python/numpy; khái niệm đối chiếu bài báo gốc và OWASP LLM Top 10.
 // Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
@@ -458,6 +458,66 @@ export const LARGE_LANGUAGE_MODELS: SkillSeedQuestion[] = [
       { content: "Mã JavaScript trong câu trả lời chạy với phiên đăng nhập của nhân viên đang xem trang", correct: true },
       { content: "Model tự gửi dữ liệu lương tới máy chủ của kẻ tấn công ngay trong lúc sinh câu trả lời" },
       { content: "Nhân viên không có quyền xem lương vẫn thấy dữ liệu lương trong câu trả lời", correct: true },
+    ],
+  },
+  {
+    seedId: "7700206e-58b3-4a0c-be6a-cefc1026855b",
+    domain: "Tokens & transformer basics",
+    difficulty: "hard", type: "single_choice",
+    stem: "Decoder đã cache hai token đầu. Bước sau đưa hai query mới và cả bốn key theo thứ tự thời gian vào `scaled_dot_product_attention` của PyTorch (quy tắc `is_causal=True` căn theo mặc định của API, không mask khác, không dropout). Mọi tích vô hướng đều bằng 0. Các value vô hướng là `[2,6,4,12]`. Hai đầu ra của API lần lượt là gì?",
+    options: [
+      { content: "`2, 4`", correct: true },
+      { content: "`6, 6`" },
+      { content: "`4, 6`" },
+      { content: "`4, 8`" },
+    ],
+  },
+  {
+    seedId: "e4182354-c60d-49d8-8c4c-15fbb20c6374",
+    domain: "Inference & sampling",
+    difficulty: "medium", type: "single_choice",
+    stem: "Beam search rộng 2 sinh đúng hai token, không có EOS hoặc phạt độ dài. Bước đầu A, B, C có xác suất 0,40, 0,35 và 0,25. Bước hai chỉ có X hoặc Y, xác suất X sau A, B, C lần lượt là 0,55, 0,40 và 0,99. Hai chuỗi cuối theo thứ tự tốt nhất trước là gì?",
+    options: [
+      { content: "AX, BY", correct: true },
+      { content: "AX, AY" },
+      { content: "BY, AX" },
+      { content: "CX, AX" },
+    ],
+  },
+  {
+    seedId: "1da1d971-31a5-4661-b3c9-62878b6b9f40",
+    domain: "Prompting & tool use",
+    difficulty: "hard", type: "single_choice",
+    stem: "Ứng dụng kiểm tra đối số LLM gửi cho tool bằng JSON Schema 2020-12. Không ép kiểu hay tự thêm trường. Đối số nào qua được?\n\n```json\n{\n \"type\":\"object\",\n \"properties\":{\"id\":{\"type\":[\"integer\",\"null\"]},\"name\":{\"type\":\"string\"}},\n \"oneOf\":[{\"required\":[\"id\"]},{\"required\":[\"name\"]}],\n \"if\":{\"properties\":{\"mode\":{\"const\":\"local\"}}},\n \"then\":{\"required\":[\"id\"]},\n \"else\":{\"required\":[\"name\"]}\n}\n```",
+    options: [
+      { content: "`{\"id\":null}`", correct: true },
+      { content: "`{\"mode\":\"remote\",\"name\":\"An\",\"id\":1}`" },
+      { content: "`{\"name\":\"An\"}`" },
+      { content: "`{\"mode\":\"local\",\"name\":\"An\"}`" },
+    ],
+  },
+  {
+    seedId: "919c69df-20ca-44e8-8dc1-8f5ebf4204f3",
+    domain: "RAG & embeddings",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong kho RAG, cả vector truy vấn và vector tài liệu đều được chuẩn hóa L2 về độ dài 1. Điểm nào có cùng giá trị số với cosine similarity cho mọi cặp như vậy?",
+    options: [
+      { content: "Khoảng cách Manhattan" },
+      { content: "Tích vô hướng", correct: true },
+      { content: "Bình phương khoảng cách Euclid" },
+      { content: "Khoảng cách Euclid" },
+    ],
+  },
+  {
+    seedId: "22ab54b9-3a58-4418-9aa7-4d1d53abaa5e",
+    domain: "Evaluation, fine-tuning & safety",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hai mô hình dùng cùng tokenizer và cùng tập kiểm tra. Perplexity của A là 8, của B là 12. Mô hình nào gán xác suất trung bình nhân cao hơn cho các token đúng?",
+    options: [
+      { content: "A", correct: true },
+      { content: "Hai mô hình ngang nhau" },
+      { content: "Cần thêm kích thước từ vựng" },
+      { content: "B" },
     ],
   },
 ];

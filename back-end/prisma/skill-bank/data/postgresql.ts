@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
 // Đáp án đã chạy thật trên PostgreSQL 18.7 (container postgres:18); câu hai phiên chạy bằng hai psql song song.
 // Câu phụ thuộc cấu hình ghi rõ trong đề. Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const POSTGRESQL: SkillSeedQuestion[] = [
@@ -451,6 +451,247 @@ export const POSTGRESQL: SkillSeedQuestion[] = [
       { content: "Không đúng: các câu có thể chạy trên server connection khác nhau; hãy gói trong transaction và dùng `pg_advisory_xact_lock`", correct: true },
       { content: "Khoá tự nhả khi mỗi câu autocommit kết thúc, nên các câu ở giữa không còn được bảo vệ; hãy đổi sang `pg_try_advisory_lock`" },
       { content: "Vẫn đúng, nếu tăng `default_pool_size` để mỗi client nhận một server connection riêng cho cả phiên làm việc" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "6741ef33-6d7b-43a9-a12d-436ce15d2d62",
+    domain: "Data types & JSONB",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cột `tags` kiểu `jsonb` chứa `[\"red\",\"blue\"]`. Biểu thức `tags ->> 0` trả về gì?",
+    options: [
+      { content: "Giá trị `\"red\"` kiểu jsonb" },
+      { content: "Chuỗi `blue` kiểu text" },
+      { content: "Chuỗi `red` kiểu text", correct: true },
+      { content: "SQL NULL do chỉ số bắt đầu từ 1" },
+    ],
+  },
+  {
+    seedId: "04f6b3b7-fe2d-4aba-8139-62f67c6e457f",
+    domain: "Data types & JSONB",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Cho `a = ARRAY[]::int[]`. Chọn các biểu thức trả về TRUE trong PostgreSQL.",
+    options: [
+      { content: "`array_length(a, 1) IS NULL`", correct: true },
+      { content: "`cardinality(a) = 0`", correct: true },
+      { content: "`array_length(a, 1) = 0`" },
+      { content: "`a IS NULL`" },
+    ],
+  },
+  {
+    seedId: "79cc6908-b7f0-4ebb-bf91-4597f07d529b",
+    domain: "Data types & JSONB",
+    difficulty: "hard", type: "single_choice",
+    stem: "Mảng `j` kiểu `jsonb` chứa `[\"a\",\"b\"]`. Biểu thức `j @> '[\"b\",\"a\",\"a\"]'::jsonb` trả về gì?",
+    options: [
+      { content: "FALSE vì mảng phải khớp thứ tự từ trái sang phải" },
+      { content: "NULL vì hai mảng có độ dài khác nhau" },
+      { content: "FALSE vì bên trái chỉ có một phần tử `\"a\"`" },
+      { content: "TRUE vì containment bỏ qua thứ tự và phần tử lặp", correct: true },
+    ],
+  },
+  {
+    seedId: "89e11ae9-ff5f-4907-8c61-f7398c92eb8f",
+    domain: "Data types & JSONB",
+    difficulty: "hard", type: "single_choice",
+    stem: "Kết quả của `jsonb_set('{}'::jsonb, '{a,b}', '1'::jsonb, true)` là gì?",
+    options: [
+      { content: "Lỗi do khoá `a` chưa tồn tại" },
+      { content: "`{\"a,b\":1}`" },
+      { content: "`{\"a\":{\"b\":1}}`" },
+      { content: "`{}`", correct: true },
+    ],
+  },
+  {
+    seedId: "385694f1-f030-480f-af30-815d6d9e07de",
+    domain: "Indexes & query planning",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bảng cần từ chối hai bản ghi có cùng `email` khác NULL ngay cả khi hai request ghi đồng thời. Loại index nào trực tiếp thực thi điều kiện?",
+    options: [
+      { content: "BRIN index trên `email`" },
+      { content: "B-tree thường trên `email`" },
+      { content: "`UNIQUE` B-tree trên `email`", correct: true },
+      { content: "Hash index trên `email`" },
+    ],
+  },
+  {
+    seedId: "274483b6-432e-4b8a-9825-738dec3ab18a",
+    domain: "Indexes & query planning",
+    difficulty: "easy", type: "single_choice",
+    stem: "Báo cáo cần biết số hàng thực tế ở từng node khi chạy một truy vấn SELECT. Dùng lệnh nào?",
+    options: [
+      { content: "`EXPLAIN SELECT ...`" },
+      { content: "`ANALYZE ten_bang`" },
+      { content: "`SHOW enable_seqscan`" },
+      { content: "`EXPLAIN ANALYZE SELECT ...`", correct: true },
+    ],
+  },
+  {
+    seedId: "02cc831e-8e80-4ef8-858b-db1e77977c7e",
+    domain: "Indexes & query planning",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một B-tree tạo trên `(a ASC, b ASC)`, hai cột `NOT NULL` và không có điều kiện lọc. Thứ tự nào có thể lấy trực tiếp bằng một lần quét index xuôi hoặc ngược, không cần sort?",
+    options: [
+      { content: "`ORDER BY a ASC, b ASC`", correct: true },
+      { content: "`ORDER BY a DESC, b DESC`", correct: true },
+      { content: "`ORDER BY a ASC, b DESC`" },
+      { content: "`ORDER BY b ASC, a ASC`" },
+    ],
+  },
+  {
+    seedId: "285e0e24-98df-4fd9-a342-8e4073f45966",
+    domain: "Indexes & query planning",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trên PostgreSQL 17, xét lệnh INSERT cuối cùng. EXPLAIN liệt kê những chỉ mục nào trong `Conflict Arbiter Indexes` và sau khi thực thi lệnh đó, bảng có bao nhiêu dòng?\n\n```sql\nCREATE TABLE seat (room int, code int, active boolean);\nCREATE UNIQUE INDEX live ON seat(room, code) WHERE active;\nCREATE UNIQUE INDEX all_seats ON seat(room, code) NULLS NOT DISTINCT;\nINSERT INTO seat VALUES (1, NULL, false);\nINSERT INTO seat VALUES (1, NULL, true)\nON CONFLICT (room, code) WHERE active DO NOTHING;\n```",
+    options: [
+      { content: "Cả hai chỉ mục, 1 dòng", correct: true },
+      { content: "Chỉ all_seats, 1 dòng" },
+      { content: "Cả hai chỉ mục, 2 dòng" },
+      { content: "Chỉ live, 2 dòng" },
+    ],
+  },
+  {
+    seedId: "15e68fa4-c05a-4614-9d4b-815f406dc6c5",
+    domain: "Transactions & concurrency",
+    difficulty: "easy", type: "single_choice",
+    stem: "Transaction lần lượt thêm 1, tạo `SAVEPOINT a`, thêm 2, `ROLLBACK TO a`, thêm 3 rồi `COMMIT` vào bảng trống. Những giá trị nào còn lại?",
+    options: [
+      { content: "1 và 3", correct: true },
+      { content: "Chỉ 3" },
+      { content: "1, 2 và 3" },
+      { content: "1 và 2" },
+    ],
+  },
+  {
+    seedId: "78099d16-bb47-4cfd-b596-2a591ad9e4e9",
+    domain: "Transactions & concurrency",
+    difficulty: "medium", type: "single_choice",
+    stem: "Sequence mặc định vừa tạo và đã commit. Trong một transaction, `nextval` lần đầu trả 1 rồi transaction rollback. Không ai khác dùng sequence. Lần `nextval` tiếp theo trả gì?",
+    options: [
+      { content: "0" },
+      { content: "Lỗi vì sequence bị xoá" },
+      { content: "1" },
+      { content: "2", correct: true },
+    ],
+  },
+  {
+    seedId: "f871fe03-2893-49fb-a791-acfb27de86b3",
+    domain: "Transactions & concurrency",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Phiên A giữ `SELECT ... FOR UPDATE` trên một dòng, chưa commit. B dùng Read Committed, không có khoá khác. Chọn kết quả khi thử độc lập trên cùng dòng.",
+    options: [
+      { content: "`SELECT` thường mặc định đợi A commit" },
+      { content: "`UPDATE` tự bỏ qua dòng bị khoá" },
+      { content: "`SELECT` thường có thể đọc bản đã commit", correct: true },
+      { content: "`SELECT ... FOR UPDATE NOWAIT` báo lỗi khoá", correct: true },
+    ],
+  },
+  {
+    seedId: "f62a81e9-6c97-47d1-978c-bd0ae3e11757",
+    domain: "Transactions & concurrency",
+    difficulty: "hard", type: "single_choice",
+    stem: "Read Committed, số dư đầu 100. A trừ 80 chưa commit. B chạy `UPDATE acc SET balance=balance-50 WHERE balance>=50` trên bảng một dòng và bị chặn. A commit. B tiếp tục thì sao?",
+    options: [
+      { content: "B cập nhật 0 dòng, còn 20", correct: true },
+      { content: "B trừ tiếp 50, còn −30" },
+      { content: "B ghi đè từ snapshot cũ, còn 50" },
+      { content: "B bị huỷ với lỗi serialization" },
+    ],
+  },
+  {
+    seedId: "ccfb73f0-51f6-46f8-a570-99305ca51b5f",
+    domain: "PostgreSQL-specific SQL",
+    difficulty: "easy", type: "single_choice",
+    stem: "Biểu thức `'An' ILIKE 'a%'` và `'An' LIKE 'a%'` lần lượt cho kết quả nào với collation `C`?",
+    options: [
+      { content: "TRUE, FALSE", correct: true },
+      { content: "FALSE, TRUE" },
+      { content: "TRUE, TRUE" },
+      { content: "FALSE, FALSE" },
+    ],
+  },
+  {
+    seedId: "f6d43138-2bbe-47a2-a019-f3454a007dd4",
+    domain: "PostgreSQL-specific SQL",
+    difficulty: "medium", type: "single_choice",
+    stem: "Xét `SELECT sum(x) FROM generate_series(9,2,-3) AS t(x)`. Kết quả là gì?",
+    options: [
+      { content: "18", correct: true },
+      { content: "20" },
+      { content: "NULL" },
+      { content: "15" },
+    ],
+  },
+  {
+    seedId: "754272de-f7ed-485d-9507-f14a2688eda8",
+    domain: "PostgreSQL-specific SQL",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Cho `a = ARRAY[1, NULL, 3]`. Chọn các biểu thức trả về TRUE.",
+    options: [
+      { content: "`7 <> ALL(a)`" },
+      { content: "`1 = ANY(a)`", correct: true },
+      { content: "`(1 = ANY(a)) IS NULL`" },
+      { content: "`(7 = ANY(a)) IS NULL`", correct: true },
+    ],
+  },
+  {
+    seedId: "6e8d91fb-8372-45e7-a098-48b904e214c4",
+    domain: "PostgreSQL-specific SQL",
+    difficulty: "hard", type: "single_choice",
+    stem: "Giao hai khoảng nguyên `int4range(1,4,'[]') * int4range(4,8,'[)')` được PostgreSQL hiển thị ở dạng chuẩn nào?",
+    options: [
+      { content: "`[3,5)`" },
+      { content: "`empty`" },
+      { content: "`[4,4)`" },
+      { content: "`[4,5)`", correct: true },
+    ],
+  },
+  {
+    seedId: "f2d002af-d646-478e-9a37-e9b89fa089be",
+    domain: "Administration & maintenance",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một truy vấn chạy lâu. Bạn biết PID của backend và chỉ muốn huỷ câu lệnh hiện tại, giữ phiên kết nối. Hàm nào phù hợp nếu có quyền?",
+    options: [
+      { content: "`pg_terminate_backend(pid)`" },
+      { content: "`pg_backend_pid()`" },
+      { content: "`pg_cancel_backend(pid)`", correct: true },
+      { content: "`pg_reload_conf()`" },
+    ],
+  },
+  {
+    seedId: "42da7c3d-d322-45dc-ab55-b04e298f1a98",
+    domain: "Administration & maintenance",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Cần kiểm tra kích thước lưu trữ của bảng `orders` có index lớn. Chọn nhận định đúng.",
+    options: [
+      { content: "`pg_table_size('orders')` gồm tất cả index trực tiếp của bảng" },
+      { content: "`pg_relation_size('orders')` mặc định đo main fork của bảng", correct: true },
+      { content: "`pg_total_relation_size('orders')` tính cả index", correct: true },
+      { content: "`pg_indexes_size('orders')` tính cả heap của bảng" },
+    ],
+  },
+  {
+    seedId: "d02bc86b-1844-4a92-bfd6-abcf99f58c46",
+    domain: "Administration & maintenance",
+    difficulty: "medium", type: "single_choice",
+    stem: "Muốn sao lưu định nghĩa các role toàn cụm cùng với bản dump riêng của một DB. Công cụ nào bổ sung phần role còn thiếu?",
+    options: [
+      { content: "`pg_restore --list`" },
+      { content: "`pg_dump --schema-only`" },
+      { content: "`pg_dumpall --globals-only`", correct: true },
+      { content: "`pg_dump --data-only`" },
+    ],
+  },
+  {
+    seedId: "38935f31-609f-4f0c-9440-876b2ad02632",
+    domain: "Administration & maintenance",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một physical replication slot không hoạt động nhiều ngày, primary vẫn ghi liên tục, `max_slot_wal_keep_size = -1`. Vì sao `pg_wal` có thể phình dù đã checkpoint?",
+    options: [
+      { content: "Checkpoint luôn sao chép lại mọi WAL trước đó" },
+      { content: "Slot còn giữ WAL cần cho standby từ vị trí cũ", correct: true },
+      { content: "Standby tắt khiến primary ngừng ghi checkpoint" },
+      { content: "Autovacuum không được phép chạy khi có slot" },
     ],
   },
 ];

@@ -1,11 +1,12 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice.
 // Đáp án đối chiếu nodejs.org/api + docs.npmjs.com và chạy thử trên Node 24 (2026-11-04).
 // Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const NODEJS: SkillSeedQuestion[] = [
   // ───── easy (13) ─────
   {
+    domain: 'Event loop & async',
     difficulty: 'easy', type: 'single_choice',
     stem: `File \`a.txt\` tồn tại. Đoạn code sau in ra theo thứ tự nào?
 
@@ -23,6 +24,7 @@ console.log('3');
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'easy', type: 'single_choice',
     stem: `Chạy \`PORT=8080 node app.js\` trong bash. \`app.js\` in ra gì?
 
@@ -38,6 +40,7 @@ console.log(port + 1);
     ],
   },
   {
+    domain: 'Modules & npm',
     difficulty: 'easy', type: 'single_choice',
     stem: '`package.json` của dự án có `"type": "module"`. File `app.js` bắt đầu bằng `const fs = require(\'fs\');`. Chạy `node app.js` thì sao?',
     options: [
@@ -48,6 +51,7 @@ console.log(port + 1);
     ],
   },
   {
+    domain: 'Modules & npm',
     difficulty: 'easy', type: 'multiple_choice',
     stem: `\`package.json\` có đoạn dưới đây. Những lệnh nào (chạy ở thư mục dự án) thực thi đúng script tương ứng?
 
@@ -65,6 +69,7 @@ console.log(port + 1);
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'easy', type: 'single_choice',
     stem: `Server chạy một process Node. Request \`/slow\` tới ở mốc 0s, \`/fast\` tới ở mốc 1s. \`/fast\` nhận được phản hồi vào lúc nào?
 
@@ -86,6 +91,7 @@ http.createServer((req, res) => {
     ],
   },
   {
+    domain: 'Streams & buffers',
     difficulty: 'easy', type: 'single_choice',
     stem: `Đoạn code sau in ra gì?
 
@@ -102,6 +108,7 @@ console.log(buf.toString());
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'easy', type: 'single_choice',
     stem: `Đoạn code sau in ra gì?
 
@@ -121,6 +128,7 @@ e.emit('x');
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Dự án có `/project/src/app.js` và `/project/src/data.json`. Trong `app.js` (đã `require(\'node:fs\')`) có `fs.readFileSync(\'data.json\', \'utf8\')`. Đứng ở `/project` chạy `node src/app.js`. Kết quả là gì?',
     options: [
@@ -131,6 +139,7 @@ e.emit('x');
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'easy', type: 'single_choice',
     stem: `File \`a.txt\` chứa chữ \`hello\`. File \`main.mjs\` in ra gì?
 
@@ -147,6 +156,7 @@ console.log(text);
     ],
   },
   {
+    domain: 'Modules & npm',
     difficulty: 'easy', type: 'multiple_choice',
     stem: '`package.json` khai báo `"express": "^4.18.2"` và chưa có lockfile. Những phiên bản nào nằm trong khoảng được phép cài?',
     options: [
@@ -157,6 +167,7 @@ console.log(text);
     ],
   },
   {
+    domain: 'HTTP servers & fetch',
     difficulty: 'easy', type: 'single_choice',
     stem: `Client gọi \`const r = await fetch('http://localhost:3000'); const text = await r.text();\` tới server dưới đây. Chuyện gì xảy ra ở client?
 
@@ -175,6 +186,7 @@ http.createServer((req, res) => {
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'easy', type: 'multiple_choice',
     stem: '`p` trỏ tới một file không tồn tại, `fs` là `node:fs`, `fsp` là `node:fs/promises`, code nằm trong một hàm `async`. Những cách nào thực sự bắt được lỗi đọc file, không để process crash?',
     options: [
@@ -185,6 +197,7 @@ http.createServer((req, res) => {
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'easy', type: 'single_choice',
     stem: 'CI xác định pass/fail theo exit code và cần fail khi cấu hình sai. Bước CI chạy `node check.js`; script phát hiện cấu hình sai, gọi `console.error(\'Config lỗi\')` rồi chạy hết và kết thúc bình thường. Kết quả và cách xử lý đúng?',
     options: [
@@ -197,6 +210,7 @@ http.createServer((req, res) => {
 
   // ───── medium (14) ─────
   {
+    domain: 'Modules & npm',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`app.js\` in ra gì?
 
@@ -216,6 +230,7 @@ console.log(math);
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'medium', type: 'single_choice',
     stem: `File CommonJS \`main.js\`, chạy \`node main.js\`. Thứ tự in ra là gì?
 
@@ -233,6 +248,7 @@ console.log('sync');
     ],
   },
   {
+    domain: 'Streams & buffers',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Một route cho tải về file log ~1.5 GB, có thể 20 người tải cùng lúc (các hàm đã import từ `node:fs`, `node:fs/promises`, `node:stream`). Cách viết handler nào phù hợp nhất?',
     options: [
@@ -243,6 +259,7 @@ console.log('sync');
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'medium', type: 'single_choice',
     stem: `Đoạn code sau in ra theo thứ tự nào?
 
@@ -262,6 +279,7 @@ console.log('after');
     ],
   },
   {
+    domain: 'Modules & npm',
     difficulty: 'medium', type: 'multiple_choice',
     stem: '`package.json` vừa đổi thành `"ms": "^1.0.0"` nhưng `package-lock.json` vẫn khoá `ms@2.1.3`. Trên CI (thư mục sạch), những phát biểu nào đúng?',
     options: [
@@ -272,6 +290,7 @@ console.log('after');
     ],
   },
   {
+    domain: 'Modules & npm',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`app.js\` in ra gì?
 
@@ -294,6 +313,7 @@ console.log(b());
     ],
   },
   {
+    domain: 'Streams & buffers',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Sau đoạn code, những phát biểu nào đúng?
 
@@ -312,6 +332,7 @@ a[0] = 0x7a; // mã của chữ 'z'
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'File ES module `src/load.mjs` cần đường dẫn thư mục chứa chính nó để đọc `data.json` nằm cạnh (Node LTS hiện hành; `path` và `fileURLToPath` của `node:url` đã import). Những cách nào cho đúng đường dẫn thư mục?',
     options: [
@@ -322,6 +343,7 @@ a[0] = 0x7a; // mã của chữ 'z'
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'medium', type: 'single_choice',
     stem: `Đoạn code sau in ra gì?
 
@@ -340,6 +362,7 @@ console.log('main');
     ],
   },
   {
+    domain: 'HTTP servers & fetch',
     difficulty: 'medium', type: 'single_choice',
     stem: `Client gửi POST với body \`{"a":1}\` và header \`Content-Type: application/json\`. Server (chỉ dùng \`node:http\`) in ra gì?
 
@@ -358,6 +381,7 @@ http.createServer((req, res) => {
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'medium', type: 'single_choice',
     stem: `Theo khuyến nghị trong tài liệu Node.js, cách viết dưới đây có vấn đề gì?
 
@@ -381,6 +405,7 @@ async function loadConfig(p) {
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'medium', type: 'single_choice',
     stem: 'Thư mục dự án có file `.env` chứa `DB_URL=postgres://...`, dự án không cài `dotenv`. `app.js` có `console.log(process.env.DB_URL)`. Chạy `node app.js` thì in gì, và sửa thế nào?',
     options: [
@@ -391,6 +416,7 @@ async function loadConfig(p) {
     ],
   },
   {
+    domain: 'HTTP servers & fetch',
     difficulty: 'medium', type: 'single_choice',
     stem: `Khi có request tới, chuyện gì xảy ra?
 
@@ -410,6 +436,7 @@ http.createServer((req, res) => {
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'medium', type: 'single_choice',
     stem: `Giả sử \`db.findUser(null, cb)\` gọi \`cb(null, undefined)\` một cách bất đồng bộ. Đoạn code in ra gì?
 
@@ -430,6 +457,7 @@ getUser(null, (err, user) => console.log(err ? 'error' : user));
 
   // ───── hard (13) ─────
   {
+    domain: 'Event loop & async',
     difficulty: 'hard', type: 'single_choice',
     stem: `File ES module \`main.mjs\`, chạy \`node main.mjs\`. Thứ tự in ra là gì?
 
@@ -447,6 +475,7 @@ console.log('sync');
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'hard', type: 'single_choice',
     stem: `Đoạn code sau in ra theo thứ tự nào?
 
@@ -466,6 +495,7 @@ fs.readFile(__filename, () => {
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'hard', type: 'single_choice',
     stem: `Dòng \`timeout\` có được in ra không?
 
@@ -486,6 +516,7 @@ spin();
     ],
   },
   {
+    domain: 'Streams & buffers',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Nén file bằng hai cách: (1) `src.pipe(zlib.createGzip()).pipe(dest)`; (2) `stream.pipeline(src, zlib.createGzip(), dest, cb)`. Những phát biểu nào đúng?',
     options: [
@@ -496,6 +527,7 @@ spin();
     ],
   },
   {
+    domain: 'Streams & buffers',
     difficulty: 'hard', type: 'single_choice',
     stem: `Vấn đề chính của đoạn code sau là gì?
 
@@ -515,6 +547,7 @@ out.end();
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'hard', type: 'single_choice',
     stem: `Máy 8 lõi đang rảnh, Node chạy với cấu hình mặc định. Mỗi \`pbkdf2\` mất khoảng T ms (T ≈ 800); chạy một mình, \`readFile\` này chỉ mất vài ms. Hai dòng in ra có dạng nào?
 
@@ -536,6 +569,7 @@ setTimeout(() => console.log('timer', Date.now() - start), 10);
     ],
   },
   {
+    domain: 'HTTP servers & fetch',
     difficulty: 'hard', type: 'single_choice',
     stem: `Cổng 3000 đang bị một process khác chiếm. Chạy đoạn code sau thì kết quả là gì?
 
@@ -558,6 +592,7 @@ try {
     ],
   },
   {
+    domain: 'Files, paths & process',
     difficulty: 'hard', type: 'single_choice',
     stem: `Chạy bằng Node LTS hiện hành, không truyền flag nào. Kết quả là gì?
 
@@ -576,6 +611,7 @@ setTimeout(() => console.log('still alive'), 100);
     ],
   },
   {
+    domain: 'Modules & npm',
     difficulty: 'hard', type: 'single_choice',
     stem: '`package.json` có `"tiny-lib": "^0.4.2"`, chưa có lockfile. Registry có các bản `0.4.9`, `0.5.0`, `1.0.0` (tag `latest`). `npm install` cài bản nào?',
     options: [
@@ -586,6 +622,7 @@ setTimeout(() => console.log('still alive'), 100);
     ],
   },
   {
+    domain: 'HTTP servers & fetch',
     difficulty: 'hard', type: 'single_choice',
     stem: `Server nhận body JSON UTF-8 tiếng Việt, gửi thành nhiều chunk TCP. Đa số request ổn, nhưng thỉnh thoảng tên bị lẫn ký tự \`�\` còn \`JSON.parse\` vẫn không lỗi. Nguyên nhân và cách sửa?
 
@@ -602,6 +639,7 @@ req.on('end', () => save(JSON.parse(body)));
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'hard', type: 'single_choice',
     stem: `Máy 8 lõi đang rảnh, Node chạy với cấu hình mặc định. Một lần \`pbkdf2\` như dưới mất khoảng T ms khi chạy một mình. Các mốc thời gian in ra có dạng nào?
 
@@ -622,6 +660,7 @@ for (let i = 0; i < 8; i++) {
     ],
   },
   {
+    domain: 'Event loop & async',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Main thread gửi dữ liệu cho worker bằng `worker.postMessage(value, transferList)` (`node:worker_threads`). Những phát biểu nào đúng?',
     options: [
@@ -632,6 +671,7 @@ for (let i = 0; i < 8; i++) {
     ],
   },
   {
+    domain: 'Modules & npm',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Dự án có \`"type": "module"\`, cạnh \`app.js\` có hai file CommonJS dưới đây. Những câu import nào đặt trong \`app.js\` chạy được?
 
@@ -650,6 +690,247 @@ module.exports = makeApi();
       { content: "`import legacy from './legacy.cjs'` rồi gọi `legacy.helper()`", correct: true },
       { content: "`import { helper } from './legacy.cjs'` rồi gọi `helper()`", correct: true },
       { content: "`import { helper } from './legacy'` rồi gọi `helper()`" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "9174c9f3-fc86-45c6-9f2d-aa340ecf96f4",
+    domain: "Files, paths & process",
+    difficulty: "easy", type: "single_choice",
+    stem: "Chạy `node app.js dev 42`. `process.argv.slice(2)` cho gì?",
+    options: [
+      { content: "`[\"app.js\",\"dev\",\"42\"]`" },
+      { content: "`[\"dev\",42]`" },
+      { content: "`[\"dev\",\"42\"]`", correct: true },
+      { content: "`[\"42\"]`" },
+    ],
+  },
+  {
+    seedId: "2139997c-7ed9-4c78-8537-d35a8970c331",
+    domain: "Streams & buffers",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chọn các biểu thức tạo Buffer dài đúng 2 byte.",
+    options: [
+      { content: "`Buffer.from(\"éé\",\"utf8\")`" },
+      { content: "`Buffer.from(\"ff\",\"hex\")`" },
+      { content: "`Buffer.alloc(2)`", correct: true },
+      { content: "`Buffer.from(\"é\",\"utf8\")`", correct: true },
+    ],
+  },
+  {
+    seedId: "96664aa2-23f1-41fd-92f2-356f2978fc5b",
+    domain: "Files, paths & process",
+    difficulty: "easy", type: "single_choice",
+    stem: "`path.posix.join(\"/a\",\"b\",\"..\",\"c\")` trả gì?",
+    options: [
+      { content: "`/a/b/c`" },
+      { content: "`/c`" },
+      { content: "`/a/c`", correct: true },
+      { content: "`/a/b/../c`" },
+    ],
+  },
+  {
+    seedId: "66f43e8d-7fa9-433c-8b87-14c13bd6c517",
+    domain: "Files, paths & process",
+    difficulty: "easy", type: "single_choice",
+    stem: "Tệp chứa `A`. Chạy `await fs.appendFile(p,\"B\")` rồi `await fs.writeFile(p,\"C\")` với `fs` từ `node:fs/promises`. Nội dung cuối?",
+    options: [
+      { content: "`AC`" },
+      { content: "`BC`" },
+      { content: "`ABC`" },
+      { content: "`C`", correct: true },
+    ],
+  },
+  {
+    seedId: "055fb642-b623-4b19-8437-251b5bf24b10",
+    domain: "HTTP servers & fetch",
+    difficulty: "easy", type: "single_choice",
+    stem: "Với `const u=new URL(\"https://x.test:8080/p?q=2\")`, `u.hostname` là gì?",
+    options: [
+      { content: "`x.test`", correct: true },
+      { content: "`https://x.test`" },
+      { content: "`x.test:8080`" },
+      { content: "`/p`" },
+    ],
+  },
+  {
+    seedId: "fe0523b7-9224-4f2e-959d-b82ac37fbe7a",
+    domain: "HTTP servers & fetch",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Server cần phản hồi ngay không kèm body. Chọn các cách kết thúc response thành công, xét độc lập khi chưa gửi header.",
+    options: [
+      { content: "`res.writeHead(204)`" },
+      { content: "`res.flushHeaders()`" },
+      { content: "`res.writeHead(204);res.end()`", correct: true },
+      { content: "`res.end()`", correct: true },
+    ],
+  },
+  {
+    seedId: "8beb0bf9-4810-4891-8a5f-3d230222cab1",
+    domain: "Streams & buffers",
+    difficulty: "easy", type: "single_choice",
+    stem: "Node nhận `Buffer.from(\"4142\",\"hex\")`. Gọi `.toString(\"utf8\")` trên buffer này trả gì?",
+    options: [
+      { content: "`\"4142\"`" },
+      { content: "`\"BA\"`" },
+      { content: "`\"65,66\"`" },
+      { content: "`\"AB\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "44d6333f-aba7-4844-b439-e4eb00e31fca",
+    domain: "Files, paths & process",
+    difficulty: "medium", type: "single_choice",
+    stem: "`path.posix.resolve(\"/a\",\"/b\",\"c\")` và `path.posix.join(\"/a\",\"/b\",\"c\")` lần lượt trả gì?",
+    options: [
+      { content: "`/b/c`, `/a/b/c`", correct: true },
+      { content: "`/b/c`, `/b/c`" },
+      { content: "`/a/b/c`, `/b/c`" },
+      { content: "`/a/b/c`, `/a/b/c`" },
+    ],
+  },
+  {
+    seedId: "22d97678-e162-4a9e-9fd7-e21e3a1520d0",
+    domain: "Event loop & async",
+    difficulty: "medium", type: "single_choice",
+    stem: "Với `const e=new EventEmitter()`, gọi `e.on(\"x\",f)` hai lần rồi `e.off(\"x\",f)` một lần. Lần `e.emit(\"x\")` tiếp theo gọi f mấy lần?",
+    options: [
+      { content: "0" },
+      { content: "Ném lỗi do trùng listener" },
+      { content: "2" },
+      { content: "1", correct: true },
+    ],
+  },
+  {
+    seedId: "7fae2b1b-9ec7-4b01-a242-3647f3508def",
+    domain: "Event loop & async",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Node 24. Chọn các phát biểu đúng về `const t=setTimeout(work,5000); t.unref()`.",
+    options: [
+      { content: "Process có thể thoát trước khi gọi `work`", correct: true },
+      { content: "`t.ref()` có thể giữ event loop sống lại nếu gọi kịp", correct: true },
+      { content: "`work` bị huỷ như `clearTimeout`" },
+      { content: "Hạn chạy được chuyển về 0ms" },
+    ],
+  },
+  {
+    seedId: "07474c0f-ef0d-4096-bde1-2dc9815b2d45",
+    domain: "Streams & buffers",
+    difficulty: "medium", type: "single_choice",
+    stem: "File 10 byte, `fs.createReadStream(p,{start:2,end:5})`. Đọc hết thu bao nhiêu byte?",
+    options: [
+      { content: "8" },
+      { content: "3" },
+      { content: "5" },
+      { content: "4", correct: true },
+    ],
+  },
+  {
+    seedId: "f20ff3cd-c0a6-441d-816f-c77a27a0690f",
+    domain: "Streams & buffers",
+    difficulty: "medium", type: "single_choice",
+    stem: "`const b=Buffer.from([1,2,3,4])`. `b.readUInt16LE(1)` trả bao nhiêu?",
+    options: [
+      { content: "258" },
+      { content: "515" },
+      { content: "770", correct: true },
+      { content: "513" },
+    ],
+  },
+  {
+    seedId: "1bee792c-777b-4fbb-9210-4ee0b3e33e18",
+    domain: "HTTP servers & fetch",
+    difficulty: "medium", type: "single_choice",
+    stem: "Node 24. Đọc `await response.json()` thành công từ `fetch`, sau đó gọi `await response.text()` trên chính response đó thì sao?",
+    options: [
+      { content: "Nhận chuỗi rỗng" },
+      { content: "Ném `TypeError`", correct: true },
+      { content: "Nhận chuỗi JSON ban đầu" },
+      { content: "Nhận object đã parse" },
+    ],
+  },
+  {
+    seedId: "d835093b-adcd-4394-a9a1-c5dc45b96a20",
+    domain: "HTTP servers & fetch",
+    difficulty: "hard", type: "single_choice",
+    stem: "Server và client đều chạy Node 24. Client gọi `const res = await fetch('http://localhost:3000')` rồi `await res.text()` thì nhận được gì? (Chữ `à` là một ký tự dựng sẵn `U+00E0`.)\n\n```js\nconst http = require('node:http');\nhttp.createServer((req, res) => {\n  const body = 'Xin chào';\n  res.writeHead(200, {\n    'Content-Type': 'text/plain; charset=utf-8',\n    'Content-Length': body.length,\n  });\n  res.end(body);\n}).listen(3000);\n```",
+    options: [
+      { content: "`\"Xin chà\"`", correct: true },
+      { content: "`\"Xin ch�o\"`" },
+      { content: "`\"Xin ch\"`" },
+      { content: "`\"Xin chào\"`" },
+    ],
+  },
+  {
+    seedId: "c843977e-cb69-45a0-977d-9102c7d5ef72",
+    domain: "Modules & npm",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Node 24. Cùng file `a.mjs` được import lần lượt với `\"./a.mjs?v=1\"`, `\"./a.mjs?v=2\"`, `\"./a.mjs?v=1\"`. Chọn các nhận định đúng.",
+    options: [
+      { content: "Mã đầu module chạy hai lần", correct: true },
+      { content: "Lần một và ba dùng cùng namespace object", correct: true },
+      { content: "Cả ba lần dùng chung một instance" },
+      { content: "Lần hai và ba đều nạp lại từ đầu" },
+    ],
+  },
+  {
+    seedId: "fbcf6ca7-dffa-4b5f-9de9-c6619e5d1228",
+    domain: "Files, paths & process",
+    difficulty: "hard", type: "single_choice",
+    stem: "Node 24. `f` là FileHandle vừa mở để đọc tệp ASCII `ABCDEF` không có xuống dòng. Cả hai lần `read` đều đọc đủ hai byte. Đoạn mã in gì?\n\n```js\nconst buf = Buffer.alloc(2);\nawait f.read(buf, 0, 2, null);\nawait f.read(buf, 0, 2, 3);\nconsole.log(buf.toString(), await f.readFile('utf8'));\n```",
+    options: [
+      { content: "`CD EF`" },
+      { content: "`DE CDEF`", correct: true },
+      { content: "`DE F`" },
+      { content: "`DE ABCDEF`" },
+    ],
+  },
+  {
+    seedId: "bd61a764-5d87-4266-9036-6c6d565944dc",
+    domain: "Files, paths & process",
+    difficulty: "hard", type: "single_choice",
+    stem: "Node 24 chạy file CommonJS sau, không có công việc hay listener nào khác của ứng dụng. Kết quả in ra là gì?\n\n```js\nconst log = [];\nprocess.on('beforeExit', () => {\n  log.push('B');\n  if (log.length === 1) setImmediate(() => log.push('I'));\n});\nprocess.on('exit', () => console.log(log.join('')));\n```",
+    options: [
+      { content: "`BBI`" },
+      { content: "`BIB`", correct: true },
+      { content: "`B`" },
+      { content: "`BI`" },
+    ],
+  },
+  {
+    seedId: "75e25e1a-a69f-4825-8460-9bfeed821831",
+    domain: "HTTP servers & fetch",
+    difficulty: "hard", type: "single_choice",
+    stem: "Server trả mã `500` với body là chuỗi `Loi he thong` (`Content-Type: text/plain`). Đoạn code sau chạy bằng Node 24 thì in ra gì?\n\n```js\ntry {\n  const res = await fetch('http://localhost:3000/orders');\n  const data = await res.json();\n  console.log('OK');\n} catch (err) {\n  console.log(err.name);\n}\n```",
+    options: [
+      { content: "`SyntaxError`", correct: true },
+      { content: "`OK`" },
+      { content: "`TypeError`" },
+      { content: "`HTTPError`" },
+    ],
+  },
+  {
+    seedId: "6e71ee27-91e9-4725-802c-ed33d17215aa",
+    domain: "Modules & npm",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Node 24. Package có `\"main\":\"./old.js\"` và `\"exports\":{\".\":\"./new.js\"}`. Cả hai file là CommonJS. Từ package khác, chọn nhận định đúng.",
+    options: [
+      { content: "`require(\"pkg\")` vẫn dùng `old.js`" },
+      { content: "`require(\"pkg/old.js\")` bị chặn bởi `exports`", correct: true },
+      { content: "`require(\"pkg\")` dùng `new.js`", correct: true },
+      { content: "`require(\"pkg/new.js\")` hợp lệ do file đã là đích export" },
+    ],
+  },
+  {
+    seedId: "55ae162b-8ae3-4403-b70f-ccea9773dd89",
+    domain: "Streams & buffers",
+    difficulty: "hard", type: "single_choice",
+    stem: "Node 24. `Readable.from([\"abc\",\"de\"])` dùng mặc định. Sau khi dữ liệu sẵn sàng, lần gọi `read(1)` đầu lấy gì nếu chưa có consumer khác?",
+    options: [
+      { content: "Buffer chứa byte 97" },
+      { content: "Chuỗi `\"a\"`" },
+      { content: "Chuỗi `\"abcde\"`" },
+      { content: "Chuỗi `\"abc\"`", correct: true },
     ],
   },
 ];

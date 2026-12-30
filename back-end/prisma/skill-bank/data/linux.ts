@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 6–7 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 6–7 câu/domain.
 // Môi trường kiểm: Debian 13 (image postgres:18), bash 5.2.37, GNU coreutils 9.7, sed 4.9, awk = mawk 1.3.4.
 // Câu về quyền chạy bằng user thường (useradd + runuser); systemd/cron/apt/free/Ctrl+Z/inode đối chiếu man page (freedesktop.org, manpages.debian.org, man7.org).
 export const LINUX: SkillSeedQuestion[] = [
@@ -448,6 +448,247 @@ export const LINUX: SkillSeedQuestion[] = [
       { content: "Phân vùng đang được gắn chỉ đọc nên mọi thao tác tạo file đều thất bại" },
       { content: "Khoản 5% dung lượng dành riêng cho `root` khiến user thường không ghi được" },
       { content: "Tiến trình đã dùng hết số file descriptor cho phép (`ulimit -n`)" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "b56ab979-5a2f-4bd4-bf98-2146516b89a0",
+    domain: "Filesystem & links",
+    difficulty: "easy", type: "single_choice",
+    stem: "Đứng ở `/home/an/src`, bạn chạy `cd ../logs` thành công, không qua symlink. `pwd` in gì?",
+    options: [
+      { content: "`/home/an/logs`", correct: true },
+      { content: "`/home/an/src/logs`" },
+      { content: "`/home/logs`" },
+      { content: "`/logs`" },
+    ],
+  },
+  {
+    seedId: "6fbf6ffb-e396-41cd-a237-4565f8fd767f",
+    domain: "Filesystem & links",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Trong thư mục chỉ có `a.txt`. Chạy `cp a.txt b.txt` rồi ghi đè nội dung `b.txt`. Chọn kết quả đúng.",
+    options: [
+      { content: "`a.txt` đổi theo `b.txt`" },
+      { content: "Hai tên trỏ tới hai inode khác nhau", correct: true },
+      { content: "`a.txt` giữ nội dung ban đầu", correct: true },
+      { content: "`b.txt` là symlink tới `a.txt`" },
+    ],
+  },
+  {
+    seedId: "162d544e-7265-4a76-a8a1-31893773cee2",
+    domain: "Filesystem & links",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong thư mục trống trên cùng một filesystem Linux, dùng GNU coreutils 9.4. Ba dòng cuối do cat in ra theo thứ tự nào?\n\n```bash\nmkdir a b\necho A > a/item\necho B > b/item\nln -s item a/link\nln -P a/link b/p\nln -L a/link b/q\necho C > a/fresh\nmv a/fresh a/item\ncat a/link b/p b/q\n```",
+    options: [
+      { content: "C, A, B" },
+      { content: "C, B, A", correct: true },
+      { content: "C, C, A" },
+      { content: "C, B, C" },
+    ],
+  },
+  {
+    seedId: "04f804bf-70ac-41e4-bf9e-b0df85fd0a44",
+    domain: "Permissions & ownership",
+    difficulty: "easy", type: "single_choice",
+    stem: "File có mode `640`. Chủ file chạy `chmod g+w,o+r f`. Mode mới là gì?",
+    options: [
+      { content: "`666`" },
+      { content: "`644`" },
+      { content: "`664`", correct: true },
+      { content: "`674`" },
+    ],
+  },
+  {
+    seedId: "3045eb5f-1902-42f1-aea8-522c1e64d3a6",
+    domain: "Permissions & ownership",
+    difficulty: "medium", type: "single_choice",
+    stem: "File thường mode `046` thuộc `an:dev`, An cũng thuộc nhóm dev. An không có quyền đặc biệt hay ACL. An làm gì được với nội dung file?",
+    options: [
+      { content: "Ghi nhưng không đọc" },
+      { content: "Không đọc, không ghi", correct: true },
+      { content: "Đọc và ghi được" },
+      { content: "Đọc nhưng không ghi" },
+    ],
+  },
+  {
+    seedId: "d00876c0-01a0-4340-984d-7e6713058193",
+    domain: "Permissions & ownership",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Thư mục dự án trên ext4 có bit setgid, nhóm `dev`. An có nhóm chính `staff` và được tạo file trong đó. Chọn kết quả khi An chạy `mkdir sub` và `touch new` để tạo mới.",
+    options: [
+      { content: "Chủ `new` là chủ thư mục dự án" },
+      { content: "`sub` kế thừa bit setgid", correct: true },
+      { content: "`sub` thuộc nhóm `staff`" },
+      { content: "`new` thuộc nhóm `dev`", correct: true },
+    ],
+  },
+  {
+    seedId: "379fbdc8-0ec5-41ff-96d0-e5533f2e655e",
+    domain: "Permissions & ownership",
+    difficulty: "hard", type: "single_choice",
+    stem: "ACL của file cấp `user:an:rw-`, `mask::r--`, `other::rw-`. An không phải chủ, không có đặc quyền. Quyền thực tế của An là gì?",
+    options: [
+      { content: "Chỉ đọc", correct: true },
+      { content: "Cả đọc và ghi" },
+      { content: "Không đọc hoặc ghi" },
+      { content: "Chỉ ghi" },
+    ],
+  },
+  {
+    seedId: "9eb8bc00-913c-4f2e-8e6b-5a9c4283f5fd",
+    domain: "Processes & signals",
+    difficulty: "easy", type: "single_choice",
+    stem: "Chạy `sleep 300 &` trong Bash rồi gõ `jobs` ngay. Điều gì xảy ra?",
+    options: [
+      { content: "Shell nhận lệnh và liệt kê job nền", correct: true },
+      { content: "`jobs` tạm dừng tiến trình sleep" },
+      { content: "Shell chờ hết 300 giây rồi liệt kê job" },
+      { content: "`sleep` thoát khi lệnh kế tiếp chạy" },
+    ],
+  },
+  {
+    seedId: "45aa75e6-b94b-4c38-bd9c-3a48b5de0da2",
+    domain: "Processes & signals",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Một script Bash thay `./server` bằng `exec ./server` thành công ở dòng cuối. Chọn các thay đổi so với gọi lệnh ngoài rồi thực hiện thêm `exit 0`.",
+    options: [
+      { content: "Bash chờ server và trả mã 0" },
+      { content: "Server dùng PID của script", correct: true },
+      { content: "Server trở thành con trực tiếp của PID 1" },
+      { content: "Ảnh tiến trình Bash bị thay thế", correct: true },
+    ],
+  },
+  {
+    seedId: "ddf88eed-512d-4902-bbf8-6a88de5cd60f",
+    domain: "Processes & signals",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một luồng chặn `SIGUSR1` có handler, nhận ba lần `SIGUSR1` trước khi bỏ chặn. Không có tín hiệu khác. Handler được gọi mấy lần sau khi bỏ chặn?",
+    options: [
+      { content: "Tuỳ số lõi CPU" },
+      { content: "0" },
+      { content: "1", correct: true },
+      { content: "3" },
+    ],
+  },
+  {
+    seedId: "b7e6921c-9a21-4b7d-b7fe-781114b23508",
+    domain: "Processes & signals",
+    difficulty: "hard", type: "single_choice",
+    stem: "Cha mở file thường chứa `abcdef`, offset 0, rồi `fork`. Con đọc thành công 2 byte bằng `read` rồi thoát. Cha `wait` xong đọc 2 byte từ descriptor ban đầu. Nhận gì?",
+    options: [
+      { content: "`ab`" },
+      { content: "`cd`", correct: true },
+      { content: "`ef`" },
+      { content: "EOF vì con đã đóng file" },
+    ],
+  },
+  {
+    seedId: "fb8eaddc-f1ea-422c-b3fd-febeb77ce48d",
+    domain: "Shell scripting",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bash đặt `n=4`. Lệnh `echo \"$((n+2))\"` in gì?",
+    options: [
+      { content: "`n+2`" },
+      { content: "`4+2`" },
+      { content: "`42`" },
+      { content: "`6`", correct: true },
+    ],
+  },
+  {
+    seedId: "e2146936-03a0-4bef-b922-a53153638059",
+    domain: "Shell scripting",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Gọi `bash run.sh a \"b c\"`. Trong script chưa `shift`, biểu thức nào đúng?",
+    options: [
+      { content: "`\"$2\"` là `b c`", correct: true },
+      { content: "`\"$1\"` là `run.sh`" },
+      { content: "`\"$3\"` là `c`" },
+      { content: "`$#` bằng 2", correct: true },
+    ],
+  },
+  {
+    seedId: "b54fe76c-0e54-48fd-b4a1-01436fac00a3",
+    domain: "Shell scripting",
+    difficulty: "hard", type: "single_choice",
+    stem: "Chạy script sau bằng Bash 5.2 ở chế độ mặc định, không POSIX, không có trap. stdout và mã thoát của script là gì?\n\n```bash\nset -e -o pipefail\nx=$(false | true; printf first)\necho \"A:$x\"\nshopt -s inherit_errexit\ny=$(false | true; printf second)\necho \"B:$y\"\n```",
+    options: [
+      { content: "Không có dòng nào, mã 1" },
+      { content: "A:first rồi B:second, mã 0" },
+      { content: "Chỉ A:first, mã 1", correct: true },
+      { content: "A:first rồi B: với giá trị rỗng, mã 0" },
+    ],
+  },
+  {
+    seedId: "cc28ba27-a19e-4f97-aceb-de5543a90de6",
+    domain: "Text processing & redirection",
+    difficulty: "easy", type: "single_choice",
+    stem: "File có ba dòng `WARN`, `WARNING`, `INFO WARN`. `grep -x WARN f` chọn dòng nào?",
+    options: [
+      { content: "Cả ba dòng" },
+      { content: "Dòng 1 và 2" },
+      { content: "Dòng 1 và 3" },
+      { content: "Chỉ dòng 1", correct: true },
+    ],
+  },
+  {
+    seedId: "19b029ab-94bb-4293-a4f8-c8996d92ebb8",
+    domain: "Text processing & redirection",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "File có ba dòng `10`, `2`, `21`. Với `LC_ALL=C`, chọn các lệnh in `21` ở dòng đầu.",
+    options: [
+      { content: "`sort f | head -1`" },
+      { content: "`sort -n f | head -1`" },
+      { content: "`sort -n f | tail -1`", correct: true },
+      { content: "`sort -nr f`", correct: true },
+    ],
+  },
+  {
+    seedId: "bfeb0339-7718-4296-90ca-26635e7e5568",
+    domain: "Text processing & redirection",
+    difficulty: "medium", type: "single_choice",
+    stem: "Hai file `a` và `b` đều có hai dòng. `awk 'NR==FNR {next} {print FNR}' a b` in gì?",
+    options: [
+      { content: "Không in dòng nào" },
+      { content: "`3` rồi `4`" },
+      { content: "Hai lần cặp `1`, `2`" },
+      { content: "`1` rồi `2`", correct: true },
+    ],
+  },
+  {
+    seedId: "b2d95d05-c667-4c09-98e8-ed9f25d4bf74",
+    domain: "System administration",
+    difficulty: "medium", type: "single_choice",
+    stem: "Sau khi nâng cấp kernel và chưa reboot, cần biết phiên bản kernel đang thực thi. Dùng nguồn nào?",
+    options: [
+      { content: "Phiên bản gói kernel vừa cài" },
+      { content: "`uname -r`", correct: true },
+      { content: "Mục khởi động mặc định của GRUB" },
+      { content: "Tên file mới nhất trong `/boot`" },
+    ],
+  },
+  {
+    seedId: "28160111-b0a6-4b1e-90e9-accc360d8dfe",
+    domain: "System administration",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai tác vụ định kỳ dùng flock của util-linux 2.39 trên filesystem cục bộ Linux. Tác vụ thứ nhất chạy các lệnh sau trong Bash rồi giữ nguyên shell. Không có khóa nào khác.\n\n```bash\nexec 8>job.lock\nflock -x 8\nexec 9>&8\nexec 8>&-\nmv job.lock previous\ntouch job.lock\n```\nMột shell độc lập lần lượt chạy `flock -n previous true` và `flock -n job.lock true`. Sau đó shell thứ nhất chạy `exec 9>&-` và shell thứ hai thử lại trên previous. Những lần nào lấy được khóa?",
+    options: [
+      { content: "Cả ba lần" },
+      { content: "Lần 1 và 3" },
+      { content: "Lần 2 và 3", correct: true },
+      { content: "Chỉ lần 3" },
+    ],
+  },
+  {
+    seedId: "69b51dac-1bcd-47ae-93fa-2a4d63aadd5f",
+    domain: "System administration",
+    difficulty: "hard", type: "single_choice",
+    stem: "Khi kiểm tra cơ chế cắt ngắn nhật ký trên filesystem cục bộ Linux, quản trị viên mô phỏng hai luồng ghi bằng Bash như dưới đây. Mọi lệnh đều thành công. Nội dung cuối của app.log là gì? Ký hiệu NUL là một byte 0.\n\n```bash\nexec 3>app.log\nexec 4>>app.log\nprintf ABCD >&3\n: >app.log\nprintf x >app.log\nprintf y >&4\nprintf Z >&3\n```",
+    options: [
+      { content: "x y Z" },
+      { content: "y NUL NUL NUL Z" },
+      { content: "x y NUL NUL Z", correct: true },
+      { content: "Z y" },
     ],
   },
 ];

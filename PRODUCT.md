@@ -43,8 +43,8 @@ Ba điểm khác Udemy, cùng một cơ chế kiểm duyệt:
 - Frontend `it-course-platform/` (Next.js App Router, React 19, Tailwind, shadcn/base-ui, Recharts, lucide). Backend NestJS `back-end/`. Xác thực bằng Better Auth (cookie session).
 - Ngôn ngữ giao diện: **tiếng Việt**, tiền `₫`, ngày `dd/MM/yyyy`. Key, enum và status trong code viết tiếng Anh, tiếng Việt chỉ có ở label.
 - Video: HLS 1080/720/480 qua MediaConvert, phát bằng Video.js qua CloudFront có ký. Video dọc và video dưới 720p bị chặn. Asset đang `processing` vẫn gắn vào bài được.
-- Bài đánh giá kỹ năng: 12 câu thích ứng / 15 phút, chấm Elo, nuôi `/skills`; đây là nguồn duy nhất của độ thành thạo topic. Giao diện không được hiện % thành thạo suy ra từ quiz hay bài code trong khoá.
-- Gợi ý (đã có đủ, mỗi gợi ý kèm lý do): theo mục tiêu tự khai và theo nghề; theo lỗ hổng topic từ kết quả bài đánh giá, có xét topic tiên quyết; "Bài cần ôn" trong outline trang học; "hay được học cùng" (item-item CF trên ghi danh) ở trang khoá, hộp thoại sau khi thêm vào giỏ, giỏ hàng; "nội dung tương tự" (embedding Gemini + pgvector) ở trang khoá, trang chủ. Đo bằng `pnpm eval:recs` (Precision@K trên học viên giả lập) và `pnpm eval:cf`.
+- Bài đánh giá kỹ năng: 20 câu thích ứng / 25 phút, chia đều cho các domain (phần kiến thức) của topic, chấm Elo, chỉ ra tối đa 2 phần nên ôn trước dựa trên tối đa 3 lượt đã kết thúc có câu trả lời gần nhất cùng topic, nuôi `/skills`; đây là nguồn duy nhất của độ thành thạo topic. Giao diện không được hiện % thành thạo suy ra từ quiz hay bài code trong khoá.
+- Gợi ý (đã có đủ, mỗi gợi ý kèm lý do): theo mục tiêu tự khai và theo nghề; theo lỗ hổng topic từ kết quả bài đánh giá, có xét topic tiên quyết, ưu tiên khoá dạy đúng phần đang yếu; topic học tiếp khi topic nền đã đạt từ 60%; "Bài cần ôn" trong outline trang học; "hay được học cùng" (item-item CF trên ghi danh) ở trang khoá, hộp thoại sau khi thêm vào giỏ, giỏ hàng; "nội dung tương tự" (embedding Gemini + pgvector) ở trang khoá, trang chủ. Đo bằng `pnpm eval:recs` (Precision@K trên học viên giả lập) và `pnpm eval:cf`.
 
 ## Brand Commitments
 

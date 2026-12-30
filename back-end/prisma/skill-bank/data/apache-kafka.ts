@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. Kafka 4 chế độ KRaft; cấu hình không nhắc tới thì để mặc định.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. Kafka 4 chế độ KRaft; cấu hình không nhắc tới thì để mặc định.
 // Các hành vi thử được đã chạy trên Kafka thật; phần còn lại dựa vào tài liệu.
 export const APACHE_KAFKA: SkillSeedQuestion[] = [
   // Topics, partitions & logs
@@ -454,6 +454,247 @@ export const APACHE_KAFKA: SkillSeedQuestion[] = [
       { content: "`Shipped` được xử lý trước `Paid`", correct: true },
       { content: "`Paid` và `Shipped` bị gộp thành một bản ghi" },
       { content: "`Paid` bị mất, vì offset của nó đã được commit" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "07131759-ad30-476c-8e1a-49d3b22a3826",
+    domain: "Topics, partitions & logs",
+    difficulty: "easy", type: "single_choice",
+    stem: "Topic có 8 partition đánh số từ 0. Một bản ghi ở partition 3, offset 52. Cần chỉ định gì ngoài tên topic để đọc lại đúng vị trí đó?",
+    options: [
+      { content: "Chỉ offset 52" },
+      { content: "Partition 3 và offset 52", correct: true },
+      { content: "Group ID và offset 52" },
+      { content: "Chỉ partition 3" },
+    ],
+  },
+  {
+    seedId: "5c130085-e71c-405b-a271-9dede75c0732",
+    domain: "Topics, partitions & logs",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Topic có 6 partition và replication factor 3. Chọn nhận định đúng nếu mỗi partition đủ replica.",
+    options: [
+      { content: "Mỗi bản ghi nằm trên cả 6 partition" },
+      { content: "Có tổng cộng 18 replica tính cả leader", correct: true },
+      { content: "Cần tối thiểu 18 broker" },
+      { content: "Có 6 vai trò leader của partition", correct: true },
+    ],
+  },
+  {
+    seedId: "8213de85-c310-43f2-9cd4-06ad08868d2f",
+    domain: "Topics, partitions & logs",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một partition Kafka 3.7.0 dùng CreateTime. Sáu bản ghi tại offset 0 đến 5 có timestamp lần lượt là T+80, T+20, T+10, T+70, T+50, T+60 ms. Admin đã hoàn tất deleteRecords với RecordsToDelete.beforeOffset(2). Consumer Java gán partition bằng assign, gọi seek tới offset 5 rồi gọi offsetsForTimes với mốc T+50 ms. Chưa có poll hay thay đổi log nào khác. Offset tra được và giá trị position ngay sau đó lần lượt là bao nhiêu?",
+    options: [
+      { content: "4 và 5" },
+      { content: "3 và 3" },
+      { content: "0 và 5" },
+      { content: "3 và 5", correct: true },
+    ],
+  },
+  {
+    seedId: "66ddf02c-9bd7-4f76-9410-37ac974b7d4e",
+    domain: "Topics, partitions & logs",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một partition sau compaction còn offset 12, 15, 19. Log start là 12. Consumer `seek` tới 13 rồi đọc tiếp. Offset bản ghi đầu tiên nhận được là gì?",
+    options: [
+      { content: "13" },
+      { content: "19" },
+      { content: "12" },
+      { content: "15", correct: true },
+    ],
+  },
+  {
+    seedId: "8fd759fd-921b-4234-809e-9a1c99e1ebfe",
+    domain: "Producers",
+    difficulty: "easy", type: "single_choice",
+    stem: "Producer Java cấu hình serializer cho giá trị chuỗi nhưng ứng dụng đưa một object không tương thích vào. Lỗi chuyển giá trị thành byte xảy ra ở đâu?",
+    options: [
+      { content: "Tại consumer khi commit offset" },
+      { content: "Ở follower khi sao chép segment" },
+      { content: "Tại producer trước khi gửi bản ghi", correct: true },
+      { content: "Ở broker sau khi gán offset" },
+    ],
+  },
+  {
+    seedId: "8904608d-e163-4c73-9cd2-5ea0c10f64e3",
+    domain: "Producers",
+    difficulty: "medium", type: "single_choice",
+    stem: "Java producer gửi bản ghi có key tới topic 6 partition và chỉ định rõ partition 4. Dùng partitioner mặc định, không có interceptor. Bản ghi được gửi tới đâu?",
+    options: [
+      { content: "Partition từng nhận key đó đầu tiên" },
+      { content: "Partition tính từ hash của key" },
+      { content: "Partition ít dữ liệu nhất" },
+      { content: "Partition 4", correct: true },
+    ],
+  },
+  {
+    seedId: "00258349-868f-4107-9cec-dcda3eca625a",
+    domain: "Producers",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Java producer bật idempotence tường minh. Những cấu hình riêng lẻ nào xung đột với yêu cầu này?",
+    options: [
+      { content: "`acks=all`" },
+      { content: "`acks=1`", correct: true },
+      { content: "`max.in.flight.requests.per.connection=6`", correct: true },
+      { content: "`retries=3`" },
+    ],
+  },
+  {
+    seedId: "34911499-449a-49ec-8894-7fa182b6ecee",
+    domain: "Producers",
+    difficulty: "hard", type: "single_choice",
+    stem: "Java producer Kafka 4 đặt tường minh `request.timeout.ms=30000`, `linger.ms=100` và `delivery.timeout.ms=30000`. Hệ quả nào đúng?",
+    options: [
+      { content: "Producer tự đặt `linger.ms` về 0" },
+      { content: "Cấu hình không hợp lệ vì thiếu 100 ms", correct: true },
+      { content: "Producer có đúng 100 ms để retry sau timeout" },
+      { content: "Giới hạn tổng tự tăng thành 60.000 ms" },
+    ],
+  },
+  {
+    seedId: "4af5ca10-e566-43bb-ab9b-93c4e0c3ec05",
+    domain: "Consumers & groups",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hai consumer cùng group subscribe một topic chỉ có một partition. Khi group ổn định, không có topic khác, tải được chia thế nào?",
+    options: [
+      { content: "Một consumer đọc, consumer kia không được gán partition", correct: true },
+      { content: "Mỗi consumer đọc riêng một replica" },
+      { content: "Cả hai nhận cùng mọi bản ghi" },
+      { content: "Mỗi consumer đọc xen kẽ một bản ghi" },
+    ],
+  },
+  {
+    seedId: "389709ca-aefb-42a8-b839-14e6aee2e9dc",
+    domain: "Consumers & groups",
+    difficulty: "medium", type: "single_choice",
+    stem: "Group đã commit offset 120 hợp lệ. Consumer mới nhận partition đó và đặt `auto.offset.reset=latest`. Log end là 500. Vị trí bắt đầu là gì?",
+    options: [
+      { content: "499" },
+      { content: "500" },
+      { content: "120", correct: true },
+      { content: "121" },
+    ],
+  },
+  {
+    seedId: "223c02b8-36de-488c-9ab0-326cd1587872",
+    domain: "Consumers & groups",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Java consumer đã được gán partition P, tắt auto commit. Nó gọi `pause` trên P rồi tiếp tục `poll` đúng hạn. Chọn nhận định đúng khi membership không đổi.",
+    options: [
+      { content: "Các lần poll chưa trả thêm bản ghi của P cho tới khi resume", correct: true },
+      { content: "Pause tự commit tới vị trí hiện tại" },
+      { content: "Riêng thao tác pause không chuyển P cho consumer khác", correct: true },
+      { content: "Resume đặt lại vị trí về đầu log" },
+    ],
+  },
+  {
+    seedId: "0bb44324-10d4-4a90-a4e8-46e31d08aa51",
+    domain: "Consumers & groups",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai consumer dùng `assign` thủ công cùng một partition và `group.id`, không dùng `subscribe`, không commit. Cả hai `seek` tới 50 còn hợp lệ. Điều gì xảy ra khi cùng đọc?",
+    options: [
+      { content: "Coordinator chỉ giao 50 cho một consumer" },
+      { content: "Consumer đầu bị thu hồi khi consumer sau assign" },
+      { content: "Cả hai có thể đọc bản ghi 50", correct: true },
+      { content: "Consumer thứ hai buộc đọc từ 51" },
+    ],
+  },
+  {
+    seedId: "151c022a-f5b1-48a9-af82-f7e63bb93677",
+    domain: "Replication & durability",
+    difficulty: "easy", type: "single_choice",
+    stem: "Topic cần replication factor 3. Cluster chỉ có hai broker và mỗi broker có ba ổ đĩa. Để tạo topic đúng yêu cầu cần gì?",
+    options: [
+      { content: "Tạo ít nhất ba partition" },
+      { content: "Bổ sung ít nhất một broker", correct: true },
+      { content: "Đặt `min.insync.replicas` thành 1" },
+      { content: "Thêm một thư mục log trên mỗi broker" },
+    ],
+  },
+  {
+    seedId: "7af5486f-1eb2-46d2-a96d-f276abc89ae2",
+    domain: "Replication & durability",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Một partition có leader ở broker 1, follower ở broker 2 và 3. Chọn sự cố khiến số replica còn hoạt động giảm xuống hai nếu các broker khác vẫn khoẻ.",
+    options: [
+      { content: "Một consumer đang đọc bị mất kết nối" },
+      { content: "Broker 2 dừng bảo trì", correct: true },
+      { content: "Producer đang gửi bị restart" },
+      { content: "Broker 3 mất kết nối với cụm", correct: true },
+    ],
+  },
+  {
+    seedId: "44157e4a-9272-482d-857d-3158c75fa9a1",
+    domain: "Replication & durability",
+    difficulty: "medium", type: "single_choice",
+    stem: "Partition có replication factor 3, ISR gồm cả ba, `min.insync.replicas=2`, producer `acks=all`. ISR không đổi trong lúc ghi. Cần bao nhiêu replica gồm cả leader nhận bản ghi trước khi báo thành công?",
+    options: [
+      { content: "3", correct: true },
+      { content: "2" },
+      { content: "1" },
+      { content: "Tuỳ số consumer đang đọc" },
+    ],
+  },
+  {
+    seedId: "e1d563d3-79c3-4b23-ae86-acb37828f848",
+    domain: "Replication & durability",
+    difficulty: "hard", type: "single_choice",
+    stem: "Ba Java producer Kafka 3.7.0 không dùng transaction và chỉ đặt các tham số sau ngoài thông tin kết nối và serializer. A đặt acks=1. B đặt acks=1 và enable.idempotence=true. C đặt acks=all, retries=0 và enable.idempotence=true. Producer nào khởi tạo được và có chống ghi trùng bằng idempotence hay không?",
+    options: [
+      { content: "Chỉ A, tắt idempotence", correct: true },
+      { content: "A tắt và C bật idempotence" },
+      { content: "Cả ba lỗi cấu hình" },
+      { content: "A và B đều tắt idempotence" },
+    ],
+  },
+  {
+    seedId: "d11897cc-b04d-4475-90f3-26fdf12717af",
+    domain: "Delivery semantics & operations",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ứng dụng commit offset trước khi ghi kết quả ra DB rồi crash ngay sau commit. Khi khởi động lại từ offset đã lưu, rủi ro trực tiếp là gì?",
+    options: [
+      { content: "Ghi lặp kết quả đã commit vào DB" },
+      { content: "Broker huỷ bản ghi gốc đã đọc" },
+      { content: "Bỏ sót kết quả trong DB", correct: true },
+      { content: "Tự rollback offset về đầu log" },
+    ],
+  },
+  {
+    seedId: "4957525f-5626-457c-a3bf-98777f5e1d69",
+    domain: "Delivery semantics & operations",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Một producer gửi hai bản ghi vào hai topic trong cùng transaction rồi abort. Chọn nhận định đúng sau khi broker xử lý xong abort.",
+    options: [
+      { content: "Consumer `read_committed` bỏ qua cả hai bản ghi", correct: true },
+      { content: "Consumer `read_uncommitted` có thể đọc dữ liệu đã abort", correct: true },
+      { content: "Consumer `read_committed` vẫn thấy bản ghi ở topic đầu" },
+      { content: "Broker tái sử dụng hai offset cho lần ghi sau" },
+    ],
+  },
+  {
+    seedId: "c3b498a7-0557-42c6-9a88-9b7d71cd2ca0",
+    domain: "Delivery semantics & operations",
+    difficulty: "medium", type: "single_choice",
+    stem: "Consumer group G đã commit offset 2. Partition còn đủ các bản ghi offset 2 đến 5. Ứng dụng tắt auto commit, đọc hết bốn bản ghi rồi gọi sendOffsetsToTransaction với offset 6 cho G. Lệnh trả về thành công nhưng sau đó ứng dụng abort transaction và thoát. Consumer mới của G có auto.offset.reset=latest. Không ai khác ghi hay commit. Khi nhận partition, consumer bắt đầu từ offset nào?",
+    options: [
+      { content: "5" },
+      { content: "3" },
+      { content: "6" },
+      { content: "2", correct: true },
+    ],
+  },
+  {
+    seedId: "b6efd168-adf5-444f-b6df-6c8fb2df5ff8",
+    domain: "Delivery semantics & operations",
+    difficulty: "hard", type: "single_choice",
+    stem: "Producer A có transaction đang mở. Producer B dùng cùng `transactional.id` và hoàn tất `initTransactions()`. Khi A thử commit transaction cũ thì sao?",
+    options: [
+      { content: "A và B có thể cùng commit do khác process" },
+      { content: "A tự chuyển transaction sang ID mới" },
+      { content: "A bị fencing, không thể commit transaction cũ", correct: true },
+      { content: "Commit của A gộp vào transaction tiếp theo của B" },
     ],
   },
 ];

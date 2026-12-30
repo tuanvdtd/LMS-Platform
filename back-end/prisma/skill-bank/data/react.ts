@@ -1,10 +1,11 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice (3 mỗi mức).
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice (3 mỗi mức).
 // React 19, function component, đối chiếu react.dev (2026-11-05). Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const REACT: SkillSeedQuestion[] = [
   // ───── easy (13) ─────
   {
+    domain: 'Events & state',
     difficulty: 'easy', type: 'single_choice',
     stem: `Component dưới đây được render một lần (không bật StrictMode), sau đó người dùng bấm nút hai lần. Hộp thoại \`alert\` xuất hiện mấy lần và vào lúc nào?
 
@@ -21,6 +22,7 @@ function Greeting() {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'easy', type: 'single_choice',
     stem: `Người dùng bấm nút 3 lần. Nút hiển thị gì?
 
@@ -42,6 +44,7 @@ function Counter() {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'easy', type: 'single_choice',
     stem: `Bấm nút lần đầu tiên. Console in gì, và sau đó nút hiển thị gì?
 
@@ -63,6 +66,7 @@ function Counter() {
     ],
   },
   {
+    domain: 'Components, JSX & lists',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Danh sách `todos` lấy từ API; người dùng có thể sắp xếp lại, thêm và xoá mục. Mỗi todo có `id` duy nhất do server cấp. Trong `todos.map((todo, index) => <TodoItem ... />)`, những cách đặt `key` nào phù hợp?',
     options: [
@@ -73,6 +77,7 @@ function Counter() {
     ],
   },
   {
+    domain: 'Components, JSX & lists',
     difficulty: 'easy', type: 'single_choice',
     stem: `Bên trong \`Avatar\`, \`size\` nhận giá trị nào?
 
@@ -91,6 +96,7 @@ function Avatar({ size = 100 }) {
     ],
   },
   {
+    domain: 'Managing state & context',
     difficulty: 'easy', type: 'single_choice',
     stem: `Người dùng gõ thêm chữ vào ô nhập. Điều gì xảy ra?
 
@@ -108,6 +114,7 @@ function Search() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'easy', type: 'single_choice',
     stem: `Effect dưới đây chạy vào những lúc nào?
 
@@ -128,6 +135,7 @@ function Clicker() {
     ],
   },
   {
+    domain: 'Managing state & context',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Hai component anh em `<SearchBox>` (ô nhập từ khoá) và `<ResultList>` (lọc theo từ khoá) cần dùng chung giá trị `query`. Những cách nào đúng với hướng dẫn của React?',
     options: [
@@ -138,6 +146,7 @@ function Clicker() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'easy', type: 'multiple_choice',
     stem: `Trong component dưới đây, những lời gọi hook nào vi phạm quy tắc hooks?
 
@@ -161,6 +170,7 @@ function Cart({ items }) {
     ],
   },
   {
+    domain: 'Components, JSX & lists',
     difficulty: 'easy', type: 'single_choice',
     stem: `\`items\` có 3 phần tử. Màn hình hiển thị gì?
 
@@ -183,6 +193,7 @@ function List({ items }) {
     ],
   },
   {
+    domain: 'Components, JSX & lists',
     difficulty: 'easy', type: 'single_choice',
     stem: `Thẻ \`<h2>\` có hiển thị trên màn hình không?
 
@@ -203,6 +214,7 @@ export default function App() {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'easy', type: 'single_choice',
     stem: `Người dùng gõ "A" vào ô Tên. Sau đó \`form.email\` có giá trị gì?
 
@@ -222,6 +234,7 @@ function handleName(e) {
     ],
   },
   {
+    domain: 'Managing state & context',
     difficulty: 'easy', type: 'single_choice',
     stem: `Ba \`<Label />\` hiển thị gì, theo thứ tự trong code?
 
@@ -252,6 +265,7 @@ export default function App() {
 
   // ───── medium (14) ─────
   {
+    domain: 'Events & state',
     difficulty: 'medium', type: 'single_choice',
     stem: `React 19 với \`createRoot\`, không bật StrictMode. Bấm nút một lần và đợi timeout chạy xong. Ngoài lần mount, \`render\` được in thêm mấy lần?
 
@@ -277,6 +291,7 @@ function App() {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'medium', type: 'single_choice',
     stem: `Bấm nút một lần. Nút hiển thị gì?
 
@@ -298,6 +313,7 @@ function Tags() {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'medium', type: 'single_choice',
     stem: `Không bật StrictMode, không dùng React Compiler. Người dùng gõ 5 ký tự vào ô nhập. Có bao nhiêu dòng \`init\` được in, và cách sửa nào đúng?
 
@@ -320,6 +336,7 @@ function TodoList() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'medium', type: 'single_choice',
     stem: `Bấm nút "ref" 3 lần: \`<p>\` hiển thị gì? Sau đó bấm nút "state" 1 lần: \`<p>\` hiển thị gì?
 
@@ -344,6 +361,7 @@ function Demo() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'medium', type: 'single_choice',
     stem: `\`userId\` đổi nhanh từ 1 sang 2. Phản hồi của user 2 về trước, phản hồi của user 1 về sau. Cuối cùng \`<h1>\` hiển thị gì?
 
@@ -364,6 +382,7 @@ function Profile({ userId }) {
     ],
   },
   {
+    domain: 'Performance & Suspense',
     difficulty: 'medium', type: 'single_choice',
     stem: `Lần hiển thị đầu tiên: \`Header\` render được ngay, còn \`Comments\` suspend vì đang chờ dữ liệu. Người dùng thấy gì?
 
@@ -381,6 +400,7 @@ function Profile({ userId }) {
     ],
   },
   {
+    domain: 'Managing state & context',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Cha render \`<EditContact contact={selected} />\` ở cùng một vị trí trong cây, rồi đổi \`selected\` từ An sang Bình (chưa gõ gì vào ô). Những phát biểu nào đúng?
 
@@ -398,6 +418,7 @@ function EditContact({ contact }) {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Cho custom hook \`useCounter\` dưới đây. Những phát biểu nào đúng?
 
@@ -416,6 +437,7 @@ function useCounter() {
     ],
   },
   {
+    domain: 'Components, JSX & lists',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Với `count = 0` và `items = []`, những biểu thức JSX nào không render ra nội dung gì (không có chữ hay phần tử nào trên màn hình)?',
     options: [
@@ -426,6 +448,7 @@ function useCounter() {
     ],
   },
   {
+    domain: 'Managing state & context',
     difficulty: 'medium', type: 'single_choice',
     stem: `Người dùng gõ ký tự đầu tiên vào ô. Console (development) báo gì, và sửa thế nào?
 
@@ -448,6 +471,7 @@ function Form() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'medium', type: 'single_choice',
     stem: `Form đăng ký gửi request qua một Effect như dưới đây. Theo hướng dẫn của react.dev, nhận xét nào đúng nhất?
 
@@ -472,6 +496,7 @@ function SignupForm() {
     ],
   },
   {
+    domain: 'Performance & Suspense',
     difficulty: 'medium', type: 'single_choice',
     stem: `Không bật StrictMode, không dùng \`memo\` hay React Compiler. Bấm nút 2 lần. Ngoài lần mount, \`Child render\` được in thêm mấy lần?
 
@@ -498,6 +523,7 @@ function Parent() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'medium', type: 'single_choice',
     stem: `Không bật StrictMode. Component mount, rồi người dùng gõ 1 ký tự. Hai dòng log là gì?
 
@@ -519,6 +545,7 @@ function Search() {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'medium', type: 'single_choice',
     stem: `Người dùng bấm nút "Bấm". Console in gì, theo thứ tự?
 
@@ -542,6 +569,7 @@ function Search() {
 
   // ───── hard (13) ─────
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'hard', type: 'single_choice',
     stem: `Không bật StrictMode. Người dùng bấm nút đúng một lần, ở giây thứ 2,5 sau khi mount. Tới giây thứ 4,5, nút hiển thị gì?
 
@@ -566,6 +594,7 @@ function Timer() {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`count\` đang là 0. Bấm nút một lần. Giá trị \`count\` ở lần render kế tiếp là bao nhiêu?
 
@@ -584,6 +613,7 @@ function handleClick() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'hard', type: 'single_choice',
     stem: `Chạy ở development, app bọc trong \`<StrictMode>\`. \`ChatRoom\` mount với \`roomId="a"\`, sau đó prop đổi thành \`"b"\`. Toàn bộ log theo thứ tự là gì?
 
@@ -604,6 +634,7 @@ function ChatRoom({ roomId }) {
     ],
   },
   {
+    domain: 'Performance & Suspense',
     difficulty: 'hard', type: 'single_choice',
     stem: `Không bật StrictMode, không dùng React Compiler. \`items\` giữ nguyên tham chiếu; cha lần lượt truyền \`filter\` là \`"a"\` (mount), \`"b"\`, \`"a"\`, rồi lại \`"a"\`. \`expensiveFilter\` được gọi tổng cộng mấy lần?
 
@@ -624,6 +655,7 @@ function List({ items, filter }) {
     ],
   },
   {
+    domain: 'Performance & Suspense',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Không dùng React Compiler. Gốc ứng dụng render \`<AuthProvider><App /></AuthProvider>\`; \`App\` và \`Clock\` không gọi \`useContext\`, ngoài \`now\` không có state nào khác thay đổi. Những phát biểu nào đúng?
 
@@ -651,6 +683,7 @@ function AuthProvider({ children }) {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'hard', type: 'single_choice',
     stem: 'Một tooltip đo chiều cao của chính nó trong effect rồi gọi `setState` để đổi vị trí. Trên máy chậm, lần render lại do `setState` này mất khoảng 300 ms. Người dùng thấy gì với `useEffect` và với `useLayoutEffect`?',
     options: [
@@ -661,6 +694,7 @@ function AuthProvider({ children }) {
     ],
   },
   {
+    domain: 'Events & state',
     difficulty: 'hard', type: 'single_choice',
     stem: `Bấm nút lần đầu tiên. \`console.log\` in ra giá trị nào của \`count\` và \`textContent\`?
 
@@ -685,6 +719,7 @@ function Counter() {
     ],
   },
   {
+    domain: 'Managing state & context',
     difficulty: 'hard', type: 'multiple_choice',
     stem: '`Counter` giữ state đếm riêng; người dùng đã bấm tăng tới 3. Sau đó `flag` đổi giá trị và component cha render lại. Với những cách viết nào, số đếm hiển thị về 0?',
     options: [
@@ -695,6 +730,7 @@ function Counter() {
     ],
   },
   {
+    domain: 'Performance & Suspense',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`Albums\` đọc dữ liệu qua nguồn hỗ trợ Suspense (vd. \`use()\` với promise có cache). Album của nghệ sĩ 1 đang hiển thị, người dùng bấm "Nghệ sĩ 2". Phát biểu nào đúng?
 
@@ -719,6 +755,7 @@ function ArtistPage() {
     ],
   },
   {
+    domain: 'Components, JSX & lists',
     difficulty: 'hard', type: 'single_choice',
     stem: `Gõ "x" vào ô của dòng A, "y" vào ô của dòng B, rồi bấm "Xoá" ở dòng A. Các ô nhập còn lại hiển thị gì?
 
@@ -745,6 +782,7 @@ function List() {
     ],
   },
   {
+    domain: 'Performance & Suspense',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Không dùng React Compiler. Mỗi lần gõ phím, \`Editor\` render lại (\`id\` không đổi). Truyền prop nào dưới đây cho \`Toolbar\` sẽ khiến nó render lại ở mỗi lần gõ?
 
@@ -768,6 +806,7 @@ function Editor({ id }) {
     ],
   },
   {
+    domain: 'Components, JSX & lists',
     difficulty: 'hard', type: 'single_choice',
     stem: `Chạy ở development, app bọc trong \`<StrictMode>\`. Ba tiêu đề hiển thị số khách nào?
 
@@ -791,6 +830,7 @@ export default function TeaSet() {
     ],
   },
   {
+    domain: 'Effects, refs & custom hooks',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`Form\` render lần đầu với \`showAge={false}\`, sau đó cha đổi thành \`showAge={true}\`. Điều gì xảy ra ở lần render thứ hai?
 
@@ -809,6 +849,248 @@ function Form({ showAge }) {
       { content: '`age` nhận "a@x.vn" từ ô nhớ cũ, `email` được khởi tạo mới, không lỗi' },
       { content: 'Chạy bình thường ở production; development cảnh báo thứ tự hook thay đổi' },
       { content: 'React ném lỗi: lần render này gọi nhiều hook hơn lần render trước', correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "71a98650-e8af-452c-aba8-ff8a8339298e",
+    domain: "Performance & Suspense",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ở lần render đầu, `const submit = useCallback(() => save(), [])`. Hàm `save` trả về số 7. Ngay sau dòng trên, `submit` chứa gì?",
+    options: [
+      { content: "Số 7" },
+      { content: "Một hàm", correct: true },
+      { content: "Giá trị undefined" },
+      { content: "Một Promise" },
+    ],
+  },
+  {
+    seedId: "667af9ec-ff4e-4bd1-be70-8fa247f4e593",
+    domain: "Performance & Suspense",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong component React, `const names = useMemo(() => [\"An\"], [])`. Ở lần render đầu, dùng biểu thức nào trong JSX để hiện chữ An?",
+    options: [
+      { content: "`{names.current[0]}`" },
+      { content: "`{names[0]}`", correct: true },
+      { content: "`{names[0]()}`" },
+      { content: "`{names()[0]}`" },
+    ],
+  },
+  {
+    seedId: "f7705831-e45c-4d5f-9420-dc8f3e03e10d",
+    domain: "Components, JSX & lists",
+    difficulty: "easy", type: "single_choice",
+    stem: "`<Card active />` truyền giá trị nào cho `active`?",
+    options: [
+      { content: "`\"active\"`" },
+      { content: "`undefined`" },
+      { content: "`\"true\"`" },
+      { content: "`true`", correct: true },
+    ],
+  },
+  {
+    seedId: "b3e4cd0b-3371-43fe-833b-ea738c9b023e",
+    domain: "Performance & Suspense",
+    difficulty: "easy", type: "single_choice",
+    stem: "Cha render `<Row options={{ x: 1 }} />` hai lần, không dùng React Compiler. `Row` được bọc bằng `memo`. Phép so sánh mặc định coi hai giá trị `options` thế nào?",
+    options: [
+      { content: "Bằng nhau vì chuỗi JSON trùng nhau" },
+      { content: "Khác nhau vì là hai tham chiếu", correct: true },
+      { content: "Khác nhau vì lần render của cha đã đổi" },
+      { content: "Bằng nhau vì các trường trùng giá trị" },
+    ],
+  },
+  {
+    seedId: "a5f75a84-dec2-4cc1-a79f-d4cb5442a71e",
+    domain: "Components, JSX & lists",
+    difficulty: "easy", type: "single_choice",
+    stem: "`<Item key=\"42\" id=\"7\" />`. `Item` đọc `props.key` và `props.id` được gì?",
+    options: [
+      { content: "`undefined`, `\"7\"`", correct: true },
+      { content: "`undefined`, `undefined`" },
+      { content: "`\"42\"`, `\"7\"`" },
+      { content: "`\"42\"`, `undefined`" },
+    ],
+  },
+  {
+    seedId: "42371189-8ff9-4fda-aded-316f7c8bf062",
+    domain: "Events & state",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chọn các cách xoá phần tử ở vị trí `i` khỏi state mảng `xs` mà không sửa mảng gốc.",
+    options: [
+      { content: "`setXs(xs.toSpliced(i,1))`", correct: true },
+      { content: "`setXs(xs.filter((_,j)=>j!==i))`", correct: true },
+      { content: "`setXs(xs.splice(i,1))`" },
+      { content: "`setXs(xs.filter(x=>x!==i))` với phần tử là object" },
+    ],
+  },
+  {
+    seedId: "62f0eb88-6377-4048-8f57-2215fc8b81e0",
+    domain: "Effects, refs & custom hooks",
+    difficulty: "easy", type: "single_choice",
+    stem: "Component khai báo `const field = useRef(null)` và trả về `<input ref={field} />`. Sau khi ô nhập đã hiện, trong hàm xử lý click, biểu thức nào trả về nút DOM này?",
+    options: [
+      { content: "`field`" },
+      { content: "`field.target`" },
+      { content: "`field.current`", correct: true },
+      { content: "`field.value`" },
+    ],
+  },
+  {
+    seedId: "617d66cb-06d4-4ce8-bf73-8b09049c6082",
+    domain: "Performance & Suspense",
+    difficulty: "medium", type: "single_choice",
+    stem: "React 19. Sau mỗi lần render, đợi mọi tác vụ tải hoàn tất. Với `show` lần lượt là `false, true, false, true`, giá trị `n` sau từng lần là gì?\n\n```jsx\nlet n = 0;\nconst Report = lazy(async () => {\n  n++;\n  return {default: () => <p>R</p>};\n});\nfunction Page({show}) {\n  return <Suspense fallback=\"...\">{show && <Report/>}</Suspense>;\n}\n```",
+    options: [
+      { content: "0, 1, 1, 2" },
+      { content: "1, 2, 2, 3" },
+      { content: "0, 1, 1, 1", correct: true },
+      { content: "1, 1, 1, 1" },
+    ],
+  },
+  {
+    seedId: "7ba4be9e-66c4-4a1d-9d0a-2e69f64b110e",
+    domain: "Components, JSX & lists",
+    difficulty: "hard", type: "single_choice",
+    stem: "Đoạn JSX sau in ra số nào?\n\n```jsx\nconst xs = [false, <><i/><i/></>, [\"A\", null]];\nconsole.log(Children.count(xs));\n```",
+    options: [
+      { content: "5" },
+      { content: "2" },
+      { content: "3" },
+      { content: "4", correct: true },
+    ],
+  },
+  {
+    seedId: "df9229f0-fb19-4476-99c4-91917a787626",
+    domain: "Effects, refs & custom hooks",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các thay đổi của dependency khiến `useEffect` chạy lại sau commit khi chỉ có một dependency.",
+    options: [
+      { content: "`\"ab\"` thành `\"a\"+\"b\"`" },
+      { content: "`0` thành `-0`", correct: true },
+      { content: "`NaN` thành `NaN`" },
+      { content: "`{}` thành object rỗng mới", correct: true },
+    ],
+  },
+  {
+    seedId: "e9c11043-db8a-49bb-a8f1-d14915eb38da",
+    domain: "Components, JSX & lists",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Chọn các nhận định đúng về `b.props` sau đoạn mã sau.\n\n```jsx\nconst a = <p style={{color: \"red\", margin: 1}}>An</p>;\nconst b = cloneElement(a, {style: {margin: 2}});\n```",
+    options: [
+      { content: "`style.margin` là `2`", correct: true },
+      { content: "`style` và `a.props.style` là cùng một object" },
+      { content: "`children` là `\"An\"`", correct: true },
+      { content: "`style.color` là `undefined`", correct: true },
+      { content: "`children` là mảng chứa một chuỗi" },
+    ],
+  },
+  {
+    seedId: "b827bae1-b34d-41db-8077-dfe1662a86b3",
+    domain: "Components, JSX & lists",
+    difficulty: "medium", type: "single_choice",
+    stem: "Component sau hiển thị nội dung nào?\n\n```jsx\nconst Item = ({title, children}) => <b>{title}/{children}</b>;\nconst info = {title: \"B\", children: \"C\"};\nroot.render(<Item title=\"A\" {...info}>D</Item>);\n```",
+    options: [
+      { content: "B/D", correct: true },
+      { content: "B/C" },
+      { content: "A/D" },
+      { content: "A/C" },
+    ],
+  },
+  {
+    seedId: "103583b0-3021-4094-b3da-c5a463017363",
+    domain: "Managing state & context",
+    difficulty: "medium", type: "single_choice",
+    stem: "Sau khi render `<input defaultValue=\"A\"/>`, người dùng gõ thay thành B. Cha render lại cùng input với `defaultValue=\"C\"`, không reset form. Giá trị hiển thị là gì?",
+    options: [
+      { content: "A" },
+      { content: "B", correct: true },
+      { content: "C" },
+      { content: "Rỗng" },
+    ],
+  },
+  {
+    seedId: "f465379b-1df1-4687-b834-81c1a8731972",
+    domain: "Performance & Suspense",
+    difficulty: "hard", type: "single_choice",
+    stem: "`const Row=memo(View,(a,b)=>a.id===b.id)`. `View` chỉ vẽ nút gọi `props.onClick`. Khi `id` giữ nguyên, callback mới đóng trên state mới. Nếu React bỏ qua render Row, bấm nút gọi gì?",
+    options: [
+      { content: "Callback mới với state mới" },
+      { content: "Callback cũ với state mới" },
+      { content: "Callback mới với state cũ" },
+      { content: "Callback cũ với state cũ", correct: true },
+    ],
+  },
+  {
+    seedId: "7b6dd253-04e2-46c9-aa60-2f6ea6a1220a",
+    domain: "Managing state & context",
+    difficulty: "hard", type: "single_choice",
+    stem: "React 19. `F` có state ban đầu là 0. Xét hai lần chạy độc lập. Sau khi tăng state của `F` lên 1, cha đổi từ JSX ban đầu bên dưới sang `return <F/>` tại đúng vị trí đó. Không có key. Hai lần chạy lần lượt hiển thị số nào sau cập nhật?\n\n```jsx\n// Lần A\nreturn <><F/></>;\n// Lần B\nreturn <><><F/></></>;\n```",
+    options: [
+      { content: "0 và 0" },
+      { content: "0 và 1" },
+      { content: "1 và 1" },
+      { content: "1 và 0", correct: true },
+    ],
+  },
+  {
+    seedId: "7bdc86a4-3bee-4a7c-bd7d-94d0ae7dfc97",
+    domain: "Managing state & context",
+    difficulty: "hard", type: "single_choice",
+    stem: "Không React Compiler. Hàm cha định nghĩa `function Field(){...}` bên trong thân hàm rồi render `<Field key=\"a\"/>`. Cha render lại sau click. State của Field ra sao?",
+    options: [
+      { content: "Reset do kiểu component đổi", correct: true },
+      { content: "Giữ do cùng tên hàm và vị trí" },
+      { content: "Giữ vì key giữ nguyên" },
+      { content: "Chỉ reset trong StrictMode" },
+    ],
+  },
+  {
+    seedId: "d2bb3c50-c6a4-431d-b895-0e15b70b1204",
+    domain: "Effects, refs & custom hooks",
+    difficulty: "hard", type: "single_choice",
+    stem: "Với `useSyncExternalStore`, store chưa đổi nhưng `getSnapshot` trả `{value:store.n}` mới mỗi lần. Nguy cơ trực tiếp là gì?",
+    options: [
+      { content: "Lặp render do snapshot đổi tham chiếu", correct: true },
+      { content: "Mất cập nhật vì React so sánh sâu" },
+      { content: "React chuyển snapshot thành JSON" },
+      { content: "Subscribe bị bỏ qua vì trả object" },
+    ],
+  },
+  {
+    seedId: "f7dd496e-45cf-4794-9195-1d41592cdb39",
+    domain: "Performance & Suspense",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Trong Suspense, con suspend trước commit đầu tiên. Promise hoàn tất, React thử render lại. Chọn các nhận định đúng.",
+    options: [
+      { content: "React giữ mọi ref của lần render bị suspend" },
+      { content: "State tạo ở lần thử chưa mount có thể bị tạo lại", correct: true },
+      { content: "Effect của lần chưa commit chưa chạy", correct: true },
+      { content: "Cleanup của effect lần đầu đã chạy khi fallback hiện" },
+    ],
+  },
+  {
+    seedId: "8bf1313b-ffc9-40ac-82a6-30bec36cbbb5",
+    domain: "Managing state & context",
+    difficulty: "medium", type: "single_choice",
+    stem: "React 19. `C` là context có giá trị mặc định `\"D\"`. Cha đổi `v` từ `\"A\"` sang `\"B\"`. Sau commit, hai thẻ `b` hiển thị chuỗi nào khi đọc từ trái sang phải?\n\n```jsx\nconst Text = memo(() => <b>{useContext(C)}</b>);\nconst Panel = memo(() => {\n  const outer = useContext(C);\n  const [saved] = useState(outer);\n  return <>\n    <Text/>\n    <C.Provider value={saved}><Text/></C.Provider>\n  </>;\n});\nfunction App({v}) {\n  return <C.Provider value={v}><Panel/></C.Provider>;\n}\n```",
+    options: [
+      { content: "BB" },
+      { content: "BD" },
+      { content: "BA", correct: true },
+      { content: "AA" },
+    ],
+  },
+  {
+    seedId: "c19b78c7-5f7b-40b2-a99c-2f7b0a147ef1",
+    domain: "Events & state",
+    difficulty: "hard", type: "single_choice",
+    stem: "`const [fn,setFn]=useState(()=>x=>x+1)`. Khi click gọi `setFn(prev=>prev(4))`. Sau commit, `fn` là gì?",
+    options: [
+      { content: "Số `5`", correct: true },
+      { content: "Hàm `x=>x+1`" },
+      { content: "Hàm trả về số `5`" },
+      { content: "Hàm `prev=>prev(4)`" },
     ],
   },
 ];

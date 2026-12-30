@@ -35,6 +35,10 @@ export const COURSE_SELECT = {
     select: { isPrimary: true, topic: REF },
     orderBy: [{ isPrimary: 'desc' }, { topic: { name: 'asc' } }],
   },
+  domains: {
+    select: { domain: { select: { id: true, name: true, topicId: true } } },
+    orderBy: { domain: { position: 'asc' } },
+  },
   // Lần gửi duyệt gần nhất: FE hiện lý do bị từ chối.
   approvals: {
     orderBy: { createdAt: 'desc' },
@@ -143,10 +147,11 @@ export class InstructorCoursesService {
   // Dạng trả về của một khoá (giảng viên + admin duyệt dùng chung).
   async present(course: CourseRow, db: Prisma.TransactionClient = this.prisma) {
     const stats = await this.lectureStats([course.id], db);
-    const { topics, approvals, ...rest } = course;
+    const { topics, domains, approvals, ...rest } = course;
     return {
       ...rest,
       topics: topics.map(({ isPrimary, topic }) => ({ ...topic, isPrimary })),
+      domains: domains.map((d) => d.domain),
       lastReview: approvals[0] ?? null,
       checklist: this.checklistFor(course, stats.get(course.id)),
     };
@@ -154,7 +159,8 @@ export class InstructorCoursesService {
 
   async update(id: string, instructorId: string, body: UpdateCourseInput) {
     const course = await this.assertEditable(id, instructorId);
-    const { topics, ...fields } = body;
+    const { topics, domainIds, ...fields } = body;
+    const topicIds = topics?.map((t) => t.id) ?? course.topics.map((t) => t.topic.id);
     // Khoá cũ chưa có thể loại vẫn được chọn, nếu không sẽ không gửi duyệt lại được.
     if (course.publishedAt && course.category && fields.categoryId !== undefined && fields.categoryId !== course.category.id) {
       throw categoryLocked();
@@ -172,6 +178,10 @@ export class InstructorCoursesService {
       const found = await this.prisma.topic.count({ where: { id: { in: topics.map((t) => t.id) } } });
       if (found < topics.length) errors.push({ path: ['topics'], message: 'Chủ đề không tồn tại' });
     }
+    if (domainIds?.length) {
+      const found = await this.prisma.skillDomain.count({ where: { id: { in: domainIds }, topicId: { in: topicIds } } });
+      if (found < domainIds.length) errors.push({ path: ['domainIds'], message: 'Phần kiến thức không thuộc chủ đề đã chọn' });
+    }
     if (errors.length) throw validationError(errors);
 
     await this.prisma.$transaction(
@@ -179,6 +189,12 @@ export class InstructorCoursesService {
         await this.lockEditable(tx, id);
         // updatedAt gán tay: PATCH chỉ đổi topic cũng phải đẩy khoá lên đầu danh sách.
         await tx.course.update({ where: { id }, data: { ...fields, updatedAt: new Date() } });
+        if (domainIds !== undefined) {
+          await tx.courseDomain.deleteMany({ where: { courseId: id } });
+          await tx.courseDomain.createMany({ data: domainIds.map((domainId) => ({ courseId: id, domainId })) });
+        } else if (topics !== undefined) {
+          await tx.courseDomain.deleteMany({ where: { courseId: id, domain: { topicId: { notIn: topicIds } } } });
+        }
         if (topics === undefined) return;
         // Thay cả bộ: xoá hết rồi tạo lại nên không lúc nào có 2 dòng isPrimary (uq_course_primary_topic).
         await tx.courseTopic.deleteMany({ where: { courseId: id } });

@@ -1,20 +1,24 @@
-import { DOMAIN_MIN, PER_TOPIC, SKILL_BANK_TOPICS, SKILL_DOMAINS, type SkillSeedQuestion } from './types.ts';
+import { DOMAIN_MIN, PER_TOPIC, SKILL_BANK_TOPICS, SKILL_DOMAINS, type SkillSeedQuestion, SMALL_BANK_SIZES } from './types.ts';
 
 // Cùng giới hạn với quiz (QUIZ_LIMITS / quiz.schemas.ts): đề ≤ 5000, 2–5 đáp án, đáp án ≤ 500.
-const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
-const RANGE = { easy: [12, 14], medium: [13, 15], hard: [12, 14] } as const;
+export const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
-export function validateBank(bank: Record<string, SkillSeedQuestion[]>, { strict }: { strict: boolean }): string[] {
+export function validateBank(bank: Record<string, SkillSeedQuestion[]>, { strict, topics = SKILL_BANK_TOPICS }: { strict: boolean; topics?: readonly string[] }): string[] {
   const errs: string[] = [];
+  const ids = new Set<string>();
   if (strict) {
-    for (const slug of SKILL_BANK_TOPICS) if (!bank[slug]) errs.push(`Thiếu topic ${slug}`);
+    for (const slug of topics) if (!bank[slug]) errs.push(`Thiếu topic ${slug}`);
   }
   for (const [slug, qs] of Object.entries(bank)) {
-    if (strict && qs.length !== PER_TOPIC) errs.push(`${slug}: có ${qs.length} câu, cần ${PER_TOPIC}`);
+    const target = SMALL_BANK_SIZES[slug] ?? PER_TOPIC;
+    const minimum = target < PER_TOPIC ? { ...DOMAIN_MIN, total: 9 } : DOMAIN_MIN;
+    if (strict && qs.length !== target) errs.push(`${slug}: có ${qs.length} câu, cần ${target}`);
     if (strict) {
+      if (qs.filter((q) => !q.seedId).length !== 40) errs.push(`${slug}: chỉ 40 câu gốc được thiếu seedId`);
       for (const d of ['easy', 'medium', 'hard'] as const) {
         const n = qs.filter((q) => q.difficulty === d).length;
-        if (n < RANGE[d][0] || n > RANGE[d][1]) errs.push(`${slug}: ${n} câu ${d}, cần ${RANGE[d][0]}–${RANGE[d][1]}`);
+        const expected = Math.floor(target / 3) + (d === 'medium' ? target % 3 : 0);
+        if (n !== expected) errs.push(`${slug}: ${n} câu ${d}, cần ${expected}`);
       }
     }
     if (strict) errs.push(...answerLeakErrors(slug, qs));
@@ -22,16 +26,21 @@ export function validateBank(bank: Record<string, SkillSeedQuestion[]>, { strict
     if (strict && domains) {
       for (const d of domains) {
         const inD = qs.filter((q) => q.domain === d);
-        if (inD.length < DOMAIN_MIN.total) errs.push(`${slug}: domain "${d}" có ${inD.length} câu, cần ≥ ${DOMAIN_MIN.total}`);
+        if (inD.length < minimum.total) errs.push(`${slug}: domain "${d}" có ${inD.length} câu, cần ≥ ${minimum.total}`);
         for (const lv of ['easy', 'medium', 'hard'] as const) {
           const n = inD.filter((q) => q.difficulty === lv).length;
-          if (n < DOMAIN_MIN.perDifficulty) errs.push(`${slug}: domain "${d}" có ${n} câu ${lv}, cần ≥ ${DOMAIN_MIN.perDifficulty}`);
+          if (n < minimum.perDifficulty) errs.push(`${slug}: domain "${d}" có ${n} câu ${lv}, cần ≥ ${minimum.perDifficulty}`);
         }
       }
     }
     const stems = new Set<string>();
     qs.forEach((q, i) => {
       const at = `${slug} #${i + 1}`;
+      if (q.seedId !== undefined) {
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(q.seedId)) errs.push(`${at}: seedId không hợp lệ`);
+        if (ids.has(q.seedId)) errs.push(`${at}: seedId trùng`);
+        ids.add(q.seedId);
+      }
       if (domains && !domains.includes(q.domain ?? '')) errs.push(`${at}: domain "${q.domain ?? ''}" không thuộc danh sách của topic`);
       if (!domains && q.domain !== undefined) errs.push(`${at}: topic chưa có danh sách domain, câu không được gắn domain`);
       if (!q.stem.trim() || q.stem.length > 5000) errs.push(`${at}: đề trống hoặc > 5000 ký tự`);
@@ -53,7 +62,8 @@ function answerLeakErrors(slug: string, qs: SkillSeedQuestion[]): string[] {
   const errs: string[] = [];
   const singles = qs.filter((q) => q.type === 'single_choice');
   const multis = qs.filter((q) => q.type === 'multiple_choice');
-  if (multis.length < 8 || multis.length > 10) errs.push(`${slug}: cần 8–10 câu multiple_choice, có ${multis.length}`);
+  const [min, max] = SMALL_BANK_SIZES[slug] ? [8, 10] : [12, 15];
+  if (multis.length < min || multis.length > max) errs.push(`${slug}: cần ${min}–${max} câu multiple_choice, có ${multis.length}`);
   // Đáp án đúng là phương án dài nhất duy nhất → đoán được nhờ độ dài.
   const longest = singles.filter((q) => {
     const c = q.options.find((o) => o.correct);

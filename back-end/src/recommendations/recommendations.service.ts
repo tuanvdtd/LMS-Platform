@@ -4,13 +4,15 @@ import { CatalogService, type CourseCard } from '../catalog/catalog.service.js';
 import { CourseEmbeddingService } from '../catalog/course-embedding.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { masteryPct } from '../skills/skill-elo.js';
-import { GROUP_LIMIT, type GroupType, type Reason, type RecPick, recommend, similarPaidFirst } from './recommend-rules.js';
+import { domainReviews } from '../skills/domain-review.js';
+import { courseCandidates } from './course-candidates.js';
+import { GROUP_LIMIT, type GroupType, nextTopics, type Reason, type RecPick, recommend, similarPaidFirst } from './recommend-rules.js';
 
 const REF = { select: { id: true, slug: true, name: true } } as const;
 export type RecommendedCourse = CourseCard & { reason: Reason };
 export type RecommendationGroup = { type: GroupType; courses: RecommendedCourse[] };
 
-// Gợi ý theo lỗ hổng kỹ năng đo được + khoá gần nội dung khoá học gần nhất + topic học viên theo dõi
+// Gợi ý theo lỗ hổng kỹ năng đo được + topic học tiếp được + khoá gần nội dung khoá học gần nhất + topic học viên theo dõi
 // + topic phổ biến của nghề. Tính mỗi lần gọi: vài query nhỏ.
 @Injectable()
 export class RecommendationsService {
@@ -21,7 +23,7 @@ export class RecommendationsService {
   ) {}
 
   async groups(userId: string): Promise<RecommendationGroup[]> {
-    const [user, targetRows, skillRows, edgeRows, enrolledRows, ownRows, occupationRows] = await Promise.all([
+    const [user, targetRows, skillRows, attemptRows, edgeRows, enrolledRows, ownRows, occupationRows] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { occupation: true, level: true } }),
       // Dữ liệu cũ có nhiều dòng cùng createdAt → thêm tên topic cho thứ tự ổn định, như PreferencesService.get.
       this.prisma.userTargetTopic.findMany({
@@ -34,6 +36,7 @@ export class RecommendationsService {
         where: { userId, answerCount: { gt: 0 } },
         select: { topicId: true, rating: true },
       }),
+      domainReviews(this.prisma, userId),
       // Toàn bộ đồ thị tiên quyết: vài chục cạnh, duyệt trong bộ nhớ.
       this.prisma.topic.findMany({
         where: { prerequisites: { some: {} } },
@@ -53,9 +56,12 @@ export class RecommendationsService {
     const prereqs = new Map(edgeRows.map((t) => [t.id, t.prerequisites.map((p) => p.id)]));
     const occupationTopics = occupationRows.filter((r) => r.occupation === user.occupation).map((r) => r.topicId);
     const targets = targetRows.map((r) => r.topicId);
-    const related = [...new Set([...targets, ...occupationTopics, ...skills.keys()])];
+    const next = nextTopics(skills, prereqs, [...targets, ...occupationTopics]);
+    const related = [...new Set([...targets, ...occupationTopics, ...skills.keys(), ...next.map((n) => n.topicId)])];
     // Lý do của nhóm theo lỗ hổng nhắc cả topic tiên quyết trực tiếp chưa đo → cần tên của chúng.
     const refIds = [...new Set([...related, ...[...skills.keys()].flatMap((id) => prereqs.get(id) ?? [])])];
+
+    const weakIds = attemptRows.flatMap((a) => a.weak.map((d) => d.domainId));
 
     const enrolled = new Map(enrolledRows.map((r) => [r.course.id, r.course]));
     // Chủ khoá được ghi danh thật khi xem trước khoá của mình → không lấy khoá tự dạy làm nguồn.
@@ -64,27 +70,10 @@ export class RecommendationsService {
     const latest = enrolledRows.find((r) => Number(r.progressPct) > 0 && !ownIds.includes(r.course.id))?.course;
 
     // Chưa có topic nào vẫn phải chạy phần hành vi: học viên chỉ cần đã học khoá là có gợi ý.
-    const [topics, courses, sameContent] = await Promise.all([
+    const [topics, domains, courses, sameContent] = await Promise.all([
       related.length ? this.prisma.topic.findMany({ where: { id: { in: refIds } }, ...REF }) : [],
-      related.length
-        ? this.prisma.course.findMany({
-            where: {
-              status: 'published',
-              instructorId: { not: userId },
-              enrollments: { none: { userId } },
-              topics: { some: { topicId: { in: related } } },
-            },
-            // ratingAvg hay hoà (mặc định 0): cố định thứ tự đầu vào để khoá ở ranh giới 8/nhóm không đổi giữa các lần tải.
-            orderBy: { createdAt: 'desc' },
-            select: {
-              id: true,
-              level: true,
-              ratingAvg: true,
-              priceAmount: true,
-              topics: { where: { topicId: { in: related } }, select: { topicId: true, isPrimary: true } },
-            },
-          })
-        : [],
+      weakIds.length ? this.prisma.skillDomain.findMany({ where: { id: { in: weakIds } }, select: { id: true, name: true } }) : [],
+      courseCandidates(this.prisma, userId, related, weakIds),
       // Lấy dư: nhóm lỗ hổng đứng trước có thể đã giữ một số khoá.
       latest ? this.embedding.similarTo(latest.id, [...enrolled.keys(), ...ownIds], GROUP_LIMIT * 2) : [],
     ]);
@@ -93,8 +82,9 @@ export class RecommendationsService {
       targets,
       occupation: user.occupation ? { value: user.occupation, topicIds: occupationTopics } : null,
       userLevel: user.level,
-      courses: courses.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg), paid: c.priceAmount > 0 })),
+      courses,
       skills,
+      weakDomains: new Map(attemptRows.map((w) => [w.topicId, w.weak.flatMap(({ domainId }) => domains.find((d) => d.id === domainId) ?? [])])),
       prereqs,
       contentPicks: similarPaidFirst(sameContent).map((s) => ({ courseId: s.courseId, reason: { type: 'similar_content' as const, course: latest! } })),
     });

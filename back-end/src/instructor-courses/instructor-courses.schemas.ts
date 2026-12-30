@@ -42,6 +42,8 @@ export const updateCourseSchema = z
       .max(3, 'Tối đa 3 chủ đề')
       .refine((l) => new Set(l.map((t) => t.id)).size === l.length, 'Chủ đề bị trùng')
       .refine((l) => l.length === 0 || l.filter((t) => t.isPrimary).length === 1, 'Cần đúng 1 chủ đề chính'),
+    // Khoá dạy những phần nào của các chủ đề đã chọn. Thay cả bộ; có thuộc chủ đề hay không do service kiểm.
+    domainIds: z.array(z.guid()).max(30).refine((l) => new Set(l).size === l.length, 'Phần kiến thức bị trùng'),
     learningObjectives: stringList,
     requirements: stringList,
     targetAudience: stringList,

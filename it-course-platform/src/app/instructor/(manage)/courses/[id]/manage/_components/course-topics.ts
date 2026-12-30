@@ -1,5 +1,5 @@
 // Chỉ `import type`: file chạy được dưới `node --test` (alias @/ không resolve ở runtime).
-import type { CourseTopic, Ref } from '@/types/instructor-course';
+import type { CourseDomain, CourseTopic, Ref } from '@/types/instructor-course';
 
 export const MAX_TOPICS = 3;
 
@@ -19,3 +19,13 @@ export function removeTopic(list: CourseTopic[], id: string): CourseTopic[] {
 export function setPrimary(list: CourseTopic[], id: string): CourseTopic[] {
   return list.map((x) => ({ ...x, isPrimary: x.id === id }));
 }
+
+// Giữ thứ tự theo id để bỏ tích rồi tích lại không bị tính là đã sửa.
+export const sortDomains = (list: CourseDomain[]) => [...list].sort((a, b) => a.id.localeCompare(b.id));
+
+export function toggleDomain(list: CourseDomain[], d: CourseDomain): CourseDomain[] {
+  return list.some((x) => x.id === d.id) ? list.filter((x) => x.id !== d.id) : sortDomains([...list, d]);
+}
+
+// Bỏ chủ đề thì các phần của nó cũng không còn thuộc khoá.
+export const domainsOf = (list: CourseDomain[], topics: CourseTopic[]) => list.filter((d) => topics.some((t) => t.id === d.topicId));

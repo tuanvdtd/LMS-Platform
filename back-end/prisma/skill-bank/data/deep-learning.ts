@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. Câu có code dùng PyTorch 2.x.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. Câu có code dùng PyTorch 2.x.
 // Đáp án có số liệu đã tính lại bằng numpy; phần lý thuyết đối chiếu docs PyTorch, sách Deep Learning (Goodfellow) và bài gốc (He init, Adam, AdamW, BatchNorm).
 export const DEEP_LEARNING: SkillSeedQuestion[] = [
   // Neural networks & backpropagation
@@ -450,6 +450,247 @@ export const DEEP_LEARNING: SkillSeedQuestion[] = [
       { content: "Thêm `h = h.detach()` sau khi cập nhật trọng số", correct: true },
       { content: "Gọi `loss.backward(retain_graph=True)` ở mỗi đoạn" },
       { content: "Đặt lại `h = None` ở đầu mỗi vòng lặp" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "183ecc1d-a130-4ad8-83da-fe8395b67140",
+    domain: "Neural networks & backpropagation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Nơ-ron tính `ReLU(2x − 5)`. Khi x = 2, đầu ra là bao nhiêu?",
+    options: [
+      { content: "−1" },
+      { content: "0", correct: true },
+      { content: "4" },
+      { content: "1" },
+    ],
+  },
+  {
+    seedId: "ba83bf68-a8bc-449f-9b59-95e62a408a9f",
+    domain: "Neural networks & backpropagation",
+    difficulty: "medium", type: "single_choice",
+    stem: "Một trọng số w dùng chung ở hai nhánh `a=wx` và `b=wy`. Với x=2, y=−3, gradient loss theo a và b lần lượt là 4 và 1. Gradient theo w là bao nhiêu?",
+    options: [
+      { content: "5", correct: true },
+      { content: "11" },
+      { content: "−3" },
+      { content: "8" },
+    ],
+  },
+  {
+    seedId: "947ea90b-555b-4b06-aae9-5a7c751dc3ba",
+    domain: "Neural networks & backpropagation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Khối residual trả `y=x+F(x)`. Tại x đang xét, Jacobian của F là ma trận chéo (−1, 2), gradient loss theo y là (3, 4). Gradient theo x là gì?",
+    options: [
+      { content: "(3, 4)" },
+      { content: "(6, 12)" },
+      { content: "(−3, 8)" },
+      { content: "(0, 12)", correct: true },
+    ],
+  },
+  {
+    seedId: "c8ad8632-6f52-4381-aa0c-a360a4f0a337",
+    domain: "Neural networks & backpropagation",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Softmax có xác suất (0,6, 0,3, 0,1), nhãn mềm (0,8, 0,1, 0,1). Dùng cross-entropy tự nhiên, chọn các phát biểu đúng về gradient theo logit.",
+    options: [
+      { content: "Thành phần cuối là 0,1" },
+      { content: "Thành phần thứ hai là −0,2" },
+      { content: "Tổng các thành phần bằng 0", correct: true },
+      { content: "Thành phần đầu là −0,2", correct: true },
+    ],
+  },
+  {
+    seedId: "f29da6b9-e53c-4f74-a21e-2dd1c9b519e1",
+    domain: "Optimization & initialization",
+    difficulty: "easy", type: "single_choice",
+    stem: "SGD không momentum, w = 2, gradient −3 và learning rate 0,1. Sau một bước, w là bao nhiêu?",
+    options: [
+      { content: "−0,3" },
+      { content: "2,03" },
+      { content: "1,7" },
+      { content: "2,3", correct: true },
+    ],
+  },
+  {
+    seedId: "09228fd0-1f4d-48e6-be62-56f0bb60ea51",
+    domain: "Optimization & initialization",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đặt `v = 0,9v + g` rồi `w = w − 0,1v`. Trước bước này v = 2, w = 1 và g = 0. Giá trị mới của w là gì?",
+    options: [
+      { content: "0,8" },
+      { content: "1,18" },
+      { content: "0,82", correct: true },
+      { content: "1,0" },
+    ],
+  },
+  {
+    seedId: "a17ab254-bc15-4507-b4e0-09213365cd97",
+    domain: "Optimization & initialization",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Hai nơ-ron cùng lớp ẩn có trọng số vào, bias và trọng số ra ban đầu giống nhau. Huấn luyện bằng SGD xác định, không dropout. Chọn kết luận đúng khi cả hai dùng cùng hàm kích hoạt và kết nối đối xứng.",
+    options: [
+      { content: "Hai bias sẽ tách nhau nếu tăng learning rate" },
+      { content: "Hai nơ-ron nhận cùng gradient cho các trọng số vào tương ứng", correct: true },
+      { content: "Đảo thứ tự mẫu trong batch sẽ phá đối xứng giữa chúng" },
+      { content: "Sau bước cập nhật chúng vẫn cho cùng đầu ra trên cùng mẫu", correct: true },
+    ],
+  },
+  {
+    seedId: "5d9a4268-0182-461c-9f47-6bebc6a797f9",
+    domain: "Optimization & initialization",
+    difficulty: "hard", type: "single_choice",
+    stem: "Hai microbatch có 2 và 6 mẫu, gradient trung bình lần lượt 4 và −2. Clip gradient vô hướng vào [−1,1] **sau** khi tính gradient trung bình toàn batch. Kết quả là gì?",
+    options: [
+      { content: "0" },
+      { content: "−1" },
+      { content: "1" },
+      { content: "−0,5", correct: true },
+    ],
+  },
+  {
+    seedId: "acf9aefe-bc8a-4e02-a0a1-ebc01b9c2f04",
+    domain: "Regularization & normalization",
+    difficulty: "easy", type: "single_choice",
+    stem: "Khi huấn luyện CNN, lớp `nn.Dropout2d(p=0.5)` nhận tensor kích thước `[8, 16, 5, 5]` theo thứ tự N, C, H, W. Lớp này chọn độc lập từng đơn vị nào để đặt về 0?",
+    options: [
+      { content: "Một phần tử của một kênh" },
+      { content: "Một kênh 5 × 5 của một ảnh", correct: true },
+      { content: "Một vị trí trên cả 16 kênh của một ảnh" },
+      { content: "Một kênh 5 × 5 chung cho cả 8 ảnh" },
+    ],
+  },
+  {
+    seedId: "beefac94-c846-476a-979b-b13efc8d53a5",
+    domain: "Regularization & normalization",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Ảnh nhãn là chữ số 6 hoặc 9. Chọn cách tăng dữ liệu có thể làm sai nhãn nếu giữ nguyên nhãn cũ.",
+    options: [
+      { content: "Xoay 180 độ khiến 6 thành 9", correct: true },
+      { content: "Thêm viền trắng quanh ảnh nền trắng" },
+      { content: "Dịch một pixel mà vẫn giữ trọn nét chữ" },
+      { content: "Cắt mất toàn bộ nét chữ số", correct: true },
+    ],
+  },
+  {
+    seedId: "3b727bce-1b4a-4eb2-9f23-0b987874baba",
+    domain: "Regularization & normalization",
+    difficulty: "medium", type: "single_choice",
+    stem: "Thêm `λw²/2` vào loss với λ=0,2. Ở w=−3, gradient của phần dữ liệu là 1. Gradient tổng theo w bằng bao nhiêu?",
+    options: [
+      { content: "−0,2" },
+      { content: "1,6" },
+      { content: "0,8" },
+      { content: "0,4", correct: true },
+    ],
+  },
+  {
+    seedId: "9440bb31-7e44-43be-a98f-b98386f2a67f",
+    domain: "Regularization & normalization",
+    difficulty: "hard", type: "single_choice",
+    stem: "BatchNorm khi đánh giá dùng trung bình 2, phương sai 4, bỏ qua epsilon, γ=3 và β=1. Ghép BatchNorm vào `z=4x+6` ngay trước nó. Phép biến đổi tương đương là gì?",
+    options: [
+      { content: "12x + 13" },
+      { content: "6x + 7", correct: true },
+      { content: "3x + 4" },
+      { content: "6x + 10" },
+    ],
+  },
+  {
+    seedId: "9aba5795-403a-434f-af44-99b9921d00e7",
+    domain: "Convolutional networks",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ảnh 8×8 được max pooling 2×2, stride 2, không padding. Kích thước không gian còn lại là gì?",
+    options: [
+      { content: "7×7" },
+      { content: "4×4", correct: true },
+      { content: "6×6" },
+      { content: "2×2" },
+    ],
+  },
+  {
+    seedId: "89b5c746-22f5-4c22-bbc2-0ccd612904b7",
+    domain: "Convolutional networks",
+    difficulty: "medium", type: "single_choice",
+    stem: "Tích chập 1D có kernel 3, dilation 2, stride 1, không padding. Đầu vào dài 11 cho đầu ra dài bao nhiêu?",
+    options: [
+      { content: "6" },
+      { content: "9" },
+      { content: "7", correct: true },
+      { content: "5" },
+    ],
+  },
+  {
+    seedId: "824128f0-226b-47d2-8731-6cc3bceb0172",
+    domain: "Convolutional networks",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Conv2D có 8 kênh vào, 12 kênh ra, kernel 3×3, groups=4 và không bias. Chọn phát biểu đúng.",
+    options: [
+      { content: "Có 864 trọng số độc lập" },
+      { content: "Mỗi kênh ra đọc trực tiếp 2 kênh vào", correct: true },
+      { content: "Có 216 trọng số", correct: true },
+      { content: "Mỗi nhóm tạo 4 kênh ra" },
+    ],
+  },
+  {
+    seedId: "0b7fffc9-0325-46d4-b674-8b6da18cd630",
+    domain: "Convolutional networks",
+    difficulty: "hard", type: "single_choice",
+    stem: "Ba lớp tích chập 1D kernel 3, stride lần lượt 2, 2, 1 và dilation 1. Một điểm đầu ra ở giữa có vùng tiếp nhận lý thuyết dài bao nhiêu điểm đầu vào?",
+    options: [
+      { content: "15", correct: true },
+      { content: "13" },
+      { content: "7" },
+      { content: "11" },
+    ],
+  },
+  {
+    seedId: "eb281ee8-88b4-4df0-8e5c-cedf43e0337d",
+    domain: "Sequence models & transfer learning",
+    difficulty: "easy", type: "single_choice",
+    stem: "Huấn luyện dự báo token kế tiếp với chuỗi `[A,B,C,D]`, đầu vào `[A,B,C]`. Chuỗi nhãn căn theo ba vị trí là gì?",
+    options: [
+      { content: "`[B,C,D]`", correct: true },
+      { content: "`[A,C,D]`" },
+      { content: "`[A,B,C]`" },
+      { content: "`[D,C,B]`" },
+    ],
+  },
+  {
+    seedId: "a7a4c4fc-ce75-487d-8f32-469441f98e90",
+    domain: "Sequence models & transfer learning",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Dùng encoder đã huấn luyện làm bộ trích đặc trưng cố định và chỉ học đầu phân loại. Chọn thao tác phù hợp.",
+    options: [
+      { content: "Lưu sẵn đặc trưng nếu encoder và tiền xử lý cố định", correct: true },
+      { content: "Đưa cả encoder vào quá trình cập nhật bằng gradient khác 0" },
+      { content: "Loại tham số encoder khỏi optimizer", correct: true },
+      { content: "Khởi tạo lại trọng số encoder sau mỗi epoch" },
+    ],
+  },
+  {
+    seedId: "8d13d81f-b8e6-458a-8db5-f56bc31dc92a",
+    domain: "Sequence models & transfer learning",
+    difficulty: "medium", type: "single_choice",
+    stem: "Bốn chuỗi dài 3, 5, 7, 9 được padding đến chuỗi dài nhất. Nếu bỏ qua vị trí đệm, loss trung bình theo token phải chia tổng loss hợp lệ cho số nào?",
+    options: [
+      { content: "12" },
+      { content: "4" },
+      { content: "24", correct: true },
+      { content: "36" },
+    ],
+  },
+  {
+    seedId: "303d8e5e-2623-461f-8427-bdc403f936af",
+    domain: "Sequence models & transfer learning",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "RNN truyền trạng thái ẩn từ đoạn A sang B nhưng tách trạng thái khỏi đồ thị gradient ngay tại biên. Loss chỉ tính trên B. Chọn nhận định đúng.",
+    options: [
+      { content: "Trọng số dùng chung vẫn có thể nhận gradient từ các bước ở B", correct: true },
+      { content: "Loss trên B truyền gradient về đầu vào A qua biên" },
+      { content: "Giá trị trạng thái từ A vẫn ảnh hưởng đầu ra B", correct: true },
+      { content: "Trạng thái đầu B nhất thiết bằng vector 0" },
     ],
   },
 ];

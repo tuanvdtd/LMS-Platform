@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. React Native hiện hành (New Architecture), React Navigation 7 với native stack.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 8 câu multiple_choice; 8 câu/domain. React Native hiện hành (New Architecture), React Navigation 7 với native stack.
 // Câu tính bố cục đã chạy bằng Yoga, câu đếm lần render đã chạy bằng React 19; hành vi nền tảng đối chiếu reactnative.dev và reactnavigation.org.
 // Parent
 // Child
@@ -453,6 +453,247 @@ export const REACT_NATIVE: SkillSeedQuestion[] = [
       { content: "Bản release không cho phép HTTP không mã hoá", correct: true },
       { content: "Bản release thiếu quyền `INTERNET` trong manifest" },
       { content: "Bản release vẫn tìm Metro để tải bundle JavaScript" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "58c0fca0-62a2-4254-b3c2-6206fcaa9b12",
+    domain: "Core components & styling",
+    difficulty: "easy", type: "single_choice",
+    stem: "Người dùng gõ `An` vào `TextInput`. Callback `onChangeText` ở lần cuối nhận đối số đầu nào?",
+    options: [
+      { content: "Object `{text:\"An\"}`" },
+      { content: "Object `{nativeEvent:{text:\"An\"}}`" },
+      { content: "Ký tự `\"n\"`" },
+      { content: "Chuỗi `\"An\"`", correct: true },
+    ],
+  },
+  {
+    seedId: "3bf2a1a0-5a97-4bfd-ad3c-37994b64960f",
+    domain: "Core components & styling",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`Pressable` nằm sát cạnh trái của cha, `hitSlop={20}`. Chạm cách nút 5 đơn vị bên trái, ngoài cha. Chọn các phát biểu đúng.",
+    options: [
+      { content: "`hitSlop` tự mở rộng cha" },
+      { content: "Chạm này ngoài vùng nhận của nút", correct: true },
+      { content: "`pressRetentionOffset` tăng phạm vi chạm ban đầu ra ngoài cha" },
+      { content: "Có thể tăng vùng chạm bằng cách mở rộng cả cha lẫn `hitSlop`", correct: true },
+    ],
+  },
+  {
+    seedId: "7c6fe9c0-99f2-4c39-b7f9-1ea550656666",
+    domain: "Core components & styling",
+    difficulty: "hard", type: "single_choice",
+    stem: "`base` là object style, `extra` là `null`. Về tham chiếu, `StyleSheet.compose(base,extra)` và `[base,extra]` so với `base` bằng `===` thế nào?",
+    options: [
+      { content: "`true`, `true`" },
+      { content: "`false`, `true`" },
+      { content: "`false`, `false`" },
+      { content: "`true`, `false`", correct: true },
+    ],
+  },
+  {
+    seedId: "07bc47f3-70c1-4c66-a007-04507c2c86a0",
+    domain: "Core components & styling",
+    difficulty: "hard", type: "single_choice",
+    stem: "React Native dùng New Architecture với Yoga 3.2.1, chiều từ trái sang phải. View ngoài cùng có mép trái ở x = 0. Không có transform, padding hay viền. Xét hai lần render, lần đầu `mode = 'static'`, lần sau `mode = 'relative'`. Cặp (tọa độ x của mép trái View trong cùng, chiều rộng của nó) theo từng lần là gì?\n\n```jsx\n<View style={{position:'relative', width:400, height:200}}>\n  <View style={{position:mode, width:200, height:100,\n                marginLeft:40, left:20}}>\n    <View style={{position:'absolute', right:'10%',\n                  width:'50%', height:10}} />\n  </View>\n</View>\n```",
+    options: [
+      { content: "(200, 200) rồi (140, 100)" },
+      { content: "(120, 100) rồi (140, 100)" },
+      { content: "(160, 200) rồi (140, 100)", correct: true },
+      { content: "(160, 200) rồi (120, 100)" },
+    ],
+  },
+  {
+    seedId: "a272d18b-f466-4b16-a916-69e0c36907c4",
+    domain: "Flexbox layout",
+    difficulty: "easy", type: "single_choice",
+    stem: "`View` có `width:120, aspectRatio:1.5`, không khai báo chiều cao và không bị ép kích thước. Chiều cao là bao nhiêu?",
+    options: [
+      { content: "120" },
+      { content: "80", correct: true },
+      { content: "60" },
+      { content: "180" },
+    ],
+  },
+  {
+    seedId: "72a1fcd1-5084-4b07-b14f-ab894bc8bacd",
+    domain: "Flexbox layout",
+    difficulty: "medium", type: "single_choice",
+    stem: "Cha rộng 360, `flexDirection:\"row\"`, `justifyContent:\"space-between\"`, ba con rộng 60, không lề hay padding. Khoảng cách giữa hai con kế nhau?",
+    options: [
+      { content: "120" },
+      { content: "45" },
+      { content: "90", correct: true },
+      { content: "60" },
+    ],
+  },
+  {
+    seedId: "92eaccd8-9268-4bf1-9a8f-9a6078a4c8b9",
+    domain: "Flexbox layout",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Cha rộng 320, hướng `row`, hai con có `flexBasis` lần lượt 300 và 100, cùng `flexShrink:1`, không giới hạn khác. Chọn các nhận định đúng.",
+    options: [
+      { content: "Hai con rộng bằng nhau" },
+      { content: "Con sau còn rộng 80", correct: true },
+      { content: "Mỗi con co 40" },
+      { content: "Con đầu co 60", correct: true },
+    ],
+  },
+  {
+    seedId: "76e128f3-5022-4ee9-8820-68c4dd1bfe7f",
+    domain: "Flexbox layout",
+    difficulty: "hard", type: "single_choice",
+    stem: "`View` hàng ngang LTR rộng 300, có `paddingHorizontal:10`, `gap:20`, ba con lần lượt `width:60`, `flex:1`, `flex:2`. Không viền, lề hay giới hạn khác. Con cuối rộng bao nhiêu?",
+    options: [
+      { content: "120", correct: true },
+      { content: "100" },
+      { content: "140" },
+      { content: "160" },
+    ],
+  },
+  {
+    seedId: "b5c6db80-01f3-4547-a309-bb81eddc299a",
+    domain: "Lists & rendering performance",
+    difficulty: "easy", type: "single_choice",
+    stem: "`FlatList` có `data={[\"A\",\"B\",\"C\"]}`. `renderItem` nhận `item` và `index` nào ở mục B?",
+    options: [
+      { content: "`\"B\", 1`", correct: true },
+      { content: "`\"B\", 2`" },
+      { content: "`1, \"B\"`" },
+      { content: "`\"B\", 0`" },
+    ],
+  },
+  {
+    seedId: "fd77ff30-d77f-4819-9fad-0c1b8ad9ff9c",
+    domain: "Lists & rendering performance",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Danh sách kéo xuống làm mới cần giữ chỉ báo trong khi chờ API. Chọn các cách cập nhật prop `refreshing` đúng.",
+    options: [
+      { content: "Đặt `false` trong `finally` sau khi tải lại", correct: true },
+      { content: "Giữ `true` sau khi API trả lỗi và đã dừng tải" },
+      { content: "Đặt `true` khi bắt đầu tải lại", correct: true },
+      { content: "Đặt `false` trước khi chờ API" },
+    ],
+  },
+  {
+    seedId: "1988f47f-9598-4002-9536-af8384cff2bb",
+    domain: "Lists & rendering performance",
+    difficulty: "medium", type: "single_choice",
+    stem: "`VirtualizedList` đầy màn hình giảm `windowSize` từ 21 xuống 5. Đánh đổi chính là gì?",
+    options: [
+      { content: "Giảm số bản ghi trên mỗi trang API" },
+      { content: "Cố định năm item, mất khả năng cuộn xa" },
+      { content: "Tăng bộ nhớ để cuộn nhanh mượt hơn" },
+      { content: "Giảm bộ nhớ, dễ thấy chỗ trống khi cuộn nhanh", correct: true },
+    ],
+  },
+  {
+    seedId: "b7f7fb2b-431f-4d4c-b336-425155ba8bcf",
+    domain: "Lists & rendering performance",
+    difficulty: "hard", type: "single_choice",
+    stem: "`FlatList` mở ở `initialScrollIndex={200}`. Tác động nào đi kèm theo tài liệu React Native?",
+    options: [
+      { content: "Đổi `initialNumToRender` thành 200 dòng" },
+      { content: "Cần `getItemLayout`, tắt tối ưu giữ nhóm đầu", correct: true },
+      { content: "Cần `getItemLayout`, giữ thêm 200 dòng đầu" },
+      { content: "Không cần đo kích thước, vẫn giữ nhóm đầu" },
+    ],
+  },
+  {
+    seedId: "986526fc-5e46-4519-a788-eff841fcc431",
+    domain: "Navigation & app lifecycle",
+    difficulty: "easy", type: "single_choice",
+    stem: "React Navigation stack đang có `[Home, Cart, Pay]`. Gọi `navigation.pop(2)` từ Pay. Màn hình nào ở trên cùng?",
+    options: [
+      { content: "Home", correct: true },
+      { content: "Cart" },
+      { content: "Pay" },
+      { content: "Stack trống" },
+    ],
+  },
+  {
+    seedId: "31eb0f25-6c72-4cd6-8f8d-438ea83d4836",
+    domain: "Navigation & app lifecycle",
+    difficulty: "easy", type: "single_choice",
+    stem: "React Navigation. Cần mở chi tiết đơn từ một danh sách và tải dữ liệu mới theo ID. Nên truyền gì trong route params?",
+    options: [
+      { content: "`{load:()=>fetchOrder(7)}`" },
+      { content: "`{orderId:7}`", correct: true },
+      { content: "`{request:fetchOrder(7)}`" },
+      { content: "`{store:orderStore}` với store có method" },
+    ],
+  },
+  {
+    seedId: "6074a4da-e740-4682-b96f-170eb4323642",
+    domain: "Navigation & app lifecycle",
+    difficulty: "medium", type: "single_choice",
+    stem: "React Navigation. Trong `useFocusEffect(useCallback(...,[id]))`, khi màn hình đang focus thì `id` đổi. Callback cũ có trả cleanup. Trình tự nào xảy ra?",
+    options: [
+      { content: "Chờ blur rồi chạy callback mới" },
+      { content: "Cleanup cũ, chạy callback mới", correct: true },
+      { content: "Callback mới, sau đó cleanup cũ" },
+      { content: "Bỏ qua tới lần mount kế tiếp" },
+    ],
+  },
+  {
+    seedId: "3ee95454-9690-4852-b279-a639831ba448",
+    domain: "Navigation & app lifecycle",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Android. Màn hình đăng ký `BackHandler` rồi mở `Modal` chuẩn với `onRequestClose`. Nhấn Back khi modal đang mở. Chọn các nhận định đúng.",
+    options: [
+      { content: "Modal tự đổi prop `visible` thành `false`" },
+      { content: "Listener của màn hình chạy trước `onRequestClose`" },
+      { content: "`onRequestClose` được gọi", correct: true },
+      { content: "Listener `BackHandler` của màn hình không nhận sự kiện đó", correct: true },
+    ],
+  },
+  {
+    seedId: "22ce13a4-d82b-4411-93af-2ca6a4bac314",
+    domain: "Platform, storage & release",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong Metro mặc định, import `./Badge` trên iOS khi có `Badge.ios.js` và `Badge.js`. File nào được nạp?",
+    options: [
+      { content: "Lỗi vì trùng module" },
+      { content: "`Badge.ios.js`", correct: true },
+      { content: "`Badge.js`" },
+      { content: "Cả hai theo thứ tự tên" },
+    ],
+  },
+  {
+    seedId: "08afa566-da20-49e3-8a89-7762ac5eb874",
+    domain: "Platform, storage & release",
+    difficulty: "medium", type: "single_choice",
+    stem: "Đổi hướng máy làm chiều rộng cửa sổ thay đổi. Component dùng `useWindowDimensions()` còn hằng `w` lấy từ `Dimensions.get(\"window\").width` lúc module nạp. Sau xoay thì sao?",
+    options: [
+      { content: "Hằng cập nhật, hook đợi remount" },
+      { content: "Cả hai giữ giá trị ban đầu" },
+      { content: "Cả hai tự cập nhật vì chung nguồn" },
+      { content: "Hook cập nhật, hằng giữ giá trị cũ", correct: true },
+    ],
+  },
+  {
+    seedId: "a076553e-aa6f-475e-8431-be714b266484",
+    domain: "Platform, storage & release",
+    difficulty: "medium", type: "single_choice",
+    stem: "AsyncStorage có `\"n\"` lưu chuỗi `\"0\"`, không có `\"m\"`. Sau hai lần `getItem`, cặp `Boolean(n), m === null` là gì?",
+    options: [
+      { content: "`true, true`", correct: true },
+      { content: "`false, false`" },
+      { content: "`true, false`" },
+      { content: "`false, true`" },
+    ],
+  },
+  {
+    seedId: "525b0265-a004-41d9-b46a-72eb8abbace6",
+    domain: "Platform, storage & release",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Với Metro mặc định, có `X.js`, `X.native.js`, `X.android.js` cùng thư mục. Import `./X`. Chọn các kết quả đúng.",
+    options: [
+      { content: "iOS ưu tiên `X.js` hơn `X.native.js`" },
+      { content: "iOS lấy `X.native.js`", correct: true },
+      { content: "Android ưu tiên `X.native.js` hơn `X.android.js`" },
+      { content: "Android lấy `X.android.js`", correct: true },
     ],
   },
 ];

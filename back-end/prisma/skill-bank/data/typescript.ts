@@ -1,11 +1,12 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice.
 // Mọi đáp án đã được biên dịch thử bằng TypeScript 6.0.3 (`tsc --strict`) và đối chiếu typescriptlang.org (2026-11-04).
 // Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const TYPESCRIPT: SkillSeedQuestion[] = [
   // ───── easy (13) ─────
   {
+    domain: 'Types, functions & inference',
     difficulty: 'easy', type: 'single_choice',
     stem: `Với \`strict: true\`, những dòng nào bị TypeScript báo lỗi?
 
@@ -25,6 +26,7 @@ const s2: string = u;   // (4)
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'easy', type: 'single_choice',
     stem: `Hàm dưới đây bị báo lỗi ở \`v.toFixed(2)\`. Yêu cầu: số thì làm tròn 2 chữ số, chuỗi thì trả nguyên. Thân hàm nào vừa hết lỗi biên dịch vừa chạy đúng với cả hai kiểu?
 
@@ -41,6 +43,7 @@ function format(v: string | number): string {
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'easy', type: 'single_choice',
     stem: `Kết quả kiểm tra kiểu của hai lời gọi \`send\` là gì?
 
@@ -61,6 +64,7 @@ send(b);
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'easy', type: 'single_choice',
     stem: `Với \`strict: true\`, đoạn code sau thế nào?
 
@@ -77,6 +81,7 @@ function greet(name?: string) {
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'easy', type: 'multiple_choice',
     stem: `Những câu lệnh nào đặt trong thân hàm \`act\` biên dịch không lỗi?
 
@@ -96,6 +101,7 @@ function act(p: Cat | Dog) {
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'easy', type: 'single_choice',
     stem: `Kiểu suy ra của \`items\` là gì, và dòng thứ hai có lỗi không?
 
@@ -111,6 +117,7 @@ items.push(true);
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'easy', type: 'single_choice',
     stem: `Đoạn code biên dịch không lỗi. Khi chạy, nó in ra gì?
 
@@ -126,6 +133,7 @@ console.log(typeof n, n + 1);
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'easy', type: 'multiple_choice',
     stem: `Những phép gán nào biên dịch không lỗi?
 
@@ -143,6 +151,7 @@ type B = HasId & HasName;
     ],
   },
   {
+    domain: 'Generics & conditional types',
     difficulty: 'easy', type: 'single_choice',
     stem: `Kiểu của \`x\` là gì?
 
@@ -160,6 +169,7 @@ const x = first(['a', 'b']);
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'easy', type: 'multiple_choice',
     stem: `Với \`strict: true\` (không bật \`exactOptionalPropertyTypes\`), những lời gọi nào bị báo lỗi?
 
@@ -175,6 +185,7 @@ function update(id: number, patch: Partial<User>) {}
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Biết `let i = 0` đã được khai báo trước. Hàm nào dưới đây biên dịch không lỗi với kiểu trả về `never`?',
     options: [
@@ -185,6 +196,7 @@ function update(id: number, patch: Partial<User>) {}
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'easy', type: 'single_choice',
     stem: "Cho `let pair: [string, number] = ['age', 30];`. Câu lệnh nào sau đó bị báo lỗi?",
     options: [
@@ -195,6 +207,7 @@ function update(id: number, patch: Partial<User>) {}
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Kiểu nào KHÔNG khai báo được bằng `interface` mà phải dùng `type`?',
     options: [
@@ -207,6 +220,7 @@ function update(id: number, patch: Partial<User>) {}
 
   // ───── medium (14) ─────
   {
+    domain: 'Unions & narrowing',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Những câu lệnh nào đặt trong thân hàm \`show\` biên dịch không lỗi?
 
@@ -227,6 +241,7 @@ function show(r: Result) {
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Những phát biểu nào đúng?
 
@@ -242,6 +257,7 @@ type Role = (typeof ROLES)[number];
     ],
   },
   {
+    domain: 'Generics & conditional types',
     difficulty: 'medium', type: 'single_choice',
     stem: `Kết quả kiểm tra kiểu là gì?
 
@@ -261,6 +277,7 @@ const b = pluck(user, 'email');
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'medium', type: 'single_choice',
     stem: `Kết quả kiểm tra kiểu của lời gọi \`parse(v)\` là gì?
 
@@ -282,6 +299,7 @@ parse(v);
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'medium', type: 'single_choice',
     stem: `Những dòng nào bị báo lỗi?
 
@@ -300,6 +318,7 @@ const c: Theme = { primary: '#000' };          // (3)
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'medium', type: 'single_choice',
     stem: `Với \`strict: true\`, kết quả biên dịch là gì?
 
@@ -319,6 +338,7 @@ function size(x: string[] | string | null) {
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'medium', type: 'single_choice',
     stem: `Với \`strict: true\` (\`input\` là \`string\`), kết quả biên dịch là gì?
 
@@ -337,6 +357,7 @@ try {
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Những phát biểu nào đúng khi so sánh `interface` và `type`?',
     options: [
@@ -347,6 +368,7 @@ try {
     ],
   },
   {
+    domain: 'Utility & mapped types',
     difficulty: 'medium', type: 'single_choice',
     stem: `Những dòng nào bị báo lỗi?
 
@@ -370,6 +392,7 @@ c.db.host = 'z';    // (3)
     ],
   },
   {
+    domain: 'Utility & mapped types',
     difficulty: 'medium', type: 'single_choice',
     stem: `Với \`strict: true\` (không bật \`noUncheckedIndexedAccess\`), kết quả là gì?
 
@@ -386,6 +409,7 @@ console.log(n.toFixed(1));
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'medium', type: 'single_choice',
     stem: `Những phép gán nào bị báo lỗi?
 
@@ -404,6 +428,7 @@ const c: Cb = (item) => item.length;                              // (3)
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'medium', type: 'single_choice',
     stem: `Kết quả biên dịch là gì?
 
@@ -429,6 +454,7 @@ function text(s: Status): string {
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'medium', type: 'single_choice',
     stem: `Với \`strict: true\`, kết quả biên dịch là gì?
 
@@ -446,6 +472,7 @@ Object.keys(user).forEach((k) => {
     ],
   },
   {
+    domain: 'Generics & conditional types',
     difficulty: 'medium', type: 'single_choice',
     stem: `Kết quả biên dịch là gì?
 
@@ -465,6 +492,7 @@ function padTo<T extends { length: number }>(value: T, size: number): T {
 
   // ───── hard (13) ─────
   {
+    domain: 'Generics & conditional types',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Những phát biểu nào đúng?
 
@@ -480,6 +508,7 @@ type ToArrayND<T> = [T] extends [unknown] ? T[] : never;
     ],
   },
   {
+    domain: 'Generics & conditional types',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`R\` là kiểu gì?
 
@@ -499,6 +528,7 @@ type R = Awaited<Ret<typeof load>>;
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Những lời gọi nào bị báo lỗi?
 
@@ -515,6 +545,7 @@ const extra = { x: 1, y: 2, z: 3 };
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'hard', type: 'single_choice',
     stem: `Với \`strict: true\` (có \`strictFunctionTypes\`), những dòng nào bị báo lỗi?
 
@@ -537,6 +568,7 @@ const b: B = { handle: onlyDogs }; // (2)
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`K1\` và \`K2\` là kiểu gì?
 
@@ -554,6 +586,7 @@ type K2 = keyof (A & B);
     ],
   },
   {
+    domain: 'Unions & narrowing',
     difficulty: 'hard', type: 'single_choice',
     stem: `Với \`strict: true\`, những dòng nào bị báo lỗi?
 
@@ -575,6 +608,7 @@ function track(user: { email?: string }, ids: number[]) {
     ],
   },
   {
+    domain: 'Utility & mapped types',
     difficulty: 'hard', type: 'single_choice',
     stem: `\`P\` và \`K\` là kiểu gì?
 
@@ -597,6 +631,7 @@ type K = keyof typeof routes;
     ],
   },
   {
+    domain: 'Utility & mapped types',
     difficulty: 'hard', type: 'single_choice',
     stem: `Với \`strict: true\`, \`M\` tương đương kiểu nào?
 
@@ -612,6 +647,7 @@ type M = { -readonly [K in keyof Src]-?: Src[K] };
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Những phát biểu nào đúng về việc gộp khai báo (declaration merging) của `interface`?',
     options: [
@@ -622,6 +658,7 @@ type M = { -readonly [K in keyof Src]-?: Src[K] };
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'hard', type: 'single_choice',
     stem: `Những dòng nào bị báo lỗi?
 
@@ -642,6 +679,7 @@ const r2: Record<string, string> = t; // (2)
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'hard', type: 'single_choice',
     stem: `Với \`strict: true\`, những dòng nào bị báo lỗi?
 
@@ -664,6 +702,7 @@ const back: readonly number[] = rw; // (3)
     ],
   },
   {
+    domain: 'Types, functions & inference',
     difficulty: 'hard', type: 'single_choice',
     stem: `Với \`strict: true\`, kết quả là gì?
 
@@ -681,6 +720,7 @@ console.log(nums.length, typeof nums[2]);
     ],
   },
   {
+    domain: 'Object types & compatibility',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Với \`strict: true\`, những phát biểu nào đúng?
 
@@ -695,6 +735,247 @@ class Q { private x = 1 }
       { content: '`const q: Q = new P();` biên dịch được' },
       { content: '`const a: A = { x: 5 };` biên dịch được', correct: true },
       { content: 'Sau `const a: A = { x: 5 };`, biểu thức `a instanceof A` là `true`' },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "314fc022-52b3-453d-9651-0068227219a0",
+    domain: "Generics & conditional types",
+    difficulty: "easy", type: "single_choice",
+    stem: "Với `type Box<T> = { items: T[] }`, giá trị nào gán được cho biến kiểu `Box<number>` trong TypeScript strict?",
+    options: [
+      { content: "`{items:[\"3\"]}`" },
+      { content: "`{items:[3]}`", correct: true },
+      { content: "`[{items:3}]`" },
+      { content: "`{items:3}`" },
+    ],
+  },
+  {
+    seedId: "9aa0e431-7f5d-4718-b182-c88b188350ae",
+    domain: "Utility & mapped types",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Cho `type T={a:number;b:string}`. Chọn các giá trị thuộc `Partial<T>`.",
+    options: [
+      { content: "`{a:\"1\"}`" },
+      { content: "`{b:42}`" },
+      { content: "`{b:\"ok\"}`", correct: true },
+      { content: "`{}`", correct: true },
+    ],
+  },
+  {
+    seedId: "4690f495-fcd5-46ca-b400-671c03617bbc",
+    domain: "Unions & narrowing",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bật `strict`. Biến `x: string | null` cần trở thành chuỗi rỗng nếu là `null`. Dùng gì?",
+    options: [
+      { content: "`x as string`" },
+      { content: "`String(x)`" },
+      { content: "`x ?? \"\"`", correct: true },
+      { content: "`x!`" },
+    ],
+  },
+  {
+    seedId: "64f55e14-c17d-48ee-ac77-864303b2ce74",
+    domain: "Types, functions & inference",
+    difficulty: "easy", type: "single_choice",
+    stem: "Muốn `sum(1,2,3)` và `sum()` đều hợp lệ nhưng `sum(\"3\")` báo lỗi. Chọn danh sách tham số.",
+    options: [
+      { content: "`(...ns:number[])`", correct: true },
+      { content: "`(ns:number[])`" },
+      { content: "`(n:number,...ns:number[])`" },
+      { content: "`(...ns:string[])`" },
+    ],
+  },
+  {
+    seedId: "ad78e71f-e7ba-45c9-9b5b-c4787706eba2",
+    domain: "Utility & mapped types",
+    difficulty: "easy", type: "single_choice",
+    stem: "`type T=Pick<{x:number;y:string},\"y\">`. Giá trị phù hợp là gì?",
+    options: [
+      { content: "`{x:1}`" },
+      { content: "`{x:1,y:2}`" },
+      { content: "`\"y\"`" },
+      { content: "`{y:\"hi\"}`", correct: true },
+    ],
+  },
+  {
+    seedId: "f49cf339-08a7-44b1-b2fc-12cc70f2673b",
+    domain: "Generics & conditional types",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Chọn các giá trị trả về hợp lệ trong `async function load():Promise<number>`.",
+    options: [
+      { content: "`[42]`" },
+      { content: "`42`", correct: true },
+      { content: "`\"42\"`" },
+      { content: "`Promise.resolve(42)`", correct: true },
+    ],
+  },
+  {
+    seedId: "22ec6698-5022-4b02-b56b-e36aece4f35d",
+    domain: "Utility & mapped types",
+    difficulty: "easy", type: "single_choice",
+    stem: "`const xs: readonly string[]=[\"a\"]`. Biểu thức nào bị từ chối?",
+    options: [
+      { content: "`xs.pop()`", correct: true },
+      { content: "`xs.concat(\"b\")`" },
+      { content: "`xs.map(x=>x)`" },
+      { content: "`xs.slice()`" },
+    ],
+  },
+  {
+    seedId: "0b1909bc-ea6a-4439-9c94-4797fd4cd141",
+    domain: "Generics & conditional types",
+    difficulty: "medium", type: "single_choice",
+    stem: "`type R=Awaited<Promise<Promise<number> | string>>`. R là kiểu gì?",
+    options: [
+      { content: "`number | string`", correct: true },
+      { content: "`Promise<number> | string`" },
+      { content: "`never`" },
+      { content: "`Promise<number | string>`" },
+    ],
+  },
+  {
+    seedId: "e5a81224-d0d4-45ad-963f-a67b2b73bf0b",
+    domain: "Utility & mapped types",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "`type T=Record<\"vi\" | \"en\",string>`. Chọn các phép gán hợp lệ vào biến kiểu `T`.",
+    options: [
+      { content: "`{vi:1,en:2}`" },
+      { content: "`{en:\"Hi\"}`" },
+      { content: "`{vi:\"A\", en:\"B\"}`", correct: true },
+      { content: "`{vi:\"\", en:\"\"}`", correct: true },
+    ],
+  },
+  {
+    seedId: "77136c99-65e0-4ae9-8400-bba9245b0744",
+    domain: "Object types & compatibility",
+    difficulty: "medium", type: "single_choice",
+    stem: "Bật `strict` và `exactOptionalPropertyTypes`. Với `let a:{x?:number}={}`, thao tác nào báo lỗi?",
+    options: [
+      { content: "`a.x=a.x ?? 0`" },
+      { content: "`delete a.x`" },
+      { content: "`a.x=1`" },
+      { content: "`a.x=undefined`", correct: true },
+    ],
+  },
+  {
+    seedId: "defa11b2-ffab-46ce-b983-a24bc15fbe1e",
+    domain: "Generics & conditional types",
+    difficulty: "medium", type: "single_choice",
+    stem: "Cho `function wrap<T>(x:T){return {x}}`. Kiểu suy ra của `wrap(\"ok\")` là gì?",
+    options: [
+      { content: "`{readonly x:\"ok\"}`" },
+      { content: "`{x:\"ok\"}`" },
+      { content: "`{x:unknown}`" },
+      { content: "`{x:string}`", correct: true },
+    ],
+  },
+  {
+    seedId: "768cd0fb-f9ee-49a2-86df-cd27a734f111",
+    domain: "Utility & mapped types",
+    difficulty: "medium", type: "single_choice",
+    stem: "`type E=Exclude<\"a\" | \"ab\" | \"b\", \"a\" | \"b\">`. Kiểu nào còn lại?",
+    options: [
+      { content: "`never`" },
+      { content: "`\"ab\"`", correct: true },
+      { content: "`\"a\" | \"b\"`" },
+      { content: "`string`" },
+    ],
+  },
+  {
+    seedId: "43aa09d2-30ff-430a-84fd-ac3ec596227c",
+    domain: "Utility & mapped types",
+    difficulty: "medium", type: "single_choice",
+    stem: "`const fn=(a:number,b=\"x\")=>a+b`. Bật `strict`. Kiểu `Parameters<typeof fn>` tương đương gì?",
+    options: [
+      { content: "`[number,string?]`", correct: true },
+      { content: "`(number | string)[]`" },
+      { content: "`[number,undefined]`" },
+      { content: "`[number,string]`" },
+    ],
+  },
+  {
+    seedId: "a0c6297a-7126-4c3b-b45e-38bd7ff1ffd6",
+    domain: "Utility & mapped types",
+    difficulty: "hard", type: "single_choice",
+    stem: "`type U={k:\"a\";a:1} | {k:\"b\";b:2}; type R=Omit<U,\"k\">`. `keyof R` là gì?",
+    options: [
+      { content: "`\"a\" | \"b\"`" },
+      { content: "`string | number | symbol`" },
+      { content: "`never`", correct: true },
+      { content: "`\"k\"`" },
+    ],
+  },
+  {
+    seedId: "ec1309e0-db51-415e-8afd-56e211c6da05",
+    domain: "Generics & conditional types",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`type F<T>=T extends never ? 1 : 2; type G<T>=[T] extends [never]?1:2`. Chọn các cặp đúng.",
+    options: [
+      { content: "`F<never>` là `never`", correct: true },
+      { content: "`G<never>` là `1`", correct: true },
+      { content: "`G<string>` là `never`" },
+      { content: "`F<unknown>` là `1`" },
+    ],
+  },
+  {
+    seedId: "fde6c0f5-050d-4c1a-a4a7-6d4340913337",
+    domain: "Unions & narrowing",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bật `strict`. `type T=({kind:\"a\"} & {kind:\"b\"})`. `keyof T` là gì?",
+    options: [
+      { content: "`\"kind\"`" },
+      { content: "`\"kind\" | number | symbol`" },
+      { content: "`never`" },
+      { content: "`string | number | symbol`", correct: true },
+    ],
+  },
+  {
+    seedId: "aabeaa00-1a75-4760-a591-827de37cc605",
+    domain: "Types, functions & inference",
+    difficulty: "hard", type: "single_choice",
+    stem: "`type T=[1,2?,3?][\"length\"]; type S=Exclude<number,T>`. Cặp kiểu nào đúng?",
+    options: [
+      { content: "`1 | 2 | 3`, `number`", correct: true },
+      { content: "`number`, `never`" },
+      { content: "`0 | 1 | 2 | 3`, `number`" },
+      { content: "`1 | 2 | 3`, `never`" },
+    ],
+  },
+  {
+    seedId: "c6dbbf7b-74f5-4ee4-87ef-cc378bba6df6",
+    domain: "Generics & conditional types",
+    difficulty: "hard", type: "single_choice",
+    stem: "Bật `strict`. Với `function put<K extends \"a\" | \"b\">(x:{a:number;b:string},k:K,v:typeof x[K]){x[k]=v}`, gọi `put({a:1,b:\"\"}, \"a\" as \"a\" | \"b\", \"hi\")` thì sao?",
+    options: [
+      { content: "Lỗi vì `v` được suy ra là `never`" },
+      { content: "Biên dịch được, ghi chuỗi vào `a`", correct: true },
+      { content: "Lỗi ở thân hàm vì `x[k]` chỉ đọc" },
+      { content: "Lỗi vì `k` được thu hẹp thành `\"a\"`" },
+    ],
+  },
+  {
+    seedId: "9afe8a48-01dc-4ecd-8d57-68cf3275ff34",
+    domain: "Utility & mapped types",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`type T={ [k:string]: boolean }; type A=keyof T; type B=keyof Record<string,boolean>`. Chọn các phép gán hợp lệ.",
+    options: [
+      { content: "`const y:B=\"a\"`", correct: true },
+      { content: "`const z:B=42`" },
+      { content: "`const x:A=42`", correct: true },
+      { content: "`const w:A=Symbol(\"a\")`" },
+    ],
+  },
+  {
+    seedId: "cc4dfec0-36df-444d-905d-dc44985218cc",
+    domain: "Utility & mapped types",
+    difficulty: "hard", type: "single_choice",
+    stem: "`type U={t:\"a\";n:1} | {t:\"b\";n:2}; type M={[P in U as P[\"t\"]]:P[\"n\"]}`. `M[\"a\"]` là kiểu nào?",
+    options: [
+      { content: "`1 | 2`" },
+      { content: "`\"a\"`" },
+      { content: "`{t:\"a\";n:1}`" },
+      { content: "`1`", correct: true },
     ],
   },
 ];

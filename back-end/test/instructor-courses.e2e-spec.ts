@@ -6,6 +6,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { requireEnv } from '../src/env.js';
 import { PrismaService } from '../src/infra/prisma.service.js';
+import { RedisService } from '../src/infra/redis.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { setupApp } from '../src/setup-app.js';
 
@@ -28,7 +29,7 @@ describe('Instructor courses (e2e)', () => {
     const r = request(app.getHttpServer())
       [method](path)
       .set('Origin', FE_URL)
-      .set('X-Forwarded-For', randomIp());
+      .set('CF-Connecting-IP', randomIp());
     return cookie ? r.set('Cookie', cookie) : r;
   };
   const cookieOf = (res: Response) =>
@@ -52,6 +53,7 @@ describe('Instructor courses (e2e)', () => {
     setupApp(app);
     await app.init();
     prisma = app.get(PrismaService);
+    await vi.waitFor(() => expect(app.get(RedisService).status).toBe('ready'));
     [alice, bob, student] = await Promise.all([makeUser(), makeUser('student,instructor'), makeUser()]);
   });
 
@@ -160,7 +162,7 @@ describe('Instructor courses (e2e)', () => {
         [
           'id', 'slug', 'status', 'title', 'subtitle', 'description', 'language', 'level',
           'thumbnailUrl', 'promoVideoUrl', 'learningObjectives', 'requirements', 'targetAudience',
-          'category', 'topics', 'updatedAt', 'checklist', 'priceAmount', 'publishedAt', 'lastReview',
+          'category', 'topics', 'domains', 'updatedAt', 'checklist', 'priceAmount', 'publishedAt', 'lastReview',
           'removedReason', 'removedAt', 'enrollmentCount',
         ].sort(),
       );
@@ -259,6 +261,34 @@ describe('Instructor courses (e2e)', () => {
       expect(cleared.body.topics).toEqual([]);
       expect(await topicRows()).toEqual([]);
       expect(cleared.body.checklist[2].missing).toContainEqual({ message: 'Chưa chọn chủ đề', anchor: 'topic' });
+    }, 60_000);
+
+    it('domainIds: chỉ nhận phần thuộc chủ đề của khoá; bỏ chủ đề thì bỏ luôn phần của nó', async () => {
+      const [t1, t2, t3] = await prisma.topic.findMany({ take: 3, orderBy: { slug: 'asc' } });
+      const mk = (topicId: string, name: string, position: number) => prisma.skillDomain.create({ data: { topicId, name, position } });
+      const [b, a, c, foreign] = await Promise.all([mk(t1.id, 'e2e B', 901), mk(t1.id, 'e2e A', 900), mk(t2.id, 'e2e C', 902), mk(t3.id, 'e2e D', 903)]);
+      const names = (res: { body: { domains: { name: string }[] } }) => res.body.domains.map((d) => d.name);
+      const patch = (payload: object) => call('patch', url(), alice.cookie).send(payload);
+      try {
+        const topics = [{ id: t1.id, isPrimary: true }, { id: t2.id, isPrimary: false }];
+        const saved = await patch({ topics, domainIds: [b.id, a.id, c.id] }).expect(200);
+        expect(names(saved)).toEqual(['e2e A', 'e2e B', 'e2e C']);
+        expect(saved.body.domains[0]).toEqual({ id: a.id, name: 'e2e A', topicId: t1.id });
+        expect(names(await patch({ subtitle: 'Không đụng phần' }).expect(200))).toHaveLength(3);
+
+        const bad = await patch({ domainIds: [a.id, foreign.id] }).expect(400);
+        expect((bad.body.errors as Err[]).map((e) => e.path)).toEqual([['domainIds']]);
+        await patch({ domainIds: [a.id, a.id] }).expect(400);
+
+        expect(names(await patch({ topics: [{ id: t2.id, isPrimary: true }] }).expect(200))).toEqual(['e2e C']);
+        expect(names(await patch({ domainIds: [] }).expect(200))).toEqual([]);
+
+        const options = await call('get', `/api/topics/${t1.id}/domains`, alice.cookie).expect(200);
+        expect(options.body.slice(-2)).toEqual([{ id: a.id, name: 'e2e A' }, { id: b.id, name: 'e2e B' }]);
+        expect((await call('get', '/api/topics/khong-phai-id/domains', alice.cookie).expect(200)).body).toEqual([]);
+      } finally {
+        await prisma.skillDomain.deleteMany({ where: { id: { in: [a.id, b.id, c.id, foreign.id] } } });
+      }
     }, 60_000);
 
     it('topics sai → 400 path topics; DB không đổi', async () => {

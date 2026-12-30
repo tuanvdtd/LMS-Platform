@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 10 câu multiple_choice; 8 câu/domain.
 // Kubernetes 1.32, chỉ tính năng GA/ổn định. Máy không có cluster: đáp án đối chiếu kubernetes.io/docs (v1.32);
 // manifest/lệnh kiểm bằng kubectl v1.32.3 `create ... --dry-run=client`. Hành vi phụ thuộc cấu hình cluster ghi rõ trong đề.
 // Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
@@ -452,6 +452,247 @@ export const KUBERNETES: SkillSeedQuestion[] = [
       { content: "Đổi Role thành ClusterRole, vì đọc log là thao tác ở phạm vi cả cluster" },
       { content: "Thêm tài nguyên `pods/log` với verb `get` vào rules, vì log là subresource riêng cần được cấp quyền", correct: true },
       { content: "Thêm verb `create` cho `pods`, vì mở kết nối lấy log tạo một yêu cầu mới tới API server" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "a966d5dd-4317-406e-b267-fae7a17b2385",
+    domain: "Pods & workloads",
+    difficulty: "easy", type: "single_choice",
+    stem: "Một Pod chỉ có một container, `restartPolicy: Never`, tiến trình thoát mã 0. Không có controller. Pod chuyển sang phase nào?",
+    options: [
+      { content: "`Succeeded`", correct: true },
+      { content: "`Pending`" },
+      { content: "`Running`" },
+      { content: "`Failed`" },
+    ],
+  },
+  {
+    seedId: "0a070da4-bb39-4daa-a32d-ec675102224e",
+    domain: "Pods & workloads",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Deployment `api` đang ổn định. Những thay đổi độc lập nào tạo revision mới bằng cách đổi Pod template?",
+    options: [
+      { content: "Đổi annotation ở `metadata` của Deployment" },
+      { content: "Đổi image trong `spec.template`", correct: true },
+      { content: "Tăng `spec.replicas` từ 3 lên 6" },
+      { content: "Thêm annotation vào `spec.template.metadata`", correct: true },
+    ],
+  },
+  {
+    seedId: "5d2bc94c-8443-4915-b044-746c47effcf6",
+    domain: "Pods & workloads",
+    difficulty: "hard", type: "single_choice",
+    stem: "Deployment có 3 replica, `maxSurge: 25%`, `maxUnavailable: 25%`. Bỏ qua Pod đang kết thúc. Khi rollout, số Pod tối đa và số Pod available tối thiểu theo chiến lược là bao nhiêu?",
+    options: [
+      { content: "4 và 3", correct: true },
+      { content: "4 và 2" },
+      { content: "3 và 3" },
+      { content: "3 và 2" },
+    ],
+  },
+  {
+    seedId: "c39b2ebb-bcbd-400a-b9e6-a0bdb1032afb",
+    domain: "Pods & workloads",
+    difficulty: "hard", type: "single_choice",
+    stem: "Kubernetes 1.32.2 chạy một Indexed Job với `completions: 3`, `parallelism: 3`, `backoffLimitPerIndex: 2`, `maxFailedIndexes: 1` và `restartPolicy: Never`. Quy tắc duy nhất trong podFailurePolicy là FailIndex nếu container chính thoát với mã 42. Không có successPolicy.\n\nBa Pod đã được tạo. Pod chỉ số 0 thất bại trước với mã 42 ngay lần chạy đầu. Các Pod còn lại sẽ thành công nếu được chạy tiếp. Controller xử lý thế nào?",
+    options: [
+      { content: "Không thử lại 0, dừng ngay 1 và 2, cuối cùng Job Failed" },
+      { content: "Không thử lại 0, cho 1 và 2 chạy tiếp, cuối cùng Job Failed", correct: true },
+      { content: "Thử lại 0, cho 1 và 2 chạy tiếp, chờ kết quả lần thử mới" },
+      { content: "Không thử lại 0, cho 1 và 2 chạy tiếp, cuối cùng Job Complete" },
+    ],
+  },
+  {
+    seedId: "1af07e1c-20d4-47ba-923a-bc340ed18a9e",
+    domain: "Services & networking",
+    difficulty: "easy", type: "single_choice",
+    stem: "Hai Pod cùng namespace. Service `db` có `port: 5432`, `targetPort: 6543`. Client dùng DNS Service phải kết nối tới đâu?",
+    options: [
+      { content: "`db:6543`" },
+      { content: "`db:5432`", correct: true },
+      { content: "`localhost:5432`" },
+      { content: "`localhost:6543`" },
+    ],
+  },
+  {
+    seedId: "7d58f3f3-1759-4ea8-8eec-39c531825eb6",
+    domain: "Services & networking",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Ingress có hai path kiểu `Prefix` là `/shop` và `/shop/cart`. Request nào khớp với path `/shop` nhưng không bị path dài hơn giành ưu tiên?",
+    options: [
+      { content: "`/shop/cart/view`" },
+      { content: "`/shop`", correct: true },
+      { content: "`/shopping`" },
+      { content: "`/shop/cartoon`", correct: true },
+    ],
+  },
+  {
+    seedId: "867b7ed5-b922-4638-b3d9-7a32c9dea9d7",
+    domain: "Services & networking",
+    difficulty: "hard", type: "single_choice",
+    stem: "CNI hỗ trợ NetworkPolicy. Hai policy cùng chọn Pod đích. Một policy ingress không có rule, policy kia cho phép TCP 80 từ `role=web` cùng namespace. Nguồn không bị hạn chế egress. Kết quả?",
+    options: [
+      { content: "Policy rỗng chặn cả `web`" },
+      { content: "Policy tạo sau quyết định toàn bộ" },
+      { content: "`web` vào được cổng 80", correct: true },
+      { content: "`web` vào được mọi cổng TCP" },
+    ],
+  },
+  {
+    seedId: "44b2dc50-1575-4f88-bd35-6952db73bf32",
+    domain: "Services & networking",
+    difficulty: "hard", type: "single_choice",
+    stem: "Kubernetes 1.32.2 có hai Service ClusterIP cùng chọn Pod A và B. Service X dùng mặc định, Service Y đặt `publishNotReadyAddresses: true`. Cả hai Pod có IP và đang ở phase Running. A có deletionTimestamp nhưng vẫn còn trong API với điều kiện Pod Ready=True. B chưa bị xóa và có Pod Ready=False.\n\nSau khi controller đồng bộ EndpointSlice, cặp `(ready, serving)` của A ở X và của B ở Y lần lượt là gì?",
+    options: [
+      { content: "(true, true) và (false, false)" },
+      { content: "(false, true) và (true, false)", correct: true },
+      { content: "(false, true) và (true, true)" },
+      { content: "(false, false) và (true, false)" },
+    ],
+  },
+  {
+    seedId: "16dab84e-6a47-40f8-a921-d27e186e89d4",
+    domain: "Configuration & storage",
+    difficulty: "easy", type: "single_choice",
+    stem: "Pod ở `dev` tham chiếu ConfigMap `app` bắt buộc, nhưng ConfigMap ấy chỉ có ở `prod`. Cách nào giúp container khởi động ở `dev`?",
+    options: [
+      { content: "Ghi tên `app.prod` vào `configMapRef`" },
+      { content: "Đặt service account của `prod` cho Pod" },
+      { content: "Tạo ConfigMap `app` ở `dev`", correct: true },
+      { content: "Thêm nhãn `namespace=prod` cho Pod" },
+    ],
+  },
+  {
+    seedId: "8dc20943-8d6f-4b0c-8715-2fcad5e2c961",
+    domain: "Configuration & storage",
+    difficulty: "medium", type: "single_choice",
+    stem: "Pod khai báo hai nguồn `envFrom` theo thứ tự A, B. Cả hai đặt `COLOR`, và `env` cũng đặt `COLOR=red`. Giá trị ứng dụng thấy là gì?",
+    options: [
+      { content: "Giá trị từ A" },
+      { content: "Container lỗi do trùng tên" },
+      { content: "Giá trị từ B" },
+      { content: "`red`", correct: true },
+    ],
+  },
+  {
+    seedId: "bd1ef66d-9cd7-4a66-ae92-b17dfd247233",
+    domain: "Configuration & storage",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Dùng Secret volume cấu hình mặc định. Chọn phát biểu đúng khi Secret tồn tại và có khoá `token`.",
+    options: [
+      { content: "Khoá `token` xuất hiện thành file trong thư mục mount", correct: true },
+      { content: "Tiến trình có thể ghi ngược vào Secret qua file" },
+      { content: "Ứng dụng có thể đọc giá trị đã giải mã base64", correct: true },
+      { content: "Pod tự có biến môi trường `token`" },
+    ],
+  },
+  {
+    seedId: "082e274e-6aa2-4156-b63a-154b058a7785",
+    domain: "Configuration & storage",
+    difficulty: "hard", type: "single_choice",
+    stem: "PVC yêu cầu StorageClass dùng `WaitForFirstConsumer`. Có Pod sử dụng PVC nhưng đặt thẳng `spec.nodeName`, bỏ qua scheduler. Không có PV sẵn. Vì sao PVC có thể cứ Pending?",
+    options: [
+      { content: "Kubelet chỉ cấp volume sau khi container chạy" },
+      { content: "`nodeName` chuyển StorageClass sang chế độ tĩnh" },
+      { content: "Controller bỏ qua mọi PVC đã có Pod tham chiếu" },
+      { content: "Scheduler không tham gia chọn node cho việc cấp volume", correct: true },
+    ],
+  },
+  {
+    seedId: "fafafaae-c9f0-43de-9fd3-c6b364574f1c",
+    domain: "Scheduling & resources",
+    difficulty: "easy", type: "single_choice",
+    stem: "Tạo Pod một container trên Kubernetes 1.32.2. Manifest đặt `limits.cpu: 600m` và bỏ trống phần requests. Namespace không có LimitRange hay cơ chế nào khác đặt request mặc định. Sau khi API server nhận Pod, `requests.cpu` của container có giá trị nào?",
+    options: [
+      { content: "`100m`" },
+      { content: "Không có trường này" },
+      { content: "`0`" },
+      { content: "`600m`", correct: true },
+    ],
+  },
+  {
+    seedId: "d2c667bb-8925-4abb-a927-2a5ea5fc68e1",
+    domain: "Scheduling & resources",
+    difficulty: "easy", type: "single_choice",
+    stem: "Node còn 750m CPU có thể cấp theo request. Pod một container nào có thể đặt lên đó nếu chỉ xét CPU?",
+    options: [
+      { content: "Request `800m`, limit `1`" },
+      { content: "Request `1`, limit `1500m`" },
+      { content: "Request `500m`, limit `2`", correct: true },
+      { content: "Request `0.85`, limit `1`" },
+    ],
+  },
+  {
+    seedId: "35bdb5c4-2cc5-4db2-829a-4f8c75fd13f3",
+    domain: "Scheduling & resources",
+    difficulty: "medium", type: "single_choice",
+    stem: "Pod có hai init container thường yêu cầu lần lượt 700m và 500m CPU, hai app container cần 300m mỗi cái. Bỏ qua overhead. Request CPU hiệu dụng là bao nhiêu?",
+    options: [
+      { content: "700m", correct: true },
+      { content: "1300m" },
+      { content: "1200m" },
+      { content: "1800m" },
+    ],
+  },
+  {
+    seedId: "a2261392-a59b-46c2-bb13-dd9a4faf490a",
+    domain: "Scheduling & resources",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Pod có hai `nodeSelectorTerms` bắt buộc, một term chọn `zone=a`, một term chọn `disk=ssd`. Thêm `nodeSelector: os=linux`. Chọn node hợp lệ.",
+    options: [
+      { content: "`linux`, zone a, HDD", correct: true },
+      { content: "`windows`, zone a, SSD" },
+      { content: "`linux`, zone b, HDD" },
+      { content: "`linux`, zone b, SSD", correct: true },
+    ],
+  },
+  {
+    seedId: "6e5639a4-a25e-4588-85c3-79d3f810ee5b",
+    domain: "Health, debugging & operations",
+    difficulty: "easy", type: "single_choice",
+    stem: "Pod `api` có container `app` và `proxy`. Bạn cần xem log hiện tại của riêng proxy. Dùng lệnh nào?",
+    options: [
+      { content: "`kubectl logs api -c proxy`", correct: true },
+      { content: "`kubectl logs api --all-containers`" },
+      { content: "`kubectl describe pod proxy`" },
+      { content: "`kubectl logs proxy -c api`" },
+    ],
+  },
+  {
+    seedId: "fc0aad6d-9e98-43f3-8ff0-431cae47ad33",
+    domain: "Health, debugging & operations",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ứng dụng vừa crash rồi khởi động lại trong cùng Pod `api` một container. Muốn xem log lần chạy ngay trước đó, dùng gì?",
+    options: [
+      { content: "`kubectl logs api --tail=1`" },
+      { content: "`kubectl logs api --previous`", correct: true },
+      { content: "`kubectl logs api --follow`" },
+      { content: "`kubectl get events --watch`" },
+    ],
+  },
+  {
+    seedId: "87d237fd-fb66-49ce-903e-636e87f070ab",
+    domain: "Health, debugging & operations",
+    difficulty: "medium", type: "single_choice",
+    stem: "Liveness probe HTTP nhận lần lượt 500, 500, 200, 500. `failureThreshold: 3`, `successThreshold: 1`. Trạng thái sau lần thứ tư thế nào?",
+    options: [
+      { content: "Đã restart ngay lần lỗi thứ hai" },
+      { content: "Chưa restart, có hai lỗi liên tiếp" },
+      { content: "Đã restart vì tổng cộng ba lỗi" },
+      { content: "Chưa restart, có một lỗi liên tiếp", correct: true },
+    ],
+  },
+  {
+    seedId: "041af89d-63cd-449c-9389-adda3f2af4e5",
+    domain: "Health, debugging & operations",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Ba replica đều healthy, PodDisruptionBudget `minAvailable: 2`. Một replica vừa bị evict và chưa có Pod thay thế. Xét hai Pod còn lại, chọn phát biểu đúng.",
+    options: [
+      { content: "Xoá Pod trực tiếp qua API delete có thể làm số healthy xuống 1", correct: true },
+      { content: "Deployment tự tăng replicas lên 4 để bù ngân sách" },
+      { content: "Yêu cầu eviction tiếp có thể bị từ chối vì ngân sách đã hết", correct: true },
+      { content: "PDB chặn việc mất Pod do node gặp sự cố" },
     ],
   },
 ];

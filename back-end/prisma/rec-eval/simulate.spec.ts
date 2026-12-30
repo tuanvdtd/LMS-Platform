@@ -3,14 +3,14 @@ import { type Catalog, evaluate, followInvites, makeLearners, precisionAtK, root
 
 const T = (id: string) => ({ id, slug: id, name: id });
 const bank = (t: string) =>
-  Array.from({ length: 40 }, (_, i) => ({ id: `${t}-q${i}`, rating: [1050, 1200, 1350][i % 3], answerCount: 0, correctCount: 0 }));
+  Array.from({ length: 40 }, (_, i) => ({ id: `${t}-q${i}`, domainId: null, rating: [1050, 1200, 1350][i % 3], answerCount: 0, correctCount: 0 }));
 const IDS = ['a', 'b', 'c'];
 // a → b → c (học trước → học sau); mỗi topic 3 khoá.
 const catalog: Catalog = {
   topics: new Map(IDS.map((id) => [id, T(id)])),
   prereqs: new Map([['b', ['a']], ['c', ['b']]]),
   courses: IDS.flatMap((t) =>
-    [1, 2, 3].map((i) => ({ id: `${t}${i}`, level: 'all_levels' as const, ratingAvg: 5 - i, paid: false, topics: [{ topicId: t, isPrimary: true }] })),
+    [1, 2, 3].map((i) => ({ id: `${t}${i}`, level: 'all_levels' as const, ratingAvg: 5 - i, paid: false, topics: [{ topicId: t, isPrimary: true }], domainIds: [] })),
   ),
   occupations: [{ value: 'frontend_developer', topicIds: IDS }],
   questions: new Map(IDS.map((t) => [t, bank(t)])),

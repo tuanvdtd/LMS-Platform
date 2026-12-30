@@ -1,10 +1,11 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice. Ngữ nghĩa theo PostgreSQL (docs/current).
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice. Ngữ nghĩa theo PostgreSQL (docs/current).
 // Đáp án kiểm theo postgresql.org/docs (2026-11-05). Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
 export const SQL: SkillSeedQuestion[] = [
   // ───── easy (13) ─────
   {
+    domain: 'Filtering & NULL',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Bảng `users` có cột `phone` cho phép NULL. Truy vấn nào lấy đúng những người dùng chưa có số điện thoại (`phone` là NULL)?',
     options: [
@@ -15,6 +16,7 @@ export const SQL: SkillSeedQuestion[] = [
     ],
   },
   {
+    domain: 'Filtering & NULL',
     difficulty: 'easy', type: 'single_choice',
     stem: `Truy vấn sau trả về tên theo thứ tự nào?
 
@@ -32,6 +34,7 @@ ORDER BY class, score DESC;
     ],
   },
   {
+    domain: 'Joins & set operations',
     difficulty: 'easy', type: 'single_choice',
     stem: `Truy vấn sau trả về bao nhiêu dòng?
 
@@ -50,6 +53,7 @@ JOIN orders o ON o.customer_id = c.id;
     ],
   },
   {
+    domain: 'Aggregation',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Bảng `orders(customer_id, amount)`. Cần liệt kê các khách hàng có **tổng** giá trị đơn hàng lớn hơn 1000. Truy vấn nào đúng?',
     options: [
@@ -60,6 +64,7 @@ JOIN orders o ON o.customer_id = c.id;
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'easy', type: 'single_choice',
     stem: 'Bảng `orders` có 10 triệu dòng; cột `orders.customer_id` khai báo `REFERENCES customers(id)` (`customers.id` là khoá chính). Truy vấn `SELECT * FROM orders WHERE customer_id = 42` chạy rất chậm, `EXPLAIN` cho thấy Seq Scan trên `orders`. Cách xử lý hợp lý nhất?',
     options: [
@@ -70,6 +75,7 @@ JOIN orders o ON o.customer_id = c.id;
     ],
   },
   {
+    domain: 'Data modification & constraints',
     difficulty: 'easy', type: 'single_choice',
     stem: `Khách hàng \`id = 1\` đang có 2 đơn trong \`orders\`. Lệnh \`DELETE\` cuối cho kết quả gì?
 
@@ -89,6 +95,7 @@ DELETE FROM customers WHERE id = 1;
     ],
   },
   {
+    domain: 'Aggregation',
     difficulty: 'easy', type: 'single_choice',
     stem: `Truy vấn sau trả về bao nhiêu dòng?
 
@@ -105,6 +112,7 @@ SELECT DISTINCT city, country FROM locations;
     ],
   },
   {
+    domain: 'Subqueries, CTEs & window functions',
     difficulty: 'easy', type: 'single_choice',
     stem: `Chạy liên tiếp hai câu lệnh sau trong cùng một phiên (database không có bảng nào tên \`big_orders\`). Câu lệnh thứ hai cho kết quả gì?
 
@@ -124,6 +132,7 @@ SELECT AVG(amount) FROM big_orders;
     ],
   },
   {
+    domain: 'Joins & set operations',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Bảng `customers(id, name)` và `orders(id, customer_id)`; một khách có thể có nhiều đơn. Cần liệt kê những khách đã có ít nhất một đơn, **mỗi khách đúng một dòng**. Những truy vấn nào đúng?',
     options: [
@@ -134,6 +143,7 @@ SELECT AVG(amount) FROM big_orders;
     ],
   },
   {
+    domain: 'Filtering & NULL',
     difficulty: 'easy', type: 'multiple_choice',
     stem: "Trong PostgreSQL (collation mặc định), những giá trị `name` nào thoả điều kiện `name LIKE 'an%'`?",
     options: [
@@ -144,6 +154,7 @@ SELECT AVG(amount) FROM big_orders;
     ],
   },
   {
+    domain: 'Joins & set operations',
     difficulty: 'easy', type: 'multiple_choice',
     stem: 'Bảng `customers(id, name)` và `orders(id, customer_id)`; có khách chưa có đơn nào. Mệnh đề `FROM` nào cho kết quả chứa **mọi** khách hàng, kể cả khách chưa có đơn?',
     options: [
@@ -154,6 +165,7 @@ SELECT AVG(amount) FROM big_orders;
     ],
   },
   {
+    domain: 'Joins & set operations',
     difficulty: 'easy', type: 'single_choice',
     stem: `Q1 và Q2 lần lượt trả về bao nhiêu dòng?
 
@@ -170,6 +182,7 @@ SELECT x FROM t1 UNION ALL SELECT x FROM t2;  -- Q2
     ],
   },
   {
+    domain: 'Filtering & NULL',
     difficulty: 'easy', type: 'single_choice',
     stem: `Truy vấn sau trả về những dòng nào?
 
@@ -190,6 +203,7 @@ WHERE category = 'book' OR category = 'pen' AND price < 10;
 
   // ───── medium (14) ─────
   {
+    domain: 'Subqueries, CTEs & window functions',
     difficulty: 'medium', type: 'single_choice',
     stem: `Bảng \`employees\` có 5 dòng: 3 người phòng \`'IT'\`, 2 người phòng \`'HR'\`. Truy vấn sau trả về bao nhiêu dòng?
 
@@ -206,6 +220,7 @@ FROM employees;
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'medium', type: 'single_choice',
     stem: `Bảng \`products\` có dòng \`(id = 1, price = 100)\`. Hai phiên chạy với cấu hình mặc định của PostgreSQL. Phiên B nhận được gì?
 
@@ -226,6 +241,7 @@ SELECT price FROM products WHERE id = 1;
     ],
   },
   {
+    domain: 'Aggregation',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Trong PostgreSQL, ghép mệnh đề nào vào chỗ \`...\` thì câu lệnh chạy được?
 
@@ -244,6 +260,7 @@ FROM orders
     ],
   },
   {
+    domain: 'Filtering & NULL',
     difficulty: 'medium', type: 'single_choice',
     stem: `Trong PostgreSQL, truy vấn sau trả về theo thứ tự nào?
 
@@ -259,6 +276,7 @@ SELECT name FROM products ORDER BY rating DESC;
     ],
   },
   {
+    domain: 'Aggregation',
     difficulty: 'medium', type: 'single_choice',
     stem: `Truy vấn sau trả về gì?
 
@@ -279,6 +297,7 @@ HAVING COUNT(*) >= 2;
     ],
   },
   {
+    domain: 'Aggregation',
     difficulty: 'medium', type: 'single_choice',
     stem: `Truy vấn sau trả về gì?
 
@@ -294,6 +313,7 @@ SELECT COUNT(*), COUNT(name), COUNT(DISTINCT name) FROM tags;
     ],
   },
   {
+    domain: 'Subqueries, CTEs & window functions',
     difficulty: 'medium', type: 'single_choice',
     stem: `Truy vấn sau trả về những tên nào?
 
@@ -313,6 +333,7 @@ WHERE salary > (SELECT AVG(salary) FROM employees
     ],
   },
   {
+    domain: 'Subqueries, CTEs & window functions',
     difficulty: 'medium', type: 'single_choice',
     stem: `Truy vấn sau trả về những giá trị \`n\` nào?
 
@@ -332,6 +353,7 @@ SELECT n FROM t;
     ],
   },
   {
+    domain: 'Subqueries, CTEs & window functions',
     difficulty: 'medium', type: 'single_choice',
     stem: `Dòng của Dũng có \`(rn, rk, drk)\` là gì?
 
@@ -351,6 +373,7 @@ FROM scores;
     ],
   },
   {
+    domain: 'Joins & set operations',
     difficulty: 'medium', type: 'single_choice',
     stem: `Truy vấn sau trả về \`(total_amount, total_paid)\` là gì?
 
@@ -370,6 +393,7 @@ JOIN payments p ON p.order_id = o.id;
     ],
   },
   {
+    domain: 'Data modification & constraints',
     difficulty: 'medium', type: 'single_choice',
     stem: `Bảng \`stock(sku PRIMARY KEY, qty)\` đang có \`('A', 10)\`. Sau lệnh sau, \`qty\` của \`'A'\` là bao nhiêu?
 
@@ -386,6 +410,7 @@ SET qty = stock.qty + EXCLUDED.qty;
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'medium', type: 'multiple_choice',
     stem: `Chạy lần lượt trong psql (mặc định, không bật \`ON_ERROR_ROLLBACK\`). Bảng \`accounts\` có \`CHECK (balance >= 0)\`, đang có \`(1, 500)\` và \`(2, 100)\`. Những phát biểu nào đúng?
 
@@ -404,6 +429,7 @@ COMMIT;
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'medium', type: 'multiple_choice',
     stem: 'Bảng `users` lớn, chỉ có một index `CREATE INDEX ON users (email);` (B-tree mặc định). Với điều kiện `WHERE` nào, planner có thể dùng index này để tìm nhanh (làm Index Cond)?',
     options: [
@@ -414,6 +440,7 @@ COMMIT;
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'medium', type: 'single_choice',
     stem: "Bảng `orders` có 1 triệu dòng, index B-tree trên `status`, thống kê vừa được `ANALYZE`, planner dùng cấu hình mặc định. Khoảng 95% dòng có `status = 'done'`, 1% có `status = 'pending'`. Với `SELECT * FROM orders WHERE status = ...` theo từng giá trị, planner nhiều khả năng chọn gì?",
     options: [
@@ -426,6 +453,7 @@ COMMIT;
 
   // ───── hard (13) ─────
   {
+    domain: 'Filtering & NULL',
     difficulty: 'hard', type: 'single_choice',
     stem: `Q1 và Q2 lần lượt trả về gì?
 
@@ -447,6 +475,7 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
     ],
   },
   {
+    domain: 'Joins & set operations',
     difficulty: 'hard', type: 'single_choice',
     stem: `Q1 và Q2 lần lượt trả về bao nhiêu dòng?
 
@@ -470,6 +499,7 @@ LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid';
     ],
   },
   {
+    domain: 'Aggregation',
     difficulty: 'hard', type: 'single_choice',
     stem: `Trong PostgreSQL, điều gì xảy ra khi chạy Q1 và Q2?
 
@@ -492,6 +522,7 @@ GROUP BY c.email;
     ],
   },
   {
+    domain: 'Subqueries, CTEs & window functions',
     difficulty: 'hard', type: 'single_choice',
     stem: `Cột \`running\` của hai dòng có \`day = 2\` nhận giá trị gì?
 
@@ -509,6 +540,7 @@ FROM sales;
     ],
   },
   {
+    domain: 'Subqueries, CTEs & window functions',
     difficulty: 'hard', type: 'multiple_choice',
     stem: 'Bảng `employees(id, name, dept, salary NOT NULL)`; trong mỗi phòng không có hai người cùng lương cao nhất. Những truy vấn nào trả về đúng người lương cao nhất của **mỗi** phòng (mỗi phòng một dòng)?',
     options: [
@@ -519,6 +551,7 @@ FROM sales;
     ],
   },
   {
+    domain: 'Data modification & constraints',
     difficulty: 'hard', type: 'single_choice',
     stem: `Câu \`SELECT\` chính trả về gì, và sau lệnh này giá trong bảng là bao nhiêu?
 
@@ -538,6 +571,7 @@ SELECT price FROM products WHERE id = 1;
     ],
   },
   {
+    domain: 'Data modification & constraints',
     difficulty: 'hard', type: 'single_choice',
     stem: `Bảng \`users(id SERIAL PRIMARY KEY, email TEXT UNIQUE)\` đang có dòng \`(7, 'a@x.com')\`. Lệnh sau trả về gì?
 
@@ -554,6 +588,7 @@ RETURNING id;
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'hard', type: 'single_choice',
     stem: `Bảng \`counters\` có dòng \`(id = 1, n = 5)\`. Hai phiên dùng READ COMMITTED (mặc định), chạy theo thứ tự thời gian dưới đây. Điều gì xảy ra với lệnh của B và giá trị \`n\` cuối cùng?
 
@@ -574,6 +609,7 @@ COMMIT;
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Bảng \`accounts\` có \`(id = 1, balance = 100)\`. Hai phiên chạy theo thứ tự thời gian dưới đây. Những phát biểu nào đúng?
 
@@ -594,6 +630,7 @@ SELECT balance FROM accounts WHERE id = 1;   -- ?
     ],
   },
   {
+    domain: 'Transactions & indexes',
     difficulty: 'hard', type: 'single_choice',
     stem: "Bảng `orders` rất lớn, có index `CREATE INDEX ON orders (status, created_at);` (thứ tự mặc định) và rất nhiều dòng `status = 'paid'`. Với `SELECT * FROM orders WHERE status = 'paid' ORDER BY created_at DESC LIMIT 20;`, planner xử lý phần sắp xếp thế nào?",
     options: [
@@ -604,6 +641,7 @@ SELECT balance FROM accounts WHERE id = 1;   -- ?
     ],
   },
   {
+    domain: 'Aggregation',
     difficulty: 'hard', type: 'single_choice',
     stem: `Q1 và Q2 lần lượt trả về gì?
 
@@ -623,6 +661,7 @@ WHERE dept = 'X' GROUP BY dept;
     ],
   },
   {
+    domain: 'Filtering & NULL',
     difficulty: 'hard', type: 'single_choice',
     stem: `Q1 và Q2 lần lượt trả về bao nhiêu dòng?
 
@@ -641,6 +680,7 @@ SELECT a.x FROM t a JOIN t b ON a.x = b.x;
     ],
   },
   {
+    domain: 'Data modification & constraints',
     difficulty: 'hard', type: 'multiple_choice',
     stem: `Mỗi lệnh \`INSERT\` dưới đây chạy riêng trên dữ liệu ban đầu. Những lệnh nào thành công?
 
@@ -657,6 +697,247 @@ CREATE TABLE products (
       { content: "`INSERT INTO products VALUES (3, NULL, 15);`", correct: true },
       { content: "`INSERT INTO products VALUES (5, 'A-01', 8);`" },
       { content: "`INSERT INTO products VALUES (4, 'B-01', NULL);`", correct: true },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "111739a5-78ed-4255-84cb-85d4400e3b65",
+    domain: "Data modification & constraints",
+    difficulty: "easy", type: "single_choice",
+    stem: "Sau các lệnh dưới đây, `qty` của `A` và `B` lần lượt là gì?\n\n```sql\nCREATE TABLE stock (sku TEXT PRIMARY KEY, qty INT DEFAULT 5);\nINSERT INTO stock (sku) VALUES ('A');\nINSERT INTO stock (sku, qty) VALUES ('B', NULL);\n```",
+    options: [
+      { content: "`NULL` và `NULL`" },
+      { content: "`5` và `5`" },
+      { content: "`5` và `NULL`", correct: true },
+      { content: "`0` và `NULL`" },
+    ],
+  },
+  {
+    seedId: "ef323467-6ec8-4750-8c2f-19f294fd89c4",
+    domain: "Transactions & indexes",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bảng `t(x)` có 3 dòng `1, 2, 3`, không ai khác đang dùng. Lệnh `SELECT` cuối trả về gì?\n\n```sql\nBEGIN;\nDELETE FROM t WHERE x <= 2;\nROLLBACK;\nSELECT COUNT(*) FROM t;\n```",
+    options: [
+      { content: "2" },
+      { content: "3", correct: true },
+      { content: "Báo lỗi vì phiên đã huỷ transaction" },
+      { content: "1" },
+    ],
+  },
+  {
+    seedId: "14f79e74-2d28-4424-a620-273ee14584e4",
+    domain: "Transactions & indexes",
+    difficulty: "easy", type: "multiple_choice",
+    stem: "Trong PostgreSQL, chọn các cột đã có index ngay sau khi chạy lệnh sau.\n\n```sql\nCREATE TABLE users (\n  id INT PRIMARY KEY,\n  email TEXT UNIQUE,\n  name TEXT NOT NULL,\n  age INT CHECK (age >= 0)\n);\n```",
+    options: [
+      { content: "`id`", correct: true },
+      { content: "`email`", correct: true },
+      { content: "`age`" },
+      { content: "`name`" },
+    ],
+  },
+  {
+    seedId: "ac893106-9744-49bc-8981-7924b01fcaa7",
+    domain: "Aggregation",
+    difficulty: "easy", type: "single_choice",
+    stem: "`t(x)` có `NULL,0,5`. `SELECT SUM(COALESCE(x,2)) FROM t` trả gì?",
+    options: [
+      { content: "9" },
+      { content: "7", correct: true },
+      { content: "NULL" },
+      { content: "5" },
+    ],
+  },
+  {
+    seedId: "6025a620-5d82-4b43-94ce-84e207072cdc",
+    domain: "Subqueries, CTEs & window functions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong PostgreSQL 17, truy vấn sau trả về gì?\n\n```sql\nSELECT (SELECT 7 WHERE FALSE) AS x;\n```",
+    options: [
+      { content: "Một dòng có `x = 7`" },
+      { content: "Không có dòng nào" },
+      { content: "Một dòng có `x = NULL`", correct: true },
+      { content: "Lỗi vì truy vấn con rỗng" },
+    ],
+  },
+  {
+    seedId: "3c9d4c1f-d296-45da-9c4c-0ef7a1967f10",
+    domain: "Subqueries, CTEs & window functions",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong PostgreSQL 17, cột `x` nhận giá trị gì?\n\n```sql\nSELECT EXISTS (SELECT NULL) AS x;\n```",
+    options: [
+      { content: "`FALSE`" },
+      { content: "`NULL`" },
+      { content: "Lỗi không xác định được kiểu" },
+      { content: "`TRUE`", correct: true },
+    ],
+  },
+  {
+    seedId: "415509a3-30f2-48dc-b2c5-c4f770be889a",
+    domain: "Data modification & constraints",
+    difficulty: "easy", type: "single_choice",
+    stem: "Ban đầu `t(x)` có `1,2,3`. Chạy `UPDATE t SET x=x+1 WHERE x<3`. Sau đó tổng `x` là bao nhiêu?",
+    options: [
+      { content: "9" },
+      { content: "8", correct: true },
+      { content: "7" },
+      { content: "6" },
+    ],
+  },
+  {
+    seedId: "170147bc-a1d7-4e93-bebd-19f90275485d",
+    domain: "Data modification & constraints",
+    difficulty: "medium", type: "single_choice",
+    stem: "Trong PostgreSQL, bảng `accounts` có dòng `(id = 1, balance = 100, fee = 0)`, cả ba cột kiểu `INT`. Sau lệnh sau, `(balance, fee)` của dòng này là gì?\n\n```sql\nUPDATE accounts\nSET balance = balance - 40, fee = balance / 10\nWHERE id = 1;\n```",
+    options: [
+      { content: "`(100, 0)`, vì lệnh báo lỗi" },
+      { content: "`(60, 6)`" },
+      { content: "`(60, 0)`" },
+      { content: "`(60, 10)`", correct: true },
+    ],
+  },
+  {
+    seedId: "58e52f2e-0ca6-402f-b0cb-658c5e10015e",
+    domain: "Filtering & NULL",
+    difficulty: "medium", type: "single_choice",
+    stem: "PostgreSQL 17. Truy vấn sau trả về những `id` nào?\n\n```sql\nSELECT id FROM (VALUES (1,8),(2,NULL),(3,3),(4,5)) t(id,x)\nWHERE (x >= 5) IS NOT TRUE ORDER BY id;\n```",
+    options: [
+      { content: "2, 3", correct: true },
+      { content: "2, 3, 4" },
+      { content: "3" },
+      { content: "1, 4" },
+    ],
+  },
+  {
+    seedId: "c8261d0b-5448-4017-ab8c-5bb5b9ac02f9",
+    domain: "Data modification & constraints",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "PostgreSQL. Chọn các giá trị được chấp nhận bởi cột `x int CHECK (x>0)` không có ràng buộc khác.",
+    options: [
+      { content: "`-1`" },
+      { content: "`NULL`", correct: true },
+      { content: "`0`" },
+      { content: "`1`", correct: true },
+    ],
+  },
+  {
+    seedId: "b995ec88-719e-4763-be29-a51069ae598c",
+    domain: "Filtering & NULL",
+    difficulty: "medium", type: "single_choice",
+    stem: "PostgreSQL 17. Những `id` nào xuất hiện trong kết quả?\n\n```sql\nSELECT id FROM (VALUES (1,NULL,1),(2,NULL,0),(3,4,0),(4,6,0)) t(id,x,y)\nWHERE (x > 5 OR y = 1) IS FALSE ORDER BY id;\n```",
+    options: [
+      { content: "2" },
+      { content: "2, 3" },
+      { content: "3", correct: true },
+      { content: "1, 4" },
+    ],
+  },
+  {
+    seedId: "a404e5c2-451e-46d3-8459-a25c4bed8656",
+    domain: "Joins & set operations",
+    difficulty: "medium", type: "single_choice",
+    stem: "`a(k)` gồm `1,1,2`, `b(k)` gồm `1,1,1,3`. `SELECT * FROM a JOIN b USING(k)` trả bao nhiêu dòng?",
+    options: [
+      { content: "6", correct: true },
+      { content: "5" },
+      { content: "3" },
+      { content: "7" },
+    ],
+  },
+  {
+    seedId: "1136220f-2f89-46e9-8603-cb742de726fd",
+    domain: "Joins & set operations",
+    difficulty: "medium", type: "single_choice",
+    stem: "PostgreSQL 17. Truy vấn trả về dãy giá trị nào?\n\n```sql\nSELECT 2 AS x UNION SELECT 1\nINTERSECT SELECT 1 ORDER BY x;\n```",
+    options: [
+      { content: "2" },
+      { content: "1, 1, 2" },
+      { content: "1, 2", correct: true },
+      { content: "1" },
+    ],
+  },
+  {
+    seedId: "b26317f9-687b-418a-a50b-a7cb98e195a6",
+    domain: "Joins & set operations",
+    difficulty: "hard", type: "single_choice",
+    stem: "PostgreSQL. `a(x)` có `1,1,1,2,NULL,NULL`, `b(x)` có `1,NULL`. `SELECT x FROM a EXCEPT ALL SELECT x FROM b` trả mấy dòng?",
+    options: [
+      { content: "4", correct: true },
+      { content: "5" },
+      { content: "1" },
+      { content: "3" },
+    ],
+  },
+  {
+    seedId: "0206afd9-5d8c-4b31-8e2f-bd88c774ae9c",
+    domain: "Subqueries, CTEs & window functions",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Trong PostgreSQL, với `t(x)` rỗng, chọn các biểu thức cho `TRUE`.",
+    options: [
+      { content: "`5 > ALL (SELECT x FROM t)`", correct: true },
+      { content: "`5 = ANY (SELECT x FROM t)`" },
+      { content: "`NULL NOT IN (SELECT x FROM t)`", correct: true },
+      { content: "`EXISTS (SELECT 1 FROM t)`" },
+    ],
+  },
+  {
+    seedId: "baabe015-638d-4e51-9999-9c29f811ffff",
+    domain: "Aggregation",
+    difficulty: "hard", type: "single_choice",
+    stem: "PostgreSQL 17. Dãy `(id,n,s)` nào là kết quả?\n\n```sql\nSELECT a.id, count(*) FILTER (WHERE b.v IS NULL) AS n,\n       sum(b.v) FILTER (WHERE b.v > 0) AS s\nFROM (VALUES (1),(2),(3)) a(id)\nLEFT JOIN (VALUES (1,-2),(1,NULL),(2,5)) b(id,v) USING(id)\nGROUP BY a.id HAVING count(b.v) < 2 ORDER BY a.id;\n```",
+    options: [
+      { content: "`(1,1,NULL), (2,0,5), (3,0,NULL)`" },
+      { content: "`(1,1,NULL), (2,0,5), (3,1,NULL)`", correct: true },
+      { content: "`(1,1,0), (2,0,5), (3,1,0)`" },
+      { content: "`(2,0,5), (3,1,NULL)`" },
+    ],
+  },
+  {
+    seedId: "1c66f435-f71c-4535-a994-efcb308c8eb1",
+    domain: "Joins & set operations",
+    difficulty: "hard", type: "single_choice",
+    stem: "PostgreSQL. `a(k)` chứa `NULL,1,1`, `b(k)` chứa `NULL,1,2`. `FULL JOIN` theo `a.k=b.k` trả mấy dòng?",
+    options: [
+      { content: "3" },
+      { content: "4" },
+      { content: "5", correct: true },
+      { content: "6" },
+    ],
+  },
+  {
+    seedId: "9607ea37-0b03-46aa-a646-19d6e76b1fcc",
+    domain: "Aggregation",
+    difficulty: "hard", type: "single_choice",
+    stem: "PostgreSQL 17. Các cặp `(g, n)` theo thứ tự kết quả là gì?\n\n```sql\nSELECT GROUPING(k) AS g, count(v) AS n\nFROM (VALUES (NULL,4),(NULL,NULL),(1,9)) t(k,v)\nGROUP BY ROLLUP(k)\nHAVING k IS NULL ORDER BY g;\n```",
+    options: [
+      { content: "`(0,2), (1,3)`" },
+      { content: "`(1,1), (1,2)`" },
+      { content: "`(0,1)`" },
+      { content: "`(0,1), (1,2)`", correct: true },
+    ],
+  },
+  {
+    seedId: "a736a69d-4669-4311-8847-7663e0f78113",
+    domain: "Filtering & NULL",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "`t(x)` có `1,2,NULL`. Chọn các biểu thức PostgreSQL cho kết quả `NULL`.",
+    options: [
+      { content: "`1 > ALL (SELECT x FROM t)`" },
+      { content: "`3 > ALL (SELECT x FROM t)`", correct: true },
+      { content: "`1 = ANY (SELECT x FROM t)`" },
+      { content: "`3 = ANY (SELECT x FROM t)`", correct: true },
+    ],
+  },
+  {
+    seedId: "0f0f1577-ba0c-4fef-bdde-31917caedaf5",
+    domain: "Data modification & constraints",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong PostgreSQL, dữ liệu ra sao sau khi chạy lệnh `DELETE` cuối (mỗi lệnh tự commit)?\n\n```sql\nCREATE TABLE customers (id INT PRIMARY KEY);\nCREATE TABLE orders (\n  id INT PRIMARY KEY,\n  customer_id INT REFERENCES customers(id) ON DELETE SET NULL,\n  status TEXT,\n  CHECK (customer_id IS NOT NULL OR status = 'guest')\n);\nINSERT INTO customers VALUES (1);\nINSERT INTO orders VALUES (10, 1, 'guest'), (11, 1, 'paid');\n\nDELETE FROM customers WHERE id = 1;\n```",
+    options: [
+      { content: "Khách 1 còn; `customer_id` của đơn 10 và đơn 11 đều là `1`", correct: true },
+      { content: "Khách 1 đã xoá; đơn 10 có `customer_id` là `NULL`, đơn 11 là `1`" },
+      { content: "Khách 1 còn; đơn 10 có `customer_id` là `NULL`, đơn 11 là `1`" },
+      { content: "Khách 1 đã xoá; `customer_id` của đơn 10 và đơn 11 đều là `NULL`" },
     ],
   },
 ];

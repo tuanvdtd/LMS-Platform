@@ -1,6 +1,6 @@
 import type { SkillSeedQuestion } from '../types.ts';
 
-// 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
+// 40 câu đầu: 13 easy · 14 medium · 13 hard; 9 câu multiple_choice; 8 câu/domain.
 // ML cổ điển, thuật ngữ theo scikit-learn 1.9 (không deep learning). Câu có số đã tính/mô phỏng bằng Python 3.13 thuần;
 // hành vi thư viện đối chiếu scikit-learn.org/stable, khái niệm đối chiếu ISLR / ESL (nguồn từng câu ở báo cáo của đợt).
 // Câu phụ thuộc cấu hình ghi rõ trong đề. Vị trí đúng và độ dài đáp án rải có chủ ý (validateBank strict kiểm).
@@ -453,6 +453,247 @@ export const MACHINE_LEARNING: SkillSeedQuestion[] = [
       { content: "Cụm lớn bị chia hai, hai nhóm nhỏ bị gộp một; cách chia này có inertia thấp hơn cách chia đúng ba nhóm", correct: true },
       { content: "Cụm lớn bị chia hai, hai nhóm nhỏ bị gộp một, vì thuật toán kẹt ở cực tiểu địa phương có inertia cao hơn cách chia đúng" },
       { content: "Ra đúng ba nhóm ban đầu, vì n_init = 10 đủ để tìm được phân cụm tối ưu toàn cục" },
+    ],
+  },
+  // Bổ sung 20 câu
+  {
+    seedId: "617f41e4-6ee5-4cc5-8187-ec94093a5b68",
+    domain: "Fundamentals & generalization",
+    difficulty: "easy", type: "single_choice",
+    stem: "Mô hình dự báo lượng bán ngày mai. Muốn biết nó có tốt hơn cách đơn giản là dùng lượng bán hôm nay không, nên so sánh thế nào?",
+    options: [
+      { content: "So hai giá trị dự báo trung bình trên tháng sau" },
+      { content: "So lỗi huấn luyện với lỗi dự báo trên tháng sau" },
+      { content: "Đếm số ngày mô hình dự báo cao hơn hôm nay" },
+      { content: "Đo cùng một chỉ số trên cùng các ngày tương lai", correct: true },
+    ],
+  },
+  {
+    seedId: "c8abf327-a110-4184-9db6-e895134ae937",
+    domain: "Fundamentals & generalization",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Trong 5-fold CV trên 100 mẫu, các fold bằng nhau và không lặp lần chia. Chọn các kết luận đúng cho một cấu hình.",
+    options: [
+      { content: "Mỗi lần fit dùng 80 mẫu", correct: true },
+      { content: "Mỗi cặp tập train giao nhau ở 80 mẫu" },
+      { content: "Mỗi mẫu tham gia huấn luyện đúng 5 lần" },
+      { content: "Mỗi mẫu được dự đoán ngoài tập huấn luyện một lần", correct: true },
+    ],
+  },
+  {
+    seedId: "5e365ad9-2854-44d6-b9d0-4f940190c890",
+    domain: "Fundamentals & generalization",
+    difficulty: "hard", type: "single_choice",
+    stem: "Tìm cấu hình tốt nhất trong 200 cấu hình bằng CV và cần ước lượng hiệu quả của cả quy trình chọn cấu hình. Trong nested CV, điểm cuối lấy từ đâu?",
+    options: [
+      { content: "Các fold ngoài, với cấu hình chọn lại bên trong từng lần", correct: true },
+      { content: "Các fold ngoài dùng chung cấu hình thắng CV trên toàn bộ dữ liệu" },
+      { content: "Trung bình điểm cao nhất trên mỗi fold ngoài sau khi thử đủ 200" },
+      { content: "Các fold trong của cấu hình thắng trên toàn bộ dữ liệu" },
+    ],
+  },
+  {
+    seedId: "6aca0959-eee6-4696-947f-c6b19becb8fa",
+    domain: "Fundamentals & generalization",
+    difficulty: "hard", type: "single_choice",
+    stem: "Train có 80% nhóm A, 20% B. Khi triển khai tỉ lệ là 50/50, phân phối trong từng nhóm giữ nguyên. Dùng trung bình có trọng số trên train để ước lượng rủi ro triển khai của một mô hình cố định. Chọn cặp trọng số A, B có trung bình bằng 1.",
+    options: [
+      { content: "0,625 và 2,5", correct: true },
+      { content: "0,25 và 1" },
+      { content: "1,6 và 0,4" },
+      { content: "0,5 và 0,5" },
+    ],
+  },
+  {
+    seedId: "7d61f682-1062-4f4f-b38e-5ba483031ccc",
+    domain: "Data preparation & features",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dùng MinMaxScaler mặc định của scikit-learn 1.7.2, fit trên cột có hai giá trị 10 và 20. Khi transform giá trị 25 mà không fit lại, kết quả nằm ở đâu?",
+    options: [
+      { content: "Bằng 1" },
+      { content: "Lớn hơn 1", correct: true },
+      { content: "Bằng 0" },
+      { content: "Giữa 0 và 1, không kể hai đầu" },
+    ],
+  },
+  {
+    seedId: "c13ce4bd-e119-45c9-b0b8-cf30807b94ec",
+    domain: "Data preparation & features",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Mã giờ trong ngày là 0…23. Chọn cách biểu diễn sao cho khoảng cách Euclid giữa 23 và 0 bằng giữa 0 và 1, đồng thời 0 xa 12 hơn xa 1.",
+    options: [
+      { content: "Một số h chia cho 23" },
+      { content: "Cặp sin và cos góc 2πh/24", correct: true },
+      { content: "Toạ độ đỉnh thứ h của đa giác đều 24 đỉnh theo thứ tự", correct: true },
+      { content: "Vector one-hot 24 chiều" },
+    ],
+  },
+  {
+    seedId: "1b784cae-0086-4702-9509-f2cafe3c31bc",
+    domain: "Data preparation & features",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong scikit-learn 1.7.2, ma trận dưới đây có ba đặc trưng. Hàng duy nhất của kết quả là gì?\n\n```python\nn = np.nan\nm = SimpleImputer(strategy='mean', add_indicator=True)\nm.fit([[n, 2, 4], [n, n, 8]])\nprint(m.transform([[9, n, n]]))\n```",
+    options: [
+      { content: "[2, 6, 1, 1]" },
+      { content: "[2, 6, 1]" },
+      { content: "[9, 2, 6, 0, 1]" },
+      { content: "[2, 6, 0, 1]", correct: true },
+    ],
+  },
+  {
+    seedId: "64ac64a5-ac2f-4525-b0bb-d90a6c091288",
+    domain: "Data preparation & features",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong hồi quy ridge có intercept không phạt, hệ số ban đầu của x khác 0. Thay x bằng 10x và giữ hệ số phạt. Muốn giữ nguyên dự đoán với các biến khác không đổi, phần phạt do hệ số x mới bằng bao nhiêu lần cũ?",
+    options: [
+      { content: "100" },
+      { content: "0,01", correct: true },
+      { content: "0,1" },
+      { content: "10" },
+    ],
+  },
+  {
+    seedId: "4a957393-1da8-40e3-9631-25cee9e796a2",
+    domain: "Supervised algorithms",
+    difficulty: "easy", type: "single_choice",
+    stem: "KNeighborsClassifier của scikit-learn 1.7.2 dùng k = 3 và weights='uniform'. Sáu điểm huấn luyện theo thứ tự khoảng cách tăng nghiêm ngặt đến mẫu mới mang nhãn 2, 0, 0, 2, 2, 1. Kết quả predict cho mẫu đó là gì?",
+    options: [
+      { content: "2/3" },
+      { content: "1" },
+      { content: "2" },
+      { content: "0", correct: true },
+    ],
+  },
+  {
+    seedId: "7bf0cb9d-232c-4b40-8c77-449f026f70bf",
+    domain: "Supervised algorithms",
+    difficulty: "medium", type: "single_choice",
+    stem: "Logistic regression nhị phân có log-odds bằng `2x − 3`. Nếu x tăng 1, odds lớp dương thay đổi ra sao?",
+    options: [
+      { content: "Nhân với e²", correct: true },
+      { content: "Tăng thêm 2" },
+      { content: "Nhân với 2" },
+      { content: "Cộng thêm e²" },
+    ],
+  },
+  {
+    seedId: "1f2f713f-e02e-4844-bea2-7ec4bb93a6aa",
+    domain: "Supervised algorithms",
+    difficulty: "hard", type: "single_choice",
+    stem: "Một nhóm tăng trọng số cho ca hiếm trong cây quyết định. Trong scikit-learn 1.7.2, đoạn mã này in xác suất lớp 1 bằng bao nhiêu?\n\n```python\nm = DecisionTreeClassifier(min_samples_leaf=2,\n    class_weight={0:1, 1:2}, random_state=0)\nm.fit([[0],[0],[0],[1]], [0,0,0,1], sample_weight=[1,1,1,3])\nprint(m.predict_proba([[1]])[0,1])\n```",
+    options: [
+      { content: "1/2" },
+      { content: "1" },
+      { content: "2/5" },
+      { content: "2/3", correct: true },
+    ],
+  },
+  {
+    seedId: "3810e439-6135-4aa0-b209-49088eafa864",
+    domain: "Supervised algorithms",
+    difficulty: "hard", type: "multiple_choice",
+    stem: "Mô hình tuyến tính bình phương tối thiểu không phạt có hai cột giống hệt nhau và khác 0. Chọn phát biểu đúng.",
+    options: [
+      { content: "Mọi nghiệm tối ưu cho cùng dự đoán trên train", correct: true },
+      { content: "Mọi nghiệm tối ưu gán hai hệ số bằng nhau" },
+      { content: "Bỏ một trong hai cột làm tăng lỗi tối thiểu trên train" },
+      { content: "Có vô số bộ hệ số tối ưu", correct: true },
+    ],
+  },
+  {
+    seedId: "e86f5f96-2e47-4c5a-82cf-b3a5f3f17c0b",
+    domain: "Model evaluation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Bot gắn nhãn 30 thư rác, trong đó 24 thư thực sự là rác. Precision của nhãn rác là bao nhiêu?",
+    options: [
+      { content: "80%", correct: true },
+      { content: "20%" },
+      { content: "75%" },
+      { content: "60%" },
+    ],
+  },
+  {
+    seedId: "5da46060-2802-490a-a3c9-1ac7c7484f91",
+    domain: "Model evaluation",
+    difficulty: "easy", type: "single_choice",
+    stem: "Dự báo sai lần lượt −3, 0 và +6 ngày. MAE là bao nhiêu ngày?",
+    options: [
+      { content: "1" },
+      { content: "5" },
+      { content: "9" },
+      { content: "3", correct: true },
+    ],
+  },
+  {
+    seedId: "ce8ec7eb-683c-4a4f-b58b-700ef5bcd46b",
+    domain: "Model evaluation",
+    difficulty: "medium", type: "multiple_choice",
+    stem: "Giữ điểm dự đoán cố định, tăng ngưỡng dự đoán dương từ 0,3 lên 0,7. Chọn các đại lượng không thể tăng.",
+    options: [
+      { content: "Số dương tính giả", correct: true },
+      { content: "Số âm tính thật" },
+      { content: "Số dương tính thật", correct: true },
+      { content: "Số âm tính giả" },
+    ],
+  },
+  {
+    seedId: "813262ca-eece-4b7d-83a0-551ac9c43a88",
+    domain: "Model evaluation",
+    difficulty: "hard", type: "single_choice",
+    stem: "Trong bài toán đa lớp, nhóm bỏ lớp nền 2 khỏi báo cáo và vẫn liệt kê lớp hiếm 4. Với scikit-learn 1.7.2, giá trị nào được trả về?\n\n```python\nf1_score([0,1,2,2], [0,1,1,3], labels=[0,1,3,4],\n         average='macro', zero_division=np.nan)\n```",
+    options: [
+      { content: "1" },
+      { content: "5/12" },
+      { content: "5/9", correct: true },
+      { content: "5/6" },
+    ],
+  },
+  {
+    seedId: "3db4f9ee-3d3c-4982-beb9-9de6bdf65dda",
+    domain: "Unsupervised learning",
+    difficulty: "easy", type: "single_choice",
+    stem: "KMeans của scikit-learn 1.7.2 đã học hai tâm một chiều 0 và 10 theo đúng thứ tự đó. Với mẫu x = 3, hàng tương ứng trong kết quả transform là gì?",
+    options: [
+      { content: "[3, 7]", correct: true },
+      { content: "[1, 0]" },
+      { content: "[9, 49]" },
+      { content: "[0, 10]" },
+    ],
+  },
+  {
+    seedId: "302aed30-f6ef-4990-859e-211996c8ddc9",
+    domain: "Unsupervised learning",
+    difficulty: "easy", type: "single_choice",
+    stem: "Trong scikit-learn 1.7.2, DBSCAN dùng min_samples=4 và mọi mẫu có trọng số 1. Trong bán kính eps quanh P cần ít nhất bao nhiêu điểm khác P để P là điểm lõi?",
+    options: [
+      { content: "3", correct: true },
+      { content: "2" },
+      { content: "4" },
+      { content: "5" },
+    ],
+  },
+  {
+    seedId: "c6b8ee10-451b-40d2-b1cd-5eacb3f875ae",
+    domain: "Unsupervised learning",
+    difficulty: "medium", type: "single_choice",
+    stem: "Hai cụm một chiều là {0, 5} và {7, 10}. Dùng complete linkage với khoảng cách tuyệt đối. Khoảng cách hai cụm là bao nhiêu?",
+    options: [
+      { content: "2" },
+      { content: "5" },
+      { content: "10", correct: true },
+      { content: "6" },
+    ],
+  },
+  {
+    seedId: "afac5fd7-dfea-4767-863b-3e71e82591a6",
+    domain: "Unsupervised learning",
+    difficulty: "medium", type: "single_choice",
+    stem: "PCA trên dữ liệu đã trừ trung bình có các trị riêng 9, 4, 2, 1. Cần ít nhất bao nhiêu thành phần chính để giữ từ 85% phương sai trở lên?",
+    options: [
+      { content: "4" },
+      { content: "2" },
+      { content: "3", correct: true },
+      { content: "1" },
     ],
   },
 ];

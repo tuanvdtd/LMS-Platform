@@ -3,11 +3,11 @@
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-export const QUESTIONS_PER_ATTEMPT = 12;
-export const TIME_LIMIT_MS = 15 * 60_000;
+export const QUESTIONS_PER_ATTEMPT = 20;
+export const TIME_LIMIT_MS = 25 * 60_000;
 export const GRACE_MS = 10_000; // bù mạng chậm cho câu gửi sát hạn
 export const COOLDOWN_MS = 24 * 3_600_000; // tính từ lúc BẮT ĐẦU lượt trước: mở bài xem câu rồi bỏ cũng phải chờ
-export const MIN_ACTIVE_QUESTIONS = 12;
+export const MIN_ACTIVE_QUESTIONS = 20;
 export const START_RATING = 1200;
 export const DIFFICULTY_RATING: Record<Difficulty, number> = { easy: 1050, medium: 1200, hard: 1350 };
 export const REF_RATING = 1350; // "câu khó chuẩn" cố định → % chỉ đổi khi học viên làm bài
@@ -38,18 +38,50 @@ export function isCorrectAnswer(
   return picked.size > 0 && [...picked].every((id) => ids.has(id)) && options.every((o) => o.isCorrect === picked.has(o.id));
 }
 
-export type Candidate = { id: string; rating: number; lastSeenAt: number | null }; // null = chưa từng gặp
+export type Candidate = { id: string; rating: number; lastSeenAt: number | null; domainId: string | null }; // lastSeenAt null = chưa từng gặp
 
-// Ưu tiên câu chưa gặp; hết thì 12 câu gặp lâu nhất. Trong nhóm lấy 3 câu có R gần học viên nhất (P(đúng) ≈ 50%,
-// đo được nhiều nhất) rồi chọn ngẫu nhiên 1 để hai người cùng mức không gặp cùng một đề.
-export function pickNext(rUser: number, candidates: readonly Candidate[], rng: () => number): string | null {
-  const unseen = candidates.filter((c) => c.lastSeenAt === null);
+// Chia đều câu cho các domain để lượt nào cũng chạm tới mọi phần. Trong các domain đang ít câu nhất: ưu tiên câu chưa gặp,
+// hết thì lấy nhóm câu gặp lâu nhất. Từ đó lấy 3 câu có R gần học viên nhất (P(đúng) ≈ 50%, đo được nhiều nhất)
+// rồi chọn ngẫu nhiên 1 để hai người cùng mức không gặp cùng một đề.
+export function pickNext(
+  rUser: number,
+  candidates: readonly Candidate[],
+  servedDomains: readonly (string | null)[], // domain của các câu đã phát trong lượt này
+  rng: () => number,
+): string | null {
+  if (!candidates.length) return null;
+  const served = new Map<string | null, number>();
+  for (const d of servedDomains) served.set(d, (served.get(d) ?? 0) + 1);
+  const least = Math.min(...candidates.map((c) => served.get(c.domainId) ?? 0));
+  const open = candidates.filter((c) => (served.get(c.domainId) ?? 0) === least);
+  const unseen = open.filter((c) => c.lastSeenAt === null);
   const pool = unseen.length
     ? unseen
-    : [...candidates].sort((a, b) => a.lastSeenAt! - b.lastSeenAt!).slice(0, QUESTIONS_PER_ATTEMPT);
-  if (!pool.length) return null;
+    : [...open].sort((a, b) => a.lastSeenAt! - b.lastSeenAt!).slice(0, QUESTIONS_PER_ATTEMPT);
   const near = [...pool]
     .sort((a, b) => Math.abs(a.rating - rUser) - Math.abs(b.rating - rUser) || a.id.localeCompare(b.id))
     .slice(0, PICK_POOL);
   return near[Math.floor(rng() * near.length)].id;
+}
+
+export const REVIEW_DOMAINS = 2;
+export type DomainAnswer = { domainId: string | null; correct: boolean; userRating: number; questionRating: number };
+
+// Phần nên ôn trước: domain làm kém hơn dự đoán nhiều nhất, tối đa 2. So với dự đoán chứ không đếm câu sai,
+// vì sai một câu khó ít đáng lo hơn sai một câu dễ. Mỗi domain chỉ có vài câu nên không đủ để công bố % riêng.
+export function weakDomains(answers: readonly DomainAnswer[]): { domainId: string; correct: number; answered: number }[] {
+  const by = new Map<string, { gap: number; correct: number; answered: number }>();
+  for (const a of answers) {
+    if (!a.domainId) continue;
+    const d = by.get(a.domainId) ?? { gap: 0, correct: 0, answered: 0 };
+    d.gap += Number(a.correct) - expected(a.userRating, a.questionRating);
+    d.correct += Number(a.correct);
+    d.answered++;
+    by.set(a.domainId, d);
+  }
+  return [...by]
+    .filter(([, d]) => d.gap < 0)
+    .sort(([x, a], [y, b]) => a.gap - b.gap || x.localeCompare(y))
+    .slice(0, REVIEW_DOMAINS)
+    .map(([domainId, { correct, answered }]) => ({ domainId, correct, answered }));
 }

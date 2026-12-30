@@ -28,3 +28,6 @@ export const becomeInstructor = () => api.post('/me/become-instructor').then(() 
 
 export const searchTopics = (q: string, signal?: AbortSignal) =>
   api.get<Ref[]>('/topics', { params: { q }, signal }).then((r) => r.data);
+
+export const listTopicDomains = (topicId: string) =>
+  api.get<{ id: string; name: string }[]>(`/topics/${topicId}/domains`).then((r) => r.data);

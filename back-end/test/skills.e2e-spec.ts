@@ -16,6 +16,7 @@ const PASSWORD = 'Password123!';
 const randomIp = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`;
 const SLOW = 120_000; // DB dev ~1-2s/query
 const MIN = 60_000;
+const DOMAINS = 5;
 const HOUR = 60 * MIN;
 
 type TestUser = { id: string; cookie: string };
@@ -29,7 +30,7 @@ describe('Đánh giá kỹ năng (e2e)', () => {
   let small: { id: string; slug: string };
 
   const call = (method: Method, path: string, user?: TestUser, body?: object) => {
-    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('X-Forwarded-For', randomIp());
+    const r = request(app.getHttpServer())[method](path).set('Origin', FE_URL).set('CF-Connecting-IP', randomIp());
     const withCookie = user ? r.set('Cookie', user.cookie) : r;
     return body ? withCookie.send(body) : withCookie;
   };
@@ -44,11 +45,17 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     return { id: res.body.user.id as string, cookie: cookieOf(res) };
   };
   const mkTopic = async (n: number) => {
-    const t = await prisma.topic.create({ data: { slug: `e2e-skill-${randomUUID()}`, name: 'E2E Skill' } });
+    const t = await prisma.topic.create({
+      data: {
+        slug: `e2e-skill-${randomUUID()}`, name: 'E2E Skill',
+        skillDomains: { create: Array.from({ length: DOMAINS }, (_, position) => ({ name: `Phần ${position}`, position })) },
+      },
+      include: { skillDomains: { orderBy: { position: 'asc' } } },
+    });
     for (let i = 0; i < n; i++) {
       await prisma.skillQuestion.create({
         data: {
-          topicId: t.id, type: 'single_choice', stem: `Câu ${i}`, difficulty: (['easy', 'medium', 'hard'] as const)[i % 3],
+          topicId: t.id, domainId: t.skillDomains[i % DOMAINS].id, type: 'single_choice', stem: `Câu ${i}`, difficulty: (['easy', 'medium', 'hard'] as const)[i % 3],
           rating: [1050, 1200, 1350][i % 3],
           options: { create: [{ content: 'Đúng', isCorrect: true, position: 0 }, { content: 'Sai', isCorrect: false, position: 1 }] },
         },
@@ -85,8 +92,8 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     setupApp(app);
     await app.init();
     prisma = app.get(PrismaService);
-    topic = await mkTopic(14); // mở
-    small = await mkTopic(11); // chưa đủ 12 câu
+    topic = await mkTopic(25); // mở
+    small = await mkTopic(19); // chưa đủ 20 câu
   }, SLOW);
 
   // Xoá user trước (cascade attempts/answers/user_topic_skills — answers trỏ tới câu hỏi); xoá topic cascade luôn câu hỏi.
@@ -115,27 +122,31 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     for (const b of roadmap.branches) for (const s of b.stages) for (const id of [...s.required, ...s.optional]) expect(known.has(id)).toBe(true);
   }, SLOW);
 
-  it('start trả câu 1/12, hạn ≈ +15 phút, không lộ isCorrect', async () => {
+  it('start trả câu 1/20, hạn ≈ +25 phút, không lộ isCorrect', async () => {
     const u = await makeUser();
     const s = (await start(u).expect(200)).body;
-    expect(s).toMatchObject({ state: 'question', position: 1, total: 12 });
-    expect(new Date(s.deadlineAt).getTime() - Date.now()).toBeGreaterThan(14 * MIN);
-    expect(new Date(s.deadlineAt).getTime() - Date.now()).toBeLessThan(16 * MIN);
+    expect(s).toMatchObject({ state: 'question', position: 1, total: 20 });
+    expect(new Date(s.deadlineAt).getTime() - Date.now()).toBeGreaterThan(24 * MIN);
+    expect(new Date(s.deadlineAt).getTime() - Date.now()).toBeLessThan(26 * MIN);
     for (const o of s.question.options) expect(Object.keys(o).sort()).toEqual(['content', 'id']);
+    expect(Object.keys(s.question).sort()).toEqual(['id', 'options', 'stem', 'type']);
   }, SLOW);
 
-  it('đúng cả 12 câu → kết quả, R tăng, lịch sử 1 điểm', async () => {
+  it('đúng cả 20 câu → kết quả, R tăng, lịch sử 1 điểm, không có phần nào cần ôn', async () => {
     const u = await makeUser();
     const first = (await start(u).expect(200)).body;
-    const r = await answerRight(u, first, 12);
-    expect(r).toMatchObject({ state: 'result', status: 'submitted', answered: 12, correct: 12, pctBefore: null });
+    const r = await answerRight(u, first, 20);
+    expect(r).toMatchObject({ state: 'result', status: 'submitted', answered: 20, correct: 20, pctBefore: null, weakDomains: [] });
     expect(r.pctAfter).toBeGreaterThan(30);
-    expect(r.items).toHaveLength(12);
-    const rows = await prisma.skillAnswer.findMany({ where: { attemptId: first.attemptId } });
-    expect(new Set(rows.map((x) => x.questionId)).size).toBe(12);
+    expect(r.items).toHaveLength(20);
+    const rows = await prisma.skillAnswer.findMany({ where: { attemptId: first.attemptId }, include: { question: true } });
+    expect(new Set(rows.map((x) => x.questionId)).size).toBe(20);
+    const perDomain = new Map<string | null, number>();
+    for (const { question: q } of rows) perDomain.set(q.domainId, (perDomain.get(q.domainId) ?? 0) + 1);
+    expect([...perDomain.values()]).toEqual(Array(DOMAINS).fill(4));
     const skill = await prisma.userTopicSkill.findUniqueOrThrow({ where: { userId_topicId: { userId: u.id, topicId: topic.id } } });
     expect(skill.rating).toBeGreaterThan(1200);
-    expect(skill.answerCount).toBe(12);
+    expect(skill.answerCount).toBe(20);
     const ov = (await call('get', '/api/skills', u).expect(200)).body;
     const t = ov.topics.find((x: { slug: string }) => x.slug === topic.slug);
     expect(t.pct).toBe(r.pctAfter);
@@ -145,6 +156,28 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     const again = await start(u).expect(409);
     expect(again.body).toMatchObject({ code: 'SKILL_COOLDOWN' });
     expect(again.body.nextAvailableAt).toBeTruthy();
+  }, SLOW);
+
+  it('sai hết một phần → phần đó đứng đầu danh sách nên ôn, kèm khoá đang bán có dạy', async () => {
+    const [u, teacher] = await Promise.all([makeUser(), makeUser()]);
+    const [weak] = await prisma.skillDomain.findMany({ where: { topicId: topic.id }, orderBy: { position: 'asc' } });
+    const mk = (status: 'published' | 'draft') =>
+      prisma.course.create({
+        data: { instructorId: teacher.id, title: `Khoá ${status}`, slug: `e2e-${randomUUID()}`, status, topics: { create: { topicId: topic.id, isPrimary: true } }, domains: { create: { domainId: weak.id } } },
+      });
+    const [shown] = await Promise.all([mk('published'), mk('draft')]);
+    let state = (await start(u).expect(200)).body;
+    const { attemptId } = state;
+    while (state.state === 'question') {
+      const { domainId } = await prisma.skillQuestion.findUniqueOrThrow({ where: { id: state.question.id } });
+      const pick = domainId === weak.id ? wrongOf : correctOf;
+      state = (await answer(u, attemptId, state.question.id, [await pick(state.question.id)]).expect(200)).body;
+    }
+    await prisma.course.deleteMany({ where: { instructorId: teacher.id } });
+    expect(state.reviewAttempts).toBe(1);
+    expect(state.weakDomains).toEqual([
+      { id: weak.id, name: 'Phần 0', correct: 0, answered: 4, courses: [{ slug: shown.slug, title: 'Khoá published' }] },
+    ]);
   }, SLOW);
 
   it('làm tiếp lượt đang mở: cùng attemptId, câu đang hiện', async () => {
@@ -179,7 +212,7 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     const first = (await start(u).expect(200)).body;
     let state = (await answer(u, first.attemptId, first.question.id, []).expect(200)).body;
     expect(state.position).toBe(2);
-    state = await answerRight(u, { attemptId: first.attemptId, question: state.question }, 11);
+    state = await answerRight(u, { attemptId: first.attemptId, question: state.question }, 19);
     expect(state.state).toBe('result');
     expect(state.items[0]).toMatchObject({ skipped: true, isCorrect: false });
   }, SLOW);
@@ -188,7 +221,7 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     const u = await makeUser();
     const first = (await start(u).expect(200)).body;
     const s2 = await answerRight(u, first, 2);
-    await backdate(first.attemptId, 16 * MIN);
+    await backdate(first.attemptId, 26 * MIN);
     const r = (await answer(u, first.attemptId, s2.question.id, [await correctOf(s2.question.id)]).expect(200)).body;
     expect(r).toMatchObject({ state: 'result', status: 'expired', answered: 2 });
     expect(r.items[2].isCorrect).toBeNull();
@@ -197,16 +230,16 @@ describe('Đánh giá kỹ năng (e2e)', () => {
   it('trả lời trong grace → câu được tính, lượt đóng expired, finishedAt = hạn', async () => {
     const u = await makeUser();
     const first = (await start(u).expect(200)).body;
-    await backdate(first.attemptId, 15 * MIN + 5_000); // quá hạn 5 s, còn trong GRACE_MS
+    await backdate(first.attemptId, 25 * MIN + 5_000); // quá hạn 5 s, còn trong GRACE_MS
     const r = (await answer(u, first.attemptId, first.question.id, [await correctOf(first.question.id)]).expect(200)).body;
     expect(r).toMatchObject({ state: 'result', status: 'expired', answered: 1, correct: 1 });
-    expect(new Date(r.finishedAt).getTime() - new Date(r.startedAt).getTime()).toBe(15 * MIN);
+    expect(new Date(r.finishedAt).getTime() - new Date(r.startedAt).getTime()).toBe(25 * MIN);
   }, SLOW);
 
   it('GET lượt quá hạn chưa trả lời câu nào → expired, R không đổi', async () => {
     const u = await makeUser();
     const first = (await start(u).expect(200)).body;
-    await backdate(first.attemptId, 16 * MIN);
+    await backdate(first.attemptId, 26 * MIN);
     const r = (await call('get', `/api/skills/attempts/${first.attemptId}`, u).expect(200)).body;
     expect(r).toMatchObject({ state: 'result', status: 'expired', answered: 0 });
     expect(r.ratingAfter).toBe(r.ratingBefore);

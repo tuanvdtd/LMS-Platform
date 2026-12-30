@@ -6,7 +6,7 @@ import { masteryPct } from '../../src/skills/skill-elo.ts';
 import { int, mulberry32, pick, type Rng, shuffle } from '../seed-demo/rng.ts';
 import { planSkillHistory } from '../seed-demo/skills.ts';
 
-export type Q = { id: string; rating: number; answerCount: number; correctCount: number };
+export type Q = { id: string; domainId: string | null; rating: number; answerCount: number; correctCount: number };
 export type Catalog = {
   topics: Map<string, TopicRef>;
   prereqs: Map<string, string[]>; // topicId → topic tiên quyết trực tiếp
@@ -137,15 +137,17 @@ export function evaluate(catalog: Catalog, learners: readonly Learner[], skills:
     // Không có khoá nào có thể trúng → precision vô nghĩa, loại khỏi trung bình.
     if (!relevant.size) continue;
     eligible++;
-    const list = recommend({
+    const picked = recommend({
       topics: catalog.topics,
       targets: l.targets,
       occupation: l.occupation,
       userLevel: null,
       courses: catalog.courses,
       skills: skills.get(l.id) ?? new Map(),
+      weakDomains: new Map(),
       prereqs,
     }).flatMap((g) => g.picks.map((p) => p.courseId));
+    const list = [...new Set(picked)]; // một khoá có thể nằm ở nhiều topic mục tiêu
     for (const k of KS) {
       sum[k] += precisionAtK(list, relevant, k);
       cap[k] += Math.min(k, relevant.size) / k;

@@ -1,9 +1,9 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Occupation } from '@prisma/client';
 import { z } from 'zod';
 import { Public } from '../auth/decorators.js';
 import { SearchIndexService } from '../catalog/search-index.js';
-import { ZodValidationPipe } from '../common/zod.pipe.js';
+import { isGuid, ZodValidationPipe } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 
 const searchQuery = z.object({
@@ -37,5 +37,12 @@ export class TopicsController {
       select: { topic: { select: { id: true, slug: true, name: true } } },
     });
     return rows.map((r) => r.topic);
+  }
+
+  // Các phần kiến thức của topic, để giảng viên đánh dấu khoá dạy phần nào. Topic chưa chia thì rỗng.
+  @Get(':id/domains')
+  async domains(@Param('id') id: string) {
+    if (!isGuid(id)) return [];
+    return this.prisma.skillDomain.findMany({ where: { topicId: id }, orderBy: { position: 'asc' }, select: { id: true, name: true } });
   }
 }
