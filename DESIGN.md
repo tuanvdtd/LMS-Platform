@@ -174,7 +174,7 @@ Don't:
 - Don't dùng gradient chữ, kính mờ trang trí, viền màu dày bên trái card, hay bóng cứng không nhoè.
 - Don't dùng hai nút cam trên một màn hình.
 - Don't đổi viền card sang xanh khi hover.
-- Don't hiện % thành thạo topic suy ra từ quiz hay bài code trong khoá.
+- Don't hiện mức thành thạo topic suy ra từ quiz hay bài code trong khoá.
 Map: it-course-platform/src/components/shared/
 Map: it-course-platform/src/lib/date.ts
 Map: it-course-platform/public/rive/celebrate.riv

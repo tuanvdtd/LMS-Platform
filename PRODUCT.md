@@ -27,7 +27,7 @@ Thành công nghĩa là buổi demo trước hội đồng chạy trơn tru và 
 Ba điểm khác Udemy, cùng một cơ chế kiểm duyệt:
 
 1. **Đánh giá năng lực tự động:** trắc nghiệm được chấm ngay. Bài code chạy trong sandbox cô lập, trả về Accepted / Wrong Answer / Time Limit / Runtime Error / Compile Error và điểm theo số test đạt. Quiz và bài code trong khoá chỉ chấm điểm bài đó, **không dùng để tính độ thành thạo topic**. Độ thành thạo topic đo bằng **bài đánh giá kỹ năng do nền tảng soạn**: ngân hàng câu hỏi theo topic (admin/moderator soạn, không qua khâu duyệt), câu hỏi thích ứng, chấm bằng Elo.
-2. **Gợi ý lộ trình cá nhân hoá, luôn kèm lý do**, ví dụ "Gợi ý vì bạn đạt 35% ở topic React JS". Gợi ý dựa trên năng lực thực tế, không chỉ dựa trên lịch sử mua.
+2. **Gợi ý lộ trình cá nhân hoá, luôn kèm lý do**, ví dụ "Gợi ý vì bạn đạt 1240 Elo ở topic React JS". Gợi ý dựa trên năng lực thực tế, không chỉ dựa trên lịch sử mua.
 3. **Dashboard phân tích sâu cho giảng viên:** doanh thu, phễu chuyển đổi, tiến độ theo bài, chất lượng câu hỏi, kỹ năng yếu của lớp, học viên có nguy cơ bỏ học.
 4. **Kiểm duyệt theo chủ đề:** moderator là chuyên gia theo danh mục, duyệt mọi khoá và hồ sơ xác minh. Mỗi lần duyệt đều lưu lại người duyệt để truy ra khi khoá bị báo cáo vi phạm.
 
@@ -43,8 +43,8 @@ Ba điểm khác Udemy, cùng một cơ chế kiểm duyệt:
 - Frontend `it-course-platform/` (Next.js App Router, React 19, Tailwind, shadcn/base-ui, Recharts, lucide). Backend NestJS `back-end/`. Xác thực bằng Better Auth (cookie session).
 - Ngôn ngữ giao diện: **tiếng Việt**, tiền `₫`, ngày `dd/MM/yyyy`. Key, enum và status trong code viết tiếng Anh, tiếng Việt chỉ có ở label.
 - Video: HLS 1080/720/480 qua MediaConvert, phát bằng Video.js qua CloudFront có ký. Video dọc và video dưới 720p bị chặn. Asset đang `processing` vẫn gắn vào bài được.
-- Bài đánh giá kỹ năng: 20 câu thích ứng / 25 phút, chia đều cho các domain (phần kiến thức) của topic, chấm Elo, chỉ ra tối đa 2 phần nên ôn trước dựa trên tối đa 3 lượt đã kết thúc có câu trả lời gần nhất cùng topic, nuôi `/skills`; đây là nguồn duy nhất của độ thành thạo topic. Giao diện không được hiện % thành thạo suy ra từ quiz hay bài code trong khoá.
-- Gợi ý (đã có đủ, mỗi gợi ý kèm lý do): theo mục tiêu tự khai và theo nghề; theo lỗ hổng topic từ kết quả bài đánh giá, có xét topic tiên quyết, ưu tiên khoá dạy đúng phần đang yếu; topic học tiếp khi topic nền đã đạt từ 60%; "Bài cần ôn" trong outline trang học; "hay được học cùng" (item-item CF trên ghi danh) ở trang khoá, hộp thoại sau khi thêm vào giỏ, giỏ hàng; "nội dung tương tự" (embedding Gemini + pgvector) ở trang khoá, trang chủ. Đo bằng `pnpm eval:recs` (Precision@K trên học viên giả lập) và `pnpm eval:cf`.
+- Bài đánh giá kỹ năng: 20 câu thích ứng / 25 phút, chia đều cho các domain (phần kiến thức) của topic, chấm Elo, chỉ ra tối đa 2 phần nên ôn trước dựa trên tối đa 3 lượt đã kết thúc có câu trả lời gần nhất cùng topic, nuôi `/skills`; đây là nguồn duy nhất của độ thành thạo topic. Giao diện hiện điểm Elo kèm nhãn (Yếu dưới 1300, Trung bình 1300–1499, Vững từ 1500), không quy ra %, và không được hiện mức thành thạo suy ra từ quiz hay bài code trong khoá.
+- Gợi ý (đã có đủ, mỗi gợi ý kèm lý do): theo mục tiêu tự khai và theo nghề; theo lỗ hổng topic từ kết quả bài đánh giá (tối đa 3 topic dưới 1400 Elo, làm gần nhất trước, topic nền còn yếu được lấy trước; mỗi topic tối đa 8 khoá, khoá dạy phần đang yếu đứng trước rồi tới khoá chính của topic); topic học tiếp khi mọi topic nền trực tiếp có bài đánh giá đều đạt từ 1400 Elo; "Bài cần ôn" trong outline trang học; "hay được học cùng" (item-item CF trên ghi danh) ở trang khoá, hộp thoại sau khi thêm vào giỏ, giỏ hàng; "nội dung tương tự" (embedding Gemini + pgvector) ở trang khoá, trang chủ. Đo bằng `pnpm eval:recs` (độ đúng của từng nhóm gợi ý trên học viên giả lập) và `pnpm eval:cf`.
 
 ## Brand Commitments
 
@@ -55,7 +55,7 @@ Ba điểm khác Udemy, cùng một cơ chế kiểm duyệt:
 
 - Không có học viên thật, lời chứng thực, đối tác hay số liệu thật. Không được bịa testimonial, số người học hay đánh giá sao trên giao diện marketing.
 - Tài liệu sản phẩm: `de-xuat-do-an.md` (đề xuất đồ án), `schema-database.md`, `docs/tong-hop-thong-tin.md` (khảo sát Udemy cho giảng viên).
-- Dữ liệu demo là dữ liệu seed hoặc giả lập. Phần đánh giá gợi ý dùng học viên giả lập có điểm yếu biết trước, đo bằng Precision@K.
+- Dữ liệu demo là dữ liệu seed hoặc giả lập. Phần đánh giá gợi ý dùng học viên giả lập có điểm yếu biết trước, đo riêng từng nhóm: chọn đúng topic, đúng khoá, đúng topic kế tiếp.
 
 ## Product Principles
 

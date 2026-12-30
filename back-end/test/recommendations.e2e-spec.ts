@@ -137,7 +137,7 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
   );
 
   it(
-    'đo React thấp → khoá React ở nhóm gap dù chưa chọn nghề hay mục tiêu; JavaScript cũng thấp → chuyển về JavaScript',
+    'đo React thấp → khoá React ở nhóm gap dù chưa chọn nghề hay mục tiêu; JavaScript cũng thấp → JavaScript đứng trước React',
     async () => {
       const js = (await prisma.topic.findUniqueOrThrow({ where: { slug: 'javascript' }, select: { id: true } })).id;
       const courseJs = await publishedCourse('E2E gợi ý JavaScript', js);
@@ -145,23 +145,23 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
         userId: gapStu.id, topicId, rating, answerCount: 12, lastStartedAt: new Date(),
       });
 
-      await prisma.userTopicSkill.create({ data: skill(react, 1100) }); // 1100 Elo = 19%
+      await prisma.userTopicSkill.create({ data: skill(react, 1100) });
       let gs = await groups(gapStu);
       expect(gs[0].type).toBe('gap');
       const direct = find(gs, courseReact);
       expect(direct).toMatchObject({
         type: 'gap',
-        reason: { type: 'gap', topic: { slug: 'react' }, pct: 19, unmeasuredPrereqs: expect.arrayContaining([expect.objectContaining({ slug: 'javascript' })]) },
+        reason: { type: 'gap', topic: { slug: 'react' }, rating: 1100, unlocks: [], unmeasuredPrereqs: expect.arrayContaining([expect.objectContaining({ slug: 'javascript' })]) },
       });
-      expect(direct!.reason.blockedTopic).toBeUndefined();
 
-      await prisma.userTopicSkill.create({ data: skill(js, 1000) }); // 1000 Elo = 12%
+      await prisma.userTopicSkill.create({ data: skill(js, 1000) });
       gs = await groups(gapStu);
       expect(find(gs, courseJs)).toMatchObject({
         type: 'gap',
-        reason: { type: 'gap', topic: { slug: 'javascript' }, pct: 12, blockedTopic: { slug: 'react' } },
+        reason: { type: 'gap', topic: { slug: 'javascript' }, rating: 1000, unlocks: [{ slug: 'react' }] },
       });
-      expect(find(gs, courseReact)).toBeUndefined();
+      const gapTopics = gs[0].courses.map((c) => (c.reason.topic as { slug: string }).slug);
+      expect([...new Set(gapTopics)]).toEqual(['javascript', 'react']);
     },
     SLOW,
   );
@@ -213,15 +213,17 @@ describe('Gợi ý khoá theo mục tiêu / nghề (e2e)', () => {
   );
 
   it(
-    'topic nền đạt từ 60% → nhóm học tiếp gợi ý khoá của topic kế tiếp',
+    'mọi topic nền trực tiếp đạt từ 1400 → nhóm học tiếp gợi ý khoá của topic kế tiếp',
     async () => {
       const u = await makeUser();
-      const js = await prisma.topic.findUniqueOrThrow({ where: { slug: 'javascript' }, select: { id: true } });
+      const bases = await prisma.topic.findMany({ where: { slug: { in: ['javascript', 'html'] } }, select: { id: true, slug: true } });
       await call('patch', '/api/me/preferences', u.cookie, { topicIds: [react] }).expect(200);
-      await prisma.userTopicSkill.create({ data: { userId: u.id, topicId: js.id, rating: 1500, answerCount: 20, lastStartedAt: new Date() } });
+      await prisma.userTopicSkill.createMany({
+        data: bases.map((t) => ({ userId: u.id, topicId: t.id, rating: t.slug === 'javascript' ? 1500 : 1450, answerCount: 20, lastStartedAt: new Date() })),
+      });
       expect(find(await groups(u), courseReact)).toMatchObject({
         type: 'next',
-        reason: { type: 'next', topic: { slug: 'react' }, after: { slug: 'javascript' }, pct: 70 },
+        reason: { type: 'next', topic: { slug: 'react' }, after: { slug: 'javascript' }, rating: 1500 },
       });
     },
     SLOW,

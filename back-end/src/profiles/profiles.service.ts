@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { CARD_SELECT, CatalogService } from '../catalog/catalog.service.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { masteryPct } from '../skills/skill-elo.js';
+import { visibleRating } from '../skills/skill-elo.js';
 import type { UpdateProfileInput } from './profiles.schemas.js';
 import { isProfileVisible, shapeIdentity } from './public-profile.js';
 
@@ -98,7 +98,7 @@ export class ProfilesService {
       thumbnailUrl: e.course.thumbnailUrl,
       instructorName: e.course.instructor.name,
     });
-    // Lượt đang làm dở: báo số liệu từ trước lượt đó (như GET /skills), không thì % đổi theo từng câu sẽ lộ đúng/sai.
+    // Lượt đang làm dở: báo số liệu từ trước lượt đó (như GET /skills), không thì điểm đổi theo từng câu sẽ lộ đúng/sai.
     const open = new Map(attempts.map((a) => [a.topicId, a]));
     return {
       inProgress: enrollments
@@ -116,11 +116,10 @@ export class ProfilesService {
       })),
       skills: skills
         .flatMap((s) => {
-          const cur = open.get(s.topicId);
-          if (s.answerCount - (cur?._count.answers ?? 0) <= 0) return [];
-          return [{ slug: s.topic.slug, name: s.topic.name, pct: masteryPct(cur ? cur.ratingBefore : s.rating) }];
+          const rating = visibleRating(s, open.get(s.topicId));
+          return rating === null ? [] : [{ slug: s.topic.slug, name: s.topic.name, rating }];
         })
-        .sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name)),
+        .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name)),
     };
   }
 

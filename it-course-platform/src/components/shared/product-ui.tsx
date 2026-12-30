@@ -1,7 +1,7 @@
 import { Star, TrendingUp, TrendingDown, Minus, CheckCircle, XCircle, Clock, AlertCircle, Loader2 } from 'lucide-react';
 import type { CourseStatus, Verdict } from '@/types';
 import { starFills } from '@/lib/reviews';
-import { MASTERY_COLOR, MASTERY_LABEL, masteryLevel } from '@/lib/skills';
+import { MASTERY_COLOR, MASTERY_LABEL, masteryLevel, RATING_MAX, RATING_MIN, ratingPos } from '@/lib/skills';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -68,31 +68,9 @@ export function PriceTag({
   );
 }
 
-// ─── SkillTag ─────────────────────────────────────────────────────────────────
-export function SkillTagBadge({ name, mastery }: { name: string; mastery?: number }) {
-  const color =
-    mastery === undefined
-      ? { bg: 'var(--secondary)', text: 'var(--secondary-foreground)' }
-      : mastery < 40
-        ? { bg: 'var(--skill-weak-bg)', text: 'var(--skill-weak)' }
-        : mastery < 70
-          ? { bg: 'var(--skill-mid-bg)', text: 'var(--skill-mid)' }
-          : { bg: 'var(--skill-strong-bg)', text: 'var(--skill-strong)' };
-
-  return (
-    <span
-      className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border"
-      style={{ background: color.bg, color: color.text, borderColor: color.text + '33' }}
-    >
-      {name}
-      {mastery !== undefined && <span className="font-mono font-bold">{mastery}%</span>}
-    </span>
-  );
-}
-
 // ─── SkillMasteryBar ──────────────────────────────────────────────────────────
-export function SkillMasteryBar({ name, pct, trend }: { name: string; pct: number; trend?: 'up' | 'down' | 'stable' }) {
-  const level = masteryLevel(pct);
+export function SkillMasteryBar({ name, rating, trend }: { name: string; rating: number; trend?: 'up' | 'down' | 'stable' }) {
+  const level = masteryLevel(rating);
   const color = MASTERY_COLOR[level];
 
   return (
@@ -104,19 +82,20 @@ export function SkillMasteryBar({ name, pct, trend }: { name: string; pct: numbe
             {trend === 'up' && <TrendingUp size={12} className="text-success" aria-hidden />}
             {trend === 'down' && <TrendingDown size={12} className="text-danger" aria-hidden />}
             {trend === 'stable' && <Minus size={12} className="text-muted-foreground" aria-hidden />}
-            <span className="text-xs font-mono font-bold text-foreground">{pct}%</span>
+            <span className="text-xs font-mono font-bold text-foreground">{rating} Elo</span>
             <span className="text-xs text-foreground">{MASTERY_LABEL[level]}</span>
           </div>
         </div>
         <div
           className="h-1.5 rounded-full overflow-hidden bg-secondary"
           role="meter"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
+          aria-valuenow={rating}
+          aria-valuemin={Math.min(RATING_MIN, rating)}
+          aria-valuemax={Math.max(RATING_MAX, rating)}
+          aria-valuetext={`${rating} Elo, ${MASTERY_LABEL[level]}`}
           aria-label={name}
         >
-          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color }} />
+          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${ratingPos(rating)}%`, background: color }} />
         </div>
       </div>
     </div>

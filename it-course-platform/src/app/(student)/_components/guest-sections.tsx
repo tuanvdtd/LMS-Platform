@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
+import { ratingPos } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 import { Arrive } from './arrive';
 import { Words, order } from './arrive-words';
@@ -16,15 +17,17 @@ const darkButton = cn(
 );
 
 const SKILLS = [
-  { name: 'HTML', pct: 82, tone: 'bg-poster-deep', note: 'Vững, không cần học lại' },
-  { name: 'JavaScript', pct: 64, tone: 'bg-poster-blue', note: 'Trung bình, đủ để học React' },
+  { name: 'HTML', rating: 1620, tone: 'bg-poster-deep', note: 'Vững, không cần học lại' },
+  { name: 'JavaScript', rating: 1450, tone: 'bg-poster-blue', note: 'Trung bình, đủ để học React' },
 ];
+const REACT_RATING = 1240;
 
-function Percent({ value, className }: { value: number; className?: string }) {
+function Elo({ value, className }: { value: number; className?: string }) {
   return (
     <span className={cn('text-[clamp(2rem,4.4vw,4rem)] font-extrabold tracking-[-0.03em] tabular-nums', className)}>
-      <span className="sr-only">{value}%</span>
+      <span className="sr-only">{value}</span>
       <span aria-hidden className="arrive-count" style={{ '--count': value } as CSSProperties} />
+      <span className="ml-1.5 text-[0.4em] font-bold tracking-normal">Elo</span>
     </span>
   );
 }
@@ -43,9 +46,9 @@ export function SkillGapSection({ course }: { course: { title: string; slug: str
       <Arrive as="ul" className="mt-11 grid gap-0.5 overflow-x-clip">
         {SKILLS.map((s, i) => (
           <li key={s.name} className="flex min-[1000px]:h-31 min-[1000px]:items-stretch max-[999px]:flex-col">
-            <div className={cn('arrive-bar guest-bar h-21 text-white min-[1000px]:h-full', s.tone)} style={{ ...order(i), width: `${s.pct}%` }}>
+            <div className={cn('arrive-bar guest-bar h-21 text-white min-[1000px]:h-full', s.tone)} style={{ ...order(i), width: `${ratingPos(s.rating)}%` }}>
               <span className="text-[clamp(1.1875rem,2vw,1.75rem)] font-bold">{s.name}</span>
-              <Percent value={s.pct} />
+              <Elo value={s.rating} />
             </div>
             <p className="arrive-side flex flex-1 items-center px-5 font-semibold max-[999px]:pt-3 max-[999px]:pb-5" style={order(i, 700)}>
               {s.note}
@@ -53,13 +56,13 @@ export function SkillGapSection({ course }: { course: { title: string; slug: str
           </li>
         ))}
         <li className="flex bg-poster-peach text-poster-ink min-[1000px]:h-49 max-[999px]:flex-col">
-          <div style={order(2)} className="arrive-bar guest-bar h-21 w-[35%] gap-1 bg-poster-orange pr-[clamp(0.375rem,1.4vw,1.25rem)] min-[1000px]:h-full">
+          <div style={{ ...order(2), width: `${ratingPos(REACT_RATING)}%` }} className="arrive-bar guest-bar h-21 gap-1 bg-poster-orange pr-[clamp(0.375rem,1.4vw,1.25rem)] min-[1000px]:h-full">
             <span className="text-[clamp(1.125rem,2vw,1.75rem)] font-bold">React</span>
-            <Percent value={35} className="text-[clamp(1.5rem,4.4vw,4rem)]" />
+            <Elo value={REACT_RATING} className="text-[clamp(1.5rem,4.4vw,4rem)]" />
           </div>
           <div className="flex flex-1 flex-wrap content-center items-center justify-between gap-x-8 gap-y-3.5 px-5 max-[999px]:pt-3 max-[999px]:pb-5 min-[1000px]:pr-(--guest-gutter) min-[1000px]:pl-8">
             <p style={order(2, 700)} className="arrive-side flex-[1_1_20rem] text-[1.0625rem]/normal max-sm:basis-full">
-              Học tiếp, vì bạn đạt 35% ở React
+              Học tiếp, vì bạn đạt {REACT_RATING} Elo ở React
               {course && <strong className="block text-[clamp(1.25rem,1.9vw,1.6875rem)] leading-[1.3] tracking-[-0.01em]">{course.title}</strong>}
             </p>
             <Link

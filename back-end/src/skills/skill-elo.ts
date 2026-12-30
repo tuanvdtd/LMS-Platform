@@ -10,16 +10,24 @@ export const COOLDOWN_MS = 24 * 3_600_000; // tính từ lúc BẮT ĐẦU lư�
 export const MIN_ACTIVE_QUESTIONS = 20;
 export const START_RATING = 1200;
 export const DIFFICULTY_RATING: Record<Difficulty, number> = { easy: 1050, medium: 1200, hard: 1350 };
-export const REF_RATING = 1350; // "câu khó chuẩn" cố định → % chỉ đổi khi học viên làm bài
 export const PICK_POOL = 3;
 
 export const expected = (rUser: number, rQ: number): number => 1 / (1 + 10 ** ((rQ - rUser) / 400));
 // K giảm dần theo số câu đã trả lời: lúc đầu điểm nhảy nhanh, về sau ổn định.
 export const kUser = (n: number): number => 80 / (1 + 0.05 * n);
 export const kQuestion = (m: number): number => 40 / (1 + 0.05 * m);
-export const masteryPct = (r: number): number => Math.round(100 * expected(r, REF_RATING));
 export const deadlineOf = (startedAt: Date): Date => new Date(startedAt.getTime() + TIME_LIMIT_MS);
 export const nextAvailableAt = (lastStartedAt: Date): Date => new Date(lastStartedAt.getTime() + COOLDOWN_MS);
+
+// Điểm được phép hiện cho học viên; null = chưa đo. open = lượt đang làm dở của topic: khi đó giữ điểm trước lượt,
+// vì điểm đổi sau từng câu sẽ lộ câu vừa trả lời đúng hay sai.
+export function visibleRating(
+  skill: { rating: number; answerCount: number },
+  open?: { ratingBefore: number; _count: { answers: number } },
+): number | null {
+  if (skill.answerCount <= (open?._count.answers ?? 0)) return null;
+  return Math.round(open?.ratingBefore ?? skill.rating);
+}
 
 // n / m = số câu học viên (ở topic này) / câu hỏi đã được trả lời TRƯỚC câu này.
 export function rate(rUser: number, rQ: number, correct: boolean, n: number, m: number) {

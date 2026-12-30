@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alignment, Fit, Layout, RuntimeLoader, useRive } from '@rive-app/react-canvas-lite';
-import { masteryLevel } from '@/lib/skills';
+import { masteryLevel, ratingPos } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 
 // Wasm tự host (postinstall copy vào public/rive), không gọi CDN.
@@ -83,9 +83,9 @@ export function CoderLumi({ mood, className }: { mood: CoderMood; className?: st
 
 export type ExaminerMood = -1 | 0 | 1 | 2 | 3;
 
-const isStrong = (pct: number) => masteryLevel(pct) === 'strong';
+const isStrong = (rating: number) => masteryLevel(rating) === 'strong';
 
-// peak: 0 chưa tới mức Vững, 1 vừa vượt qua (cắm cờ), 2 đã ở sẵn
+// from, to: điểm Elo. peak: 0 chưa tới mức Vững, 1 vừa vượt qua (cắm cờ), 2 đã ở sẵn
 export function ExaminerLumi({ mood, from, to, className }: { mood: ExaminerMood; from: number; to: number; className?: string }) {
   const { rive, reduced, input, react, view } = useLumi('Examiner');
   useEffect(() => {
@@ -93,16 +93,16 @@ export function ExaminerLumi({ mood, from, to, className }: { mood: ExaminerMood
     const peak = input('peak');
     if (!rive || !level || !peak) return;
     if (reduced || mood < 0 || from === to) {
-      level.value = to;
+      level.value = ratingPos(to);
       peak.value = isStrong(to) ? 2 : 0;
       react(mood, !reduced);
       return;
     }
     let strong = isStrong(from);
     peak.value = strong ? 2 : 0;
-    const set = (pct: number) => {
-      level.value = pct;
-      if (isStrong(pct) === strong) return;
+    const set = (rating: number) => {
+      level.value = ratingPos(rating);
+      if (isStrong(rating) === strong) return;
       strong = !strong;
       peak.value = strong ? 1 : 0;
     };

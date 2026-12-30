@@ -25,7 +25,7 @@ export function roadmapView({ roadmap, topics, untestedTopics, followedTopicIds 
       return {
         required,
         optional: pick(s.optional),
-        measured: required.filter((n) => n.skill && n.skill.pct !== null).length,
+        measured: required.filter((n) => n.skill && n.skill.rating !== null).length,
         measurable: required.filter((n) => n.skill).length,
       };
     }),
@@ -37,6 +37,6 @@ export function roadmapView({ roadmap, topics, untestedTopics, followedTopicIds 
 export function pathFocus(nodes: readonly RoadmapNode[], gapTopicId: string | undefined): { index: number; label: string } | null {
   const gap = nodes.findIndex((n) => n.id === gapTopicId);
   if (gap >= 0) return { index: gap, label: 'Nên bù trước' };
-  const todo = nodes.findIndex((n) => n.skill && n.skill.pct === null);
+  const todo = nodes.findIndex((n) => n.skill && n.skill.rating === null);
   return todo >= 0 ? { index: todo, label: 'Nên đo trước' } : null;
 }

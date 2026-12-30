@@ -106,7 +106,7 @@ describe('Đánh giá kỹ năng (e2e)', () => {
   it('GET /api/skills liệt kê topic đủ câu, bỏ topic thiếu câu', async () => {
     const u = await makeUser();
     const { topics } = (await call('get', '/api/skills', u).expect(200)).body;
-    expect(topics.find((t: { slug: string }) => t.slug === topic.slug)).toMatchObject({ pct: null, answerCount: 0 });
+    expect(topics.find((t: { slug: string }) => t.slug === topic.slug)).toMatchObject({ rating: null, answerCount: 0 });
     expect(topics.some((t: { slug: string }) => t.slug === small.slug)).toBe(false);
   }, SLOW);
 
@@ -136,8 +136,8 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     const u = await makeUser();
     const first = (await start(u).expect(200)).body;
     const r = await answerRight(u, first, 20);
-    expect(r).toMatchObject({ state: 'result', status: 'submitted', answered: 20, correct: 20, pctBefore: null, weakDomains: [] });
-    expect(r.pctAfter).toBeGreaterThan(30);
+    expect(r).toMatchObject({ state: 'result', status: 'submitted', answered: 20, correct: 20, ratingBefore: null, weakDomains: [] });
+    expect(r.ratingAfter).toBeGreaterThan(1200);
     expect(r.items).toHaveLength(20);
     const rows = await prisma.skillAnswer.findMany({ where: { attemptId: first.attemptId }, include: { question: true } });
     expect(new Set(rows.map((x) => x.questionId)).size).toBe(20);
@@ -149,7 +149,7 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     expect(skill.answerCount).toBe(20);
     const ov = (await call('get', '/api/skills', u).expect(200)).body;
     const t = ov.topics.find((x: { slug: string }) => x.slug === topic.slug);
-    expect(t.pct).toBe(r.pctAfter);
+    expect(t.rating).toBe(r.ratingAfter);
     expect(Math.abs(new Date(t.nextAvailableAt).getTime() - (new Date(r.startedAt).getTime() + 24 * HOUR))).toBeLessThan(5_000);
     expect(ov.history).toHaveLength(1);
     // Làm lại trong 24h → cooldown.
@@ -194,7 +194,7 @@ describe('Đánh giá kỹ năng (e2e)', () => {
     const t = ov.topics.find((x: { slug: string }) => x.slug === topic.slug);
     expect(t.inProgressAttemptId).toBe(first.attemptId);
     // Đang làm dở: không lộ tiến độ trong lượt (chưa đo trước đó → null / 0).
-    expect(t).toMatchObject({ pct: null, answerCount: 0 });
+    expect(t).toMatchObject({ rating: null, answerCount: 0 });
   }, SLOW);
 
   it('câu cũ → 409 SKILL_STALE_QUESTION; đáp án của câu khác → 400 SKILL_BAD_OPTION', async () => {

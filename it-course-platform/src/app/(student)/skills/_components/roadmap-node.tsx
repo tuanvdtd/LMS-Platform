@@ -7,7 +7,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { topicHref } from '@/lib/category-links';
 import type { RoadmapNode } from '@/lib/roadmap';
-import { MASTERY_LABEL, masteryLevel } from '@/lib/skills';
+import { MASTERY_LABEL, MASTERY_RANGE, masteryLevel } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 import { LEVEL, SkillAction } from './skill-parts';
 
@@ -19,15 +19,15 @@ const STATUS = {
   untested: { label: 'Chưa có bài đo', icon: BookOpen, tone: 'text-muted-foreground', variant: 'outline' },
 } as const;
 
-const statusOf = ({ skill }: RoadmapNode) => (!skill ? 'untested' : skill.pct === null ? 'todo' : masteryLevel(skill.pct));
+const statusOf = ({ skill }: RoadmapNode) => (!skill ? 'untested' : skill.rating === null ? 'todo' : masteryLevel(skill.rating));
 
 export function RoadmapLegend() {
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
       {([
-        ['strong', 'từ 70%'],
-        ['mid', '40–69%'],
-        ['weak', 'dưới 40%'],
+        ['strong', MASTERY_RANGE.strong],
+        ['mid', MASTERY_RANGE.mid],
+        ['weak', MASTERY_RANGE.weak],
         ['todo', ''],
         ['untested', ''],
       ] as const).map(([k, note]) => {
@@ -51,7 +51,7 @@ export function RoadmapNodeButton({ node, where, requires, unlocks, compact, now
 }) {
   const status = statusOf(node);
   const { label, icon: Icon, tone, variant } = STATUS[status];
-  const pct = node.skill?.pct ?? null;
+  const rating = node.skill?.rating ?? null;
   const on = () => onActive?.(node.id);
   const off = () => onActive?.(null);
 
@@ -73,13 +73,13 @@ export function RoadmapNodeButton({ node, where, requires, unlocks, compact, now
         <span className={cn('min-w-0 truncate text-foreground', compact ? 'max-w-52' : 'flex-1 text-sm font-semibold')}>{node.name}</span>
         {compact ? (
           <>
-            {pct !== null && <span className="font-mono text-xs text-muted-foreground">{pct}%</span>}
+            {rating !== null && <span className="font-mono text-xs text-muted-foreground">{rating}</span>}
             <span className="sr-only">{label}</span>
           </>
         ) : (
           <span className={cn('flex shrink-0 items-baseline gap-1.5 text-xs', tone)}>
             {label}
-            {pct !== null && <span className="font-mono text-sm font-bold text-foreground">{pct}%</span>}
+            {rating !== null && <span className="font-mono text-sm font-bold text-foreground">{rating}</span>}
           </span>
         )}
       </PopoverTrigger>
@@ -89,7 +89,7 @@ export function RoadmapNodeButton({ node, where, requires, unlocks, compact, now
             <PopoverTitle className="text-base font-bold text-foreground">{node.name}</PopoverTitle>
             <PopoverDescription>{where}</PopoverDescription>
           </div>
-          <Badge variant={variant}><Icon aria-hidden />{label}{pct !== null && ` ${pct}%`}</Badge>
+          <Badge variant={variant}><Icon aria-hidden />{label}{rating !== null && ` · ${rating} Elo`}</Badge>
         </div>
         {(requires.length > 0 || unlocks.length > 0) && (
           <dl className="flex flex-col gap-1.5">

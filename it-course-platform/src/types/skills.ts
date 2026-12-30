@@ -10,7 +10,7 @@ export interface SkillTopic {
   name: string;
   category: string | null;
   courseCount: number;
-  pct: number | null;
+  rating: number | null; // điểm Elo; null = chưa đo
   answerCount: number;
   nextAvailableAt: string | null;
   inProgressAttemptId: string | null;
@@ -29,7 +29,7 @@ export interface SkillsOverview {
   untestedTopics: UntestedTopic[];
   followedTopicIds: string[];
   roadmap: { followedKey: string | null; branches: RoadmapBranch[] } | null;
-  history: { topicId: string; at: string; pct: number }[];
+  history: { topicId: string; at: string; rating: number }[];
   edges: SkillEdge[];
 }
 
@@ -47,9 +47,7 @@ export interface AttemptResult {
   status: 'submitted' | 'expired';
   startedAt: string;
   finishedAt: string;
-  pctBefore: number | null;
-  pctAfter: number;
-  ratingBefore: number;
+  ratingBefore: number | null; // null = lần đo đầu của topic
   ratingAfter: number;
   answered: number;
   correct: number;

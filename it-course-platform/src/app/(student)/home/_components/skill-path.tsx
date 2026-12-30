@@ -16,7 +16,7 @@ export function SkillPath({ overview, gapTopicId }: { overview: SkillsOverview; 
   const nodes = view?.stages.flatMap((s) => s.required) ?? [];
   if (!nodes.length) return null;
   const measurable = nodes.filter((n) => n.skill);
-  const measured = measurable.filter((n) => n.skill!.pct !== null).length;
+  const measured = measurable.filter((n) => n.skill!.rating !== null).length;
   const focus = pathFocus(nodes, gapTopicId);
 
   return (
@@ -30,8 +30,8 @@ export function SkillPath({ overview, gapTopicId }: { overview: SkillsOverview; 
       />
       <ScrollRow ordered label="Lộ trình của bạn" item={STEP} className="gap-0" startAt={focus ? focus.index : 0}>
         {nodes.map((n, i) => {
-          const pct = n.skill?.pct ?? null;
-          const level = pct === null ? null : masteryLevel(pct);
+          const rating = n.skill?.rating ?? null;
+          const level = rating === null ? null : masteryLevel(rating);
           const here = focus?.index === i;
           const open = n.skill || n.courseCount > 0; // không có cả bài đo lẫn khoá thì trang topic trống
           const status = here ? focus.label : level ? MASTERY_LABEL[level] : n.skill ? 'Chưa đo' : 'Chưa có bài đo';
@@ -42,12 +42,12 @@ export function SkillPath({ overview, gapTopicId }: { overview: SkillsOverview; 
                 <span
                   className={cn(
                     'grid size-11 place-items-center rounded-full border-2 bg-card font-mono text-xs font-bold text-foreground transition-colors group-[a]:group-hover:bg-primary-soft',
-                    pct === null && 'border-dashed border-input',
+                    rating === null && 'border-dashed border-input',
                     here && 'ring-4 ring-primary/20',
                   )}
                   style={level ? { borderColor: MASTERY_COLOR[level] } : undefined}
                 >
-                  {pct === null ? <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground" /> : `${pct}%`}
+                  {rating === null ? <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground" /> : rating}
                 </span>
                 <span title={n.name} className={cn('mt-2 line-clamp-2 min-h-[2lh] text-sm leading-snug group-[a]:group-hover:underline', here ? 'font-bold text-primary' : 'font-semibold text-foreground')}>
                   {topicShortName(n.name)}

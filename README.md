@@ -245,7 +245,7 @@ pnpm lint
 Đo chất lượng gợi ý trên học viên giả lập, chạy trong `back-end/`:
 
 ```bash
-pnpm eval:recs            # Precision@K của gợi ý theo kỹ năng, mục tiêu, nghề
+pnpm eval:recs            # độ đúng của từng nhóm gợi ý trên học viên giả lập
 pnpm eval:cf              # so sánh các cách tính "hay được học cùng"
 ```
 

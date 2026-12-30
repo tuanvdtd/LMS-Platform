@@ -13,9 +13,10 @@ export type SkillPlan = {
   questions: Map<string, Q>; // R / số lượt sau mô phỏng
 };
 
+// abilityIn: năng lực riêng từng phần của topic, bỏ trống thì mọi phần như nhau.
 // Mô phỏng học viên làm bài qua đúng engine thật. Thuần (rng có seed, id sinh bằng rng) → test được, chạy lại ra y hệt.
 export function planSkillHistory(
-  input: { now: Date; learners: { userId: string; topicId: string; ability: number; attempts?: number }[]; questions: Map<string, Q[]> },
+  input: { now: Date; learners: { userId: string; topicId: string; ability: number; abilityIn?: (domainId: string | null) => number; attempts?: number }[]; questions: Map<string, Q[]> },
   rng: Rng,
 ): SkillPlan {
   const qs = new Map([...input.questions.values()].flat().map((q) => [q.id, { ...q }]));
@@ -47,7 +48,7 @@ export function planSkillHistory(
         const q = qs.get(pick)!;
         used.add(pick);
         seen.set(pick, t);
-        const correct = rng() < expected(l.ability, q.rating);
+        const correct = rng() < expected(l.abilityIn?.(q.domainId) ?? l.ability, q.rating);
         const r = rate(rating, q.rating, correct, n, q.answerCount);
         const servedAt = new Date(t);
         t += 20_000 + Math.floor(rng() * 60_000);

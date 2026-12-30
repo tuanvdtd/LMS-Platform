@@ -1,11 +1,11 @@
-// Đo Precision@K của gợi ý trên danh mục khoá thật. CHỈ ĐỌC DB; học viên và lượt làm bài sinh trong bộ nhớ.
+// Đo độ đúng của từng nhóm gợi ý trên danh mục khoá thật. CHỈ ĐỌC DB; học viên và lượt làm bài sinh trong bộ nhớ.
 import prismaPkg from '@prisma/client';
 import type { Occupation } from '@prisma/client';
 import { MIN_ACTIVE_QUESTIONS } from '../../src/skills/skill-elo.ts';
-import { type Catalog, KS, type Q, runEval, SEED } from './simulate.ts';
+import { type Catalog, type Q, runEval, SEED } from './simulate.ts';
 
 const { PrismaClient } = prismaPkg;
-const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
+const pct = (x: number | null) => (x === null ? '–' : `${(100 * x).toFixed(1)}%`);
 const log = (s = '') => console.log(s);
 
 async function main() {
@@ -16,7 +16,7 @@ async function main() {
       prisma.course.findMany({
         where: { status: 'published' },
         orderBy: { createdAt: 'desc' }, // cùng thứ tự đầu vào với API thật
-        select: { id: true, level: true, ratingAvg: true, priceAmount: true, topics: { select: { topicId: true, isPrimary: true } } },
+        select: { id: true, level: true, ratingAvg: true, priceAmount: true, topics: { select: { topicId: true, isPrimary: true } }, domains: { select: { domainId: true } } },
       }),
       prisma.occupationTopic.findMany({
         orderBy: [{ occupation: 'asc' }, { position: 'asc' }],
@@ -41,16 +41,15 @@ async function main() {
     const catalog: Catalog = {
       topics: new Map(topicRows.map((t) => [t.id, { id: t.id, slug: t.slug, name: t.name }])),
       prereqs: new Map(topicRows.filter((t) => t.prerequisites.length).map((t) => [t.id, t.prerequisites.map((p) => p.id)])),
-      // Học viên giả lập chỉ có năng lực theo topic, không có phần yếu riêng → bỏ trống domain.
-      courses: courseRows.map((c) => ({ ...c, ratingAvg: Number(c.ratingAvg), paid: c.priceAmount > 0, domainIds: [] })),
+      courses: courseRows.map(({ domains, ...c }) => ({ ...c, ratingAvg: Number(c.ratingAvg), paid: c.priceAmount > 0, domainIds: domains.map((d) => d.domainId) })),
       occupations: [...byOccupation].filter(([, ids]) => ids.length >= 2).map(([value, topicIds]) => ({ value, topicIds })),
       questions,
     };
     const r = runEval(catalog);
 
-    log(`# Precision@K của gợi ý (seed ${SEED})`);
+    log(`# Độ đúng của gợi ý theo từng nhóm (seed ${SEED})`);
     log();
-    log(`- Học viên giả lập: ${r.learners} (đủ điều kiện ${r.eligible}, loại ${r.excluded} vì không có lỗ hổng gốc nào có khoá dạy)`);
+    log(`- Học viên giả lập: ${r.learners}`);
     log(`- Tỉ lệ cặp (học viên, topic) yếu thật: ${pct(r.weakShare)}`);
     log(`- Khoá đã xuất bản: ${catalog.courses.length}`);
     log();
@@ -61,19 +60,20 @@ async function main() {
       log(`| ${catalog.topics.get(topicId)!.name} | ${qs.length} | ${n} |`);
     }
     log();
-    log(`| Thuật toán | ${KS.map((k) => `P@${k}`).join(' | ')} |`);
-    log(`| --- | ${KS.map(() => '---').join(' | ')} |`);
-    for (const row of r.table1) log(`| ${row.name} | ${KS.map((k) => pct(row.p[k])).join(' | ')} |`);
+    log('| Nhóm bù lỗ hổng | Topic yếu thật | Học được ngay |');
+    log('| --- | --- | --- |');
+    for (const [name, s] of [
+      ['Không dùng đồ thị tiên quyết', r.gap.noGraph],
+      ['Có đồ thị tiên quyết', r.gap.graph],
+      ['Có đồ thị, làm theo lời mời đo topic tiên quyết', r.gap.invited],
+    ] as const) log(`| ${name} | ${pct(s.topic)} | ${pct(s.ready)} |`);
     log();
+    log('| Số lượt đo mỗi topic | Khoá đầu dạy đúng phần yếu, không xét domain | Có xét domain |');
+    log('| --- | --- | --- |');
+    for (const x of r.byAttempts) log(`| ${x.attempts} | ${pct(x.noDomains)} | ${pct(x.domains)} |`);
+    log();
+    log(`Nhóm học tiếp: ${pct(r.gap.graph.next)} topic có nền thật sự đủ vững; làm theo lời mời đo thêm: ${pct(r.gap.invited.next)}.`);
     log(`Số topic mỗi học viên đo, trung bình: ${r.avgMeasured.toFixed(1)}; làm theo lời mời: ${r.avgMeasuredInvited.toFixed(1)} (trên ${questions.size} topic đo được).`);
-    log();
-    log(`| Nếu việc đo tốt hơn (có đồ thị tiên quyết) | ${KS.map((k) => `P@${k}`).join(' | ')} |`);
-    log(`| --- | ${KS.map(() => '---').join(' | ')} |`);
-    for (const row of r.table3) log(`| ${row.name} | ${KS.map((k) => pct(row.p[k])).join(' | ')} |`);
-    log();
-    log('| Số lượt đo mỗi topic | P@5 (có đồ thị tiên quyết) |');
-    log('| --- | --- |');
-    for (const row of r.table2) log(`| ${row.attempts} | ${pct(row.p5)} |`);
   } finally {
     await prisma.$disconnect();
   }

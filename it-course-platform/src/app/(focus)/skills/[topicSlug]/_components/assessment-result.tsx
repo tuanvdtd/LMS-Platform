@@ -4,7 +4,7 @@ import { BookOpen, CircleCheck, CircleHelp, CircleMinus, CircleX, TrendingDown, 
 import { Markdown } from '@/components/markdown';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
-import { formatDuration, MASTERY_COLOR, MASTERY_LABEL, masteryLevel } from '@/lib/skills';
+import { formatDuration, MASTERY_COLOR, MASTERY_LABEL, masteryLevel, RATING_MIN } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 import type { AttemptResult } from '@/types/skills';
 import { BACK_LINK } from './assessment-intro';
@@ -24,10 +24,9 @@ function itemStatus(it: AttemptResult['items'][number]) {
 }
 
 export function AssessmentResult({ result }: { result: AttemptResult }) {
-  const level = masteryLevel(result.pctAfter);
-  const delta = result.pctBefore === null ? null : result.pctAfter - result.pctBefore;
+  const level = masteryLevel(result.ratingAfter);
+  const delta = result.ratingBefore === null ? null : result.ratingAfter - result.ratingBefore;
   const DeltaIcon = delta === null ? null : delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
-  const eloDelta = result.ratingAfter - result.ratingBefore;
   const duration = formatDuration(Date.parse(result.finishedAt) - Date.parse(result.startedAt));
   const lumiMood = result.answered === 0 ? -1 : delta === null ? 0 : delta > 0 ? 1 : delta < 0 ? 2 : 3;
 
@@ -35,7 +34,7 @@ export function AssessmentResult({ result }: { result: AttemptResult }) {
     <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
       <section aria-labelledby="result-heading" className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center shadow-sm">
         <div className="aspect-4/3 w-64 max-w-full">
-          <ExaminerLumi mood={lumiMood} from={result.pctBefore ?? 0} to={result.pctAfter} className="size-full" />
+          <ExaminerLumi mood={lumiMood} from={result.ratingBefore ?? RATING_MIN} to={result.ratingAfter} className="size-full" />
         </div>
         <h1 id="result-heading" className="text-sm font-medium text-muted-foreground">Kết quả đánh giá {result.topic.name}</h1>
 
@@ -44,7 +43,7 @@ export function AssessmentResult({ result }: { result: AttemptResult }) {
         ) : (
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-3xl font-extrabold text-foreground sm:text-4xl">
           <span className="font-mono">
-            {result.pctBefore === null ? `${result.pctAfter}%` : `${result.pctBefore}% → ${result.pctAfter}%`}
+            {result.ratingBefore !== null && `${result.ratingBefore} → `}{result.ratingAfter} Elo
           </span>
           {delta !== null && DeltaIcon && (
             <span className="inline-flex items-center gap-1 text-xl">
@@ -63,11 +62,6 @@ export function AssessmentResult({ result }: { result: AttemptResult }) {
         <p className="text-sm text-muted-foreground">
           {result.answered === 0 ? duration : `Đúng ${result.correct}/${result.answered} · ${duration}`}
         </p>
-        {result.answered > 0 && (
-          <p className="text-xs text-muted-foreground/80">
-            Điểm Elo: {result.ratingAfter} ({signed(eloDelta)})
-          </p>
-        )}
 
         {result.status === 'expired' && (
           <Alert className="mt-2 text-left">

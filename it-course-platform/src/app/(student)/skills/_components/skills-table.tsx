@@ -12,8 +12,8 @@ type Filter = 'goal' | 'measured' | 'all';
 
 export function SkillsTable({ overview, goal, now }: { overview: SkillsOverview; goal: SkillTopic[]; now: number }) {
   const { topics, history } = overview;
-  const measured = topics.filter((t) => t.pct !== null).sort((a, b) => a.pct! - b.pct!);
-  const all = [...measured, ...topics.filter((t) => t.pct === null)];
+  const measured = topics.filter((t) => t.rating !== null).sort((a, b) => a.rating! - b.rating!);
+  const all = [...measured, ...topics.filter((t) => t.rating === null)];
   const lists: Record<Filter, SkillTopic[]> = { goal, measured, all };
   const [filter, setFilter] = useState<Filter>(goal.length ? 'goal' : measured.length ? 'measured' : 'all');
   const [q, setQ] = useState('');
@@ -53,11 +53,11 @@ export function SkillsTable({ overview, goal, now }: { overview: SkillsOverview;
             <TableBody>
               {shown.map((t) => {
                 const { points, change } = topicTrend(history, t.id);
-                const level = t.pct === null ? <LevelBadge pct={null} /> : (
+                const level = t.rating === null ? <LevelBadge rating={null} /> : (
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-lg font-bold text-foreground">{t.pct}%</span>
-                      <LevelBadge pct={t.pct} />
+                      <span className="font-mono text-lg font-bold text-foreground">{t.rating} Elo</span>
+                      <LevelBadge rating={t.rating} />
                     </div>
                     {change !== null && <Change value={change} />}
                   </div>
@@ -80,7 +80,7 @@ export function SkillsTable({ overview, goal, now }: { overview: SkillsOverview;
           </Table>
         </div>
       )}
-      {shown.some((t) => t.pct !== null) && <LevelLegend />}
+      {shown.some((t) => t.rating !== null) && <LevelLegend />}
       {rows.length > PAGE && <ListFooter page={page} pageSize={PAGE} total={rows.length} unit="kỹ năng" onPage={setPage} />}
     </section>
   );

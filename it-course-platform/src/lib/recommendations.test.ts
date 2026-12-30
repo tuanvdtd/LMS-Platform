@@ -1,27 +1,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { topicShortName } from './category-links.ts';
-import { continueLearning, fieldRows, goalTabs, nextTopics, unmeasuredTopics, withoutSeen } from './recommendations.ts';
+import { continueLearning, fieldRows, nextTopics, topicRows, unmeasuredTopics, withoutSeen } from './recommendations.ts';
 
 const t = (name: string) => ({ id: name, slug: name, name });
+const gap = (topic: string, unmeasured: string[]) => ({
+  type: 'gap' as const, topic: t(topic), rating: 1250, domains: [], unlocks: [], unmeasuredPrereqs: unmeasured.map(t),
+});
 
 test('unmeasuredTopics: gom tên không trùng, bỏ qua lý do khác gap', () => {
   assert.deepEqual(
     unmeasuredTopics([
-      { reason: { type: 'gap', topic: t('React JS'), pct: 35, domains: [], unmeasuredPrereqs: [t('JavaScript')] } },
-      { reason: { type: 'gap', topic: t('React JS'), pct: 35, domains: [], unmeasuredPrereqs: [t('JavaScript')] } },
-      { reason: { type: 'gap', topic: t('CSS'), pct: 20, domains: [], unmeasuredPrereqs: [t('HTML')] } },
+      { reason: gap('React JS', ['JavaScript']) },
+      { reason: gap('React JS', ['JavaScript']) },
+      { reason: gap('CSS', ['HTML']) },
       { reason: { type: 'goal', topic: t('Docker') } },
     ]),
     ['JavaScript', 'HTML'],
   );
 });
 
-test('goalTabs: mỗi topic một tab theo thứ tự API, khoá dạy hai topic nằm ở cả hai', () => {
+test('topicRows: gom khoá theo topic, giữ thứ tự API, khoá dạy hai topic nằm ở cả hai', () => {
   const goal = (id: string, topic: string) => ({ id, reason: { type: 'goal' as const, topic: t(topic) } });
   assert.deepEqual(
-    goalTabs([goal('a', 'Python'), goal('b', 'Python'), goal('b', 'Docker')]).map((x) => [x.topic.name, x.courses.map((c) => c.id)]),
+    topicRows([goal('a', 'Python'), goal('b', 'Python'), goal('b', 'Docker')]).map((x) => [x.topic.name, x.courses.map((c) => c.id)]),
     [['Python', ['a', 'b']], ['Docker', ['b']]],
+  );
+  assert.deepEqual(
+    topicRows([{ id: 'c', reason: gap('CSS', []) }, { id: 'x', reason: { type: 'next', topic: t('Go'), after: t('SQL'), rating: 1400 } }]).map((x) => [x.topic.name, x.courses.length]),
+    [['CSS', 1]],
   );
 });
 
@@ -46,7 +53,7 @@ test('withoutSeen: bỏ khoá đã ghi danh hoặc đã gợi ý, giữ thứ t�
 });
 
 test('nextTopics: gom topic học tiếp cùng một topic nền với khoá đầu, bỏ nhóm khác', () => {
-  const next = (topic: string, after: string) => ({ reason: { type: 'next' as const, topic: t(topic), after: t(after), pct: 70 } });
+  const next = (topic: string, after: string) => ({ reason: { type: 'next' as const, topic: t(topic), after: t(after), rating: 1500 } });
   assert.deepEqual(nextTopics([next('React JS', 'JavaScript'), next('Pandas', 'Python'), next('Vue JS', 'JavaScript'), next('React JS', 'JavaScript')]), ['React JS', 'Vue JS'].map(topicShortName));
   assert.deepEqual(nextTopics([{ reason: { type: 'goal', topic: t('Docker') } }]), []);
 });

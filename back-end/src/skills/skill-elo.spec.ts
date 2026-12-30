@@ -1,5 +1,5 @@
 import {
-  DIFFICULTY_RATING, expected, isCorrectAnswer, kQuestion, kUser, masteryPct, pickNext, QUESTIONS_PER_ATTEMPT, rate, REF_RATING, START_RATING, weakDomains,
+  DIFFICULTY_RATING, expected, isCorrectAnswer, kQuestion, kUser, pickNext, QUESTIONS_PER_ATTEMPT, rate, START_RATING, visibleRating, weakDomains,
 } from './skill-elo.js';
 
 describe('skill-elo', () => {
@@ -9,10 +9,14 @@ describe('skill-elo', () => {
     expect(expected(1200, 1600)).toBeCloseTo(0.091, 3);
   });
 
-  it('masteryPct khớp ngưỡng UI 40/70', () => {
-    expect(masteryPct(START_RATING)).toBe(30);
-    expect(masteryPct(REF_RATING)).toBe(50);
-    expect(masteryPct(1500)).toBe(70);
+  it('visibleRating: làm tròn; chưa trả lời câu nào thì chưa có điểm', () => {
+    expect(visibleRating({ rating: 1399.6, answerCount: 20 })).toBe(1400);
+    expect(visibleRating({ rating: 1200, answerCount: 0 })).toBeNull();
+  });
+
+  it('visibleRating: đang làm dở thì giữ điểm trước lượt đó', () => {
+    expect(visibleRating({ rating: 1450, answerCount: 25 }, { ratingBefore: 1380.2, _count: { answers: 5 } })).toBe(1380);
+    expect(visibleRating({ rating: 1240, answerCount: 1 }, { ratingBefore: 1200, _count: { answers: 1 } })).toBeNull();
   });
 
   it('học viên mới đứng đúng mốc câu vừa', () => {

@@ -39,7 +39,7 @@ export interface PublicProfile {
     inProgress: (LearningCourse & { progressPct: number })[];
     completed: (LearningCourse & { completedAt: string })[];
     certificates: { serialNo: string; courseTitle: string; courseSlug: string; issuedAt: string }[];
-    skills: { slug: string; name: string; pct: number }[];
+    skills: { slug: string; name: string; rating: number }[];
   } | null;
 }
 

@@ -62,7 +62,7 @@ export function SkillsView() {
   const resume = topics.find((t) => t.inProgressAttemptId);
   // Bộ lọc "Theo mục tiêu" của bảng: kỹ năng bắt buộc của nhánh đang xem, rồi tới topic theo dõi thêm.
   const goalTopics = view ? [...view.stages.flatMap((s) => s.required), ...view.extras].flatMap((n) => n.skill ?? []) : [];
-  const hasScore = topics.some((t) => t.pct !== null);
+  const hasScore = topics.some((t) => t.rating !== null);
 
   return (
     <div className="mx-auto flex max-w-screen-xl flex-col gap-8 px-4 py-8">

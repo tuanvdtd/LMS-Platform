@@ -2,11 +2,17 @@
 import type { SkillTopic, SkillsOverview } from '@/types/skills';
 
 export type MasteryLevel = 'weak' | 'mid' | 'strong';
-export const masteryLevel = (pct: number): MasteryLevel => (pct < 40 ? 'weak' : pct < 70 ? 'mid' : 'strong');
+export const masteryLevel = (rating: number): MasteryLevel => (rating < 1300 ? 'weak' : rating < 1500 ? 'mid' : 'strong');
 export const MASTERY_LABEL: Record<MasteryLevel, string> = { weak: 'Yếu', mid: 'Trung bình', strong: 'Vững' };
 export const MASTERY_COLOR: Record<MasteryLevel, string> = {
   weak: 'var(--skill-weak)', mid: 'var(--skill-mid)', strong: 'var(--skill-strong)',
 };
+export const MASTERY_RANGE: Record<MasteryLevel, string> = { weak: 'dưới 1300', mid: '1300–1499', strong: 'từ 1500' };
+
+// Vị trí 0–100 trên thanh đo. Elo không có trần nên thanh trải từ điểm sau một lượt sai hết tới điểm sau nhiều lượt đúng hết.
+export const RATING_MIN = 800;
+export const RATING_MAX = 1800;
+export const ratingPos = (rating: number) => Math.min(100, Math.max(0, ((rating - RATING_MIN) / (RATING_MAX - RATING_MIN)) * 100));
 export const DIFFICULTY_LABEL = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' } as const;
 
 export function formatClock(ms: number): string {
@@ -31,25 +37,25 @@ export const isWaiting = (t: SkillTopic, now: number) =>
 // Các lần đo của một topic, cũ → mới, và mức thay đổi của lần cuối so với lần liền trước.
 export function topicTrend(history: SkillsOverview['history'], topicId: string) {
   const points = history.filter((h) => h.topicId === topicId).sort((a, b) => a.at.localeCompare(b.at));
-  return { points, change: points.length > 1 ? points.at(-1)!.pct - points.at(-2)!.pct : null };
+  return { points, change: points.length > 1 ? points.at(-1)!.rating - points.at(-2)!.rating : null };
 }
 
 // Số liệu cho dải tóm tắt. null = chưa đo kỹ năng nào.
 export function skillSummary({ topics, history }: Pick<SkillsOverview, 'topics' | 'history'>) {
-  const measured = topics.flatMap((t) => (t.pct === null ? [] : [{ id: t.id, name: t.name, pct: t.pct }]));
+  const measured = topics.flatMap((t) => (t.rating === null ? [] : [{ id: t.id, name: t.name, rating: t.rating }]));
   if (!measured.length) return null;
   const counts: Record<MasteryLevel, number> = { strong: 0, mid: 0, weak: 0 };
-  for (const t of measured) counts[masteryLevel(t.pct)]++;
+  for (const t of measured) counts[masteryLevel(t.rating)]++;
   const runs = measured.flatMap((t) => {
     const { points } = topicTrend(history, t.id);
-    return points.length ? [{ name: t.name, from: points[0].pct, to: points.at(-1)!.pct, at: points.at(-1)!.at }] : [];
+    return points.length ? [{ name: t.name, from: points[0].rating, to: points.at(-1)!.rating, at: points.at(-1)!.at }] : [];
   });
   const improved = runs.filter((r) => r.to > r.from).sort((a, b) => b.to - b.from - (a.to - a.from))[0] ?? null;
   const last = [...runs].sort((a, b) => b.at.localeCompare(a.at))[0];
   return {
     counts,
-    best: measured.reduce((a, b) => (b.pct > a.pct ? b : a)),
+    best: measured.reduce((a, b) => (b.rating > a.rating ? b : a)),
     improved,
-    latest: last ? { name: last.name, pct: last.to, at: last.at } : null,
+    latest: last ? { name: last.name, rating: last.to, at: last.at } : null,
   };
 }

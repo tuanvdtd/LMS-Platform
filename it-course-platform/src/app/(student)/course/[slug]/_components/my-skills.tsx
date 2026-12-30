@@ -34,8 +34,8 @@ export function MySkills({ topics }: { topics: CourseDetail['topics'] }) {
           const measurable = overview?.topics.find((x) => x.slug === t.slug);
           return (
             <li key={t.slug}>
-              {typeof measurable?.pct === 'number' ? (
-                <SkillMasteryBar name={name} pct={measurable.pct} />
+              {typeof measurable?.rating === 'number' ? (
+                <SkillMasteryBar name={name} rating={measurable.rating} />
               ) : (
                 <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-3 text-sm">
                   <Link href={topicHref(t.slug)} className={cn('rounded-sm font-medium text-foreground underline-offset-4 hover:underline', focusRing)}>{name}</Link>

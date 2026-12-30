@@ -39,7 +39,7 @@ export function AssessmentIntro({
 
   const resuming = !!topic.inProgressAttemptId && !!resume && resumeLeft > 0;
   const waiting = !resuming && !!nextAvailableAt && waitLeft > 0;
-  const level = topic.pct === null ? null : masteryLevel(topic.pct);
+  const level = topic.rating === null ? null : masteryLevel(topic.rating);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10">
@@ -55,7 +55,7 @@ export function AssessmentIntro({
               Hiện tại
               <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-semibold text-foreground" style={{ borderColor: MASTERY_COLOR[level] }}>
                 <span aria-hidden className="size-2 rounded-full" style={{ background: MASTERY_COLOR[level] }} />
-                <span className="font-mono">{topic.pct}%</span> · {MASTERY_LABEL[level]}
+                <span className="font-mono">{topic.rating} Elo</span> · {MASTERY_LABEL[level]}
               </span>
             </p>
           )}

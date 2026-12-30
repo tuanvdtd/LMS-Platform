@@ -31,11 +31,11 @@ export function TopicSkill({ slug }: { slug: string }) {
   const { topic, now } = data;
   return (
     <section aria-label="Mức của bạn" className="flex items-center justify-between gap-4 md:justify-start">
-      {topic.pct === null ? (
+      {topic.rating === null ? (
         <p className="text-sm text-muted-foreground">Bạn chưa đo kỹ năng này</p>
       ) : (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          Mức của bạn <span className="font-mono text-base font-bold text-foreground">{topic.pct}%</span> <LevelBadge pct={topic.pct} />
+          Mức của bạn <span className="font-mono text-base font-bold text-foreground">{topic.rating} Elo</span> <LevelBadge rating={topic.rating} />
         </p>
       )}
       <SkillAction t={topic} now={now} />

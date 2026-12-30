@@ -27,7 +27,7 @@ export type AttemptState =
     }
   | {
       state: 'result'; attemptId: string; topic: TopicRef; status: 'submitted' | 'expired'; startedAt: string; finishedAt: string;
-      pctBefore: number | null; pctAfter: number; ratingBefore: number; ratingAfter: number; answered: number; correct: number;
+      ratingBefore: number | null; ratingAfter: number; answered: number; correct: number;
       reviewAttempts: number;
       weakDomains: { id: string; name: string; correct: number; answered: number; courses: { slug: string; title: string }[] }[];
       items: { position: number; stem: string; isCorrect: boolean | null; skipped: boolean }[];
@@ -94,21 +94,19 @@ export class SkillsService {
       topics: rows.filter((t) => isOpen.has(t.id)).map((t) => {
         const s = skillOf.get(t.id);
         const next = s ? elo.nextAvailableAt(s.lastStartedAt) : null;
-        // Đang làm dở: báo số liệu từ trước lượt này, không lộ đúng/sai từng câu qua % đổi theo câu.
+        // Đang làm dở: báo số liệu từ trước lượt này, không lộ đúng/sai từng câu qua điểm đổi theo câu.
         const cur = attempts.find((a) => a.topicId === t.id && a.status === 'in_progress');
-        const answerCount = s ? s.answerCount - (cur?._count.answers ?? 0) : 0;
-        const rating = cur ? cur.ratingBefore : s?.rating;
         return {
           id: t.id, slug: t.slug, name: t.name, category: t.categories[0]?.category.name ?? null, courseCount: t._count.courses,
-          pct: rating !== undefined && answerCount > 0 ? elo.masteryPct(rating) : null,
-          answerCount,
+          rating: s ? elo.visibleRating(s, cur) : null,
+          answerCount: s ? s.answerCount - (cur?._count.answers ?? 0) : 0,
           nextAvailableAt: next && next.getTime() > now ? next.toISOString() : null,
           inProgressAttemptId: cur?.id ?? null,
         };
       }),
       history: attempts
         .filter((a) => a.status !== 'in_progress' && a._count.answers > 0)
-        .map((a) => ({ topicId: a.topicId, at: a.finishedAt!.toISOString(), pct: elo.masteryPct(a.ratingAfter!) })),
+        .map((a) => ({ topicId: a.topicId, at: a.finishedAt!.toISOString(), rating: Math.round(a.ratingAfter!) })),
       edges: rows.flatMap((t) => (prereqs.get(t.id) ?? []).filter((p) => known.has(p)).map((p) => ({ topicId: t.id, requiresId: p }))),
     };
   }
@@ -322,13 +320,12 @@ export class SkillsService {
       }) : [],
       ids.length ? courseCandidates(this.prisma, userId, [a.topicId], ids) : [],
     ]);
-    const pctAfter = elo.masteryPct(a.ratingAfter!);
-    const ranked = rankGapCourses(courses, a.topicId, pctAfter, domains);
+    const ratingAfter = Math.round(a.ratingAfter!);
+    const ranked = rankGapCourses(courses, a.topicId, ratingAfter, domains);
     return {
       state: 'result', attemptId: a.id, topic: a.topic, status: a.status as 'submitted' | 'expired',
       startedAt: a.startedAt.toISOString(), finishedAt: a.finishedAt!.toISOString(),
-      pctBefore: prior > 0 ? elo.masteryPct(a.ratingBefore) : null, pctAfter,
-      ratingBefore: Math.round(a.ratingBefore), ratingAfter: Math.round(a.ratingAfter!),
+      ratingBefore: prior > 0 ? Math.round(a.ratingBefore) : null, ratingAfter, // null = lần đo đầu, điểm xuất phát không phải kết quả
       answered: answered.length, correct: answered.filter((x) => x.isCorrect).length,
       reviewAttempts: review?.attempts ?? 0,
       weakDomains: weak.flatMap(({ domainId, correct, answered: n }) => {

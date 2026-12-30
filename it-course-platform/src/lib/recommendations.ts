@@ -21,17 +21,17 @@ export function nextTopics(courses: readonly { reason: Reason }[]): string[] {
   ];
 }
 
-// Khoá theo mục tiêu gom theo topic, giữ thứ tự topic và thứ tự khoá của API.
-export function goalTabs<T extends { reason: Reason }>(courses: readonly T[]): { topic: TopicRef; courses: T[] }[] {
-  const tabs = new Map<string, { topic: TopicRef; courses: T[] }>();
+// Khoá của nhóm chia theo topic (bù lỗ hổng, theo mục tiêu), giữ thứ tự topic và thứ tự khoá của API.
+export function topicRows<T extends { reason: Reason }>(courses: readonly T[]): { topic: TopicRef; courses: T[] }[] {
+  const rows = new Map<string, { topic: TopicRef; courses: T[] }>();
   for (const c of courses) {
-    if (c.reason.type !== 'goal') continue;
+    if (c.reason.type !== 'goal' && c.reason.type !== 'gap') continue;
     const { topic } = c.reason;
-    const tab = tabs.get(topic.id) ?? { topic, courses: [] };
-    tab.courses.push(c);
-    tabs.set(topic.id, tab);
+    const row = rows.get(topic.id) ?? { topic, courses: [] };
+    row.courses.push(c);
+    rows.set(topic.id, row);
   }
-  return [...tabs.values()];
+  return [...rows.values()];
 }
 
 // Khoá phổ biến theo lĩnh vực: mỗi lĩnh vực một hàng, giữ thứ tự của API.

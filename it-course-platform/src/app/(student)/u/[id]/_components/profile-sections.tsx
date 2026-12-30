@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BookOpen, ChevronDown, CircleCheck, Lock, ShieldCheck } from 'lucide-react';
 import { fmtDate } from '@/lib/date';
+import { RATING_MAX, RATING_MIN, ratingPos } from '@/lib/skills';
 import { CertificateImage } from '@/components/certificate/certificate-image';
 import { PostRow } from '@/components/post/post-card';
 import { CatalogCourseCard, COURSE_GRID_WITH_SIDEBAR } from '@/components/shared/catalog-course-card';
@@ -169,17 +170,18 @@ export function ProfileSections({ profile: p, posts }: { profile: PublicProfile;
                   <Link href={`/topic/${s.slug}`} className={`${rowLink} truncate`}>
                     {s.name}
                   </Link>
-                  <span className="font-mono font-semibold text-foreground tabular-nums">{s.pct}%</span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">{s.rating} Elo</span>
                 </div>
                 <div
                   role="meter"
-                  aria-label={`${s.name}: ${s.pct}%`}
-                  aria-valuenow={s.pct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
+                  aria-label={s.name}
+                  aria-valuenow={s.rating}
+                  aria-valuemin={Math.min(RATING_MIN, s.rating)}
+                  aria-valuemax={Math.max(RATING_MAX, s.rating)}
+                  aria-valuetext={`${s.rating} Elo`}
                   className="h-2 overflow-hidden rounded-full bg-secondary"
                 >
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${s.pct}%` }} />
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${ratingPos(s.rating)}%` }} />
                 </div>
               </li>
             ))}

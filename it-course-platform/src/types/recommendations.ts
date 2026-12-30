@@ -19,8 +19,8 @@ export interface FieldRef {
 }
 // Khớp back-end/src/recommendations/recommend-rules.ts.
 export type Reason =
-  | { type: 'gap'; topic: TopicRef; pct: number; domains: { id: string; name: string }[]; blockedTopic?: TopicRef; unmeasuredPrereqs: TopicRef[] }
-  | { type: 'next'; topic: TopicRef; after: TopicRef; pct: number }
+  | { type: 'gap'; topic: TopicRef; rating: number; domains: { id: string; name: string }[]; unlocks: TopicRef[]; unmeasuredPrereqs: TopicRef[] }
+  | { type: 'next'; topic: TopicRef; after: TopicRef; rating: number }
   | { type: 'similar_content'; course: CourseRef }
   | { type: 'goal'; topic: TopicRef }
   | { type: 'occupation'; occupation: Occupation; topics: TopicRef[] }

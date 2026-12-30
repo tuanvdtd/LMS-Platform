@@ -7,7 +7,7 @@ import { DAY, mulberry32 } from './rng.ts';
 import { planShowcase, planShowcaseLearners } from './showcase.ts';
 
 // Kiểm chứng dashboard: chạy đúng planner của seed rồi đưa thẳng vào hàm phân tích của BE, khẳng định các lỗi cài sẵn
-// được phát hiện (cùng tinh thần đo gợi ý bằng Precision@K). Không cần DB.
+// được phát hiện. Không cần DB.
 const now = new Date('2026-11-21T00:00:00Z');
 const c = SEED_DATA.courses.find((x) => x.title === SHOWCASE.courseTitle)!;
 let seq = 0;

@@ -8,22 +8,22 @@ import { ROW_COURSE, ROW_LESSON, ScrollRow } from '@/components/shared/scroll-ro
 import { CourseCardSkeleton } from '@/components/skeletons/course-card-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPreferences } from '@/lib/api/preferences';
 import { getRecommendations } from '@/lib/api/recommendations';
 import { getSkills } from '@/lib/api/skills';
 import { authClient } from '@/lib/auth-client';
 import { categoryHref, topicShortName } from '@/lib/category-links';
 import { useEnrollmentStore } from '@/lib/enrollment-store';
-import { continueLearning, fieldRows, goalTabs, nextTopics, unmeasuredTopics, withoutSeen } from '@/lib/recommendations';
-import { cn } from '@/lib/utils';
+import { continueLearning, fieldRows, nextTopics, topicRows, withoutSeen } from '@/lib/recommendations';
 import type { CourseCard } from '@/types/catalog';
 import { OCCUPATION_LABEL, type Preferences } from '@/types/preferences';
-import type { RecommendationGroup, RecommendedCourse } from '@/types/recommendations';
+import type { RecommendationGroup } from '@/types/recommendations';
 import type { SkillsOverview } from '@/types/skills';
+import { CourseRow, TopicTabs } from './course-row';
+import { GapSection } from './gap-section';
 import { Greeting, GreetingSkeleton } from './greeting';
 import { LessonCard, LessonCardSkeleton } from './lesson-card';
-import { SectionHead, textLink } from './section-head';
+import { SectionHead } from './section-head';
 import { SkillPath, SkillPathSkeleton } from './skill-path';
 
 const CONTINUE_LIMIT = 6;
@@ -125,7 +125,7 @@ export function PersonalHome({ popular }: { popular: CourseCard[] }) {
         </section>
       )}
 
-      {groups?.map((g) => <GroupSection key={g.type} group={g} />)}
+      {groups?.map((g) => (g.type === 'gap' ? <GapSection key={g.type} courses={g.courses} /> : <GroupSection key={g.type} group={g} />))}
 
       {groups && !loadingEnrollments && (
         <FeaturedCourses
@@ -141,7 +141,6 @@ export function PersonalHome({ popular }: { popular: CourseCard[] }) {
 // BE không trả nhóm rỗng nên luôn có courses[0].
 function groupTitle(g: RecommendationGroup) {
   const r = g.courses[0].reason;
-  if (r.type === 'gap') return 'Bù lỗ hổng kỹ năng';
   if (r.type === 'next') return 'Bước tiếp theo';
   if (r.type === 'similar_content') return `Gần với khoá “${r.course.title}”`;
   return r.type === 'occupation' ? `Phổ biến cho ${OCCUPATION_LABEL[r.occupation]}` : 'Theo mục tiêu của bạn';
@@ -149,35 +148,12 @@ function groupTitle(g: RecommendationGroup) {
 
 function groupSub(g: RecommendationGroup) {
   const r = g.courses[0].reason;
-  if (r.type === 'next') {
-    return (
-      <>
-        {topicShortName(r.after.name)} của bạn đạt <b className="font-semibold text-foreground">{r.pct}%</b>, đủ nền tảng để học{' '}
-        {nextTopics(g.courses).join(', ')}.
-      </>
-    );
-  }
-  if (r.type !== 'gap') return undefined;
-  const unmeasured = unmeasuredTopics(g.courses);
+  if (r.type !== 'next') return undefined;
   return (
     <>
-      {topicShortName(r.topic.name)} của bạn mới đạt <b className="font-semibold text-foreground">{r.pct}%</b>
-      {r.blockedTopic && <>, cần nắm vững trước khi học {topicShortName(r.blockedTopic.name)}</>}.
-      {unmeasured.length > 0 && (
-        <>
-          {' '}Bạn chưa đo {unmeasured.join(', ')}. <Link href="/skills" className={textLink}>Làm bài đánh giá</Link> để nhận gợi ý chính xác hơn.
-        </>
-      )}
+      {topicShortName(r.after.name)} của bạn đạt <b className="font-semibold text-foreground">{r.rating} Elo</b>, đủ nền tảng để học{' '}
+      {nextTopics(g.courses).join(', ')}.
     </>
-  );
-}
-
-function domainNote({ reason: r }: RecommendedCourse) {
-  if (r.type !== 'gap' || !r.domains.length) return undefined;
-  return (
-    <p className="truncate text-xs text-secondary-foreground">
-      Cần ôn: <b className="font-semibold text-foreground">{r.domains.map((d) => d.name).join(', ')}</b>
-    </p>
   );
 }
 
@@ -190,48 +166,19 @@ function GroupSection({ group: g }: { group: RecommendationGroup }) {
       </section>
     ));
   }
-  const tabs = goalTabs(g.courses);
+  const tabs = topicRows(g.courses);
   return (
     <section aria-labelledby={`rec-${g.type}`}>
       <SectionHead id={`rec-${g.type}`} title={groupTitle(g)} sub={groupSub(g)} />
-      {tabs.length > 1 ? <TopicTabs tabs={tabs} /> : <CourseRow label={groupTitle(g)} courses={g.courses} />}
+      {tabs.length > 1
+        ? (
+          <TopicTabs
+            label="Kỹ năng bạn đang theo dõi"
+            tabs={tabs.map(({ topic, courses }) => ({ topic, content: <CourseRow label={`Khoá học ${topicShortName(topic.name)}`} courses={courses} /> }))}
+          />
+        )
+        : <CourseRow label={groupTitle(g)} courses={g.courses} />}
     </section>
-  );
-}
-
-function TopicTabs({ tabs }: { tabs: ReturnType<typeof goalTabs<RecommendedCourse>> }) {
-  return (
-    <Tabs defaultValue={tabs[0].topic.id} className="gap-5">
-      <div className="-mx-4 -mt-2 overflow-x-auto border-b px-4 [scrollbar-width:none] md:mx-0 md:px-0">
-        <TabsList variant="line" aria-label="Kỹ năng bạn đang theo dõi" className="h-11! gap-5 p-0">
-          {tabs.map(({ topic }) => (
-            <TabsTrigger key={topic.id} value={topic.id} className="h-full flex-none px-1 focus-visible:ring-inset after:bottom-0!">
-              {topicShortName(topic.name)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-      {tabs.map(({ topic, courses }) => (
-        <TabsContent key={topic.id} value={topic.id}>
-          <CourseRow label={`Khoá học ${topicShortName(topic.name)}`} courses={courses} />
-        </TabsContent>
-      ))}
-    </Tabs>
-  );
-}
-
-function CourseRow({ label, courses }: { label: string; courses: RecommendedCourse[] }) {
-  if (courses.length < 3) {
-    return (
-      <div className={cn('grid gap-4', courses.length === 2 && 'lg:grid-cols-2')}>
-        {courses.map((c) => <CatalogCourseCard key={c.id} course={c} note={domainNote(c)} wide />)}
-      </div>
-    );
-  }
-  return (
-    <ScrollRow label={label} item={ROW_COURSE}>
-      {courses.map((c) => <CatalogCourseCard key={c.id} course={c} note={domainNote(c)} />)}
-    </ScrollRow>
   );
 }
 

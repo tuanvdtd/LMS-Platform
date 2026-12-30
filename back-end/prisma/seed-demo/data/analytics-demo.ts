@@ -2,7 +2,7 @@ import type { ItemParam, SimBug } from '../assessment-sim.ts';
 import type { Persona } from '../showcase.ts';
 
 // Khoá trình diễn cho dashboard phân tích giảng viên: đủ người học để item analysis có nghĩa (n ≥ 30) và có lỗi cài sẵn
-// biết trước để kiểm chứng dashboard phát hiện đúng (cùng tinh thần đo gợi ý bằng Precision@K). showcase.spec.ts là bài kiểm.
+// biết trước để kiểm chứng dashboard phát hiện đúng. showcase.spec.ts là bài kiểm.
 export const SHOWCASE: {
   courseTitle: string;
   learners: number;

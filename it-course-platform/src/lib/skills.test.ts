@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatClock, formatDuration, formatWait, masteryLevel, skillSummary, topicTrend } from './skills.ts';
+import { formatClock, formatDuration, formatWait, masteryLevel, ratingPos, skillSummary, topicTrend } from './skills.ts';
 
-test('masteryLevel theo ngưỡng 40/70', () => {
-  assert.equal(masteryLevel(39), 'weak');
-  assert.equal(masteryLevel(40), 'mid');
-  assert.equal(masteryLevel(69), 'mid');
-  assert.equal(masteryLevel(70), 'strong');
+test('masteryLevel theo mốc 1300 và 1500', () => {
+  assert.equal(masteryLevel(1299), 'weak');
+  assert.equal(masteryLevel(1300), 'mid');
+  assert.equal(masteryLevel(1499), 'mid');
+  assert.equal(masteryLevel(1500), 'strong');
+});
+
+test('ratingPos: 800–1800 trải đều trên thanh, ngoài khoảng thì chạm đầu thanh', () => {
+  assert.equal(ratingPos(1300), 50);
+  assert.equal(ratingPos(660), 0);
+  assert.equal(ratingPos(1900), 100);
 });
 
 test('formatClock làm tròn lên, không âm', () => {
@@ -29,25 +35,25 @@ test('formatDuration', () => {
 const at = (h: number) => new Date(h * 3_600_000).toISOString();
 
 test('topicTrend so lần cuối với lần liền trước', () => {
-  const history = [{ topicId: 'a', at: at(3), pct: 25 }, { topicId: 'a', at: at(1), pct: 21 }, { topicId: 'b', at: at(2), pct: 40 }];
+  const history = [{ topicId: 'a', at: at(3), rating: 1254 }, { topicId: 'a', at: at(1), rating: 1250 }, { topicId: 'b', at: at(2), rating: 1300 }];
   assert.equal(topicTrend(history, 'a').change, 4);
   assert.equal(topicTrend(history, 'b').change, null);
-  assert.deepEqual(topicTrend(history, 'a').points.map((p) => p.pct), [21, 25]);
+  assert.deepEqual(topicTrend(history, 'a').points.map((p) => p.rating), [1250, 1254]);
   assert.deepEqual(topicTrend(history, 'c'), { points: [], change: null });
 });
 
 test('skillSummary: đếm mức, điểm cao nhất, tiến bộ từ lần đầu, lần đo gần nhất', () => {
-  const t = (id: string, pct: number | null) => ({ id, slug: id, name: id, category: null, courseCount: 0, pct, answerCount: 0, nextAvailableAt: null, inProgressAttemptId: null });
+  const t = (id: string, rating: number | null) => ({ id, slug: id, name: id, category: null, courseCount: 0, rating, answerCount: 0, nextAvailableAt: null, inProgressAttemptId: null });
   const history = [
-    { topicId: 'a', at: at(1), pct: 80 }, { topicId: 'a', at: at(9), pct: 75 },
-    { topicId: 'b', at: at(2), pct: 20 }, { topicId: 'b', at: at(3), pct: 55 }, { topicId: 'b', at: at(4), pct: 50 },
+    { topicId: 'a', at: at(1), rating: 1590 }, { topicId: 'a', at: at(9), rating: 1540 },
+    { topicId: 'b', at: at(2), rating: 1110 }, { topicId: 'b', at: at(3), rating: 1385 }, { topicId: 'b', at: at(4), rating: 1350 },
   ];
-  assert.deepEqual(skillSummary({ topics: [t('a', 75), t('b', 50), t('c', null)], history }), {
+  assert.deepEqual(skillSummary({ topics: [t('a', 1540), t('b', 1350), t('c', null)], history }), {
     counts: { strong: 1, mid: 1, weak: 0 },
-    best: { id: 'a', name: 'a', pct: 75 },
-    improved: { name: 'b', from: 20, to: 50, at: at(4) },
-    latest: { name: 'a', pct: 75, at: at(9) },
+    best: { id: 'a', name: 'a', rating: 1540 },
+    improved: { name: 'b', from: 1110, to: 1350, at: at(4) },
+    latest: { name: 'a', rating: 1540, at: at(9) },
   });
-  assert.equal(skillSummary({ topics: [t('a', 75)], history: history.slice(0, 2) })!.improved, null);
+  assert.equal(skillSummary({ topics: [t('a', 1540)], history: history.slice(0, 2) })!.improved, null);
   assert.equal(skillSummary({ topics: [t('c', null)], history }), null);
 });

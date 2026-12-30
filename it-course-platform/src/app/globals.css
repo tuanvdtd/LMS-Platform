@@ -422,7 +422,7 @@ html:has([data-hero]) [data-site-header] > div {
   92% { rotate: 1.5deg; }
 }
 
-/* Số phần trăm đếm lên cùng nhịp với thanh; trình đọc màn hình đọc chữ thật đặt cạnh. */
+/* Điểm số đếm lên cùng nhịp với thanh; trình đọc màn hình đọc chữ thật đặt cạnh. */
 @property --count {
   syntax: '<integer>';
   inherits: true;
@@ -433,7 +433,7 @@ html:has([data-hero]) [data-site-header] > div {
 }
 .arrive-count::after {
   counter-reset: count var(--count);
-  content: counter(count) '%';
+  content: counter(count);
 }
 
 /* Trang trạng thái toàn trang (404, không tìm thấy, không có quyền): chiếm trọn màn dưới header dính

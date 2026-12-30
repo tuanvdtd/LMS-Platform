@@ -27,12 +27,12 @@ export function SkillSummary({ overview }: { overview: SkillsOverview }) {
           </ul>
         </Fact>
         <Fact label="Điểm cao nhất">
-          <Skill name={best.name}><Pct value={best.pct} /><LevelBadge pct={best.pct} /></Skill>
+          <Skill name={best.name}><Elo value={best.rating} /><LevelBadge rating={best.rating} /></Skill>
         </Fact>
         <Fact label="Tiến bộ nhiều nhất">
           {improved ? (
             <Skill name={improved.name}>
-              <Pct value={improved.to} />
+              <Elo value={improved.to} />
               <span className="text-success">Tăng {improved.to - improved.from} điểm từ lần đầu</span>
             </Skill>
           ) : (
@@ -41,7 +41,7 @@ export function SkillSummary({ overview }: { overview: SkillsOverview }) {
         </Fact>
         {latest && (
           <Fact label="Đo gần nhất">
-            <Skill name={latest.name}><Pct value={latest.pct} /><span className="text-muted-foreground">{fmtDate(latest.at)}</span></Skill>
+            <Skill name={latest.name}><Elo value={latest.rating} /><span className="text-muted-foreground">{fmtDate(latest.at)}</span></Skill>
           </Fact>
         )}
       </dl>
@@ -63,4 +63,4 @@ const Skill = ({ name, children }: { name: string; children: ReactNode }) => (
   </>
 );
 
-const Pct = ({ value }: { value: number }) => <span className="font-mono font-bold text-foreground">{value}%</span>;
+const Elo = ({ value }: { value: number }) => <span className="font-mono font-bold text-foreground">{value} Elo</span>;

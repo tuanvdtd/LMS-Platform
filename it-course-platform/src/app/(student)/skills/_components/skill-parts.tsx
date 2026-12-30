@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { fmt, fmtDate } from '@/lib/date';
 import { fold } from '@/lib/search-highlight';
-import { MASTERY_COLOR, MASTERY_LABEL, formatWait, isWaiting, masteryLevel } from '@/lib/skills';
+import { MASTERY_COLOR, MASTERY_LABEL, MASTERY_RANGE, formatWait, isWaiting, masteryLevel, ratingPos } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 import type { SkillTopic, SkillsOverview } from '@/types/skills';
 
@@ -16,9 +16,9 @@ export const LEVEL = {
 
 export const matches = (t: SkillTopic, q: string) => fold(`${t.name} ${t.category ?? ''}`).includes(fold(q.trim()));
 
-export function LevelBadge({ pct }: { pct: number | null }) {
-  if (pct === null) return <span className="text-sm text-muted-foreground">Chưa đo</span>;
-  const level = masteryLevel(pct);
+export function LevelBadge({ rating }: { rating: number | null }) {
+  if (rating === null) return <span className="text-sm text-muted-foreground">Chưa đo</span>;
+  const level = masteryLevel(rating);
   const { variant, icon: Icon } = LEVEL[level];
   return <Badge variant={variant}><Icon aria-hidden />{MASTERY_LABEL[level]}</Badge>;
 }
@@ -26,7 +26,7 @@ export function LevelBadge({ pct }: { pct: number | null }) {
 const BARS_WIDE = 8;
 const BARS_NARROW = 5;
 
-// Mỗi lần làm bài là một cột trên nền cao 100%, cũ bên trái; lần mới nhất đậm, các lần trước nhạt.
+// Mỗi lần làm bài là một cột, cũ bên trái; lần mới nhất đậm, các lần trước nhạt.
 export function AttemptBars({ name, points }: { name: string; points: SkillsOverview['history'] }) {
   const total = points.length;
   const shown = points.slice(-BARS_WIDE);
@@ -38,14 +38,14 @@ export function AttemptBars({ name, points }: { name: string; points: SkillsOver
           return (
             <li
               key={p.at}
-              title={`${fmtDate(p.at)}: ${p.pct}%`}
+              title={`${fmtDate(p.at)}: ${p.rating} Elo`}
               className={cn('flex w-9 flex-col items-center gap-1 lg:w-12', i < shown.length - BARS_NARROW && 'max-lg:hidden')}
             >
-              <span className={cn('font-mono text-xs', last ? 'font-bold text-foreground' : 'text-muted-foreground')}>{p.pct}%</span>
+              <span className={cn('font-mono text-xs', last ? 'font-bold text-foreground' : 'text-muted-foreground')}>{p.rating}</span>
               <span className="flex h-10 w-5 items-end overflow-hidden rounded-sm bg-secondary lg:h-12 lg:w-7" aria-hidden>
                 <span
                   className={cn('w-full rounded-t-sm', !last && 'opacity-50')}
-                  style={{ height: `${p.pct}%`, background: MASTERY_COLOR[masteryLevel(p.pct)] }}
+                  style={{ height: `${ratingPos(p.rating)}%`, background: MASTERY_COLOR[masteryLevel(p.rating)] }}
                 />
               </span>
               <time dateTime={p.at} className="text-xs text-muted-foreground tabular-nums">{fmt(p.at, 'dd/MM')}</time>
@@ -65,10 +65,10 @@ export function AttemptBars({ name, points }: { name: string; points: SkillsOver
 export function LevelLegend() {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      {([['weak', 'dưới 40%'], ['mid', '40–69%'], ['strong', 'từ 70%']] as const).map(([level, range]) => (
+      {(['weak', 'mid', 'strong'] as const).map((level) => (
         <li key={level} className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-xs" style={{ background: MASTERY_COLOR[level] }} aria-hidden />
-          {MASTERY_LABEL[level]} {range}
+          {MASTERY_LABEL[level]} {MASTERY_RANGE[level]}
         </li>
       ))}
     </ul>
@@ -109,7 +109,7 @@ export function SkillAction({
       </Button>
     );
   }
-  const label = t.inProgressAttemptId ? 'Làm tiếp' : t.pct === null ? 'Làm bài' : 'Làm lại';
+  const label = t.inProgressAttemptId ? 'Làm tiếp' : t.rating === null ? 'Làm bài' : 'Làm lại';
   return (
     <Link href={`/skills/${t.slug}`} aria-label={`${label}: ${t.name}`} className={buttonVariants({ variant, className: cls })}>
       {label}

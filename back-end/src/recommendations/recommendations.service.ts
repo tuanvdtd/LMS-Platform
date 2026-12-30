@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { CatalogService, type CourseCard } from '../catalog/catalog.service.js';
 import { CourseEmbeddingService } from '../catalog/course-embedding.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
-import { masteryPct } from '../skills/skill-elo.js';
+import { MIN_ACTIVE_QUESTIONS, visibleRating } from '../skills/skill-elo.js';
 import { domainReviews } from '../skills/domain-review.js';
 import { courseCandidates } from './course-candidates.js';
 import {
@@ -27,7 +27,7 @@ export class RecommendationsService {
   ) {}
 
   async groups(userId: string): Promise<RecommendationGroup[]> {
-    const [user, targetRows, skillRows, attemptRows, edgeRows, enrolledRows, ownRows, occupationRows] = await Promise.all([
+    const [user, targetRows, skillRows, openAttempts, questionCounts, attemptRows, edgeRows, enrolledRows, ownRows, occupationRows] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { occupation: true, level: true } }),
       // Dữ liệu cũ có nhiều dòng cùng createdAt → thêm tên topic cho thứ tự ổn định, như PreferencesService.get.
       this.prisma.userTargetTopic.findMany({
@@ -35,11 +35,15 @@ export class RecommendationsService {
         orderBy: [{ createdAt: 'asc' }, { topic: { name: 'asc' } }],
         select: { topicId: true },
       }),
-      // answerCount = 0 là "chưa đo": rating khởi tạo không nói gì về năng lực.
       this.prisma.userTopicSkill.findMany({
-        where: { userId, answerCount: { gt: 0 } },
-        select: { topicId: true, rating: true },
+        where: { userId },
+        select: { topicId: true, rating: true, answerCount: true, lastStartedAt: true },
       }),
+      this.prisma.skillAttempt.findMany({
+        where: { userId, status: 'in_progress' },
+        select: { topicId: true, ratingBefore: true, _count: { select: { answers: { where: { answeredAt: { not: null } } } } } },
+      }),
+      this.prisma.skillQuestion.groupBy({ by: ['topicId'], where: { archivedAt: null }, _count: { _all: true } }),
       domainReviews(this.prisma, userId),
       // Toàn bộ đồ thị tiên quyết: vài chục cạnh, duyệt trong bộ nhớ.
       this.prisma.topic.findMany({
@@ -56,11 +60,18 @@ export class RecommendationsService {
       // Cả bảng chỉ vài trăm dòng: lấy hết rồi lọc theo nghề, khỏi chờ đọc user xong mới hỏi thêm một lượt.
       this.prisma.occupationTopic.findMany({ orderBy: { position: 'asc' }, select: { occupation: true, topicId: true } }),
     ]);
-    const skills = new Map(skillRows.map((r) => [r.topicId, masteryPct(r.rating)]));
+    const open = new Map(openAttempts.map((a) => [a.topicId, a]));
+    const skills = new Map(
+      skillRows.flatMap((r) => {
+        const rating = visibleRating(r, open.get(r.topicId));
+        return rating === null ? [] : [[r.topicId, rating] as const];
+      }),
+    );
     const prereqs = new Map(edgeRows.map((t) => [t.id, t.prerequisites.map((p) => p.id)]));
     const occupationTopics = occupationRows.filter((r) => r.occupation === user.occupation).map((r) => r.topicId);
     const targets = targetRows.map((r) => r.topicId);
-    const next = nextTopics(skills, prereqs, [...targets, ...occupationTopics]);
+    const testable = new Set(questionCounts.filter((c) => c._count._all >= MIN_ACTIVE_QUESTIONS).map((c) => c.topicId));
+    const next = nextTopics(skills, prereqs, [...targets, ...occupationTopics], testable);
     const related = [...new Set([...targets, ...occupationTopics, ...skills.keys(), ...next.map((n) => n.topicId)])];
     // Lý do của nhóm theo lỗ hổng nhắc cả topic tiên quyết trực tiếp chưa đo → cần tên của chúng.
     const refIds = [...new Set([...related, ...[...skills.keys()].flatMap((id) => prereqs.get(id) ?? [])])];
@@ -88,6 +99,8 @@ export class RecommendationsService {
       userLevel: user.level,
       courses,
       skills,
+      testable,
+      lastMeasured: new Map(skillRows.map((r) => [r.topicId, r.lastStartedAt.getTime()])),
       weakDomains: new Map(attemptRows.map((w) => [w.topicId, w.weak.flatMap(({ domainId }) => domains.find((d) => d.id === domainId) ?? [])])),
       prereqs,
       contentPicks: similarPaidFirst(sameContent).map((s) => ({ courseId: s.courseId, reason: { type: 'similar_content' as const, course: latest! } })),
