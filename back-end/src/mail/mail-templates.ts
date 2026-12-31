@@ -30,6 +30,8 @@ interface Content {
   body: string;
   // Văn bản thô của người duyệt, escape ở đây.
   reason?: string;
+  // HTML đặt ngoài <p> của body (bảng đơn hàng).
+  block?: string;
   steps?: Step[];
   cta: [label: string, url: string];
   expiry?: string;
@@ -158,7 +160,7 @@ ${status}<h1 class="h1" style="margin:0;font-family:${SANS};font-size:28px;line-
 </td></tr>
 <tr><td class="px" bgcolor="#ffffff" style="padding:32px 40px 36px;background:#ffffff;border:1px solid ${C.border};border-top:0;border-radius:0 0 14px 14px">
 <p style="${p}">${c.body}</p>
-${reason}${c.steps ? route(c.steps) : ''}
+${reason}${c.block ?? ''}${c.steps ? route(c.steps) : ''}
 <table ${TABLE} style="margin:28px 0 0"><tr><td bgcolor="${C.primary}" style="background:${C.primary};border-radius:8px"><a href="${href}" target="_blank" style="display:inline-block;padding:13px 28px;font-family:${SANS};font-size:15px;font-weight:600;line-height:1.3;color:#ffffff;text-decoration:none">${ctaLabel}</a></td></tr></table>
 ${c.expiry ? `<p style="${small};padding-top:12px">Liên kết có hiệu lực trong <b style="color:${C.ink}">${c.expiry}</b>.</p>` : ''}
 <div style="margin:28px 0 20px;height:1px;background:${C.border};${BLANK}">&nbsp;</div>
@@ -364,6 +366,64 @@ export function payoutAccountChangedMail(feUrl: string, a: { accountName: string
 }
 
 const vnd = (n: number) => `${n.toLocaleString('vi-VN')} ₫`;
+
+const CELL = `padding:12px 16px;font-family:${SANS};font-size:14px;line-height:1.5;color:${C.ink}`;
+const row = (label: string, value: string, style = '') =>
+  `<tr><td valign="top" style="${CELL};${style}">${label}</td><td valign="top" align="right" style="${CELL};white-space:nowrap;${style}">${value}</td></tr>`;
+const courseRow = (i: { title: string; listPriceAmount: number; unitPriceAmount: number }) => {
+  const old = i.unitPriceAmount < i.listPriceAmount ? `<br><s style="font-size:12px;color:${C.muted}">${vnd(i.listPriceAmount)}</s>` : '';
+  return row(`<b>${escapeHtml(i.title)}</b>`, `${vnd(i.unitPriceAmount)}${old}`, `border-bottom:1px solid ${C.border}`);
+};
+const sheet = (rows: string[]) =>
+  `<table ${TABLE} width="100%" style="margin:24px 0 0;background:${C.panel};border:1px solid ${C.border};border-radius:10px;border-collapse:separate">${rows.join('')}</table>`;
+
+export interface OrderMail {
+  id: string;
+  paidAt: Date;
+  subtotalAmount: number;
+  discountAmount: number;
+  totalAmount: number;
+  items: { title: string; slug: string; listPriceAmount: number; unitPriceAmount: number }[];
+}
+
+export function orderConfirmedMail(feUrl: string, o: OrderMail) {
+  const code = `#${o.id.slice(-8).toUpperCase()}`;
+  const sums = o.discountAmount > 0 ? [row('Tạm tính', vnd(o.subtotalAmount), 'padding-bottom:0'), row('Giảm giá', `−${vnd(o.discountAmount)}`, `padding-bottom:0;color:${C.success[0]}`)] : [];
+  const [first] = o.items;
+  return render({
+    subject: `Xác nhận đơn hàng ${code}`,
+    preheader: `Đơn hàng ${vnd(o.totalAmount)} đã được thanh toán. Bạn có thể vào học ngay.`,
+    status: ['success', 'Đã thanh toán'],
+    heading: 'Thanh toán thành công',
+    body: `Cảm ơn bạn đã mua khoá học trên Aolumi. Đơn hàng <b style="color:${C.ink};font-family:${MONO}">${code}</b> đã được thanh toán lúc ${vnDateTime(o.paidAt)}. Bạn có thể vào học ngay.`,
+    block: sheet([...o.items.map(courseRow), ...sums, row('<b>Tổng thanh toán</b>', `<b style="font-size:17px">${vnd(o.totalAmount)}</b>`)]),
+    cta: o.items.length === 1 ? ['Vào học ngay', `${feUrl}/learn/${encodeURIComponent(first.slug)}`] : ['Vào học ngay', `${feUrl}/my-learning`],
+    note: `Bạn có thể xem lại đơn hàng trong mục <a href="${feUrl}/orders" target="_blank" style="color:${C.primary}">Đơn hàng</a>.`,
+  });
+}
+
+export interface EnrolledMail {
+  title: string;
+  slug: string;
+  listPriceAmount: number;
+  // null = khoá miễn phí sẵn, không dùng mã.
+  couponCode: string | null;
+}
+
+export function enrolledMail(feUrl: string, e: EnrolledMail) {
+  return render({
+    subject: `Bạn đã ghi danh khoá "${e.title}"`,
+    preheader: 'Khoá học đã sẵn sàng. Bạn có thể vào học ngay.',
+    status: ['success', 'Đã ghi danh'],
+    heading: 'Ghi danh thành công',
+    body: `Bạn đã ghi danh khoá <b style="color:${C.ink}">${escapeHtml(e.title)}</b>${e.couponCode ? ' bằng mã giảm giá' : ''}. Bạn có thể vào học ngay.`,
+    block: e.couponCode
+      ? sheet([courseRow({ ...e, unitPriceAmount: 0 }), row('Mã giảm giá', `<b style="font-family:${MONO}">${escapeHtml(e.couponCode)}</b>`)])
+      : undefined,
+    cta: ['Vào học ngay', `${feUrl}/learn/${encodeURIComponent(e.slug)}`],
+    note: `Bạn có thể xem lại khoá học trong mục <a href="${feUrl}/my-learning" target="_blank" style="color:${C.primary}">Học tập của tôi</a>.`,
+  });
+}
 
 export function refundIssuedMail(feUrl: string, a: { courseTitle: string; amount: number }) {
   return render({

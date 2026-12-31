@@ -4,7 +4,9 @@ import {
   contentRemovedMail,
   courseNudgeMail,
   courseReviewedMail,
+  enrolledMail,
   instructorApplicationReviewedMail,
+  orderConfirmedMail,
   resetPasswordMail,
   staffInviteMail,
   verificationMail,
@@ -86,5 +88,59 @@ describe('mail templates', () => {
     expect(p.subject).toBe('Bài viết "B" đã bị gỡ khỏi Aolumi');
     expect(p.html).toContain(`${FE}/posts`);
     expect(p.html).toContain('mailto:support@aolumi.tech');
+  });
+
+  describe('thư ghi danh khoá 0đ', () => {
+    const course = { title: 'JS <b>', slug: 'js', listPriceAmount: 0 };
+
+    it('khoá miễn phí: tên khoá đã escape, nút vào thẳng khoá, không có mã giảm giá', () => {
+      const { subject, html } = enrolledMail(FE, { ...course, couponCode: null });
+      expect(subject).toBe('Bạn đã ghi danh khoá "JS <b>"');
+      expect(html).toContain('JS &lt;b&gt;');
+      expect(html).toContain(`href="${FE}/learn/js"`);
+      expect(html).not.toContain('Mã giảm giá');
+    });
+
+    it('khoá có phí nhờ mã miễn phí: có mã, giá gốc gạch ngang và tổng 0 ₫', () => {
+      const { html } = enrolledMail(FE, { ...course, listPriceAmount: 499_000, couponCode: 'FREE<1>' });
+      expect(html).toContain('FREE&lt;1&gt;');
+      expect(html).toMatch(/<s [^>]*>499\.000 ₫<\/s>/);
+      expect(html).toContain('>0 ₫');
+    });
+  });
+
+  describe('thư xác nhận đơn hàng', () => {
+    const item = { title: 'JS <b>', slug: 'js', listPriceAmount: 499_000, unitPriceAmount: 199_000 };
+    const order = {
+      id: '0b8f6c1e-0000-4000-8000-0000abcd1234',
+      paidAt: new Date('2026-12-31T03:00:00Z'),
+      subtotalAmount: 499_000,
+      discountAmount: 300_000,
+      totalAmount: 199_000,
+      items: [item],
+    };
+
+    it('một khoá có giảm giá: mã đơn, giờ VN, tên khoá đã escape, đủ các khoản, nút vào thẳng khoá', () => {
+      const { subject, html } = orderConfirmedMail(FE, order);
+      expect(subject).toBe('Xác nhận đơn hàng #ABCD1234');
+      expect(html).toContain('10:00 ngày 31/12/2026');
+      expect(html).toContain('JS &lt;b&gt;');
+      for (const money of ['499.000 ₫', '300.000 ₫', '199.000 ₫']) expect(html).toContain(money);
+      expect(html).toContain('Giảm giá');
+      expect(html).toContain(`href="${FE}/learn/js"`);
+    });
+
+    it('nhiều khoá, không giảm giá: không có dòng giảm giá, nút về trang Học tập', () => {
+      const { html } = orderConfirmedMail(FE, {
+        ...order,
+        subtotalAmount: 998_000,
+        discountAmount: 0,
+        totalAmount: 998_000,
+        items: [{ ...item, unitPriceAmount: 499_000 }, { ...item, title: 'Docker', slug: 'docker', unitPriceAmount: 499_000 }],
+      });
+      expect(html).toContain('Docker');
+      expect(html).not.toContain('Giảm giá');
+      expect(html).toContain(`href="${FE}/my-learning"`);
+    });
   });
 });

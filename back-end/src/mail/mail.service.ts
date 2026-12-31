@@ -9,14 +9,18 @@ import {
   contentRemovedMail,
   courseNudgeMail,
   courseReviewedMail,
+  enrolledMail,
   instructorApplicationReviewedMail,
+  orderConfirmedMail,
   payoutAccountChangedMail,
   refundIssuedMail,
   refundRejectedMail,
   resetPasswordMail,
   staffInviteMail,
   verificationMail,
+  type EnrolledMail,
   type Mail,
+  type OrderMail,
 } from './mail-templates.js';
 
 // Thiếu timeout thì publish lúc mất kết nối bị buffer trong RAM chứ không reject → fallback không bao giờ chạy.
@@ -81,6 +85,14 @@ export class MailService {
     a: { instructorName: string; courseTitle: string; courseSlug: string; kind: 'reminder' | 'encourage'; message: string },
   ) {
     return this.send(to, courseNudgeMail(this.feUrl, a));
+  }
+
+  sendOrderConfirmed(to: string, order: OrderMail) {
+    return this.send(to, orderConfirmedMail(this.feUrl, order));
+  }
+
+  sendEnrolled(to: string, enrolled: EnrolledMail) {
+    return this.send(to, enrolledMail(this.feUrl, enrolled));
   }
 
   sendRefundIssued(to: string, a: { courseTitle: string; amount: number }) {

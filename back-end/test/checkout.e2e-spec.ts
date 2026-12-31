@@ -27,6 +27,8 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   const stripe = new FakeStripe();
+  const sendOrderConfirmed = vi.fn();
+  const sendEnrolled = vi.fn();
   const emails: string[] = [];
   const users: TestUser[] = [];
   const eventIds: string[] = [];
@@ -112,7 +114,7 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailService)
-      .useValue({ sendVerification: vi.fn(), sendResetPassword: vi.fn() })
+      .useValue({ sendVerification: vi.fn(), sendResetPassword: vi.fn(), sendOrderConfirmed, sendEnrolled })
       .overrideProvider(StripeGateway)
       .useValue(stripe)
       .compile();
@@ -390,6 +392,9 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
       expect(await prisma.enrollment.count({ where: { userId: u.id, courseId: A.id } })).toBe(1);
       expect((await orderBySession(sid)).paidAt).toEqual(order.paidAt);
       expect(await storedCount(A.id)).toBe(before + 1);
+      const mails = () => sendOrderConfirmed.mock.calls.filter(([, o]) => o.id === order.id);
+      await vi.waitFor(() => expect(mails()).toHaveLength(1));
+      expect(mails()[0][1]).toMatchObject({ totalAmount: 499_000, items: [{ title: 'E2E', slug: A.slug }] });
     }, T);
 
     it('expired → failed + trả lượt (1 lần); completed sau đó → paid, giữ lại lượt', async () => {
@@ -471,6 +476,9 @@ describe('Cart, checkout, webhook, enroll (e2e)', () => {
       expect(await couponCount(c.id)).toBe(1);
       const enr = await prisma.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: u.id, courseId: A.id } } });
       expect(enr.couponId).toBe(c.id);
+      await vi.waitFor(() =>
+        expect(sendEnrolled).toHaveBeenCalledWith(expect.any(String), { title: 'E2E', slug: A.slug, listPriceAmount: 499_000, couponCode: c.code }),
+      );
 
       const u2 = await makeUser();
       const full = await freeCoupon(A.id, { maxRedemptions: 1, redeemedCount: 1 });

@@ -8,6 +8,7 @@ import { requireEnv } from '../env.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { recountStudents } from '../learn/enrollment.js';
 import { resumeItem } from '../learn/resume-item.js';
+import { MailService } from '../mail/mail.service.js';
 import { refundDeadline, requestBlock } from '../refunds/refund-rules.js';
 import { RefundsService } from '../refunds/refunds.service.js';
 import { splitRevenue } from '../revenue/split-revenue.js';
@@ -37,7 +38,52 @@ export class CheckoutService {
     private readonly stripe: StripeGateway,
     private readonly revenue: RevenueService,
     private readonly refunds: RefundsService,
+    private readonly mail: MailService,
   ) {}
+
+  // Thư chỉ gửi sau khi commit: transaction rollback thì đơn chưa được thanh toán.
+  private async runTx<T>(fn: (tx: Tx, paid: string[]) => Promise<T>): Promise<T> {
+    const paid: string[] = [];
+    const res = await this.prisma.$transaction((tx) => fn(tx, paid), CHECKOUT_TX);
+    for (const orderId of paid) void this.mailOrder(orderId);
+    return res;
+  }
+
+  private async settle(tx: Tx, session: Stripe.Checkout.Session, paid: string[]) {
+    const res = await fulfill(tx, session);
+    if (res === 'paid') paid.push(session.metadata!.orderId);
+    return res;
+  }
+
+  // Không throw: nơi gọi không await, lỗi lọt ra thành unhandled rejection.
+  private async mailOrder(orderId: string) {
+    try {
+      const { user, items, paidAt, ...order } = await this.prisma.order.findUniqueOrThrow({
+        where: { id: orderId },
+        select: {
+          id: true, paidAt: true, subtotalAmount: true, discountAmount: true, totalAmount: true,
+          user: { select: { email: true } },
+          items: { select: { listPriceAmount: true, unitPriceAmount: true, course: { select: { title: true, slug: true } } } },
+        },
+      });
+      await this.mail.sendOrderConfirmed(user.email, {
+        ...order,
+        paidAt: paidAt!,
+        items: items.map(({ course, ...i }) => ({ ...i, ...course })),
+      });
+    } catch (e) {
+      Sentry.captureException(e);
+    }
+  }
+
+  private async mailEnrolled(userId: string, course: BuyableCourse, couponCode: string | null) {
+    try {
+      const { email } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } });
+      await this.mail.sendEnrolled(email, { title: course.title, slug: course.slug, listPriceAmount: course.priceAmount, couponCode });
+    } catch (e) {
+      Sentry.captureException(e);
+    }
+  }
 
   // Lỗi mạng / Stripe → 502. Không dùng cho expire trong closePending (cần bắt lỗi riêng).
   private async stripeCall<T>(fn: () => Promise<T>): Promise<T> {
@@ -54,7 +100,7 @@ export class CheckoutService {
   }
 
   // Bước 1: cùng key → session cũ (open: url; complete: fulfill + url success; còn lại: 409).
-  private async sameKey(tx: Tx, userId: string, key: string) {
+  private async sameKey(tx: Tx, userId: string, key: string, paid: string[]) {
     const o = await tx.order.findUnique({
       where: { userId_idempotencyKey: { userId, idempotencyKey: key } },
       select: { providerSessionId: true },
@@ -64,14 +110,14 @@ export class CheckoutService {
     const s = await this.stripeCall(() => this.stripe.retrieveSession(o.providerSessionId!));
     if (s.status === 'open') return { url: s.url! };
     if (s.status === 'complete') {
-      await fulfill(tx, s);
+      await this.settle(tx, s, paid);
       return { url: successUrl(s.id) };
     }
     throw checkoutClosed();
   }
 
   // Bước 3: còn mở → expire rồi huỷ (trả lượt ngay); đã trả → fulfill; đã hết hạn → huỷ.
-  private async closePending(tx: Tx, order: Pending) {
+  private async closePending(tx: Tx, order: Pending, paid: string[]) {
     if (!order.providerSessionId) return cancelOrder(tx, order.id);
     let s = await this.stripeCall(() => this.stripe.retrieveSession(order.providerSessionId!));
     if (s.status === 'open') {
@@ -85,35 +131,35 @@ export class CheckoutService {
         }
       }
     }
-    if (s.status === 'complete') await fulfill(tx, s);
+    if (s.status === 'complete') await this.settle(tx, s, paid);
     else await cancelOrder(tx, order.id);
   }
 
-  private async closePendings(tx: Tx, where: Prisma.OrderWhereInput) {
+  private async closePendings(tx: Tx, where: Prisma.OrderWhereInput, paid: string[]) {
     const list = await tx.order.findMany({ where: { ...where, status: 'pending' }, select: { id: true, providerSessionId: true } });
-    for (const o of list) await this.closePending(tx, o);
+    for (const o of list) await this.closePending(tx, o, paid);
   }
 
   async checkout(userId: string, key: string, input: CheckoutInput) {
     // TX-A: cùng key + dọn đơn pending cũ, commit riêng → lỗi ở TX-B không rollback việc fulfill / huỷ
     // (expireSession trên Stripe không rollback được).
-    const reused = await this.prisma.$transaction(async (tx) => {
+    const reused = await this.runTx(async (tx, paid) => {
       await this.lockUser(tx, userId);
-      const hit = await this.sameKey(tx, userId, key);
+      const hit = await this.sameKey(tx, userId, key, paid);
       if (hit) return hit;
-      await this.closePendings(tx, { userId });
+      await this.closePendings(tx, { userId }, paid);
       return null;
-    }, CHECKOUT_TX);
+    });
     if (reused) return reused;
 
     const pct = (await this.revenue.getSharePct()).sharePct;
-    return this.prisma.$transaction(async (tx) => {
+    return this.runTx(async (tx, paid) => {
       await this.lockUser(tx, userId);
       // Request song song cùng key có thể vừa tạo đơn giữa TX-A và TX-B
-      const hit = await this.sameKey(tx, userId, key);
+      const hit = await this.sameKey(tx, userId, key, paid);
       if (hit) return hit;
       // Tab khác (key khác) vừa tạo đơn giữa 2 TX → huỷ luôn (hiếm; lỗi phía sau có thể rollback việc huỷ này)
-      await this.closePendings(tx, { userId });
+      await this.closePendings(tx, { userId }, paid);
 
       // 2. Lấy dòng
       let courses: BuyableCourse[];
@@ -171,15 +217,15 @@ export class CheckoutService {
       // 6.
       await tx.order.update({ where: { id: order.id }, data: { providerSessionId: session.id } });
       return { url: session.url! };
-    }, CHECKOUT_TX);
+    });
   }
 
   async enroll(userId: string, courseId: string, input: EnrollInput) {
-    return this.prisma.$transaction(async (tx) => {
+    const { course, couponId } = await this.runTx(async (tx, paid) => {
       await this.lockUser(tx, userId);
       // Đơn pending có khoá này → huỷ (tránh trả tiền thừa) hoặc fulfill nếu đã trả. Làm TRƯỚC loadBuyable để
       // đơn vừa fulfill bị chặn bằng ALREADY_ENROLLED thay vì trừ oan lượt coupon free.
-      if (isGuid(courseId)) await this.closePendings(tx, { userId, items: { some: { courseId } } });
+      if (isGuid(courseId)) await this.closePendings(tx, { userId, items: { some: { courseId } } }, paid);
       const course = await loadBuyable(tx, userId, courseId);
       let couponId: string | null = null;
       if (course.priceAmount > 0) {
@@ -194,8 +240,10 @@ export class CheckoutService {
       await tx.enrollment.createMany({ data: [{ userId, courseId: course.id, couponId }], skipDuplicates: true });
       await recountStudents(tx, [course.id]);
       await tx.cartItem.deleteMany({ where: { userId, courseId: course.id } });
-      return { enrolled: true };
-    }, CHECKOUT_TX);
+      return { course, couponId };
+    });
+    void this.mailEnrolled(userId, course, couponId ? input.couponCode!.toUpperCase() : null);
+    return { enrolled: true };
   }
 
   // ---- Webhook ----
@@ -223,9 +271,9 @@ export class CheckoutService {
         await this.prisma.paymentEvent.update({ where: pk, data: { processedAt: new Date(), error: null } });
         return { received: true };
       }
-      await this.prisma.$transaction(async (tx) => {
+      await this.runTx(async (tx, paid) => {
         if (event.type === 'checkout.session.completed') {
-          const res = await fulfill(tx, event.data.object);
+          const res = await this.settle(tx, event.data.object, paid);
           // Session mồ côi (commit TX-B hỏng sau khi tạo session) hoặc metadata lạ → ghi nhận, không retry.
           if (res === 'order_not_found') Sentry.captureMessage(`Stripe webhook: không thấy order của session ${event.data.object.id}`);
         } else if (event.type === 'checkout.session.expired') {
@@ -233,7 +281,7 @@ export class CheckoutService {
           if (orderId && isGuid(orderId)) await cancelOrder(tx, orderId);
         }
         await tx.paymentEvent.update({ where: pk, data: { processedAt: new Date(), error: null } });
-      }, CHECKOUT_TX);
+      });
     } catch (e) {
       await this.prisma.paymentEvent.update({ where: pk, data: { error: String(e) } }).catch(() => undefined);
       throw e; // 500 → Stripe gửi lại
@@ -289,7 +337,7 @@ export class CheckoutService {
     if (order.status === 'paid') return order;
     const s = await this.stripeCall(() => this.stripe.retrieveSession(sessionId));
     if (s.status !== 'complete') return order;
-    await this.prisma.$transaction((tx) => fulfill(tx, s), CHECKOUT_TX);
+    await this.runTx((tx, paid) => this.settle(tx, s, paid));
     return find();
   }
 
