@@ -1,0 +1,17 @@
+diff --git a/source.js b/source.js
+index 88e0218a246921162e6a25bae000d79e22238a9b..45f3812b7e04b6eaa4ae65ca65bb10048be77a74 100644
+--- a/source.js
++++ b/source.js
+@@ -956,8 +956,10 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
+         this.startPoint = null;
+         this.endPoint = null;
+         this.totalLength = 0;
+-        for (let i = 0; i < this.pathCommands.length; i++) {
+-          let data = this.pathCommands.shift();
++        let commands = this.pathCommands;
++        this.pathCommands = [];
++        for (let i = 0; i < commands.length; i++) {
++          let data = commands[i];
+           for (let j = 3; j < data.length; j+=2) {
+             let p = transformPoint([data[j], data[j + 1]], m)
+             data[j] = p[0];

@@ -16,6 +16,7 @@ ENV PNPM_HOME=/pnpm \
 RUN npm install -g pnpm@12.3.4
 # .pnpmfile.cjs đổi cách giải peer → lockfile chỉ khớp khi có nó; pnpm-workspace.yaml mang allowBuilds cho Prisma.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
+COPY patches ./patches
 
 # ---- build: đủ devDependencies để nest build ----
 FROM tools AS build

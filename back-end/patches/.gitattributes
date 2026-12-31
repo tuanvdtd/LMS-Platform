@@ -1,0 +1,2 @@
+# Git trên Windows đổi cả file sang CRLF lúc checkout, pnpm không đọc được phần đầu file vá.
+*.patch -text

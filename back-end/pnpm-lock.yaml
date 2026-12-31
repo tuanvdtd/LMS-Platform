@@ -10,6 +10,9 @@ overrides:
 
 pnpmfileChecksum: sha256-W7NzB0Ml8XwTh2rdgSDkfmGiZGX5yGb9TFotcfgQqGU=
 
+patchedDependencies:
+  svg-to-pdfkit@0.1.8: f15a39f4dc2253c6dde6efc0556e6cab66948a2e2caf18498783c6917f383935
+
 importers:
 
   .:
@@ -100,7 +103,7 @@ importers:
         version: 23.0.0(@types/node@24.13.6)
       svg-to-pdfkit:
         specifier: ^0.1.8
-        version: 0.1.8
+        version: 0.1.8(patch_hash=f15a39f4dc2253c6dde6efc0556e6cab66948a2e2caf18498783c6917f383935)
       uuid:
         specifier: ^14.0.2
         version: 14.0.2
@@ -5765,7 +5768,7 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  svg-to-pdfkit@0.1.8:
+  svg-to-pdfkit@0.1.8(patch_hash=f15a39f4dc2253c6dde6efc0556e6cab66948a2e2caf18498783c6917f383935):
     dependencies:
       pdfkit: 0.20.2
 

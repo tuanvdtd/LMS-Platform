@@ -30,4 +30,14 @@ describe('certificate-render', () => {
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
     expect((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length).toBe(1);
   }, 30_000);
+  // Dựng PDF chặn event loop nên chậm ở đây là cả API đứng; lấy lần nhanh nhất để máy bận không làm sai kết quả.
+  it('renderPdf xong dưới 1,5 giây', async () => {
+    const times: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      const start = performance.now();
+      await renderPdf(svg);
+      times.push(performance.now() - start);
+    }
+    expect(Math.min(...times)).toBeLessThan(1500);
+  }, 60_000);
 });

@@ -9,3 +9,6 @@ allowBuilds:
 overrides:
   deepmerge-ts: ^8.0.2
   effect: ^3.22.1
+# svg-to-pdfkit dồn lại cả mảng cho từng nét vẽ: chứng chỉ nhiều hoa văn mất 3-10 giây và chặn event loop.
+patchedDependencies:
+  svg-to-pdfkit@0.1.8: patches/svg-to-pdfkit@0.1.8.patch
