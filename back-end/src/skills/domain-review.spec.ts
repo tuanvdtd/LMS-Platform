@@ -38,7 +38,7 @@ describe('gợi ý ôn tập', () => {
     const attempt = {
       id, topicId: 'sql', topic: { slug: 'sql', name: 'SQL' }, startedAt, finishedAt: startedAt,
       status: 'expired', ratingBefore: 1100, ratingAfter: 1120,
-      answers: empty ? [] : [{ position: 1, isCorrect: true, answeredAt: startedAt, skipped: false, question: { stem: 'A' } }],
+      answers: empty ? [] : [{ position: 1, isCorrect: true, answeredAt: startedAt, skipped: false, question: { stem: 'A', domain: { name: 'Join' } } }],
     };
     const topic = { findMany: vi.fn().mockResolvedValue([{ id: 'sql', skillAttempts: attempts([true, false, false]) }]) };
     const courses = { findMany: vi.fn().mockResolvedValue([
@@ -67,7 +67,7 @@ describe('gợi ý ôn tập', () => {
       topics: { some: { topicId: { in: ['sql'] } } },
     });
     expect(result).toMatchObject({
-      state: 'result', correct: 1, answered: 1, reviewAttempts: 3, items: [{ stem: 'A' }],
+      state: 'result', correct: 1, answered: 1, reviewAttempts: 3, items: [{ stem: 'A', domain: 'Join' }],
       weakDomains: [{ id: 'join', correct: 1, answered: 3, courses: [{ slug: 'moi-muc' }, { slug: 'co-ban' }] }],
     });
   });

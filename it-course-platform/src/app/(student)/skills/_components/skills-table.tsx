@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ListFooter, ListToolbar } from '@/components/shared/list-controls';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { topicTrend } from '@/lib/skills';
@@ -60,6 +61,15 @@ export function SkillsTable({ overview, goal, now }: { overview: SkillsOverview;
                       <LevelBadge rating={t.rating} />
                     </div>
                     {change !== null && <Change value={change} />}
+                    {t.lastAttemptId && (
+                      <Link
+                        href={`/skills/${t.slug}?attempt=${t.lastAttemptId}`}
+                        aria-label={`Xem kết quả gần nhất: ${t.name}`}
+                        className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary underline-offset-4 hover:underline sm:min-h-6"
+                      >
+                        Xem kết quả
+                      </Link>
+                    )}
                   </div>
                 );
                 const bars = points.length > 0 && <AttemptBars name={t.name} points={points} />;

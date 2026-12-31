@@ -1,146 +1,150 @@
+'use client';
+
+import { type ReactNode, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { BookOpen, CircleCheck, CircleHelp, CircleMinus, CircleX, TrendingDown, TrendingUp, Minus, TriangleAlert } from 'lucide-react';
-import { Markdown } from '@/components/markdown';
+import { ArrowRight, BookOpen, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react';
+import { LevelBadge } from '@/app/(student)/skills/_components/skill-parts';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
-import { formatDuration, MASTERY_COLOR, MASTERY_LABEL, masteryLevel, RATING_MIN } from '@/lib/skills';
+import { Skeleton } from '@/components/ui/skeleton';
+import { fmt } from '@/lib/date';
+import { formatDuration, levelChange, MASTERY_LABEL, masteryLevel, nextMark, RATING_MIN, retryAt } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 import type { AttemptResult } from '@/types/skills';
 import { BACK_LINK } from './assessment-intro';
+import { QuestionMap } from './question-map';
+import { RatingRuler } from './rating-ruler';
 
 const ExaminerLumi = dynamic(() => import('@/components/shared/lumi-moment').then((m) => m.ExaminerLumi), { ssr: false });
 
-const MINUS = '−';
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${MINUS}${-n}` : '0');
+type WeakDomain = AttemptResult['weakDomains'][number];
 
-// Nhãn + icon cho từng câu. Không bao giờ nói đáp án đúng là gì.
-function itemStatus(it: AttemptResult['items'][number]) {
-  if (it.isCorrect === null) return { label: 'Không tính', Icon: CircleHelp, tone: 'text-muted-foreground' };
-  if (it.skipped) return { label: 'Bỏ qua', Icon: CircleMinus, tone: 'text-muted-foreground' };
-  return it.isCorrect
-    ? { label: 'Đúng', Icon: CircleCheck, tone: 'text-(--skill-strong)' }
-    : { label: 'Sai', Icon: CircleX, tone: 'text-(--skill-weak)' };
+function headline({ topic, answered, ratingBefore, ratingAfter }: AttemptResult): string {
+  if (!answered) return 'Chưa có kết quả cho lượt này';
+  const level = MASTERY_LABEL[masteryLevel(ratingAfter)];
+  const change = levelChange(ratingBefore, ratingAfter);
+  if (change === 'first') return `${topic.name} của bạn đang ở mức ${level}`;
+  if (change === 'up') return `Bạn đã lên mức ${level}`;
+  if (change === 'down') return `${topic.name} trở về mức ${level}`;
+  const delta = ratingAfter - ratingBefore!;
+  return delta > 0 ? `Bạn tăng ${delta} điểm ${topic.name}` : delta < 0 ? `Bạn giảm ${-delta} điểm ${topic.name}` : `Điểm ${topic.name} không đổi`;
 }
 
 export function AssessmentResult({ result }: { result: AttemptResult }) {
-  const level = masteryLevel(result.ratingAfter);
-  const delta = result.ratingBefore === null ? null : result.ratingAfter - result.ratingBefore;
-  const DeltaIcon = delta === null ? null : delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
+  const { topic, answered, correct, ratingBefore, ratingAfter, weakDomains, reviewAttempts } = result;
+  const [now] = useState(() => Date.now());
+  const again = retryAt(result.startedAt);
+  const delta = ratingBefore === null ? null : ratingAfter - ratingBefore;
+  const lumiMood = answered === 0 ? -1 : delta === null ? 0 : delta > 0 ? 1 : delta < 0 ? 2 : 3;
+  const next = nextMark(ratingAfter);
+  const first = weakDomains.find((d) => d.courses.length > 0);
   const duration = formatDuration(Date.parse(result.finishedAt) - Date.parse(result.startedAt));
-  const lumiMood = result.answered === 0 ? -1 : delta === null ? 0 : delta > 0 ? 1 : delta < 0 ? 2 : 3;
+  const review = new Map<string, ReactNode>(weakDomains.map((d) => [d.name, <Review key={d.id} domain={d} attempts={reviewAttempts} />]));
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
-      <section aria-labelledby="result-heading" className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center shadow-sm">
-        <div className="aspect-4/3 w-64 max-w-full">
-          <ExaminerLumi mood={lumiMood} from={result.ratingBefore ?? RATING_MIN} to={result.ratingAfter} className="size-full" />
+    <main className="mx-auto grid w-full max-w-6xl gap-x-12 gap-y-10 px-4 py-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:py-10">
+      <section aria-labelledby="result-heading" className="flex h-fit flex-col gap-4 lg:sticky lg:top-24">
+        <div className="aspect-4/3 w-52 max-w-full">
+          <ExaminerLumi mood={lumiMood} from={ratingBefore ?? RATING_MIN} to={ratingAfter} className="size-full" />
         </div>
-        <h1 id="result-heading" className="text-sm font-medium text-muted-foreground">Kết quả đánh giá {result.topic.name}</h1>
-
-        {result.answered === 0 ? (
-          <p className="text-base font-medium text-foreground">Chưa có kết quả vì bạn chưa trả lời câu hỏi nào.</p>
-        ) : (
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-3xl font-extrabold text-foreground sm:text-4xl">
-          <span className="font-mono">
-            {result.ratingBefore !== null && `${result.ratingBefore} → `}{result.ratingAfter} Elo
-          </span>
-          {delta !== null && DeltaIcon && (
-            <span className="inline-flex items-center gap-1 text-xl">
-              <DeltaIcon className={cn('size-5', delta > 0 && 'text-(--skill-strong)', delta < 0 && 'text-(--skill-weak)')} aria-hidden />
-              ({signed(delta)})
-            </span>
-          )}
-          <span aria-hidden>·</span>
-          <span className="inline-flex items-center gap-2 text-xl">
-            <span aria-hidden className="size-3 rounded-full" style={{ background: MASTERY_COLOR[level] }} />
-            {MASTERY_LABEL[level]}
-          </span>
-        </p>
+        <h1 id="result-heading" className="text-2xl font-extrabold text-foreground">{headline(result)}</h1>
+        {answered > 0 && (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-mono text-4xl font-semibold text-foreground">{ratingAfter}</span>
+            <span className="font-mono text-lg text-muted-foreground">Elo</span>
+            {delta !== null && delta !== 0 && (
+              <span className={cn('inline-flex items-center gap-1 font-semibold', delta > 0 ? 'text-success' : 'text-danger')}>
+                {delta > 0 ? <TrendingUp className="size-5" aria-hidden /> : <TrendingDown className="size-5" aria-hidden />}
+                {delta > 0 ? 'Tăng' : 'Giảm'} {Math.abs(delta)}
+              </span>
+            )}
+            {levelChange(ratingBefore, ratingAfter) === 'same' && <LevelBadge rating={ratingAfter} />}
+          </p>
         )}
-
-        <p className="text-sm text-muted-foreground">
-          {result.answered === 0 ? duration : `Đúng ${result.correct}/${result.answered} · ${duration}`}
-        </p>
-
-        {result.status === 'expired' && (
-          <Alert className="mt-2 text-left">
+        {result.status === 'expired' && answered > 0 && (
+          <Alert>
             <TriangleAlert aria-hidden />
-            <AlertTitle>Hết giờ, kết quả dựa trên {result.answered} câu đã làm</AlertTitle>
+            <AlertTitle>Đã hết giờ, kết quả dựa trên {answered} câu đã làm</AlertTitle>
           </Alert>
         )}
-
-        <div className="mt-2 flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row">
-          <Link href="/skills" className={cn(buttonVariants(), 'h-11 w-full sm:w-auto')}>{BACK_LINK}</Link>
-          <Link
-            href={`/topic/${result.topic.slug}`}
-            className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-primary underline-offset-4 hover:underline"
-          >
-            Xem khoá học {result.topic.name}
+        {answered > 0 && <RatingRuler from={ratingBefore} to={ratingAfter} />}
+        <p className="text-muted-foreground">
+          {answered === 0 ? 'Bạn chưa trả lời câu hỏi nào.'
+            : next ? <>Còn <strong className="font-semibold text-foreground">{next.left} điểm</strong> để đạt mức {MASTERY_LABEL[next.level]}.</>
+              : 'Đây là mức cao nhất của bài đánh giá.'}
+        </p>
+        {answered > 0 && <p className="text-sm text-muted-foreground">Đúng {correct} trên {answered} câu, làm trong {duration}</p>}
+        <div className="flex flex-col gap-2 pt-2">
+          <Link href={first ? `/course/${first.courses[0].slug}` : `/topic/${topic.slug}`} className={buttonVariants({ size: 'lg', className: 'max-w-full' })}>
+            <span className="truncate">{first ? `Ôn ${first.name}` : `Xem khoá học ${topic.name}`}</span>
+            <ArrowRight data-icon="inline-end" aria-hidden />
           </Link>
+          <Link href="/skills" className={buttonVariants({ variant: 'outline', size: 'lg' })}>{BACK_LINK}</Link>
         </div>
       </section>
 
-      {result.weakDomains.length > 0 && (
-        <section aria-labelledby="review-heading" className="mt-8 flex flex-col gap-3">
-          <h2 id="review-heading" className="text-lg font-semibold text-foreground">Nên ôn trước</h2>
-          <p className="text-sm text-muted-foreground">
-            {result.reviewAttempts > 1
-              ? `Số câu đúng theo từng phần được tính từ ${result.reviewAttempts} lượt làm gần nhất, tính đến bài này.`
-              : 'Gợi ý dựa trên các câu bạn đã trả lời trong bài này.'}
-          </p>
-          <ol className="divide-y rounded-lg border bg-card">
-            {result.weakDomains.map((d) => (
-              <li key={d.id} className="flex flex-col gap-1.5 p-4">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-semibold text-foreground">{d.name}</h3>
-                  <p className="shrink-0 text-sm text-muted-foreground">
-                    Đúng <span className="font-mono font-semibold text-foreground">{d.correct}/{d.answered}</span> câu
-                  </p>
-                </div>
-                {d.courses.length > 0 ? (
-                  <ul aria-label={`Khoá học có dạy ${d.name}`} className="flex flex-col">
-                    {d.courses.map((c) => (
-                      <li key={c.slug}>
-                        <Link
-                          href={`/course/${c.slug}`}
-                          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline sm:min-h-8"
-                        >
-                          <BookOpen className="size-4 shrink-0" aria-hidden />
-                          {c.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground">Chưa có khoá học mới phù hợp cho phần này.</p>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <section aria-labelledby="items-heading" className="mt-8 flex flex-col gap-3">
-        <h2 id="items-heading" className="text-lg font-semibold text-foreground">Từng câu trong lượt này</h2>
-        <ol className="flex flex-col gap-2">
-          {result.items.map((it) => {
-            const { label, Icon, tone } = itemStatus(it);
-            return (
-              <li key={it.position} className="flex items-start gap-3 rounded-lg border bg-card p-3">
-                <span className="w-14 shrink-0 text-sm font-semibold text-foreground">Câu {it.position}</span>
-                <div className="min-w-0 flex-1 overflow-hidden">
-                  <Markdown className="line-clamp-2 max-h-12 overflow-hidden text-foreground">{it.stem.replace(/```[\s\S]*?```|\s+/g, ' ').trim()}</Markdown>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-foreground">
-                  <Icon className={cn('size-4', tone)} aria-hidden />
-                  {label}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+      <section aria-labelledby="map-heading" className="min-w-0">
+        <h2 id="map-heading" className="text-xl font-bold text-foreground">Kết quả theo từng phần</h2>
+        <p className="mt-1 mb-4 text-sm text-muted-foreground">
+          Chọn một ô để đọc lại câu hỏi.{again.getTime() > now && ` Có thể làm lại bài từ ${fmt(again, 'HH:mm, dd/MM')}.`}
+        </p>
+        <QuestionMap items={result.items} review={review} />
       </section>
     </main>
+  );
+}
+
+function Review({ domain, attempts }: { domain: WeakDomain; attempts: number }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {attempts > 1 && <p className="text-sm text-muted-foreground">Tính cả {attempts} lượt gần nhất: đúng {domain.correct} trên {domain.answered} câu</p>}
+      {domain.courses.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Chưa có khoá học mới phù hợp cho phần này.</p>
+      ) : (
+        <ul aria-label={`Khoá học có dạy ${domain.name}`} className="flex flex-col gap-2">
+          {domain.courses.map((c) => (
+            <li key={c.slug}>
+              <Link
+                href={`/course/${c.slug}`}
+                className="group flex min-h-12 items-center gap-3 rounded-lg border px-3 py-2 text-sm font-semibold text-foreground transition-colors outline-none hover:border-primary/40 hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <BookOpen className="size-4.5 shrink-0 text-primary" aria-hidden />
+                <span className="min-w-0 flex-1">{c.title}</span>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function AssessmentResultSkeleton() {
+  return (
+    <div className="mx-auto grid w-full max-w-6xl gap-x-12 gap-y-10 px-4 py-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:py-10" role="status" aria-busy="true" aria-label="Đang tải kết quả">
+      <div className="flex flex-col gap-4">
+        <Skeleton className="aspect-4/3 w-52" />
+        <Skeleton className="h-8 w-4/5" />
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-6 w-3/5" />
+        <Skeleton className="mt-2 h-11 w-full" />
+        <Skeleton className="h-11 w-full" />
+      </div>
+      <div>
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="mt-2 mb-4 h-5 w-72 max-w-full" />
+        <div className="divide-y rounded-xl border bg-card">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="flex items-center justify-between gap-4 p-4 sm:px-5">
+              <Skeleton className="h-10 w-44" />
+              <Skeleton className="h-10 w-44 max-sm:hidden" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

@@ -281,6 +281,7 @@ function Rail({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Điều hướng học viên"
+      data-member-rail
       data-shut={shut || undefined}
       onPointerLeave={() => setShut(false)}
       className="group/rail fixed inset-y-0 left-0 z-50 hidden w-16 border-r bg-secondary member:lg:block"

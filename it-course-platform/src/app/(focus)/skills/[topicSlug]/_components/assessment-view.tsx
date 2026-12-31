@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { FileQuestion, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -9,15 +10,15 @@ import { apiMessage } from '@/lib/api/checkout';
 import { apiErrorCode } from '@/lib/api/learn-quiz';
 import { answerAttempt, getAttempt, getSkills, startAttempt } from '@/lib/api/skills';
 import type { AttemptState, SkillTopic } from '@/types/skills';
-import { AssessmentIntro, AssessmentIntroSkeleton, BACK_LINK } from './assessment-intro';
-import { AssessmentResult } from './assessment-result';
+import { AssessmentIntro, AssessmentIntroSkeleton, BACK_LINK, type Resume } from './assessment-intro';
+import { AssessmentResult, AssessmentResultSkeleton } from './assessment-result';
 import { AssessmentRunner } from './assessment-runner';
 
 type Intro = {
   state: 'intro';
   topic: SkillTopic;
   nextAvailableAt: string | null;
-  resume: { deadlineMs: number; offsetMs: number } | null;
+  resume: Resume | null;
 };
 // offsetMs: giờ server − giờ máy lúc nhận trạng thái này (bù lệch đồng hồ cho đếm ngược).
 type Attempt = { topic: SkillTopic; s: AttemptState; offsetMs: number };
@@ -30,8 +31,14 @@ type View =
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const offsetOf = (s: AttemptState) => (s.state === 'question' ? Date.parse(s.now) - Date.now() : 0);
+// Kết quả có địa chỉ riêng (?attempt=…) nên tải lại trang vẫn mở đúng kết quả đó.
+const setAttemptParam = (id: string | null) => window.history.replaceState(null, '', window.location.pathname + (id ? `?attempt=${id}` : ''));
 
 export function AssessmentView({ topicSlug }: { topicSlug: string }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  // Chỉ đọc lúc mở trang: về sau chính trang này đổi địa chỉ khi có kết quả.
+  const [openAttempt] = useState(() => params.get('attempt'));
   const [view, setView] = useState<View>({ state: 'loading' });
   const [busy, setBusy] = useState(false);
   const [expireFailed, setExpireFailed] = useState(false);
@@ -44,12 +51,20 @@ export function AssessmentView({ topicSlug }: { topicSlug: string }) {
         const topic = (await getSkills()).topics.find((t) => t.slug === topicSlug);
         if (cancelled) return;
         if (!topic) return setView({ state: 'missing' });
+        if (openAttempt) {
+          const r = await getAttempt(openAttempt).catch(() => null);
+          if (cancelled) return;
+          if (r?.state === 'result' && r.topic.slug === topicSlug) return setView({ state: 'attempt', topic, s: r, offsetMs: 0 });
+          setAttemptParam(null);
+        }
         // Lượt dở: lấy deadline thật từ server để hiện "còn m:ss".
         let resume: Intro['resume'] = null;
         if (topic.inProgressAttemptId) {
           const cur = await getAttempt(topic.inProgressAttemptId).catch(() => null);
           if (cancelled) return;
-          if (cur?.state === 'question') resume = { deadlineMs: Date.parse(cur.deadlineAt), offsetMs: offsetOf(cur) };
+          if (cur?.state === 'question') {
+            resume = { deadlineMs: Date.parse(cur.deadlineAt), offsetMs: offsetOf(cur), position: cur.position, total: cur.total };
+          }
         }
         setView({ state: 'intro', topic, nextAvailableAt: topic.nextAvailableAt, resume });
       } catch {
@@ -57,10 +72,11 @@ export function AssessmentView({ topicSlug }: { topicSlug: string }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [topicSlug, nonce]);
+  }, [topicSlug, openAttempt, nonce]);
 
   const show = useCallback((topic: SkillTopic, s: AttemptState) => {
     setView({ state: 'attempt', topic, s, offsetMs: offsetOf(s) });
+    setAttemptParam(s.state === 'result' ? s.attemptId : null);
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -75,6 +91,17 @@ export function AssessmentView({ topicSlug }: { topicSlug: string }) {
       } else {
         toast.error(apiMessage(e));
       }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function showResult(topic: SkillTopic) {
+    setBusy(true);
+    try {
+      show(topic, await getAttempt(topic.lastAttemptId!));
+    } catch (e) {
+      toast.error(apiMessage(e));
     } finally {
       setBusy(false);
     }
@@ -120,7 +147,7 @@ export function AssessmentView({ topicSlug }: { topicSlug: string }) {
     setExpireFailed(true); // runner hiện nút "Thử lại" gọi lại hàm này
   }
 
-  if (view.state === 'loading') return <AssessmentIntroSkeleton />;
+  if (view.state === 'loading') return openAttempt ? <AssessmentResultSkeleton /> : <AssessmentIntroSkeleton />;
   if (view.state === 'missing') {
     return (
       <StateMessage icon={FileQuestion} title="Topic này chưa có bài đánh giá">
@@ -138,7 +165,14 @@ export function AssessmentView({ topicSlug }: { topicSlug: string }) {
   }
   if (view.state === 'intro') {
     return (
-      <AssessmentIntro topic={view.topic} nextAvailableAt={view.nextAvailableAt} resume={view.resume} starting={busy} onStart={() => start(view)} />
+      <AssessmentIntro
+        topic={view.topic}
+        nextAvailableAt={view.nextAvailableAt}
+        resume={view.resume}
+        busy={busy}
+        onStart={() => start(view)}
+        onShowResult={() => showResult(view.topic)}
+      />
     );
   }
   if (view.s.state === 'result') return <AssessmentResult result={view.s} />;
@@ -149,6 +183,7 @@ export function AssessmentView({ topicSlug }: { topicSlug: string }) {
       offsetMs={view.offsetMs}
       busy={busy}
       onAnswer={(ids) => answer(view, ids)}
+      onLeave={() => router.push('/skills')}
       expireFailed={expireFailed}
       onExpire={() => expire(view)}
     />

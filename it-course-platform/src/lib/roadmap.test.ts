@@ -4,7 +4,7 @@ import type { SkillTopic, SkillsOverview } from '@/types/skills';
 import { pathFocus, roadmapView } from './roadmap.ts';
 
 const topic = (id: string, rating: number | null, extra: Partial<SkillTopic> = {}): SkillTopic => ({
-  id, slug: id, name: id, category: null, courseCount: 1, rating, answerCount: rating === null ? 0 : 12, nextAvailableAt: null, inProgressAttemptId: null, ...extra,
+  id, slug: id, name: id, category: null, courseCount: 1, rating, answerCount: rating === null ? 0 : 12, nextAvailableAt: null, inProgressAttemptId: null, lastAttemptId: null, domains: [], ...extra,
 });
 
 // html, js | shell (chưa có bài đo), react | next; tuỳ chọn: css

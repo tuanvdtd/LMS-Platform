@@ -30,7 +30,7 @@ export type AttemptState =
       ratingBefore: number | null; ratingAfter: number; answered: number; correct: number;
       reviewAttempts: number;
       weakDomains: { id: string; name: string; correct: number; answered: number; courses: { slug: string; title: string }[] }[];
-      items: { position: number; stem: string; isCorrect: boolean | null; skipped: boolean }[];
+      items: { position: number; stem: string; domain: string | null; isCorrect: boolean | null; skipped: boolean }[];
     };
 
 // Học viên làm bài đánh giá kỹ năng. Không @Roles: mọi user đăng nhập (staff bị AuthGuard chặn như route học viên khác).
@@ -69,6 +69,7 @@ export class SkillsService {
         select: {
           id: true, slug: true, name: true,
           categories: { orderBy: { position: 'asc' }, take: 1, select: { category: { select: { name: true } } } },
+          skillDomains: { orderBy: { position: 'asc' }, select: { name: true } },
           _count: { select: { courses: { where: { course: { status: 'published' } } } } },
         },
       }),
@@ -96,12 +97,15 @@ export class SkillsService {
         const next = s ? elo.nextAvailableAt(s.lastStartedAt) : null;
         // Đang làm dở: báo số liệu từ trước lượt này, không lộ đúng/sai từng câu qua điểm đổi theo câu.
         const cur = attempts.find((a) => a.topicId === t.id && a.status === 'in_progress');
+        const last = attempts.findLast((a) => a.topicId === t.id && a.status !== 'in_progress' && a._count.answers > 0);
         return {
           id: t.id, slug: t.slug, name: t.name, category: t.categories[0]?.category.name ?? null, courseCount: t._count.courses,
+          domains: t.skillDomains.map((d) => d.name),
           rating: s ? elo.visibleRating(s, cur) : null,
           answerCount: s ? s.answerCount - (cur?._count.answers ?? 0) : 0,
           nextAvailableAt: next && next.getTime() > now ? next.toISOString() : null,
           inProgressAttemptId: cur?.id ?? null,
+          lastAttemptId: last?.id ?? null,
         };
       }),
       history: attempts
@@ -280,7 +284,7 @@ export class SkillsService {
             position: true, answeredAt: true, isCorrect: true, skipped: true,
             question: {
               select: {
-                id: true, type: true, stem: true, options: { orderBy: { position: 'asc' }, select: { id: true, content: true } },
+                id: true, type: true, stem: true, domain: { select: { name: true } }, options: { orderBy: { position: 'asc' }, select: { id: true, content: true } },
               },
             },
           },
@@ -335,7 +339,7 @@ export class SkillsService {
           .map(({ c }) => ({ slug: c.slug, title: c.title }));
         return [{ id: d.id, name: d.name, correct, answered: n, courses: picks }];
       }),
-      items: a.answers.map((x) => ({ position: x.position, stem: x.question.stem, isCorrect: x.answeredAt ? x.isCorrect : null, skipped: x.skipped })),
+      items: a.answers.map((x) => ({ position: x.position, stem: x.question.stem, domain: x.question.domain?.name ?? null, isCorrect: x.answeredAt ? x.isCorrect : null, skipped: x.skipped })),
     };
   }
 }

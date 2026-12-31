@@ -9,7 +9,8 @@ const shortState = (s: AttemptState): AttemptState => ({ ...s, topic: shortTopic
 export const getSkills = () =>
   api.get<SkillsOverview>('/skills').then(({ data }): SkillsOverview => ({
     ...data,
-    topics: data.topics.map(shortTopic),
+    // Hai phía không lên cùng lúc: bản back-end cũ chưa trả domains, lastAttemptId.
+    topics: data.topics.map((t) => ({ ...shortTopic(t), domains: t.domains ?? [], lastAttemptId: t.lastAttemptId ?? null })),
     untestedTopics: data.untestedTopics.map(shortTopic),
   }));
 export const startAttempt = (topicSlug: string) => api.post<AttemptState>(`/skills/${topicSlug}/attempts`).then((r) => shortState(r.data));

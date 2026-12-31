@@ -1,21 +1,25 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Clock, Loader2 } from 'lucide-react';
+import { preload } from 'react-dom';
+import { Check, Clock, CornerDownLeft, X } from 'lucide-react';
 import { Markdown } from '@/components/markdown';
-import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { formatClock } from '@/lib/skills';
+import { formatClock, hasCode, shortOptions } from '@/lib/skills';
 import { cn } from '@/lib/utils';
 import type { AttemptState } from '@/types/skills';
+import { CODE_TEXT } from './code-text';
+import { ProgressTrail } from './progress-trail';
 import { useCountdown } from './use-countdown';
 
 type QuestionState = Extract<AttemptState, { state: 'question' }>;
 
 const LOW_MS = 2 * 60_000;
 
-// Đổi đề (kể cả giảng viên sửa đáp án giữa chừng) → key đổi → mount lại, xoá lựa chọn cũ.
+// Đổi đề (kể cả câu được sửa giữa chừng) → key đổi → mount lại, xoá lựa chọn cũ.
 const questionKey = (s: QuestionState) => s.question.id + s.question.options.map((o) => o.id).join();
 
 export function AssessmentRunner({
@@ -23,6 +27,7 @@ export function AssessmentRunner({
   offsetMs,
   busy,
   onAnswer,
+  onLeave,
   expireFailed,
   onExpire,
 }: {
@@ -30,22 +35,30 @@ export function AssessmentRunner({
   offsetMs: number;
   busy: boolean;
   onAnswer: (optionIds: string[]) => void;
+  onLeave: () => void;
   expireFailed: boolean;
   onExpire: () => void;
 }) {
   const msLeft = useCountdown(Date.parse(state.deadlineAt), offsetMs);
   const expired = msLeft <= 0;
   const low = !expired && msLeft < LOW_MS;
-  const key = questionKey(state);
-  // Câu đầu của lần mở này đứng yên; các câu sau trượt vào.
-  const [firstKey] = useState(key);
+  const [leaving, setLeaving] = useState(false);
+  const stay = useRef<HTMLButtonElement>(null);
 
   // Hết giờ → để cha lấy kết quả (cha tự thử lại nếu server chưa chốt).
   const expireRef = useRef(onExpire);
   useEffect(() => { expireRef.current = onExpire; });
   useEffect(() => { if (expired) expireRef.current(); }, [expired]);
 
-  // Cho trình đọc màn hình: chuỗi chỉ đổi đúng 2 lần (mốc 5 phút, 1 phút); đồng hồ chính aria-hidden.
+  // Tải sẵn cảnh Lumi của màn kết quả để khung hình không trống lúc vừa nộp xong.
+  const last = state.position === state.total;
+  useEffect(() => {
+    if (!last) return;
+    preload('/rive/lumi.riv', { as: 'fetch', crossOrigin: 'anonymous' });
+    void import('@/components/shared/lumi-moment');
+  }, [last]);
+
+  // Cho trình đọc màn hình: chuỗi chỉ đổi đúng 2 lần (mốc 5 phút, 1 phút).
   // Chỉ báo mốc đồng hồ vừa đi qua lúc đang mở (vào lại khi còn 3:00 thì không báo "Còn 5 phút").
   const [startLeft] = useState(msLeft);
   const announce =
@@ -55,31 +68,41 @@ export function AssessmentRunner({
           : '';
 
   return (
-    <>
-      <div className="sticky top-header-0 z-40 border-b bg-card">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-3">
-          <div className="flex items-center justify-between gap-3">
-            <p className="min-w-0 truncate text-sm text-muted-foreground">{state.topic.name}</p>
-            <p className="shrink-0 text-sm font-semibold text-foreground">Câu {state.position}/{state.total}</p>
-            <p
-              aria-hidden
-              className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-sm font-semibold text-foreground',
-                low && 'border-warning bg-warning-soft',
-              )}
-            >
-              <Clock className={cn('size-4', low && 'text-warning')} />
-              {formatClock(msLeft)}
-              {low && <span className="font-sans text-xs font-semibold">Sắp hết giờ</span>}
-            </p>
-          </div>
-          <Progress value={((state.position - 1) / state.total) * 100} aria-label={`Đã làm ${state.position - 1} trên ${state.total} câu`} />
-          <p aria-live="polite" className="sr-only">{announce}</p>
-        </div>
-      </div>
+    <div data-focus-mode className="fixed inset-0 z-40 flex flex-col bg-primary-soft">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-card px-3 sm:px-5">
+        <Button variant="ghost" size="icon" className="size-11" aria-label="Rời bài đánh giá" onClick={() => setLeaving(true)}><X aria-hidden /></Button>
+        <p className="min-w-0 flex-1 truncate font-semibold text-foreground"><span className="max-sm:hidden">Đánh giá kỹ năng </span>{state.topic.name}</p>
+        <p className="shrink-0 text-sm text-muted-foreground"><span className="max-sm:sr-only">Câu </span><span className="font-semibold text-foreground">{state.position}</span>/{state.total}</p>
+        <p
+          role="timer"
+          aria-label="Thời gian còn lại"
+          className={cn('flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-3 py-1 font-mono text-sm font-semibold text-foreground', low && 'border-warning bg-warning-soft')}
+        >
+          <Clock className={cn('size-4', low && 'text-warning')} aria-hidden />
+          {formatClock(msLeft)}
+          {low && <span className="font-sans text-xs max-sm:sr-only">Sắp hết giờ</span>}
+        </p>
+        <p aria-live="polite" className="sr-only">{announce}</p>
+      </header>
 
-      <Question key={key} state={state} busy={busy} expired={expired} expireFailed={expireFailed} animate={key !== firstKey} onAnswer={onAnswer} onExpire={onExpire} />
-    </>
+      <Question key={questionKey(state)} state={state} busy={busy} expired={expired} expireFailed={expireFailed} onAnswer={onAnswer} onExpire={onExpire} />
+      <ProgressTrail done={state.position - 1} total={state.total} />
+
+      <AlertDialog open={leaving && !expired} onOpenChange={setLeaving}>
+        <AlertDialogContent initialFocus={stay}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Rời bài đánh giá?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Thời gian vẫn tiếp tục chạy, hiện còn {formatClock(msLeft)}. Bạn có thể quay lại làm tiếp câu {state.position} trước khi hết giờ.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={onLeave}>Rời bài</AlertDialogCancel>
+            <AlertDialogAction ref={stay} onClick={() => setLeaving(false)}>Tiếp tục làm bài</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 
@@ -88,7 +111,6 @@ function Question({
   busy,
   expired,
   expireFailed,
-  animate,
   onAnswer,
   onExpire,
 }: {
@@ -96,121 +118,127 @@ function Question({
   busy: boolean;
   expired: boolean;
   expireFailed: boolean;
-  animate: boolean;
   onAnswer: (optionIds: string[]) => void;
   onExpire: () => void;
 }) {
   const q = state.question;
   const multi = q.type === 'multiple_choice';
+  const code = hasCode(q.stem);
   const [selected, setSelected] = useState<string[]>([]);
-  const stemRef = useRef<HTMLDivElement>(null);
+  const [skipping, setSkipping] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const card = useRef<HTMLElement>(null);
   const locked = busy || expired;
 
-  // Focus về đề câu mới (nút vừa bấm đã unmount/đổi nghĩa).
-  useEffect(() => { stemRef.current?.focus(); }, []);
+  // Focus về câu mới (nút vừa bấm đã unmount); không cuộn, để mép trên của thẻ không dính vào thanh đầu trang.
+  useEffect(() => { card.current?.focus({ preventScroll: true }); }, []);
+
+  // Phím 1–9 chọn đáp án và đưa tiêu điểm tới đó, để Enter nộp luôn qua form.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('[role=alertdialog]')) return;
+      const input = form.current?.querySelectorAll<HTMLInputElement>('input[name=answer]:enabled')[Number(e.key) - 1];
+      if (!input) return;
+      e.preventDefault();
+      input.focus();
+      input.click();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   function toggle(id: string) {
     if (locked) return;
     setSelected((cur) => (!multi ? [id] : cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   }
 
-  // Chỉ phím 1–9 chọn/bỏ chọn đáp án (không phím tắt nào khác).
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (locked || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-      // Ô tìm kiếm trên header cũng nằm trong trang: không cướp phím khi đang gõ.
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-      const n = Number(e.key);
-      if (Number.isInteger(n) && n >= 1 && n <= q.options.length) {
-        e.preventDefault();
-        toggle(q.options[n - 1].id);
-      }
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  function send(ids: string[]) {
+    if (locked) return;
+    setSkipping(ids.length === 0);
+    onAnswer(ids);
+  }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-8">
-      {/* overflow-x-clip: câu đang trượt vào không làm trang hiện thanh cuộn ngang. */}
-      <div className="overflow-x-clip">
-        <div
+    <form ref={form} onSubmit={(e) => { e.preventDefault(); if (selected.length) send(selected); }} className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-6 sm:pb-5">
+        <main
+          ref={card}
+          tabIndex={-1}
+          aria-label={`Câu ${state.position}`}
           className={cn(
-            'flex flex-col gap-5',
-            animate && 'animate-in duration-200 ease-out fade-in-0 slide-in-from-right-8 motion-reduce:animate-none',
+            'm-auto w-full rounded-2xl bg-card p-5 shadow-lg outline-none animate-in duration-300 ease-out fade-in-0 slide-in-from-bottom-3 motion-reduce:animate-none sm:p-6',
+            code ? 'grid max-w-6xl items-center gap-x-8 gap-y-6 lg:grid-cols-[1.15fr_1fr]' : 'flex max-w-3xl flex-col gap-5',
           )}
         >
-          <div
-            ref={stemRef}
-            tabIndex={-1}
-            role="group"
-            id="question-stem"
-            aria-label={`Câu ${state.position}`}
-            className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm outline-none sm:p-5"
+          <Markdown
+            className={cn(
+              'min-w-0 leading-relaxed! text-foreground [&_pre]:mt-4! [&_pre]:p-4!',
+              CODE_TEXT,
+              code ? 'text-lg!' : 'text-xl! font-semibold sm:text-2xl! [&_code]:text-[0.9em]!',
+            )}
           >
-            <Badge variant="secondary">{multi ? 'Chọn nhiều' : 'Chọn 1'}</Badge>
-            <Markdown className="min-w-0 text-base text-foreground">{q.stem}</Markdown>
-          </div>
-
-          {multi && <p className="text-sm text-muted-foreground">Chọn tất cả đáp án đúng</p>}
-
-          <div role={multi ? 'group' : 'radiogroup'} aria-labelledby="question-stem" className="flex flex-col gap-3">
-            {q.options.map((opt, i) => {
-              const on = selected.includes(opt.id);
-              return (
-                // div thay button: nội dung Markdown có thể chứa p/pre/a, không hợp lệ trong <button>.
-                <div
-                  key={opt.id}
-                  role={multi ? 'checkbox' : 'radio'}
-                  aria-checked={on}
-                  aria-disabled={locked}
-                  tabIndex={0}
-                  onClick={() => toggle(opt.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(opt.id); }
-                  }}
-                  className={cn(
-                    'flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-lg border-2 bg-card p-3 text-left transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:p-4',
-                    on ? 'border-primary bg-(--primary-light)' : 'border-border hover:border-primary/60',
-                    locked && 'cursor-not-allowed opacity-70',
-                  )}
-                >
-                  <span
-                    aria-hidden
+            {q.stem}
+          </Markdown>
+          {/* Đang gửi thì không disabled: ô bị disabled mất tiêu điểm, gửi lỗi xong bấm Enter không nộp lại được. */}
+          <fieldset disabled={expired} className="min-w-0">
+            <legend className="mb-3 text-sm font-medium text-muted-foreground">{multi ? 'Chọn tất cả đáp án đúng' : 'Chọn một đáp án'}</legend>
+            <div className={cn('grid gap-2.5', !code && shortOptions(q.options) && 'sm:grid-cols-2')}>
+              {q.options.map((opt, i) => {
+                const on = selected.includes(opt.id);
+                return (
+                  <label
+                    key={opt.id}
                     className={cn(
-                      'mt-0.5 flex size-6 shrink-0 items-center justify-center border-2 text-xs font-semibold',
-                      multi ? 'rounded-md' : 'rounded-full',
-                      on ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground',
+                      'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 py-2 transition-colors duration-150 has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+                      on ? 'border-primary bg-primary-soft ring-1 ring-primary' : 'border-input hover:bg-secondary',
+                      locked && 'cursor-default opacity-70',
                     )}
                   >
-                    {on ? <Check className="size-3.5" /> : i < 9 ? i + 1 : null}
-                  </span>
-                  <Markdown className="min-w-0 flex-1 text-foreground">{opt.content}</Markdown>
-                </div>
-              );
-            })}
-          </div>
+                    <input type={multi ? 'checkbox' : 'radio'} name="answer" checked={on} onChange={() => toggle(opt.id)} className="sr-only" />
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'grid size-7 shrink-0 place-items-center border text-sm font-semibold',
+                        multi ? 'rounded-md' : 'rounded-full',
+                        on ? 'border-primary bg-primary text-primary-foreground' : 'border-input text-muted-foreground',
+                      )}
+                    >
+                      {on ? <Check className="size-4" strokeWidth={3} /> : i < 9 ? i + 1 : null}
+                    </span>
+                    <Markdown className={cn('min-w-0 flex-1 text-base! text-foreground [&_:not(pre)>code]:bg-transparent! [&_:not(pre)>code]:p-0! [&_code]:break-words', CODE_TEXT)}>
+                      {opt.content}
+                    </Markdown>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        </main>
+      </div>
 
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" className="h-11" disabled={locked} onClick={() => onAnswer([])}>
-              Tôi không biết
-            </Button>
-            <Button className="h-11" disabled={locked || !selected.length} onClick={() => onAnswer(selected)}>
-              {busy && <Loader2 data-icon="inline-start" className="animate-spin motion-reduce:animate-none" aria-hidden />}
-              Trả lời
-            </Button>
-          </div>
-          {expired && (expireFailed ? (
-            <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-foreground">
-              Hết giờ nhưng chưa lấy được kết quả.
-              <Button variant="outline" className="h-11" onClick={onExpire}>Thử lại</Button>
+      {/* row-reverse: Tab từ đáp án tới "Trả lời" trước "Tôi không biết". */}
+      <div className="mx-auto flex min-h-14 w-full max-w-3xl shrink-0 flex-row-reverse items-center justify-between gap-3 px-3 pb-3 sm:px-6">
+        {expired ? (
+          expireFailed ? (
+            <div role="alert" className="flex flex-1 flex-wrap items-center justify-between gap-3 text-sm text-foreground">
+              Đã hết giờ. Không thể tải kết quả, vui lòng thử lại.
+              <Button type="button" variant="outline" size="lg" onClick={onExpire}>Thử lại</Button>
             </div>
           ) : (
-            <p role="status" className="text-sm text-muted-foreground">Hết giờ, đang tính kết quả…</p>
-          ))}
-        </div>
+            <p role="status" className="flex-1 text-center text-sm text-secondary-foreground">Đã hết giờ, đang tính kết quả…</p>
+          )
+        ) : (
+          <>
+            <Button type="submit" size="lg" className="min-w-40" disabled={!selected.length || (busy && skipping)} isLoading={busy && !skipping}>
+              {state.position === state.total ? 'Nộp bài' : 'Trả lời'}
+              <CornerDownLeft data-icon="inline-end" className="opacity-70 max-sm:hidden" aria-hidden />
+            </Button>
+            <Button type="button" variant="ghost" size="lg" className="px-4 text-secondary-foreground hover:bg-card" disabled={busy && !skipping} isLoading={busy && skipping} onClick={() => send([])}>
+              Tôi không biết
+            </Button>
+          </>
+        )}
       </div>
-    </main>
+    </form>
   );
 }

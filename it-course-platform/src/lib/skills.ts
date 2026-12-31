@@ -28,11 +28,47 @@ export function formatWait(ms: number): string {
 export function formatDuration(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
   const m = Math.floor(s / 60);
-  return m ? `${m} phút ${s % 60} giây` : `${s} giây`;
+  if (!m) return `${s} giây`;
+  return s % 60 ? `${m} phút ${s % 60} giây` : `${m} phút`;
 }
 
 export const isWaiting = (t: SkillTopic, now: number) =>
   !t.inProgressAttemptId && !!t.nextAvailableAt && new Date(t.nextAvailableAt).getTime() > now;
+
+const LEVELS: MasteryLevel[] = ['weak', 'mid', 'strong'];
+const MARKS = [{ at: 1300, level: 'mid' }, { at: 1500, level: 'strong' }] as const;
+
+// Mức kế tiếp và số điểm còn thiếu; null = đã ở mức cao nhất.
+export function nextMark(rating: number) {
+  const mark = MARKS.find((m) => rating < m.at);
+  return mark ? { ...mark, left: mark.at - rating } : null;
+}
+
+export function levelChange(before: number | null, after: number): 'first' | 'up' | 'down' | 'same' {
+  if (before === null) return 'first';
+  const step = LEVELS.indexOf(masteryLevel(after)) - LEVELS.indexOf(masteryLevel(before));
+  return step > 0 ? 'up' : step < 0 ? 'down' : 'same';
+}
+
+export function byDomain<T extends { domain: string | null }>(items: T[]): { name: string | null; items: T[] }[] {
+  const groups = new Map<string | null, T[]>();
+  for (const it of items) groups.set(it.domain, [...(groups.get(it.domain) ?? []), it]);
+  return [...groups].map(([name, list]) => ({ name, items: list }));
+}
+
+export const retryAt = (startedAt: string) => new Date(Date.parse(startedAt) + 24 * 3_600_000);
+
+export const hasCode = (stem: string) => stem.includes('```');
+
+const SHORT_OPTION = 26;
+export const shortOptions = (options: { content: string }[]) =>
+  options.every((o) => !o.content.includes('\n') && o.content.replace(/`/g, '').length <= SHORT_OPTION);
+
+// Toạ độ % trên đường mòn tiến độ: x cách đều, y vừa lên dốc vừa gợn để nhìn ra con đường.
+export function trailPoint(i: number, total: number) {
+  const t = total > 1 ? i / (total - 1) : 1;
+  return { x: 3 + t * 94, y: 12 + t * 66 + Math.sin(t * Math.PI * 5) * 9 * (1 - t) };
+}
 
 // Các lần đo của một topic, cũ → mới, và mức thay đổi của lần cuối so với lần liền trước.
 export function topicTrend(history: SkillsOverview['history'], topicId: string) {

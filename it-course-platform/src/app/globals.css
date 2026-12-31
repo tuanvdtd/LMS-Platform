@@ -481,6 +481,14 @@ html[data-member]:has([data-member-bar]) {
   }
 }
 
+/* Đang làm bài đánh giá kỹ năng: chỉ còn bài làm, không gì che nút trả lời hay kéo người làm ra khỏi bài. */
+html[data-member]:has([data-focus-mode]) {
+  scrollbar-gutter: auto;
+}
+html:has([data-focus-mode]) :is([data-site-header], [data-member-bar], [data-member-rail], [data-bottom-tabs], [data-cookie-bar]) {
+  display: none;
+}
+
 /* Khung trang giảng viên căn giữa: giữ chỗ thanh cuộn để trang ngắn và trang dài có tiêu đề cùng vị trí. */
 html:has([data-instructor-shell]) {
   scrollbar-gutter: stable;

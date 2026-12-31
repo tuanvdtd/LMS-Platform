@@ -14,6 +14,8 @@ export interface SkillTopic {
   answerCount: number;
   nextAvailableAt: string | null;
   inProgressAttemptId: string | null;
+  lastAttemptId: string | null; // lượt gần nhất có kết quả
+  domains: string[]; // rỗng = topic chưa chia phần
 }
 export interface SkillEdge { topicId: string; requiresId: string }
 export interface UntestedTopic { id: string; slug: string; name: string; courseCount: number }
@@ -53,7 +55,7 @@ export interface AttemptResult {
   correct: number;
   reviewAttempts: number;
   weakDomains: { id: string; name: string; correct: number; answered: number; courses: { slug: string; title: string }[] }[];
-  items: { position: number; stem: string; isCorrect: boolean | null; skipped: boolean }[];
+  items: { position: number; stem: string; domain: string | null; isCorrect: boolean | null; skipped: boolean }[];
 }
 export type AttemptState =
   | {
