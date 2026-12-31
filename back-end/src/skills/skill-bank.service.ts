@@ -1,6 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, SkillDifficulty } from '@prisma/client';
+import { v7 as uuidv7 } from 'uuid';
 import { isGuid } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { DIFFICULTY_RATING } from './skill-elo.js';
@@ -71,7 +71,7 @@ export class SkillBankService {
   async import(topicId: string, input: ImportSkillQuestionsInput) {
     await this.topic(topicId);
     await this.checkDomains(topicId, input.questions);
-    const rows = input.questions.map((q) => ({ id: randomUUID(), q }));
+    const rows = input.questions.map((q) => ({ id: uuidv7(), q }));
     await this.prisma.$transaction([
       this.prisma.skillQuestion.createMany({
         data: rows.map(({ id, q }) => ({

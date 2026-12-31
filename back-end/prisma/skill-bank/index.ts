@@ -1,6 +1,6 @@
 // pnpm seed:skills [slug] — nạp toàn bộ hoặc riêng một topic.
-import { randomUUID } from 'node:crypto';
 import prismaPkg from '@prisma/client';
+import { v7 as uuidv7 } from 'uuid';
 import { DIFFICULTY_RATING } from '../../src/skills/skill-elo.ts';
 import { SKILL_BANK } from './data/index.ts';
 import { missingDomains, pendingQuestions } from './pending.ts';
@@ -43,7 +43,7 @@ async function main() {
         console.log(`- ${slug}: không có câu mới`);
         continue;
       }
-      const rows = pending.map((q) => ({ id: q.seedId ?? randomUUID(), q }));
+      const rows = pending.map((q) => ({ id: q.seedId ?? uuidv7(), q }));
       await prisma.$transaction([
         prisma.skillQuestion.createMany({
           data: rows.map(({ id, q }) => ({

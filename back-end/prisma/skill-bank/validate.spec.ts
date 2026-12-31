@@ -1,5 +1,5 @@
 import { SKILL_BANK } from './data/index.ts';
-import type { SkillSeedQuestion } from './types.ts';
+import { SKILL_DOMAINS, type SkillSeedQuestion } from './types.ts';
 import { validateBank } from './validate.ts';
 
 const q = (over: Partial<SkillSeedQuestion> = {}): SkillSeedQuestion => ({
@@ -66,9 +66,17 @@ describe('validateBank', () => {
     expect(errs).toMatch(/domain "Undo & recovery" có 0 câu hard, cần ≥ 3/);
     expect(errs).toMatch(/domain "Staging & commits" có 0 câu/);
   });
+  it('mạng máy tính có đủ 12 câu mỗi domain cho ba lượt, mỗi lượt bốn câu', () => {
+    const slug = 'it-networking-fundamentals';
+    const bank = SKILL_BANK[slug];
+    const domains = SKILL_DOMAINS[slug]!;
+    expect(domains).toHaveLength(5);
+    for (const domain of domains) expect(bank.filter(q => q.domain === domain)).toHaveLength(12);
+    expect(bank.every(q => q.seedId)).toBe(true);
+  });
   it('strict: đủ số câu từng topic và từng mức trong mỗi domain', () => {
-    expect(Object.keys(SKILL_BANK)).toHaveLength(42);
-    expect(Object.values(SKILL_BANK).flat()).toHaveLength(2476);
+    expect(Object.keys(SKILL_BANK)).toHaveLength(43);
+    expect(Object.values(SKILL_BANK).flat()).toHaveLength(2536);
     expect(validateBank(SKILL_BANK, { strict: true })).toEqual([]);
   });
 });

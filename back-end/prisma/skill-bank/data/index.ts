@@ -41,6 +41,7 @@ import { SQL } from './sql.ts';
 import { SYSTEM_DESIGN_INTERVIEW } from './system-design-interview.ts';
 import { TYPESCRIPT } from './typescript.ts';
 import { UNITY } from './unity.ts';
+import { IT_NETWORKING_FUNDAMENTALS } from './it-networking-fundamentals.ts';
 
 export const SKILL_BANK: Record<string, SkillSeedQuestion[]> = {
   html: HTML,
@@ -85,4 +86,5 @@ export const SKILL_BANK: Record<string, SkillSeedQuestion[]> = {
   'retrieval-augmented-generation': RETRIEVAL_AUGMENTED_GENERATION,
   'c-sharp': C_SHARP,
   unity: UNITY,
+  'it-networking-fundamentals': IT_NETWORKING_FUNDAMENTALS,
 };

@@ -1,6 +1,6 @@
 // Câu seed của ngân hàng kỹ năng. Đáp án đúng đánh dấu correct: true.
 export type SkillSeedQuestion = {
-  seedId?: string; // UUID cố định cho câu bổ sung, kể cả khi admin đổi đề hoặc ẩn câu.
+  seedId?: string; // UUID cố định (câu mới v7, câu cũ v4), kể cả khi admin đổi đề hoặc ẩn câu. Chỉ 40 câu gốc của topic cũ không có.
   domain?: string; // tên trong SKILL_DOMAINS của topic; seed đổi sang skill_domains.id
   difficulty: 'easy' | 'medium' | 'hard';
   type: 'single_choice' | 'multiple_choice';
@@ -20,7 +20,7 @@ export const SKILL_BANK_TOPICS = [
   'spring-framework', 'system-design-interview', 'pytest',
   'pytorch', 'fastapi', 'dart-programming-language',
   'google-flutter', 'apache-kafka', 'retrieval-augmented-generation',
-  'c-sharp', 'unity',
+  'c-sharp', 'unity', 'it-networking-fundamentals',
 ] as const;
 export const PER_TOPIC = 60;
 // Ba kho nhỏ giữ 40 câu gốc và bổ sung đủ ba câu mỗi mức trong từng domain.
@@ -146,6 +146,10 @@ export const SKILL_DOMAINS: Partial<Record<string, readonly string[]>> = {
   unity: [
     'GameObjects & components', 'Script lifecycle & timing', 'Physics & collisions',
     'Transforms, input & coordinates', 'Coroutines, assets & performance',
+  ],
+  'it-networking-fundamentals': [
+    'Network layers & LANs', 'IP addressing & routing', 'Transport protocols',
+    'DNS, HTTP & TLS', 'Network troubleshooting',
   ],
 };
 // Strict: mỗi domain đủ câu để chỉ ra phần yếu qua vài lượt làm bài mà không lặp câu.

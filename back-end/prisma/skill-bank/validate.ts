@@ -14,7 +14,7 @@ export function validateBank(bank: Record<string, SkillSeedQuestion[]>, { strict
     const minimum = target < PER_TOPIC ? { ...DOMAIN_MIN, total: 9 } : DOMAIN_MIN;
     if (strict && qs.length !== target) errs.push(`${slug}: có ${qs.length} câu, cần ${target}`);
     if (strict) {
-      if (qs.filter((q) => !q.seedId).length !== 40) errs.push(`${slug}: chỉ 40 câu gốc được thiếu seedId`);
+      if (![0, 40].includes(qs.filter((q) => !q.seedId).length)) errs.push(`${slug}: chỉ 40 câu gốc của topic cũ được thiếu seedId`);
       for (const d of ['easy', 'medium', 'hard'] as const) {
         const n = qs.filter((q) => q.difficulty === d).length;
         const expected = Math.floor(target / 3) + (d === 'medium' ? target % 3 : 0);
@@ -37,7 +37,7 @@ export function validateBank(bank: Record<string, SkillSeedQuestion[]>, { strict
     qs.forEach((q, i) => {
       const at = `${slug} #${i + 1}`;
       if (q.seedId !== undefined) {
-        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(q.seedId)) errs.push(`${at}: seedId không hợp lệ`);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(q.seedId)) errs.push(`${at}: seedId không hợp lệ`);
         if (ids.has(q.seedId)) errs.push(`${at}: seedId trùng`);
         ids.add(q.seedId);
       }
