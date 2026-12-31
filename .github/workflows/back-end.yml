@@ -66,6 +66,8 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
+          # Stage runtime chạy `apt-get upgrade`; lấy từ cache thì không nhận bản vá Debian mới.
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

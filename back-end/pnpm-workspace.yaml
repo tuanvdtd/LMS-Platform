@@ -4,6 +4,8 @@ allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': false
 # Prisma 6 ghim deepmerge-ts 7.1.5 (lỗi tràn stack khi gộp đối tượng lồng vòng); bản vá chỉ có từ 8.0.0.
-# Bỏ dòng này khi nâng Prisma lên bản đã tự dùng deepmerge-ts 8.
+# Prisma 6 ghim effect 3.21.0 (CVE-2026-121707, ReDoS); bản vá có từ 3.22.1.
+# Bỏ từng dòng khi nâng Prisma lên bản đã tự dùng deepmerge-ts 8 / effect đã vá.
 overrides:
   deepmerge-ts: ^8.0.2
+  effect: ^3.22.1
