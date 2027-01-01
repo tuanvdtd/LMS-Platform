@@ -61,6 +61,7 @@ describe('Định giá, gửi duyệt & duyệt khoá (e2e)', () => {
         mimeType: 'video/mp4',
         sizeBytes: 1n,
         storageKey: `e2e/${randomUUID()}.mp4`,
+        hlsKey: `hls/${randomUUID()}/index.m3u8`,
         status: 'ready',
         durationSec: 400,
       },
@@ -224,7 +225,7 @@ describe('Định giá, gửi duyệt & duyệt khoá (e2e)', () => {
 
     it('URL asset của khoá → 200; asset khoá khác → 404', async () => {
       const ok = await call('get', `/api/admin/course-approvals/${approvalId}/assets/${ready.assetId}/url`, admin.cookie).expect(200);
-      expect(ok.body.url).toContain('signed=1');
+      expect(ok.body.url).toContain('/index.m3u8?');
       await call('get', `/api/admin/course-approvals/${approvalId}/assets/${otherAsset}/url`, admin.cookie).expect(404);
     });
 

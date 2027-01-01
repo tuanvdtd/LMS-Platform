@@ -279,11 +279,8 @@ describe('Kiểm soát lưu trữ (e2e)', () => {
       expect(busy.body.code).toBe('ASSET_IN_USE');
 
       const processing = await row(u, { kind: 'video', status: 'processing', hlsJobId: `fake-${randomUUID()}` });
-      const backfill = await row(u, { kind: 'video', status: 'ready', hlsJobId: `fake-${randomUUID()}` });
-      for (const a of [processing, backfill]) {
-        const res = await call('delete', `/api/instructor/assets/${a.id}`, u.cookie).expect(409);
-        expect(res.body.code).toBe('ASSET_PROCESSING');
-      }
+      const pending = await call('delete', `/api/instructor/assets/${processing.id}`, u.cookie).expect(409);
+      expect(pending.body.code).toBe('ASSET_PROCESSING');
 
       const video = await row(u, { kind: 'video', hlsKey: 'x' });
       storage.put('video', video.storageKey, mp4(10));

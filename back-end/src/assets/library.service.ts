@@ -3,7 +3,6 @@ import { type AssetKind, Prisma } from '@prisma/client';
 import { conflict } from '../common/http.js';
 import { isGuid } from '../common/zod.pipe.js';
 import { hlsPrefix } from '../hls/hls-job.js';
-import { HlsService } from '../hls/hls.service.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { StorageService } from '../infra/storage.service.js';
 import type { LibraryPageQuery } from './assets.schemas.js';
@@ -36,7 +35,6 @@ export class LibraryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
-    private readonly hls: HlsService,
     private readonly usage: StorageUsageService,
   ) {}
 
@@ -79,7 +77,7 @@ export class LibraryService {
       count(groups.failed),
       this.usage.usedBytes(ownerId),
       this.usage.limitsOf(ownerId),
-      this.hls.enabled ? this.usage.videoSecondsUsed(ownerId) : null,
+      this.usage.videoSecondsUsed(ownerId),
     ]);
     const stale = staleBefore();
     return {
@@ -102,7 +100,7 @@ export class LibraryService {
       totalBytes,
       quotaBytes: limits.storageBytes,
       videoSecondsUsed: videoSeconds,
-      videoSecondsLimit: this.hls.enabled ? limits.videoSecondsPerMonth : null,
+      videoSecondsLimit: limits.videoSecondsPerMonth,
     };
   }
 
@@ -140,8 +138,6 @@ export class LibraryService {
             kind: true,
             storageKey: true,
             status: true,
-            hlsJobId: true,
-            hlsKey: true,
             _count: { select: { videoItems: true, documentItems: true, resources: true } },
           },
         })
@@ -149,8 +145,8 @@ export class LibraryService {
     if (!asset) throw new NotFoundException();
     const { videoItems, documentItems, resources } = asset._count;
     if (videoItems + documentItems + resources > 0) throw IN_USE();
-    // Job chuyển mã còn chạy (upload mới hoặc video cũ đang bổ sung HLS) sẽ ghi tiếp vào thư mục HLS sau khi xoá.
-    if (asset.status === 'processing' || (asset.hlsJobId !== null && asset.hlsKey === null)) {
+    // Job chuyển mã còn chạy sẽ ghi tiếp vào thư mục HLS sau khi xoá.
+    if (asset.status === 'processing') {
       throw conflict('ASSET_PROCESSING', 'Không thể xoá video đang được xử lý');
     }
     try {

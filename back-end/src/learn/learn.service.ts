@@ -22,8 +22,8 @@ const LECTURE_SELECT = {
   lectureKind: true,
   durationSec: true,
   isDownloadable: true,
-  videoAsset: { select: { id: true, kind: true, storageKey: true, status: true, hlsKey: true } },
-  documentAsset: { select: { kind: true, storageKey: true, status: true, fileName: true } },
+  videoAsset: { select: { id: true, status: true, hlsKey: true } },
+  documentAsset: { select: { storageKey: true, status: true, fileName: true } },
   resources: {
     orderBy: { position: 'asc' },
     select: { id: true, title: true, asset: { select: { fileName: true, sizeBytes: true } } },
@@ -145,20 +145,16 @@ export class LearnService {
 
   async lecture(slug: string, userId: string, itemId: string) {
     const { item, enrollment } = await this.loadLecture(slug, userId, itemId);
-    const asset = item.lectureKind === 'video' ? item.videoAsset : item.documentAsset;
-    const doc = item.documentAsset;
+    const video = item.videoAsset?.status === 'ready' ? item.videoAsset : null;
+    const doc = item.documentAsset?.status === 'ready' ? item.documentAsset : null;
     const [progress, mediaUrl, downloadUrl] = await Promise.all([
       this.prisma.itemProgress.findUnique({
         where: { enrollmentId_itemId: { enrollmentId: enrollment.id, itemId } },
         select: { lastPositionSec: true, completedAt: true },
       }),
-      asset?.status !== 'ready'
-        ? null
-        : item.lectureKind === 'video' && item.videoAsset
-          ? videoUrl(this.storage, item.videoAsset)
-          : this.storage.presignGet(bucketOf(asset.kind), asset.storageKey, MEDIA_TTL),
-      item.lectureKind === 'document' && item.isDownloadable && doc?.status === 'ready'
-        ? this.storage.presignGet(bucketOf(doc.kind), doc.storageKey, MEDIA_TTL, { fileName: doc.fileName })
+      video ? videoUrl(this.storage, video) : doc && this.storage.presignGet('private', doc.storageKey, MEDIA_TTL),
+      doc && item.isDownloadable
+        ? this.storage.presignGet('private', doc.storageKey, MEDIA_TTL, { fileName: doc.fileName })
         : null,
     ]);
     return {

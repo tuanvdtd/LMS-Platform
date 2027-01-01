@@ -293,14 +293,12 @@ export function FileLibrary() {
             used={data.totalBytes}
             limit={data.quotaBytes}
           />
-          {data.videoSecondsUsed !== null && data.videoSecondsLimit !== null && (
-            <UsageMeter
-              label="Video tải lên tháng này"
-              value={`${fmtNum(Math.floor(data.videoSecondsUsed / 60))} / ${fmtNum(data.videoSecondsLimit / 60)} phút`}
-              used={data.videoSecondsUsed}
-              limit={data.videoSecondsLimit}
-            />
-          )}
+          <UsageMeter
+            label="Video tải lên tháng này"
+            value={`${fmtNum(Math.floor(data.videoSecondsUsed / 60))} / ${fmtNum(data.videoSecondsLimit / 60)} phút`}
+            used={data.videoSecondsUsed}
+            limit={data.videoSecondsLimit}
+          />
         </section>
       )}
 

@@ -11,7 +11,6 @@ type StoragePort = Pick<
   | 'deletePrefix'
   | 'publicUrl'
   | 'keyOfPublicUrl'
-  | 'hasCdn'
   | 'signVideoPrefix'
 >;
 
@@ -21,8 +20,6 @@ export class FakeStorage implements StoragePort {
   private readonly objects = new Map<string, Buffer>();
   static readonly PUBLIC = 'https://cdn.test';
 
-  // E2E luôn coi như có CloudFront: spec bật HLS khởi động được mà không cần CLOUDFRONT_* thật.
-  readonly hasCdn = true;
   signVideoPrefix(_prefix: string, key: string) {
     return Promise.resolve(`https://cf.test/${key}?Policy=p&Signature=s&Key-Pair-Id=k`);
   }

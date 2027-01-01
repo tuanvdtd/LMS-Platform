@@ -6,10 +6,12 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { PROMO_MAX_BYTES } from '../src/assets/file-check.js';
 import { requireEnv } from '../src/env.js';
+import { MediaConvertGateway } from '../src/hls/mediaconvert.gateway.js';
 import { PrismaService } from '../src/infra/prisma.service.js';
 import { StorageService } from '../src/infra/storage.service.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { setupApp } from '../src/setup-app.js';
+import { FakeMediaConvert } from './fake-mediaconvert.js';
 import { FakeStorage } from './fake-storage.js';
 import { mp4, pdf } from './fixtures/files.js';
 
@@ -105,6 +107,7 @@ describe('Video bài giảng + video giới thiệu (e2e)', () => {
         mimeType: 'video/mp4',
         sizeBytes: 1000,
         storageKey: `videos/${ownerId}/${randomUUID()}.mp4`,
+        hlsKey: `hls/${randomUUID()}/index.m3u8`,
         status: 'ready',
         durationSec,
       },
@@ -116,6 +119,8 @@ describe('Video bài giảng + video giới thiệu (e2e)', () => {
       .useValue({ sendVerification: vi.fn(), sendResetPassword: vi.fn() })
       .overrideProvider(StorageService)
       .useValue(storage)
+      .overrideProvider(MediaConvertGateway)
+      .useValue(new FakeMediaConvert())
       .compile();
     app = moduleRef.createNestApplication({ bodyParser: false });
     setupApp(app);
@@ -194,7 +199,7 @@ describe('Video bài giảng + video giới thiệu (e2e)', () => {
     }, SLOW);
 
     it(
-      'complete video đúng → ready + durationSec từ client; lệch cỡ / không phải MP4 → 400, failed, object bị xoá',
+      'complete video đúng → processing + durationSec từ client; lệch cỡ / không phải MP4 → 400, failed, object bị xoá',
       async () => {
         // File 10 giây nhưng client khai 754 → server giữ 754 (không tự đo).
         const ok = await uploaded(alice, 'video', mp4(10, { moovLast: true }), undefined, 754);
@@ -202,6 +207,7 @@ describe('Video bài giảng + video giới thiệu (e2e)', () => {
         expect(res.body).toMatchObject({
           id: ok.assetId,
           kind: 'video',
+          status: 'processing',
           durationSec: 754,
         });
 
@@ -225,18 +231,18 @@ describe('Video bài giảng + video giới thiệu (e2e)', () => {
     );
 
     it(
-      'complete MP4 phân mảnh (mvhd duration = 0) → ready, durationSec theo client',
+      'complete MP4 phân mảnh (mvhd duration = 0) → processing, durationSec theo client',
       async () => {
         const frag = await uploaded(alice, 'video', mp4(0), undefined, 120);
         const res = await call('post', `/api/instructor/assets/${frag.assetId}/complete`, alice.cookie).expect(200);
         expect(res.body).toMatchObject({ id: frag.assetId, durationSec: 120 });
-        expect((await prisma.asset.findUniqueOrThrow({ where: { id: frag.assetId! } })).status).toBe('ready');
+        expect((await prisma.asset.findUniqueOrThrow({ where: { id: frag.assetId! } })).status).toBe('processing');
       },
       SLOW,
     );
 
     it(
-      'thư viện lọc theo kind; URL xem video ký trên bucket video; người khác → 404',
+      'thư viện lọc theo kind; URL xem video là playlist HLS; người khác → 404',
       async () => {
         const v = await readyVideo(alice.id, 30);
         const videos = await call('get', '/api/instructor/assets?kind=video', alice.cookie).expect(200);
@@ -246,7 +252,7 @@ describe('Video bài giảng + video giới thiệu (e2e)', () => {
         expect(docs.body.some((a: { kind: string }) => a.kind === 'video')).toBe(false);
 
         const url = await call('get', `/api/instructor/assets/${v.id}/url`, alice.cookie).expect(200);
-        expect(url.body.url).toBe(`https://fake.r2/video/${v.storageKey}?signed=1`);
+        expect(url.body.url).toContain(`/${v.hlsKey}?`);
         await call('get', `/api/instructor/assets/${v.id}/url`, bob.cookie).expect(404);
       },
       SLOW,

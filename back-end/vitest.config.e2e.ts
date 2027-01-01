@@ -10,9 +10,14 @@ export default defineConfig({
     testTimeout: 30_000,
     hookTimeout: 30_000,
     // E2E boot AppModule thật → không cho MailConsumer ăn message của dev server chạy song song.
-    // MEDIACONVERT_* rỗng: .env dev có thể đã bật HLS → e2e sẽ gọi AWS thật (loadEnvFile không ghi đè biến đã có, kể cả rỗng).
-    // Spec cần HLS tự stubEnv + override MediaConvertGateway.
+    // MEDIACONVERT_* giả: không dùng role và secret thật trong .env (loadEnvFile không ghi đè biến đã có).
+    // Spec hoàn tất tải video phải override MediaConvertGateway.
     // TRUST_CLOUDFLARE: test giả IP khách bằng CF-Connecting-IP, không thì mọi lần đăng ký chung một IP và dính 429.
-    env: { RABBITMQ_CONSUMERS: 'off', TRUST_CLOUDFLARE: 'true', MEDIACONVERT_ROLE_ARN: '', MEDIACONVERT_WEBHOOK_SECRET: '' },
+    env: {
+      RABBITMQ_CONSUMERS: 'off',
+      TRUST_CLOUDFLARE: 'true',
+      MEDIACONVERT_ROLE_ARN: 'arn:aws:iam::000000000000:role/e2e',
+      MEDIACONVERT_WEBHOOK_SECRET: 'e2e-mediaconvert-secret',
+    },
   },
 });

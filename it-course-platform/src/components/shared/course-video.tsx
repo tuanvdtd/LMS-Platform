@@ -6,7 +6,7 @@ import { I18nProvider } from '@videojs/react/i18n';
 // Đăng ký tĩnh: locale nạp lười sẽ hiện tiếng Anh ở lần render đầu.
 import '@videojs/react/i18n/locales/vi/register';
 import { HlsJsVideo, type HlsJsAdapter, type PreloadType } from '@videojs/react/media/hlsjs-video';
-import { Video, VideoPlayer, VideoSkin } from '@videojs/react/video';
+import { VideoPlayer, VideoSkin } from '@videojs/react/video';
 import '@videojs/react/video/skin.css';
 
 // Chữ ký HLS sống 10 phút: đổi trước 1 phút; lỗi / video vừa bị thay thì thử lại sau 30 giây.
@@ -22,13 +22,12 @@ type Props = Omit<ComponentProps<'video'>, 'src' | 'ref' | 'controls' | 'preload
   ref?: Ref<HTMLVideoElement>;
 };
 
-// Player video bài giảng: HLS (.m3u8, ký CloudFront wildcard) qua hls.js, MP4 cũ qua <video>. Skin mặc định
+// Player video bài giảng: HLS (.m3u8, ký CloudFront wildcard) qua hls.js. Skin mặc định
 // của Video.js, nhãn tiếng Việt; tua ±10s bằng phím j/l/←/→ hoặc chạm đúp hai bên.
 // Playlist con/segment là đường dẫn tương đối nên không mang query chữ ký → xhrSetup gắn chữ ký hiện tại vào mọi
 // request cùng host. Caller phải remount (key={src}) khi đổi video. Timer đổi chữ ký ngầm (chỉ đổi query, không reload). Luôn dùng hls.js (MSE), kể cả Safari:
 // HLS native của Safari tự tải segment, không gắn được chữ ký → 403.
 export function CourseVideo({ src, onRefreshUrl, ref, className, onError, ...media }: Props) {
-  const isHls = new URL(src).pathname.endsWith('.m3u8');
   const sigRef = useRef(new URL(src).search.slice(1));
   // Đọc qua ref: caller truyền hàm inline không làm reset timer / gắn lại listener.
   const refreshRef = useRef(onRefreshUrl);
@@ -39,7 +38,6 @@ export function CourseVideo({ src, onRefreshUrl, ref, className, onError, ...med
   });
 
   useEffect(() => {
-    if (!isHls) return;
     const path = new URL(src).pathname;
     let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
@@ -66,7 +64,7 @@ export function CourseVideo({ src, onRefreshUrl, ref, className, onError, ...med
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [src, isHls]);
+  }, [src]);
 
   // Cùng tham chiếu giữa các lần render: adapter so engine bằng deepEqual, hàm mới → dựng lại engine → reload.
   const source = useMemo(() => {
@@ -111,11 +109,7 @@ export function CourseVideo({ src, onRefreshUrl, ref, className, onError, ...med
       <div className="contents" {...pointerFocus}>
         <VideoPlayer>
           <VideoSkin className={className}>
-            {isHls ? (
-              <HlsJsVideo ref={ref} mediaRef={setMediaRef} source={source} playsInline {...media} />
-            ) : (
-              <Video ref={ref} src={src} playsInline onError={onError} {...media} />
-            )}
+            <HlsJsVideo ref={ref} mediaRef={setMediaRef} source={source} playsInline {...media} />
           </VideoSkin>
         </VideoPlayer>
       </div>

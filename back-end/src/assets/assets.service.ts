@@ -33,13 +33,10 @@ const CONTENT_KINDS: AssetKind[] = ['document', 'video'];
 // Asset document ở R2 private, video ở S3. Bucket suy từ kind, không có cột riêng.
 export const bucketOf = (kind: AssetKind) => (kind === 'video' ? 'video' : 'private');
 const HLS_TTL = 600;
-const MP4_TTL = 3600;
-// Có HLS → ký cả thư mục 10 phút (player tự đổi chữ ký trước khi hết, link lộ ra sống ngắn).
-// Chưa có HLS / CloudFront bị tắt → MP4 1 giờ (player MP4 hết hạn phải tải lại video nên để dài).
-export function videoUrl(storage: StorageService, a: { id: string; storageKey: string; hlsKey: string | null }) {
-  return a.hlsKey && storage.hasCdn
-    ? storage.signVideoPrefix(hlsPrefix(a.id), a.hlsKey, HLS_TTL)
-    : storage.presignGet('video', a.storageKey, MP4_TTL);
+// Ký cả thư mục HLS 10 phút: player tự đổi chữ ký trước khi hết, link lộ ra sống ngắn.
+export function videoUrl(storage: StorageService, a: { id: string; hlsKey: string | null }) {
+  if (!a.hlsKey) throw new NotFoundException();
+  return storage.signVideoPrefix(hlsPrefix(a.id), a.hlsKey, HLS_TTL);
 }
 type LibraryRow = Prisma.AssetGetPayload<{ select: typeof LIBRARY_SELECT }>;
 const toLibraryAsset = (a: LibraryRow) => ({
@@ -80,7 +77,7 @@ export class AssetsService {
     }
     // Chỉ đọc bộ đếm: báo sớm để người dùng khỏi tải cả file rồi mới biết. Cộng thật ở complete.
     // ponytail: thời lượng do trình duyệt gửi; cần chặt hơn thì đọc từ file ở complete (mp4Duration).
-    if (body.kind === 'video' && this.hls.enabled) {
+    if (body.kind === 'video') {
       const seconds = await this.usage.videoSecondsUsed(ownerId);
       if (seconds + body.durationSec > limits.videoSecondsPerMonth) {
         throw validationError([
@@ -107,7 +104,7 @@ export class AssetsService {
     return { assetId: id, key, uploadUrl, headers };
   }
 
-  // Sau PUT: đúng cỡ đã khai + đúng loại (PDF magic bytes, video MP4 ngang ≥720p) → ready (video có HLS: processing tới khi job xong); sai → xoá object, failed, 400.
+  // Sau PUT: đúng cỡ đã khai + đúng loại (PDF magic bytes, video MP4 ngang ≥720p) → PDF ready, video processing tới khi job HLS xong; sai → xoá object, failed, 400.
   // Thời lượng video đã lưu lúc createUpload từ client, không ghi đè ở đây.
   async complete(ownerId: string, id: string) {
     const asset = isGuid(id)
@@ -138,8 +135,8 @@ export class AssetsService {
         throw await this.reject(id, bucket, asset.storageKey, storageFullMessage(used, limits.storageBytes));
       }
     }
-    // Video + HLS bật: cộng phút, gửi job (lỗi → 502, asset vẫn uploading để bấm lại), rồi processing.
-    if (checked && this.hls.enabled) {
+    // Video: cộng phút, gửi job (lỗi → 502, asset vẫn uploading để bấm lại), rồi processing.
+    if (checked) {
       const seconds = asset.durationSec ?? 0;
       const counterKey = videoMonthKey(ownerId);
       const total = await incrBy(this.redis, counterKey, seconds, VIDEO_COUNTER_TTL_SEC);

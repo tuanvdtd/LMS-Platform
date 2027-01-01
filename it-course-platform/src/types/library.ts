@@ -37,8 +37,8 @@ export interface LibraryPage {
   counts: Record<LibraryFilter, number>; // theo q, không theo filter
   totalBytes: number; // dung lượng đang dùng của cả thư viện
   quotaBytes: number; // hạn mức dung lượng của tài khoản
-  videoSecondsUsed: number | null; // video đã tải lên trong tháng; null = không áp hạn mức
-  videoSecondsLimit: number | null;
+  videoSecondsUsed: number; // video đã tải lên trong tháng
+  videoSecondsLimit: number;
 }
 
 export interface FileUsage {

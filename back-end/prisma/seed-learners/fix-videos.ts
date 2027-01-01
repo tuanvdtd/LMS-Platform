@@ -20,7 +20,7 @@ async function main() {
   const prisma = new PrismaClient();
   try {
     const target = await prisma.asset.findFirst({
-      where: { kind: 'video', status: 'ready', fileName: TARGET_FILE, sizeBytes: { gte: MIN_VIDEO_BYTES } },
+      where: { kind: 'video', status: 'ready', hlsKey: { not: null }, fileName: TARGET_FILE, sizeBytes: { gte: MIN_VIDEO_BYTES } },
       orderBy: { createdAt: 'asc' },
       select: { id: true, durationSec: true },
     });

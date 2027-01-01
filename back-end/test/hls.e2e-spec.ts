@@ -132,26 +132,11 @@ describe('Video HLS qua MediaConvert (e2e)', () => {
     expect((await assetOf(body.id)).updatedAt).toEqual(done.updatedAt);
   });
 
-  it('webhook ERROR: upload mới → failed; backfill (ready) → giữ ready, bỏ hlsJobId', async () => {
+  it('webhook ERROR → failed, bỏ hlsJobId', async () => {
     const { body } = await complete(mp4(10), 200);
     const { hlsJobId } = await assetOf(body.id);
     await webhook(hlsJobId!, 'ERROR').expect(200);
     expect(await assetOf(body.id)).toMatchObject({ status: 'failed', hlsJobId: null, hlsKey: null });
-
-    const old = await prisma.asset.create({
-      data: {
-        ownerId: alice.id,
-        kind: 'video',
-        fileName: 'cu.mp4',
-        mimeType: 'video/mp4',
-        sizeBytes: 1000,
-        storageKey: `videos/${alice.id}/${randomUUID()}.mp4`,
-        status: 'ready',
-        hlsJobId: `fake-backfill-${randomUUID()}`,
-      },
-    });
-    await webhook(old.hlsJobId!, 'ERROR').expect(200);
-    expect(await assetOf(old.id)).toMatchObject({ status: 'ready', hlsJobId: null, hlsKey: null });
   });
 
   it('webhook body sai shape → 400; job không thuộc asset nào → 200, không làm gì', async () => {

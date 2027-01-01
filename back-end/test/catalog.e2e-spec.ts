@@ -119,6 +119,7 @@ describe('Catalog công khai (e2e)', () => {
           mimeType: 'video/mp4',
           sizeBytes: 1n,
           storageKey: `e2e/${randomUUID()}.mp4`,
+          hlsKey: `hls/${randomUUID()}/index.m3u8`,
           status: 'ready',
           durationSec: 300,
         },
@@ -339,7 +340,7 @@ describe('Catalog công khai (e2e)', () => {
 
     it('item preview → 200 { url } presigned, no-store', async () => {
       const res = await get(`/api/courses/${course.slug}/preview/${previewId}`).expect(200);
-      expect(res.body.url).toMatch(/^https:\/\/fake\.r2\/video\/.+\?signed=1$/);
+      expect(res.body.url).toMatch(/^https:\/\/cf\.test\/hls\/.+\/index\.m3u8\?/);
       expect(res.headers['cache-control']).toBe('no-store');
     });
 

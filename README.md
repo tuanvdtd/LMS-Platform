@@ -179,6 +179,7 @@ Back-end cần đủ các nhóm sau:
 | Đăng nhập | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `FE_URL` |
 | Email | `BREVO_API_KEY`, `MAIL_FROM_NAME`, `MAIL_FROM_EMAIL` |
 | Lưu trữ | `R2_*`, `AWS_*`, `S3_VIDEO_BUCKET` |
+| Phát video | `CLOUDFRONT_*`, `MEDIACONVERT_*` |
 | Thanh toán | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
 | Xác minh danh tính | `DIDIT_*`, `IDENTITY_HASH_SECRET` |
 
@@ -186,8 +187,6 @@ Các nhóm dưới đây để trống được:
 
 | Nhóm | Khi để trống |
 |---|---|
-| `CLOUDFRONT_*` | Video phát bằng link ký của S3 |
-| `MEDIACONVERT_*` | Video phát bằng file MP4 gốc, không có HLS |
 | `GEMINI_API_KEY` | Không tạo embedding mới, gợi ý theo nội dung chỉ dùng embedding đã có trong database |
 | `GOOGLE_*`, `GITHUB_*` | Tắt đăng nhập bằng Google, GitHub |
 | `TURNSTILE_SECRET_KEY` | Tắt captcha |

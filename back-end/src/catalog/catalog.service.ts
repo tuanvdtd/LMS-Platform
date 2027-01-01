@@ -270,7 +270,7 @@ export class CatalogService {
     };
   }
 
-  // Xem thử không cần mua. Có HLS → playlist ký CloudFront wildcard, chưa có → MP4 ký như admin xem lúc duyệt.
+  // Xem thử không cần mua. Trả playlist HLS ký CloudFront wildcard.
   async preview(slug: string, itemId: string) {
     const item = isGuid(itemId)
       ? await this.prisma.curriculumItem.findFirst({
@@ -279,7 +279,7 @@ export class CatalogService {
             type: true,
             isPreview: true,
             lectureKind: true,
-            videoAsset: { select: { id: true, kind: true, storageKey: true, status: true, hlsKey: true } },
+            videoAsset: { select: { id: true, status: true, hlsKey: true } },
           },
         })
       : null;
