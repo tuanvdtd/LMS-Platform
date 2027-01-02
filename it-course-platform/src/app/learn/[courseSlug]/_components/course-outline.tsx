@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Circle, CircleCheck, CirclePlay, Code2, FileQuestion, FileText, ListChecks, RotateCcw, type LucideIcon } from 'lucide-react';
+import { Circle, CircleCheck, CirclePlay, Code2, FileQuestion, FileText, ListChecks, type LucideIcon } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { usePointerFocus } from '@/lib/use-pointer-focus';
 import { cn } from '@/lib/utils';
@@ -52,7 +52,6 @@ export function CourseOutline({
     activeRef.current?.scrollIntoView({ block: 'nearest' });
   }, [currentId]);
   const numbers = new Map(outline.sections.flatMap((s) => s.items).map((it, i) => [it.id, i + 1]));
-  const reviewIds = new Set(outline.review.map((r) => r.itemId));
   // Ngăn trượt render ngoài gốc khung học (portal) → mục lục tự mang usePointerFocus.
   const pointerFocus = usePointerFocus();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -80,31 +79,6 @@ export function CourseOutline({
 
   return (
     <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto" {...pointerFocus}>
-      {outline.review.length > 0 && (
-        <details open className="group border-b bg-(--skill-weak-bg)/60">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
-            <RotateCcw className="size-4 shrink-0" aria-hidden />
-            <span className="flex-1">Ôn lại ({outline.review.length} bài)</span>
-            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-          </summary>
-          <ul className="pb-2">
-            {outline.review.map((r) => (
-              <li key={r.itemId}>
-                <Link
-                  href={`/learn/${slug}/lecture/${r.itemId}`}
-                  onClick={onNavigate}
-                  className="flex flex-col gap-0.5 px-4 py-2 text-sm outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
-                >
-                  <span className="text-pretty text-foreground">{r.title}</span>
-                  <span className="text-xs text-muted-foreground">
-                    Sai {r.wrongCount} câu ở {r.quizzes.map((q) => q.title).join(', ')}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
       {/* Mở/đóng chương không giãn chiều cao: danh sách hiện ngay để revealSection có đủ vùng cuộn. */}
       <Accordion multiple value={open} onValueChange={onOpenChange} className="[&_[data-slot=accordion-content]]:animate-none">
         {outline.sections.map((s, si) => {
@@ -146,10 +120,6 @@ export function CourseOutline({
                           {/* Bài đang học: meta theo màu primary (muted trên nền primary-soft chỉ đạt 4.37:1). */}
                           <span className={cn('mt-0.5 flex items-center gap-1 text-xs', active ? 'text-primary' : 'text-muted-foreground')}>
                             <Icon className={cn('size-3.5', href && tone)} aria-hidden /> {label}
-                            {/* Chữ foreground trên nền nhạt để đủ tương phản ở cả 2 theme, giống PassBadge. */}
-                            {reviewIds.has(it.id) && (
-                              <span className="ml-1 rounded-sm bg-(--skill-weak-bg) px-1.5 py-px font-medium text-foreground">Nên ôn</span>
-                            )}
                           </span>
                         </span>
                       </>

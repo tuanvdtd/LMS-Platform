@@ -93,8 +93,6 @@ export default function QuizView({ courseSlug, itemId }: { courseSlug: string; i
         markCompleted(itemId); // tự tải lại mục lục
         toast.success('Chúc mừng, bạn đã đạt bài kiểm tra!');
         if (result.certificateSerial) celebrate(result.certificateSerial);
-      } else {
-        reloadOutline();
       }
       return true;
     } catch (e) {

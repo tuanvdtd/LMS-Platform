@@ -118,7 +118,7 @@ export function LearnShell({ children }: { children: React.ReactNode }) {
     [courseSlug],
   );
 
-  // Lượt quiz trượt không đánh dấu hoàn thành nhưng đổi danh sách "Ôn lại" → tải lại mục lục.
+  // Lượt quiz đóng ở nơi khác (hết giờ, tab khác): chưa biết đạt hay trượt → tải lại mục lục.
   const reloadOutline = useCallback(() => {
     getOutline(courseSlug).then(setOutline, () => undefined);
   }, [courseSlug]);
