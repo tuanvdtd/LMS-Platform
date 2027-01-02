@@ -1,19 +1,36 @@
 'use client';
 
 import { PAGE, PageHeader } from '@/components/layout/instructor-page';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CircleX, ExternalLink, Eye, ImageIcon, MoreHorizontal, RotateCw, Search, Settings2, Star } from 'lucide-react';
+import { AlertTriangle, CircleX, ExternalLink, Eye, ImageIcon, MoreHorizontal, RotateCw, Search, Settings2, Star, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useKeyed } from '@/app/instructor/(dashboard)/analytics/_components/use-keyed';
 import { CourseStatusBadge } from '@/components/shared/course-status-badge';
 import { CourseThumb } from '@/components/shared/course-thumb';
 import { ListFooter, ListToolbar, useListParams } from '@/components/shared/list-controls';
 import { EmptyState } from '@/components/shared/product-ui';
 import { ListPageSkeleton, TableRowsSkeleton } from '@/components/skeletons/list-page-skeleton';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { listMyCourses } from '@/lib/api/instructor-courses';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { apiMessage } from '@/lib/api/checkout';
+import { deleteCourse, listMyCourses } from '@/lib/api/instructor-courses';
 import { fullTime, timeAgo } from '@/lib/time-ago';
 import { fmtNum } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -90,7 +107,9 @@ function Numbers({ course }: { course: CourseListItem }) {
   );
 }
 
-function RowMenu({ course }: { course: CourseListItem }) {
+type RowProps = { course: CourseListItem; onDelete: (c: CourseListItem) => void };
+
+function RowMenu({ course, onDelete }: RowProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -113,12 +132,21 @@ function RowMenu({ course }: { course: CourseListItem }) {
             Xem trang bán khoá
           </DropdownMenuItem>
         )}
+        {course.status === 'draft' && !course.publishedAt && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => onDelete(course)}>
+              <Trash2 />
+              Xoá bản nháp
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-function Row({ course }: { course: CourseListItem }) {
+function Row({ course, onDelete }: RowProps) {
   const rejected = rejectionOf(course);
   return (
     <li className={cn('relative flex items-start gap-3 border-b px-3 py-3 transition-colors hover:bg-muted/60', GRID)}>
@@ -162,7 +190,7 @@ function Row({ course }: { course: CourseListItem }) {
         <span className="sr-only">Cập nhật </span>
         {timeAgo(course.updatedAt)}
       </time>
-      <RowMenu course={course} />
+      <RowMenu course={course} onDelete={onDelete} />
     </li>
   );
 }
@@ -170,6 +198,23 @@ function Row({ course }: { course: CourseListItem }) {
 export function MyCourses() {
   const { filter, q, page, search, setSearch, setFilter, setPage } = useListParams(FILTER_VALUES, 'all');
   const { data, error, loading, reload } = useKeyed(JSON.stringify([filter, q, page]), loadPage, { keepPrevious: true });
+  const [target, setTarget] = useState<CourseListItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDelete() {
+    if (!target) return;
+    setDeleting(true);
+    try {
+      await deleteCourse(target.id);
+      toast.success('Đã xoá khoá học');
+      setTarget(null);
+      reload();
+    } catch (err) {
+      toast.error(apiMessage(err, 'Không thể xoá khoá học, vui lòng thử lại'));
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   // Khoá bị chuyển trạng thái khi đang ở trang cuối → lùi về trang còn khoá.
   const lastPage = data && data.items.length === 0 && data.total > 0 && page > 1 ? Math.ceil(data.total / data.pageSize) : null;
@@ -251,7 +296,7 @@ export function MyCourses() {
               </div>
               <ul>
                 {data.items.map((c) => (
-                  <Row key={c.id} course={c} />
+                  <Row key={c.id} course={c} onDelete={setTarget} />
                 ))}
               </ul>
             </div>
@@ -266,6 +311,22 @@ export function MyCourses() {
     <div className={PAGE}>
       {header}
       {body}
+      <AlertDialog open={!!target} onOpenChange={(o) => !o && !deleting && setTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xoá khoá học này?</AlertDialogTitle>
+            <AlertDialogDescription className="[overflow-wrap:anywhere]">
+              “{target?.title}” và toàn bộ bài học, quiz, bài tập bên trong sẽ bị xoá vĩnh viễn. File trong Thư viện vẫn được giữ lại.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Huỷ</AlertDialogCancel>
+            <Button variant="destructive" isLoading={deleting} onClick={() => void confirmDelete()}>
+              Xoá
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

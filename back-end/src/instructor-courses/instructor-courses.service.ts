@@ -1,6 +1,7 @@
 import { ConflictException, HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type CourseStatus } from '@prisma/client';
 import { imageProblem, mp4Duration, PROMO_MAX_BYTES, THUMBNAIL_MAX_BYTES, THUMBNAIL_MIN } from '../assets/file-check.js';
+import { conflict } from '../common/http.js';
 import { type FieldError, isGuid, validationError } from '../common/zod.pipe.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { StorageService } from '../infra/storage.service.js';
@@ -110,6 +111,7 @@ export class InstructorCoursesService {
         slug: c.slug,
         title: c.title,
         status: c.status,
+        publishedAt: c.publishedAt,
         thumbnailUrl: c.thumbnailUrl,
         updatedAt: c.updatedAt,
         progress: { done: checklist.filter((i) => i.done).length, total: checklist.length },
@@ -323,6 +325,18 @@ export class InstructorCoursesService {
     await this.writeEditable(id, { promoVideoUrl: null });
     await this.dropOldPublic(id, { promoVideoUrl: course.promoVideoUrl }, null);
     return this.detail(id, instructorId);
+  }
+
+  // Khoá từng xuất bản còn học viên, đơn hàng và chứng chỉ nên không xoá được.
+  // Điều kiện nằm trong where để không xoá nhầm khoá vừa được gửi duyệt.
+  async remove(id: string, instructorId: string): Promise<void> {
+    const course = await this.assertOwned(id, instructorId);
+    const { count } = await this.prisma.course.deleteMany({
+      where: { id, instructorId, status: 'draft', publishedAt: null },
+    });
+    if (!count) throw conflict('COURSE_NOT_DELETABLE', 'Chỉ có thể xoá khoá học nháp chưa từng xuất bản');
+    await this.dropOldPublic(id, { thumbnailUrl: course.thumbnailUrl }, null);
+    await this.dropOldPublic(id, { promoVideoUrl: course.promoVideoUrl }, null);
   }
 
   // Xoá object cũ trên R2 public: chỉ khi là file của mình, khác key mới, và không khoá nào khác dùng cùng URL.

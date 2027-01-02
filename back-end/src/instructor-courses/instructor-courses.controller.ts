@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import type { AuthSession } from '../auth/auth.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
@@ -68,6 +68,12 @@ export class InstructorCoursesController {
     @Body(new ZodValidationPipe(mediaKeySchema)) body: MediaKeyInput,
   ) {
     return this.courses.setPromoVideo(id, user.id, body.key);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@CurrentUser() user: User, @Param('id') id: string) {
+    return this.courses.remove(id, user.id);
   }
 
   @Delete(':id/promo-video')

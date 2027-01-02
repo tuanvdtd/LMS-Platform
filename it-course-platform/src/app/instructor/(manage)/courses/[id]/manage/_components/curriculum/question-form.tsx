@@ -204,7 +204,7 @@ export function QuestionForm({
                         />
                       )}
                       <Input
-                        {...register(`options.${i}.content`)}
+                        {...register(`options.${i}.content`, { deps: fields.map((_, j) => `options.${j}.content` as const) })}
                         placeholder={`Đáp án ${i + 1}`}
                         maxLength={L.option}
                         aria-invalid={!!errors.options?.[i]?.content}

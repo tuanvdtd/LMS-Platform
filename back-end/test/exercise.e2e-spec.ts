@@ -328,6 +328,35 @@ describe('Giảng viên soạn bài code (e2e)', () => {
   );
 
   it(
+    'đề trống, mọi test đều không có output → nêu cả hai lỗi, không chạy code, không xuất bản',
+    async () => {
+      await put(codeBody({ tests: [{ ...PUBLIC_TEST, input: '', expectedOutput: ' ' }] })).expect(200);
+      await ex('patch', '', { instructions: '' }).expect(200);
+      const before = runner.calls;
+      const { body } = (await verify().expect(200)) as { body: Verify };
+      expect(body.passed).toBe(false);
+      expect(body.problems).toEqual(['Cần nhập đề bài', 'Cần ít nhất 1 test có output mong đợi']);
+      expect(runner.calls).toBe(before);
+      expect(await published()).toBe(false);
+      await ex('patch', '', { instructions: '# Tổng hai số' }).expect(200);
+    },
+    SLOW,
+  );
+
+  it(
+    'bài đang xuất bản: xoá trắng đề → 400 path instructions; sửa đề bình thường vẫn được',
+    async () => {
+      await put(codeBody()).expect(200);
+      expect(((await verify().expect(200)) as { body: Verify }).body.passed).toBe(true);
+      const res = await ex('patch', '', { instructions: '   ' }).expect(400);
+      expect(res.body.errors).toEqual([{ path: ['instructions'], message: 'Nhập đề bài' }]);
+      await ex('patch', '', { instructions: '# Đề mới' }).expect(200);
+      expect(await published()).toBe(true);
+    },
+    SLOW,
+  );
+
+  it(
     'verify quá 10 lần/phút → 429 RATE_LIMITED',
     async () => {
       const redis = app.get(RedisService);

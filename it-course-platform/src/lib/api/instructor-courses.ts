@@ -16,6 +16,8 @@ export const getCourse = (id: string) => api.get<CourseDetail>(`/instructor/cour
 export const updateCourse = (id: string, body: UpdateCoursePayload) =>
   api.patch<CourseDetail>(`/instructor/courses/${id}`, body).then((r) => r.data);
 
+export const deleteCourse = (id: string) => api.delete(`/instructor/courses/${id}`).then(() => undefined);
+
 export const setCoursePrice = (id: string, priceAmount: number) =>
   api.put<CourseDetail>(`/instructor/courses/${id}/price`, { priceAmount }).then((r) => r.data);
 

@@ -7,6 +7,7 @@ import { QaBoard, type QaApi, type QaCopy } from '@/components/qa/qa-board';
 import type { RoleOf } from '@/components/qa/qa-thread';
 import { QaListSkeleton } from '@/components/skeletons/qa-list-skeleton';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { refreshPost } from '@/components/post/refresh-post';
 import { createComment, deleteComment, getCommentThread, listComments } from '@/lib/api/post-engagement';
 import { authClient } from '@/lib/auth-client';
 import { isAdmin } from '@/lib/instructor-role';
@@ -96,18 +97,24 @@ export function PostComments({ slug, postAuthorId }: { slug: string; postAuthorI
       canDelete: canDelete(t.author.id),
       answers: t.replies.map(toAnswer),
     });
+    // Bình luận đã lưu xong: làm mới trang lỗi thì bỏ qua.
+    const thenRefresh = async <T,>(saved: Promise<T>): Promise<T> => {
+      const result = await saved;
+      void refreshPost(slug).catch(() => {});
+      return result;
+    };
     return {
       list: async (cursor) => {
         const p = await listComments(slug, cursor);
         return { items: p.items.map(toQuestion), total: p.commentCount, nextCursor: p.nextCursor };
       },
       get: async (id) => toQuestion(await getCommentThread(slug, id)),
-      ask: async (body) => toQuestion({ ...(await createComment(slug, { body })), replyCount: 0, replies: [] }),
+      ask: async (body) => toQuestion({ ...(await thenRefresh(createComment(slug, { body }))), replyCount: 0, replies: [] }),
       // Trả lời thẳng vào gốc → gửi id gốc; BE tự gắn về gốc và không "@".
       answer: async (rootId, body, replyToAnswerId) =>
-        toAnswer(await createComment(slug, { body, replyToCommentId: replyToAnswerId ?? rootId })),
-      removeQuestion: deleteComment,
-      removeAnswer: deleteComment,
+        toAnswer(await thenRefresh(createComment(slug, { body, replyToCommentId: replyToAnswerId ?? rootId }))),
+      removeQuestion: (id) => thenRefresh(deleteComment(id)),
+      removeAnswer: (id) => thenRefresh(deleteComment(id)),
     };
   }, [slug, meId, admin, postAuthorId]);
 

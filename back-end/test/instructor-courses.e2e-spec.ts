@@ -7,8 +7,10 @@ import { AppModule } from '../src/app.module.js';
 import { requireEnv } from '../src/env.js';
 import { PrismaService } from '../src/infra/prisma.service.js';
 import { RedisService } from '../src/infra/redis.js';
+import { StorageService } from '../src/infra/storage.service.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { setupApp } from '../src/setup-app.js';
+import { FakeStorage } from './fake-storage.js';
 
 const FE_URL = requireEnv('FE_URL');
 const PASSWORD = 'Password123!';
@@ -21,11 +23,12 @@ describe('Instructor courses (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   const emails: string[] = [];
+  const storage = new FakeStorage();
   let alice: TestUser; // học viên, tự bật vai trò qua become-instructor
   let bob: TestUser; // giảng viên khác
   let student: TestUser;
 
-  const call = (method: 'get' | 'post' | 'patch', path: string, cookie?: string) => {
+  const call = (method: 'get' | 'post' | 'patch' | 'delete', path: string, cookie?: string) => {
     const r = request(app.getHttpServer())
       [method](path)
       .set('Origin', FE_URL)
@@ -48,6 +51,8 @@ describe('Instructor courses (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailService)
       .useValue({ sendVerification: vi.fn(), sendResetPassword: vi.fn() })
+      .overrideProvider(StorageService)
+      .useValue(storage)
       .compile();
     app = moduleRef.createNestApplication({ bodyParser: false });
     setupApp(app);
@@ -61,6 +66,7 @@ describe('Instructor courses (e2e)', () => {
   afterAll(async () => {
     const ids = [alice, bob, student].filter(Boolean).map((u) => u.id);
     await prisma?.course.deleteMany({ where: { instructorId: { in: ids } } });
+    await prisma?.asset.deleteMany({ where: { ownerId: { in: ids } } });
     await prisma?.user.deleteMany({ where: { email: { in: emails } } });
     await app?.close();
   });
@@ -146,6 +152,7 @@ describe('Instructor courses (e2e)', () => {
         slug: expect.any(String),
         title: 'Lập trình React cơ bản',
         status: 'draft',
+        publishedAt: null,
         thumbnailUrl: null,
         updatedAt: expect.any(String),
         progress: { done: 0, total: 3 },
@@ -322,5 +329,67 @@ describe('Instructor courses (e2e)', () => {
       await call('get', url(), alice.cookie).expect(200);
       await prisma.course.update({ where: { id: courseId }, data: { status: 'draft' } });
     });
+
+    // Xoá khoá dùng chung của cả describe nên phải đứng cuối.
+    it('DELETE: chỉ chủ khoá, chỉ bản nháp chưa từng xuất bản; nội dung xoá theo, file Thư viện còn lại', async () => {
+      await call('delete', url(), bob.cookie).expect(404);
+      await call('delete', '/api/instructor/courses/abc', alice.cookie).expect(404);
+      const blocked = [
+        { status: 'in_review' as const, publishedAt: null },
+        { status: 'unpublished' as const, publishedAt: new Date() },
+        { status: 'draft' as const, publishedAt: new Date() }, // từng bán, bị gỡ rồi đưa về nháp
+      ];
+      for (const data of blocked) {
+        await prisma.course.update({ where: { id: courseId }, data });
+        const res = await call('delete', url(), alice.cookie).expect(409);
+        expect(res.body.code).toBe('COURSE_NOT_DELETABLE');
+      }
+
+      const thumbnail = `thumbnails/${alice.id}/${randomUUID()}.png`;
+      const promo = `promos/${alice.id}/${randomUUID()}.mp4`;
+      for (const key of [thumbnail, promo]) storage.put('public', key, Buffer.from('x'));
+      await prisma.course.update({
+        where: { id: courseId },
+        data: {
+          status: 'draft',
+          publishedAt: null,
+          thumbnailUrl: storage.publicUrl(thumbnail),
+          promoVideoUrl: storage.publicUrl(promo),
+        },
+      });
+      const section = await prisma.section.findFirstOrThrow({ where: { courseId }, include: { items: true } });
+      const lectureId = section.items[0].id;
+      const asset = await prisma.asset.create({
+        data: { ownerId: alice.id, kind: 'video', fileName: 'e2e.mp4', mimeType: 'video/mp4', sizeBytes: 1, storageKey: `e2e/${randomUUID()}`, status: 'ready' },
+      });
+      await prisma.curriculumItem.update({
+        where: { id: lectureId },
+        data: { lectureKind: 'video', videoAssetId: asset.id, resources: { create: { assetId: asset.id, title: 'Tài liệu', position: 1 } } },
+      });
+      const item = { courseId, sectionId: section.id };
+      await prisma.curriculumItem.create({
+        data: {
+          ...item,
+          type: 'quiz',
+          title: 'Quiz',
+          position: 2,
+          quiz: { create: { courseId, questions: { create: { position: 1, type: 'single_choice', stem: '?', relatedItemId: lectureId } } } },
+        },
+      });
+      const exerciseItem = await prisma.curriculumItem.create({ data: { ...item, type: 'coding_exercise', title: 'Bài code', position: 3 } });
+      await prisma.exercise.create({
+        data: { courseId, itemId: exerciseItem.id, relatedItemId: lectureId, instructions: 'x', languages: ['python'] },
+      });
+      await prisma.courseApproval.create({ data: { courseId, submittedById: alice.id, status: 'rejected' } });
+
+      await call('delete', url(), alice.cookie).expect(204);
+      await call('get', url(), alice.cookie).expect(404);
+      await call('delete', url(), alice.cookie).expect(404);
+      expect(await prisma.section.count({ where: { courseId } })).toBe(0);
+      expect(await prisma.curriculumItem.count({ where: { courseId } })).toBe(0);
+      expect(await prisma.asset.count({ where: { id: asset.id } })).toBe(1);
+      expect(storage.has('public', thumbnail)).toBe(false);
+      expect(storage.has('public', promo)).toBe(false);
+    }, 120_000);
   });
 });

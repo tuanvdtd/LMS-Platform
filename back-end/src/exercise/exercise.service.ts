@@ -84,6 +84,10 @@ export class ExerciseService {
         const ok = await tx.curriculumItem.count({ where: { id: body.relatedItemId, courseId, type: 'lecture' } });
         if (!ok) throw validationError([{ path: ['relatedItemId'], message: 'Bài giảng liên quan không hợp lệ' }]);
       }
+      if (body.instructions === '') {
+        const published = await tx.curriculumItem.count({ where: { id: itemId, isPublished: true } });
+        if (published) throw validationError([{ path: ['instructions'], message: 'Nhập đề bài' }]);
+      }
       await tx.exercise.update({ where: { id: exerciseId }, data: body });
     });
   }
@@ -124,8 +128,12 @@ export class ExerciseService {
     if (!(await rateLimit(this.redis, `rl:exercise-verify:${userId}`, 10, 60))) throw tooManyRequests();
     const ex = await this.get(courseId, userId, itemId);
     const problems: string[] = [];
+    if (!ex.instructions.trim()) problems.push('Cần nhập đề bài');
     if (!ex.tests.length) problems.push('Cần ít nhất 1 test');
-    else if (!ex.tests.some((t) => t.isPublic)) problems.push('Cần ít nhất 1 test công khai để học viên chạy thử');
+    else {
+      if (!ex.tests.some((t) => t.isPublic)) problems.push('Cần ít nhất 1 test công khai để học viên chạy thử');
+      if (!ex.tests.some((t) => t.expectedOutput.trim())) problems.push('Cần ít nhất 1 test có output mong đợi');
+    }
     const solutions = ex.languages.map((language) => ({
       language,
       code: ex.starters.find((s) => s.language === language)?.solutionCode?.trim() ?? '',

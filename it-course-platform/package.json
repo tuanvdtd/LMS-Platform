@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm copy:wasm && next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "node -e \"const fs=require('fs'),path=require('path');fs.cpSync('node_modules/pdfjs-dist/wasm','public/pdfjs/wasm',{recursive:true});const rive=path.dirname(require.resolve('@rive-app/canvas-lite/package.json',{paths:[require.resolve('@rive-app/react-canvas-lite')]}));fs.cpSync(path.join(rive,'rive.wasm'),'public/rive/rive.wasm')\""
+    "copy:wasm": "node -e \"const fs=require('fs'),path=require('path');fs.cpSync('node_modules/pdfjs-dist/wasm','public/pdfjs/wasm',{recursive:true});const rive=path.dirname(require.resolve('@rive-app/canvas-lite/package.json',{paths:[require.resolve('@rive-app/react-canvas-lite')]}));fs.cpSync(path.join(rive,'rive.wasm'),'public/rive/rive.wasm')\"",
+    "postinstall": "pnpm copy:wasm"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

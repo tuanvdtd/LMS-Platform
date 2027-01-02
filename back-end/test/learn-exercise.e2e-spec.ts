@@ -101,6 +101,7 @@ describe('Học viên làm bài code (e2e)', () => {
         { input: '2 3', expectedOutput: '5', isPublic: false, points: 3 },
       ],
     }).expect(200);
+    await as('patch', `/items/${item}/exercise`, { instructions: '# Tổng hai số' }).expect(200);
     expect((await as('post', `/items/${item}/exercise/verify`).expect(200)).body.passed).toBe(true);
     const [course, exercise] = await Promise.all([
       prisma.course.update({ where: { id: courseId }, data: { status: 'published' }, select: { slug: true } }),

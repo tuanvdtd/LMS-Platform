@@ -119,7 +119,7 @@ export function SessionsList({ currentId }: { currentId: string }) {
                   {s.ipAddress && (
                     <>
                       {' · IP '}
-                      <span className="font-mono text-[0.8125rem]">{s.ipAddress}</span>
+                      <span className="font-mono text-[0.8125rem] wrap-anywhere">{s.ipAddress}</span>
                     </>
                   )}
                 </p>

@@ -29,6 +29,11 @@ export const questionSchema = z
     if (q.type === 'multiple_choice' && correct < 1) {
       ctx.addIssue({ code: 'custom', path: ['options'], message: 'Chọn ít nhất 1 đáp án đúng' });
     }
+    q.options.forEach((o, i) => {
+      if (o.content && q.options.findIndex((x) => x.content === o.content) < i) {
+        ctx.addIssue({ code: 'custom', path: ['options', i, 'content'], message: 'Đáp án này bị trùng' });
+      }
+    });
   });
 export type QuestionValues = z.infer<typeof questionSchema>;
 

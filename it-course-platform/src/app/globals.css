@@ -616,6 +616,8 @@ html:has([data-instructor-shell]) {
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
 }
+/* Thư viện gắn min-height: 100px ngay trên thẻ → bấm phần dưới ô không vào được chỗ gõ. */
+.quiz-md .w-md-editor-text { min-height: 100% !important; }
 .quiz-md .w-md-editor-toolbar { background-color: var(--muted); border-radius: var(--radius-md) var(--radius-md) 0 0; }
 /* Trình soạn phủ kín khung chứa: không viền, chữ thoáng. Lớp <pre> tô màu và <textarea> chồng lên nhau nên phải cùng cỡ chữ. */
 .quiz-md-bare .w-md-editor { border-radius: 0; box-shadow: none; }

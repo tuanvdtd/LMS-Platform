@@ -51,7 +51,7 @@ export function SiteFooter({ categories }: { categories: CategoryNode[] }) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-screen-xl flex-col gap-4 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <span>© 2026 Aolumi</span>
+            <span>© {new Date().getFullYear()} Aolumi</span>
             <Link href="/terms" className={link}>Điều khoản sử dụng</Link>
             <Link href="/privacy" className={link}>Chính sách bảo mật</Link>
             <CookieSettingsButton className={link} />

@@ -84,6 +84,7 @@ export interface CourseListItem {
   slug: string;
   title: string;
   status: CourseStatus;
+  publishedAt: string | null;
   thumbnailUrl: string | null;
   updatedAt: string;
   progress: { done: number; total: number };

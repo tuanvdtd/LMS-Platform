@@ -94,3 +94,9 @@ test('file mẫu đọc sạch: 1 câu single + 1 câu multiple, có BOM', () =>
   assert.ok(questions[1].stem.includes('```js'));
   assert.ok(questions[1].options.filter((o) => o.isCorrect).length >= 2);
 });
+
+test('hai đáp án giống nhau → báo lỗi đúng dòng', () => {
+  const { questions, errors } = csvToQuestions(csv('single,Đề?,2, 2 ,,,,1,,,,,'));
+  assert.deepEqual(questions, []);
+  assert.deepEqual(errors, [{ row: 2, message: 'Đáp án này bị trùng' }]);
+});
